@@ -2,6 +2,14 @@
 
 Alle Änderungen an belegt (bis 0.62 „Meine Buchhaltung“), neueste zuerst. Jede Version listet, was neu ist, was sich geändert hat, was behoben wurde und was du dazu wissen solltest. Den Funktionsumfang im Überblick findest du in [`FEATURES.md`](./FEATURES.md).
 
+## 0.79.3 · 29.11.2026 · Landingpage über GitHub Pages
+
+**Neu**
+- **Landingpage** unter https://dirkschmid.github.io/quittiert/, veröffentlicht direkt aus diesem Repository (`.github/workflows/pages.yml`), sobald sich `site/` auf `main` ändert. Der Workflow bricht ab, solange das Impressum Platzhalter enthält.
+
+**Geändert**
+- `scripts/site-publish.sh` entfällt, ein eigenes Repository für die Seite ist nicht mehr nötig.
+
 ## 0.79.2 · 29.11.2026 · Bereit für ein öffentliches Repository
 
 **Geändert**
