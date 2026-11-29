@@ -2,20 +2,21 @@
 
 Was als Nächstes kommen soll, grob nach Reihenfolge. Was schon fertig ist, steht in [`FEATURES.md`](./FEATURES.md), was sich wann geändert hat im [`CHANGELOG.md`](./CHANGELOG.md). Die Liste ist ein Plan, kein Versprechen; Reihenfolge und Umfang können sich ändern.
 
-## Als Nächstes: Veröffentlichung
+## Als Nächstes: nach der Veröffentlichung
 
-Ziel: die App als Referenz zeigen und Selbstständige finden, die sie selbst betreiben. Modell: **Self-Hosting**, kein gehosteter Dienst für andere (keine Auftragsverarbeitung, keine Pflicht, fremde Buchhaltungsdaten jahrelang verfügbar zu halten). Unterstützung freiwillig, z. B. über GitHub Sponsors.
+quittiert ist seit 0.79.2 öffentlich: dieses Repository mit einem bereinigten Start-Commit, das erste Release mit Docker-Image (`ghcr.io/dirkschmid/quittiert`), die Landingpage über GitHub Pages (https://dirkschmid.github.io/quittiert/). Modell bleibt **Self-Hosting**, kein gehosteter Dienst für andere (keine Auftragsverarbeitung, keine Pflicht, fremde Buchhaltungsdaten jahrelang verfügbar zu halten). Ausrollen und nächtliche Sicherung laufen nur in einem privaten Betriebs-Repository, weil Artefakte öffentlicher Repositorys für jeden ladbar sind (siehe [`docs/backup.md`](./docs/backup.md)).
 
-Bereits erledigt (Details im CHANGELOG): eigenständige Vorlagen und neutrale Demo-Daten, Lizenz AGPL-3.0, Self-Hosting mit Docker und Einrichtungs-Assistent, neuer Name „quittiert.“, Barrierefreiheit nach WCAG 2.2 AA in der CI, Kalender-Abo und Prüfsummen im Steuer-Paket.
+1. **Rückmeldungen einsammeln:** Vorlagen für Issues (Fehler mit Version und Betriebsart, Wunsch mit Anwendungsfall), damit Meldungen ohne Rückfrage verständlich sind. Was mehrere Leute melden, rückt in dieser Liste nach oben.
+2. **Marke absichern:** Recherche in DPMAregister und TMview von Hand (Klassen 9, 35, 36, 42), Domain (`quittiert.de` ist vergeben, aber ungenutzt; sonst `.app` oder `.io`), danach eigene Domain für die Landingpage.
+3. **Freiwillige Unterstützung:** GitHub Sponsors einrichten, Link in README und Landingpage.
+4. **Barrierefreiheitsprüfung in der CI mit mehreren Workern** versuchen: Öffentliche Repositorys bekommen Maschinen mit 4 Kernen (mit 2 Kernen brachte das nur etwa 30 Sekunden). Nur in der CI, weil lokal mit Chrome die Worker beim Beenden hängen.
+5. **Ausprobieren ohne Installation** (siehe unten) vorziehen, sobald es erste Rückmeldungen gibt: Eine Online-Demo ist für Neugierige der kürzeste Weg.
 
-Die EÜR ist vollständig, soweit die App das leistet (Anlagen und AfA seit 0.72 und 0.73, Aufbewahrungsfristen seit 0.73.2, Umsatzsteuer-Zahlungen seit 0.75). Offen bleiben Privatanteile und Geldeinlagen, die du oder deine Steuerberatung für die Anlage EÜR ergänzt.
+Die EÜR ist vollständig, soweit die App das leistet (Anlagen und AfA seit 0.72 und 0.73, Aufbewahrungsfristen seit 0.73.2, Umsatzsteuer-Zahlungen seit 0.75, Dauerfristverlängerung seit 0.77). Offen bleiben Privatanteile und Geldeinlagen, die du oder deine Steuerberatung für die Anlage EÜR ergänzt.
 
-1. **Marke absichern:** Recherche in DPMAregister und TMview von Hand (Klassen 9, 35, 36, 42), Domain (`quittiert.de` ist vergeben, aber ungenutzt; sonst `.app` oder `.io`), GitHub-Repository `quittiert`.
-2. **Feinschliff vor dem Öffnen:**
-   - **Positionierung, README und FAQ:** Entwurf steht im README (0.73.2: „Für wen“, „Von einem Agenten aufsetzen lassen“, „Häufige Fragen“). Gegengelesen und Landingpage angeglichen (0.76.1). Offen: Link für freiwillige Unterstützung ergänzen (erst mit GitHub Sponsors).
-   - **Die App mit fremden Augen durchgehen:** Ist quittiert. zu sehr auf einen einzelnen Nutzer zugeschnitten? Maßstab sind drei Nutzerbilder: Projektgeschäft als Kleinunternehmer mit gegliederten Angeboten; regelbesteuerte Designerin mit 5 bis 10 Rechnungen im Monat und einfachen Angeboten; Entwickler mit Monats-Retainern und Stundenabrechnung. Regel für Spezialfunktionen: Der einfache Weg funktioniert ohne sie, sie erscheinen erst, wenn man sie nutzt.
-     Erledigt in 0.70.1 bis 0.73.1: einfaches Angebot ohne „Nicht enthalten“ und Kostenhinweise, KI-Assistent statt Claude bzw. YAML, Konditionen als Liste, Textbausteine in Ich- oder Wir-Form, Voreinstellung „gegliedert beginnen“ und „Gliederung auflösen“, erste zehn Minuten mit frischer Installation (als Browser-Test), kleine Stoppuhr ohne Zeiteinträge.
-3. **Öffnen:** neues öffentliches Repository mit bereinigtem Stand (ein Start-Commit, Autor mit noreply-Adresse), weil die Historie dieses Repositorys frühere persönliche Daten enthält. Secrets und Variable `FLY_APP` dort neu anlegen, altes Repository privat archivieren; Landingpage live (Impressum ausfüllen, öffentliches Repo für die Seite, GitHub Pages), Quickstart mit `git clone`, GitHub Sponsors. Danach die Barrierefreiheitsprüfung in der CI mit mehreren Workern versuchen (öffentliche Repositorys bekommen Maschinen mit 4 Kernen; mit 2 Kernen brachte das nur etwa 30 Sekunden, siehe geschlossenen PR #54), und zwar nur in der CI, weil lokal mit Chrome die Worker beim Beenden hängen.
+## Erledigt: Veröffentlichung (0.79.2)
+
+Eigenständige Vorlagen und neutrale Demo-Daten, Lizenz AGPL-3.0, Self-Hosting mit Docker und Einrichtungs-Assistent, Name „quittiert.“, Barrierefreiheit nach WCAG 2.2 AA in der CI, Kalender-Abo und Prüfsummen im Steuer-Paket. Positionierung, README und FAQ gegengelesen, Landingpage angeglichen. Die App mit fremden Augen durchgegangen (0.70.1 bis 0.73.1: einfaches Angebot, KI-Assistent statt YAML, Konditionen als Liste, Ich- oder Wir-Form, erste zehn Minuten als Browser-Test). Englisch durchgehend (0.78), Vorlagen-Farben überarbeitet (0.79). Öffentliches Repository mit bereinigtem Start-Commit, geschütztem `main`, Prüfung auf persönliche Daten in der CI und `SECURITY.md`; Release mit Docker-Image, Landingpage über GitHub Pages.
 
 ## Erledigt: EÜR vollständig (0.75.0)
 
@@ -70,7 +71,7 @@ Im Angebot festlegen, wann welcher Anteil fällig wird (z. B. 30 % bei Auftrag, 
 
 ### Bankimport: Spalten selbst zuordnen und weitere Banken
 
-Heute erkennt der CSV-Import feste Spaltennamen (Sparkasse, Volksbank, N26, Kontist, Qonto, DKB) und bricht bei unbekannten Formaten mit „Spalten nicht erkannt“ ab.
+Heute erkennt der CSV-Import feste Spaltennamen (Sparkasse, Volksbank, N26, Kontist, Qonto, DKB, Vivid) und bricht bei unbekannten Formaten mit „Spalten nicht erkannt“ ab.
 
 - **Zweiter Schritt „Spalten zuordnen“:** Erkennt die App ein Format nicht sicher, zeigt sie die ersten Zeilen der Datei und lässt dich jeder benötigten Angabe eine Spalte zuweisen: Buchungsdatum, Betrag (oder getrennt Soll und Haben), Verwendungszweck, Name der Gegenseite, IBAN, optional Valutadatum und Saldo.
 - **Format-Einstellungen in derselben Ansicht:** Trennzeichen, Dezimalzeichen, Datumsformat, Zeichensatz, Anzahl der Kopfzeilen; Vorschau der ersten Umsätze, bevor importiert wird.
