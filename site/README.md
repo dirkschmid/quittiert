@@ -7,7 +7,7 @@ Schriften liegen lokal (keine Anfragen an Dritte), Screenshots zeigen erfundene 
   Das Skript legt eine eigene Demo-Datenbank im Temp-Ordner an, importiert den Beispiel-Kontoauszug aus
   `docs/beispielumsaetze/` und schreibt je Ansicht eine helle und eine dunkle Fassung nach `assets/screenshots/`.
 - **Lokal ansehen:** `npx serve site` oder `python3 -m http.server -d site`.
-- **Veröffentlichen:** `bash scripts/site-publish.sh` spiegelt `site/` in ein eigenes öffentliches Repository
-  (Standard `dirkschmid/meine-buchhaltung-site`). Vorher `impressum.html` ausfüllen; das Skript bricht sonst ab.
+- **Veröffentlichen:** automatisch über GitHub Pages (`.github/workflows/pages.yml`), sobald sich `site/` auf `main`
+  ändert. Adresse: https://dirkschmid.github.io/quittiert/
 
 Diese Datei wird nicht veröffentlicht.

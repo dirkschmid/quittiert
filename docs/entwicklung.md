@@ -49,7 +49,7 @@ Schrift, Farben und Tabellenabstände gehören zur Vorlage, nicht zur App. Im La
 
 ## Landingpage (`site/`)
 
-Statische Seite für GitHub Pages mit Screenshots aus Demo-Daten (`node scripts/site-screenshots.mjs` nach `npm run build`). Veröffentlicht wird nur `site/`, in ein eigenes öffentliches Repository (`bash scripts/site-publish.sh`); der Quellcode bleibt privat. Details: [`site/README.md`](../site/README.md).
+Statische Seite für GitHub Pages mit Screenshots aus Demo-Daten (`node scripts/site-screenshots.mjs` nach `npm run build`). Veröffentlicht wird nur `site/`, über GitHub Pages (`.github/workflows/pages.yml`, bei jeder Änderung an `site/` auf `main`). Details: [`site/README.md`](../site/README.md).
 
 ## Datenzugriff (Next 16 / Cache Components)
 
