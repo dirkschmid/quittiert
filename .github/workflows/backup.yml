@@ -29,7 +29,11 @@ jobs:
       - id: v
         env:
           GH_TOKEN: ${{ github.token }}
-        run: echo "private=$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)" >> "$GITHUB_OUTPUT"
+        run: |
+          v="$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)"
+          [ "$v" = true ] || [ "$v" = false ] || { echo "::error::Sichtbarkeit nicht ermittelbar: '$v'"; exit 1; }
+          echo "Privates Repository: $v"
+          echo "private=$v" >> "$GITHUB_OUTPUT"
 
   backup:
     name: Nächtliche Sicherung
