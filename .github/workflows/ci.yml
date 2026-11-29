@@ -72,6 +72,19 @@ jobs:
           path: playwright-report/
           retention-days: 14
 
+  # Privat oder öffentlich? Per Abfrage, weil geplante Läufe (schedule) die Angabe nicht im Ereignis mitbringen
+  visibility:
+    name: Sichtbarkeit
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      private: ${{ steps.v.outputs.private }}
+    steps:
+      - id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "private=$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)" >> "$GITHUB_OUTPUT"
+
   # Ausrollen auf Fly.io, nur auf main und nur nach grüner CI. Der Build läuft auf den Servern von Fly
   # (kein Docker nötig). Beim Start sichert die App ihre Datenbank und spielt Migrationen ein.
   # Einrichtung: Repo, Settings, Secrets and variables, Actions: Secret FLY_API_TOKEN (Deploy-Token der App) und
@@ -81,8 +94,8 @@ jobs:
   # öffentlichen Repositorys kann jeder herunterladen. In einem öffentlichen Repository läuft er deshalb nie.
   deploy:
     name: Deploy auf Fly.io
-    needs: build-and-test
-    if: github.event.repository.private && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    needs: [build-and-test, visibility]
+    if: needs.visibility.outputs.private == 'true' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     concurrency:

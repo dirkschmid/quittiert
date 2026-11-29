@@ -18,9 +18,23 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Privat oder öffentlich? Per Abfrage, weil geplante Läufe (schedule) die Angabe nicht im Ereignis mitbringen
+  visibility:
+    name: Sichtbarkeit
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      private: ${{ steps.v.outputs.private }}
+    steps:
+      - id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "private=$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)" >> "$GITHUB_OUTPUT"
+
   backup:
     name: Nächtliche Sicherung
-    if: github.event.repository.private
+    needs: visibility
+    if: needs.visibility.outputs.private == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
