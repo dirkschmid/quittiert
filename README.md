@@ -1,6 +1,7 @@
 <p align="center"><img src="docs/assets/logo.svg" width="72" height="72" alt=""></p>
 <h1 align="center">quittiert.</h1>
 <p align="center">Buchhaltung, die stimmt. Für Selbstständige in Deutschland, selbst gehostet.</p>
+<p align="center"><a href="https://dirkschmid.github.io/quittiert/">Website</a> · <a href="https://github.com/dirkschmid/quittiert/releases/latest">Neueste Version</a> · <a href="docs/selbst-hosten.md">Selbst hosten</a></p>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="site/assets/screenshots/dashboard-dark.png">
