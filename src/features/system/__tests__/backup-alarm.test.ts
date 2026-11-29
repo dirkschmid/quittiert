@@ -47,3 +47,10 @@ describe("backupAlarm", () => {
     expect(backupAlarm({ ...none, lastPullAt: future }, NOW)).toMatchObject({ level: "ok", ageDays: 0 });
   });
 });
+
+describe("backupAlarm mit Sicherung nach Zeitplan", () => {
+  it("zählt die Sicherung nach Zeitplan wie einen Abruf", () => {
+    const a = backupAlarm({ lastPullAt: null, lastDownloadAt: ago(9), lastScheduledAt: ago(0, 5) }, NOW);
+    expect(a).toMatchObject({ level: "ok", source: "scheduled", ageDays: 0 });
+  });
+});

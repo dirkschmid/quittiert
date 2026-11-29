@@ -2,6 +2,23 @@
 
 Alle Änderungen an belegt (bis 0.62 „Meine Buchhaltung“), neueste zuerst. Jede Version listet, was neu ist, was sich geändert hat, was behoben wurde und was du dazu wissen solltest. Den Funktionsumfang im Überblick findest du in [`FEATURES.md`](./FEATURES.md).
 
+## 0.80.0 · 30.11.2026 · Sicherung nach Zeitplan
+
+**Neu**
+- **Sicherung nach Zeitplan** unter *Einstellungen › System*: Die App legt täglich, wöchentlich (montags) oder monatlich (am 1.) zu einer Uhrzeit deiner Wahl eine vollständige Sicherung in einem Ordner ab, etwa auf einer eingebundenen NAS-Freigabe. Ohne GitHub, ohne Skript.
+  - **Verschlüsselt** im selben Format wie die GitHub-Sicherung; entschlüsseln mit `scripts/backup-crypt.sh` oder openssl. Das Passwort liegt nur auf dem Server und nicht in der Sicherung.
+  - **Aufbewahrung:** Du legst fest, wie viele Sicherungen bleiben. Die App löscht nur ihre eigenen älteren Dateien.
+  - **„Prüfen“** testet den Ordner und warnt, wenn er auf demselben Datenträger wie die App-Daten liegt. **„Jetzt sichern“** sichert sofort.
+  - Verpasste Termine holt die App beim nächsten Start nach, nach einem Fehlschlag versucht sie es eine Stunde später erneut.
+- `docker-compose.yml`: auskommentierte Zeile, um einen Ordner für die Sicherung einzubinden.
+
+**Geändert**
+- Die Sicherung nach Zeitplan zählt für den Hinweis „Sicherung fehlt“ auf dem Dashboard und für „Erste Schritte“ wie der Abruf über GitHub oder ein Download.
+
+**Zum Wissen**
+- Einstellungen in `storage/config/sicherung.json`, keine Datenbankänderung. Nach einer Wiederherstellung auf einem neuen Server die Sicherung neu einrichten.
+- Ziele im Netz (SFTP, WebDAV, S3) und eine Meldung per E-Mail folgen.
+
 ## 0.79.3 · 29.11.2026 · Landingpage über GitHub Pages
 
 **Neu**
