@@ -1,0 +1,73 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { AppSidebar } from "@/components/layout/app-sidebar";
+import { MobileTabBar } from "@/components/layout/mobile-tab-bar";
+import { NavCountsProvider } from "@/components/layout/nav-counts";
+import { NavCountsSlot } from "@/components/layout/nav-slots";
+import { APP_VERSION } from "@/lib/version";
+import { CompanyBrand, CompanyBrandFallback, TaxProfile } from "@/components/layout/company-brand";
+import { TopBar } from "@/components/layout/top-bar";
+import { LogoutSlot } from "@/components/layout/logout-slot";
+import { UpdateSlot } from "@/components/layout/update-slot";
+import { TimerSlot } from "@/features/time/timer-slot";
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import { HelpProvider } from "@/components/help/help-provider";
+
+export default function AppLayout({ children }: { children: React.ReactNode }) {
+  const slots = {
+    logout: (
+      <Suspense fallback={null}>
+        <LogoutSlot />
+      </Suspense>
+    ),
+    brand: (
+      <Suspense fallback={<CompanyBrandFallback />}>
+        <CompanyBrand />
+      </Suspense>
+    ),
+    footer: (
+      <Suspense fallback={<span className="block h-8" />}>
+        <TaxProfile />
+      </Suspense>
+    ),
+    update: (
+      <Suspense fallback={null}>
+        <UpdateSlot />
+      </Suspense>
+    ),
+  };
+  return (
+    <SidebarProvider>
+      <HelpProvider>
+      <NavCountsProvider>
+        <AppSidebar {...slots} />
+        {/* Zähler am Menü aus der Datenbank; bis sie da sind, erscheinen keine Pillen */}
+        <Suspense fallback={null}>
+          <NavCountsSlot />
+        </Suspense>
+        {/* Handy: Platz für die untere Tab-Leiste */}
+        <SidebarInset className="min-w-0 bg-background max-md:pb-[calc(4.75rem+env(safe-area-inset-bottom))]">
+          <TopBar
+            timer={
+              <Suspense fallback={<div className="h-8 w-32 rounded-lg border bg-card" />}>
+                <TimerSlot />
+              </Suspense>
+            }
+          />
+          {children}
+        </SidebarInset>
+        <MobileTabBar
+          footer={
+            <div className="flex items-center justify-between gap-3 border-t pt-3">
+              <div className="min-w-0 flex-1">{slots.logout}</div>
+              <Link href="/einstellungen/system" className="num shrink-0 text-xs text-muted-foreground">
+                Version {APP_VERSION}
+              </Link>
+            </div>
+          }
+        />
+      </NavCountsProvider>
+      </HelpProvider>
+    </SidebarProvider>
+  );
+}

@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>quittiert. Buchhaltung, die stimmt.</title>
+  <meta name="description" content="Angebote, Rechnungen, Belege und Umsatzsteuer für Selbstständige in Deutschland. Nach den GoBD gebaut, mit XRechnung, auf deinem eigenen Server.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fafaf9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
+  <meta property="og:title" content="quittiert. Buchhaltung, die stimmt.">
+  <meta property="og:description" content="Ruhige Buchhaltung für Selbstständige: nach den GoBD gebaut, mit XRechnung, auf deinem eigenen Server.">
+  <meta property="og:image" content="assets/screenshots/dashboard-light.png">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icon.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="preload" href="assets/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#inhalt">Zum Inhalt</a>
+
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="#">
+        <img src="assets/logo.svg" alt="" width="28" height="28">
+        <span>quittiert<span class="brand-dot">.</span></span>
+      </a>
+      <nav class="top-nav" aria-label="Seitenbereiche">
+        <a href="#funktionen">Funktionen</a>
+        <a href="#self-hosting">Self-Hosting</a>
+        <a href="https://github.com/dirkschmid/quittiert">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="inhalt">
+    <section class="hero">
+      <div class="wrap">
+        <h1 class="hero-title">Deine Buchhaltung.<br>Ruhig, richtig und bei dir.</h1>
+        <p class="hero-lead">Angebote, Rechnungen, Belege und Umsatzsteuer für Selbstständige in Deutschland. Nach den GoBD gebaut, mit XRechnung, auf deinem eigenen Server statt in fremder Cloud.</p>
+        <p class="hero-lead">Gedacht für Selbstständige im Projektgeschäft mit Einnahmenüberschussrechnung (EÜR), als Kleinunternehmer oder mit Umsatzsteuer. Nicht für GmbHs mit Bilanz, Lohnabrechnung oder Teams mit mehreren Benutzern.</p>
+        <div class="actions">
+          <a class="button button-primary" href="#self-hosting">Quickstart ansehen</a>
+          <a class="button" href="https://github.com/dirkschmid/quittiert">Auf GitHub</a>
+        </div>
+      </div>
+
+      <div class="wrap-wide desk">
+        <figure class="window">
+          <div class="window-bar" aria-hidden="true"><span></span><span></span><span></span></div>
+          <picture>
+            <source srcset="assets/screenshots/dashboard-dark.png" media="(prefers-color-scheme: dark)">
+            <img src="assets/screenshots/dashboard-light.png" width="2880" height="1800" alt="Dashboard mit Netto-Umsatz des Monats, verfügbarem Netto nach Steuer-Rücklage, offenen Forderungen, Einnahmen und Ausgaben der letzten sechs Monate und der Liste „Handlungsbedarf“." fetchpriority="high">
+          </picture>
+        </figure>
+        <figure class="phone" aria-hidden="true">
+          <picture>
+            <source srcset="assets/screenshots/dashboard-mobil-dark.png" media="(prefers-color-scheme: dark)">
+            <img src="assets/screenshots/dashboard-mobil-light.png" width="780" height="1688" alt="">
+          </picture>
+        </figure>
+      </div>
+    </section>
+
+    <section class="principles" aria-labelledby="warum">
+      <div class="wrap">
+        <h2 id="warum" class="section-title">Warum diese App?</h2>
+        <div class="principle-grid">
+          <article class="principle">
+            <h3>Ruhige Oberfläche</h3>
+            <p>Eine Hauptaktion pro Ansicht. Farbe nur dort, wo sie etwas bedeutet: Rot heißt überfällig, Grün heißt erledigt. Steuerbegriffe stehen in Alltagssprache, die ELSTER-Kennziffer klein daneben.</p>
+          </article>
+          <article class="principle">
+            <h3>Erst richtig, dann bequem</h3>
+            <p>Festgeschriebene Rechnungen sperrt die Datenbank selbst, Korrekturen laufen über Storno. Pflichtangaben prüft die App vor dem Festschreiben. Jede Rechenregel ist in der App erklärt, mit Begründung.</p>
+          </article>
+          <article class="principle">
+            <h3>Deine Daten bleiben bei dir</h3>
+            <p>Eine SQLite-Datei auf deinem Server, deinem NAS oder bei Fly.io. Kein Konto bei einem Anbieter, kein Tracking. Vor jedem Update entsteht eine Sicherung, nachts eine verschlüsselte Kopie.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="funktionen" class="showcase" aria-labelledby="funktionen-titel">
+      <div class="wrap">
+        <h2 id="funktionen-titel" class="section-title">Was sie im Alltag macht</h2>
+      </div>
+
+      <article class="feature wrap feature-phone">
+        <div class="feature-text">
+          <h3>Heute auf einen Blick</h3>
+          <p>Drei Zahlen, die zählen: der Umsatz des Monats, was dir nach Steuern wirklich bleibt, und was noch offen ist. Darunter steht nur, was Handeln verlangt. Vom 1. bis 10. führt der Monatsabschluss durch den Vormonat: Belege geprüft, Bank abgeglichen, Voranmeldung abgegeben, Rücklage gebildet.</p>
+          <p class="note">Die Steuer-Rücklage zählt ab Zahlungseingang, mit 25 oder 35 % oder deinem eigenen Satz.</p>
+        </div>
+        <figure class="feature-media">
+          <div class="phone phone-inline">
+            <picture>
+              <source srcset="assets/screenshots/dashboard-mobil-dark.png" media="(prefers-color-scheme: dark)">
+              <img src="assets/screenshots/dashboard-mobil-light.png" width="780" height="1688" loading="lazy" alt="Dashboard auf dem Smartphone mit Kennzahlen und unterer Navigationsleiste.">
+            </picture>
+          </div>
+        </figure>
+      </article>
+
+      <article class="feature wrap">
+        <div class="feature-text">
+          <h3>Angebote und Rechnungen</h3>
+          <p>Der Editor ist aufgebaut wie das Dokument, die Vorschau daneben zeigt jede Seite wie im PDF. Ein Klick in die Vorschau springt zum passenden Feld. Mehrteilige Angebote mit Richtwerten, Optionen und laufenden Kosten werden zu Teil- oder Monatsrechnungen, gern mit den erfassten Zeiten.</p>
+          <p class="note">Pflichtangaben nach § 14 UStG, Kleinbetragsrechnung nach § 33 UStDV, XRechnung 3.0 nach EN 16931.</p>
+        </div>
+        <figure class="feature-media window">
+          <div class="window-bar" aria-hidden="true"><span></span><span></span><span></span></div>
+          <picture>
+            <source srcset="assets/screenshots/editor-dark.png" media="(prefers-color-scheme: dark)">
+            <img src="assets/screenshots/editor-light.png" width="2880" height="1800" loading="lazy" alt="Rechnungseditor mit Kundenauswahl, Datumsfeldern, Summen, XRechnung-Check und Live-Vorschau der Rechnung.">
+          </picture>
+        </figure>
+      </article>
+
+      <article class="feature wrap">
+        <div class="feature-text">
+          <h3>Belege und Bankabgleich</h3>
+          <p>Kontoauszug rein, Zahlungen finden ihre Rechnung. Fehlt zu einer Abbuchung der Beleg, lädst du ihn direkt dort hoch; Betrag und Datum kommen aus dem Umsatz. Belege liest die App offline und schlägt Lieferant, Beträge und Kategorie vor, jeweils mit Begründung.</p>
+          <p class="note">CAMT.053 und CSV von Sparkasse, Volksbank, N26, Kontist, Qonto und DKB.</p>
+        </div>
+        <figure class="feature-media window">
+          <div class="window-bar" aria-hidden="true"><span></span><span></span><span></span></div>
+          <picture>
+            <source srcset="assets/screenshots/bankabgleich-dark.png" media="(prefers-color-scheme: dark)">
+            <img src="assets/screenshots/bankabgleich-light.png" width="2880" height="1800" loading="lazy" alt="Bankabgleich mit offenen Umsätzen, vorgeschlagener Rechnung als Teilzahlung und Knopf zum Hochladen eines fehlenden Belegs.">
+          </picture>
+        </figure>
+      </article>
+
+      <article class="feature wrap">
+        <div class="feature-text">
+          <h3>Festgeschrieben heißt festgeschrieben</h3>
+          <p>Die Rechnungsnummer entsteht erst beim Festschreiben und läuft lückenlos. Danach sperrt ein Datenbank-Trigger Inhalt und Beträge, PDF und XRechnung liegen mit Prüfsumme im Archiv. Änderungen an verbuchten Belegen und Zahlungen landen in einem Protokoll, das sich selbst nicht ändern lässt.</p>
+          <p class="note">Umgesetzt nach den GoBD-Grundsätzen Unveränderbarkeit und Nachvollziehbarkeit. Korrekturen über Stornorechnung, danach eine korrigierte Rechnung als Entwurf.</p>
+        </div>
+        <figure class="feature-media window">
+          <div class="window-bar" aria-hidden="true"><span></span><span></span><span></span></div>
+          <picture>
+            <source srcset="assets/screenshots/rechnung-dark.png" media="(prefers-color-scheme: dark)">
+            <img src="assets/screenshots/rechnung-light.png" width="2880" height="1800" loading="lazy" alt="Festgeschriebene, teilbezahlte Rechnung mit Vorschau, Mahnwesen und Zahlungsübersicht.">
+          </picture>
+        </figure>
+      </article>
+
+      <article class="feature wrap">
+        <div class="feature-text">
+          <h3>Umsatzsteuer ohne Rätselraten</h3>
+          <p>Die Voranmeldung steht in Klartext da, die Kennziffer für ELSTER klein daneben, mit Kopier-Knopf. Hast du sie abgegeben, hältst du die Werte fest; ändert sich später etwas in dem Zeitraum, meldet sich die App. Dazu die EÜR mit Drill-down auf jeden Beleg, das Steuer-Paket als ZIP und der DATEV-Export.</p>
+          <p class="note">Ist- oder Sollversteuerung, monatlich oder vierteljährlich, Kleinunternehmer nach § 19 UStG.</p>
+        </div>
+        <figure class="feature-media window">
+          <div class="window-bar" aria-hidden="true"><span></span><span></span><span></span></div>
+          <picture>
+            <source srcset="assets/screenshots/berichte-dark.png" media="(prefers-color-scheme: dark)">
+            <img src="assets/screenshots/berichte-light.png" width="2880" height="1800" loading="lazy" alt="Umsatzsteuer-Voranmeldung für Oktober mit Umsätzen zu 19 Prozent, Vorsteuer, Zahllast und der Möglichkeit, die Meldung als abgegeben festzuhalten.">
+          </picture>
+        </figure>
+      </article>
+    </section>
+
+    <section class="details" aria-labelledby="details-titel">
+      <div class="wrap">
+        <h2 id="details-titel" class="section-title">Kleine Dinge, die Zeit sparen</h2>
+        <dl class="detail-grid">
+          <div>
+            <dt>Kleinunternehmer-Grenze beim Festschreiben</dt>
+            <dd>Die App rechnet vorsichtig vor: eingegangen, offen, diese Rechnung. Reißt sie 25.000 € im Vorjahr oder 100.000 € im laufenden Jahr, bietet sie den Wechsel zur Regelbesteuerung an.</dd>
+          </div>
+          <div>
+            <dt>Lieferanten-Gedächtnis</dt>
+            <dd>Kategorie und Steuersatz wie beim letzten Beleg desselben Lieferanten, Namen tolerant verglichen. Dazu Hinweise auf Stolpersteine wie Reverse Charge oder Geräte über 800 €.</dd>
+          </div>
+          <div>
+            <dt>Textbausteine und Leistungskatalog</dt>
+            <dd>Zahlungsziel, Haftung, Abnahme und mehr als Bausteine auf Deutsch und Englisch. Platzhalter füllt das Dokument, Positionen kommen aus deinem Katalog.</dd>
+          </div>
+          <div>
+            <dt>E-Rechnung in beide Richtungen</dt>
+            <dd>Ausgehend XRechnung 3.0 mit Live-Check, auch mit Leitweg-ID für Behörden. Eingehende XRechnungen und ZUGFeRD-PDFs liest die App exakt aus der Struktur.</dd>
+          </div>
+          <div>
+            <dt>YAML aus dem Chat</dt>
+            <dd>Ein Angebot mit einem Assistenten wie Claude entwerfen, als YAML einfügen, der Kunde wird gefunden oder angelegt. „Als YAML kopieren“ führt zurück in den Chat.</dd>
+          </div>
+          <div>
+            <dt>Angebote nachfassen</dt>
+            <dd>Erinnerung kurz vor Ablauf, ein fertiger Text per Sie, Absage mit Grund und die Annahmequote des Jahres.</dd>
+          </div>
+          <div>
+            <dt>Anlagen und Abschreibung</dt>
+            <dd>Belege über 800 € (netto) erfasst du als Anlage: Der Kaufpreis läuft monatsgenau über die Nutzungsdauer in die AfA, auch bei Geräten aus Privatbesitz. Die Beträge landen in der EÜR.</dd>
+          </div>
+          <div>
+            <dt>Zeiterfassung und KI-Anbindung</dt>
+            <dd>Stoppuhr in der Kopfzeile, erfasste Zeiten fließen in Rechnungen. Ein Assistent wie Claude liest deine Zahlen und legt Entwürfe an; festschreiben und versenden bleibt bei dir.</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <section id="self-hosting" class="hosting" aria-labelledby="hosting-titel">
+      <div class="wrap hosting-grid">
+        <div>
+          <h2 id="hosting-titel" class="section-title">Self-Hosting</h2>
+          <p>Eine Next.js-App mit Prisma und SQLite. Alles, was zählt, liegt in einem Ordner: Datenbank, Belege, Archiv. Zum Sichern genügt eine Kopie davon.</p>
+          <ul class="facts">
+            <li>Next.js 16, React 19, TypeScript</li>
+            <li>Prisma 7 mit SQLite, Migrationen mit automatischer Sicherung</li>
+            <li>Docker-Image, Fly.io für unter 5 $ im Monat oder ein Synology NAS</li>
+            <li>Einzelbenutzer mit Passwort, Sitzung verschlüsselt</li>
+            <li>Getestet mit Vitest und Playwright</li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="code-title">Lokal starten</h3>
+          <ol class="steps">
+            <li><code>npm install</code></li>
+            <li><code>npm run setup</code><span>legt den Datenordner an und erzeugt die Datenbank</span></li>
+            <li><code>npx prisma db seed</code><span>optional: eine Musterfirma mit Demo-Daten</span></li>
+            <li><code>npm run dev</code><span>öffnet die App unter localhost:3000</span></li>
+          </ol>
+          <p class="aside">Der Quellcode erscheint unter der AGPL-3.0. Bis dahin: Wenn du die App selbst betreiben möchtest, melde dich über GitHub.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-inner">
+      <p class="foot-disclaimer">quittiert ersetzt keine Steuerberatung. Die App rechnet nach bestem Wissen; verbindlich ist, was du und deine Steuerberatung beim Finanzamt einreichen. Die App ist nach den GoBD gebaut, aber nicht zertifiziert; die Verfahrensdokumentation für deinen Betrieb bleibt deine Aufgabe.</p>
+      <nav class="foot-nav" aria-label="Rechtliches">
+        <a href="https://github.com/dirkschmid/quittiert">GitHub</a>
+        <a href="impressum.html">Impressum</a>
+        <a href="datenschutz.html">Datenschutz</a>
+      </nav>
+      <p class="foot-small">quittiert entsteht mit KI-Unterstützung (Claude Code); jede Änderung ist getestet, im Changelog beschrieben und läuft im eigenen Betrieb. Lizenz: AGPL-3.0. Schriften: Inter und Space Grotesk unter der SIL Open Font License. Screenshots mit erfundenen Demo-Daten.</p>
+    </div>
+  </footer>
+</body>
+</html>

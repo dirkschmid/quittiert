@@ -1,0 +1,108 @@
+# Design-Prinzipien
+
+Verbindlich für jede Seite, jedes Modal und jede neue Komponente. Wer etwas baut, prüft es gegen die Checkliste am Ende.
+
+Das Ziel: Buchhaltung, die sich ruhig anfühlt. Wenig auf dem Bildschirm, eine klare nächste Handlung, Zahlen, die sich ohne Mühe lesen lassen.
+
+## 1. Eine Hauptaktion pro Ansicht (Hick's Law)
+
+- Jede Seite und jedes Modal hat **höchstens einen** Primär-Button (`<Button>` ohne `variant`, gefüllt in `--primary`).
+- Alles andere ist sichtbar leiser:
+  - `variant="outline"` für die zweitwichtigste Aktion (z. B. PDF, Speichern neben Festschreiben),
+  - `variant="ghost"` für Abbrechen, Zurück, Filter zurücksetzen,
+  - das `…`-Menü für alles Seltene oder Folgenreiche (Storno, Duplizieren, XRechnung, Export, Löschen).
+- Wiederholte Zeilenaktionen (z. B. „Zuordnung bestätigen“ je Bankumsatz) sind `outline`. Die gefüllte Fläche bleibt der Sammelaktion der Seite vorbehalten.
+- Die Kopfzeile ist Werkzeug, nicht Aufruf: „Neu“ und die Stoppuhr sind dort bewusst zurückhaltend, damit sie nicht mit der Hauptaktion der Seite konkurrieren.
+- Löschen und Stornieren sind nie Primär-Buttons. Sie liegen im Menü und fragen nach.
+
+## 2. Komplexität erst zeigen, wenn sie gebraucht wird (Progressive Disclosure)
+
+- Sichtbar sind die Felder, die in 80 % der Fälle reichen. Der Rest liegt hinter `<Disclosure>` (`src/components/disclosure.tsx`) oder einem Tab.
+- Immer eingeklappt, solange leer und fehlerfrei:
+  - E-Rechnung: Leitweg-ID, Käuferreferenz, Bestellnummer, ISO-Einheitencodes, BT-Nummern
+  - abweichende Empfängeranschrift am Dokument
+  - SKR03-Kontonummern, Netto/Vorsteuer-Aufteilung, OCR-Rohtext
+  - DATEV-Berater-/Mandantennummer, Handelsregister, Nummernkreise
+  - Stundensatz, Uhrzeiten und Leistung bei der Zeiterfassung
+- Ein eingeklappter Bereich zeigt in seiner Kopfzeile, **was drin steht** („Leitweg-ID 1471…-84“, „3 von 15 Punkten offen“). Niemand soll aufklappen müssen, um zu erfahren, ob es etwas zu tun gibt.
+- Enthält ein Bereich einen Fehler, öffnet er sich von selbst.
+
+## 3. Aktionen dort, wo die Hand schon ist (Fitts's Law)
+
+- Detailansichten: Hauptaktion **oben rechts**, daneben Outline-Aktionen, ganz rechts das `…`-Menü.
+- Formulare, Sheets und Dialoge: **unten rechts** „Speichern“, links davon „Abbrechen“ (ghost). Lange Formulare bekommen eine haftende Fußleiste.
+- Klickziele sind mindestens 32 px hoch, Icon-Buttons mindestens 32 × 32 px.
+- Kurze Wege: Status direkt in der Tabellenzeile ändern, Zeilen sind als Ganzes klickbar, Kontextmenü je Zeile. Kein Umweg über eine Detailseite für eine Ein-Klick-Änderung.
+
+## 4. Sofortige Rückmeldung (Doherty Threshold)
+
+- Kein Spinner über dem ganzen Bildschirm. Beim ersten Laden stehen Skeletons in der Form des späteren Inhalts (`<Suspense fallback>`).
+- Jede Aktion antwortet in unter 400 ms sichtbar: Der Button zeigt seinen Zustand, die Zeile ändert sich sofort (`useOptimistic`), ein Toast bestätigt das Ergebnis.
+- Schlägt etwas fehl, springt die Anzeige zurück und der Toast sagt, was zu tun ist.
+- Spinner nur **im** auslösenden Button, nie daneben oder darüber.
+
+## 5. Nähe, Ähnlichkeit, Weißraum (Gestaltgesetze)
+
+- Was zusammengehört, steht in einer Karte: `rounded-xl`, 1 px Rahmen, Innenabstand `p-6` (Standard von `<Card>`). Dichte Listen und Tabellen in Karten dürfen `p-0` nutzen, die Zeilen selbst haben dann `px-6`.
+- Abstand zwischen Karten und Abschnitten: `gap-6` bzw. `space-y-6`. Innerhalb einer Karte: `gap-4`, zwischen Label und Feld `gap-1.5`.
+- Inhaltsbreite maximal `max-w-7xl`, Formulare maximal `max-w-3xl`. Leere Fläche ist gewollt.
+- Gleiches sieht gleich aus: ein Stil für Status-Badges (`<StatusBadge>`), einer für Kennzahlen (`<Stat>` aus `src/components/stat.tsx`), einer für Filterleisten (Tabs links, Suche rechts), einer für Fortschritt (`<Meter>` mit `quotaTone`, `<ProgressRing>`), einer für Icons vor Kartentiteln (`<IconChip>`). Weitere Pillen über die Badge-Töne `success`, `warning`, `danger`, `info`, `neutral`, `accent`, nicht mit eigenen Klassen.
+- Listen bestehen aus `<ListGroup>` und `<ListRow>` (`src/components/list`): gruppiert nach Dringlichkeit, Fälligkeit als Satz (`describeDue`), eine Outline-Aktion je Zeile, Beträge in fester Spalte rechtsbündig. Erledigtes startet eingeklappt, auch Tage in der Zeiterfassung sind Gruppen. Ohne Dringlichkeit (Kunden, Leistungen) ist es eine einfache Liste aus `<ListRow>`. Neue Listen bauen darauf auf und bringen keinen eigenen Zeilenstil mit.
+- Farbe trägt Bedeutung und sonst nichts: Emerald = Geld eingegangen/erledigt, Amber = offen, Rose = überfällig/Fehler, Slate = Entwurf/neutral, Sky (`info`) = Hinweis. Status nie nur über Farbe, immer mit Icon und Text.
+- **Akzent Indigo** (`primary`) gehört der Bedienung: Hauptaktion, Auswahl (Segmented Control, Checkbox, Schalter), Fokusring, aktive Navigation, Fortschritt. Hover und Auswahl in Listen und Menüs sind leicht indigo getönt (`accent`). Höchstens eine Indigo-Hauptaktion pro Ansicht.
+- Zurückhaltung: Rechnungen, Angebote, PDF und Vorschau bleiben ohne Akzent. Beträge stehen in der Schriftfarbe; Farbe nur, wo sie Bedeutung trägt. Keine Verläufe auf Daten, keine Bereichsfarben.
+
+## 6. Typografie, Zahlen, Ton
+
+- Alle Ziffern sind tabellarisch (`tabular-nums` gilt global). Beträge stehen rechtsbündig (`amount`), Nummern wie `ABC-R-20261112-0001` nutzen `num`.
+- Beträge immer mit zwei Nachkommastellen und `€`, negative mit echtem Minus.
+- Schriften: Titel und große Zahlen in Space Grotesk (`font-heading`, fett, enger Buchstabenabstand), alles andere in Inter. Seitentitel `font-heading text-[1.75rem] sm:text-[2.75rem] font-bold`, Kartentitel `<CardTitle>`, Hilfstext `text-sm text-muted-foreground`. Wer eine neue Überschrift oder Kennzahl baut, nimmt `font-heading` und keine eigene Größe.
+- Zeilen in Listen: Titel `text-sm font-medium`, Beträge `text-sm font-bold` (`amount`), Nebentext `text-sm text-muted-foreground`.
+- Die App schreibt, wie man mit einer Kollegin spricht: per Du, kurz, konkret. Sie spricht nie als „wir“: lieber aktiv an dich („Du bekommst Vorschläge …“) oder neutral („Die Kundennummer wird automatisch vergeben.“).
+- Texte an Kundinnen und Kunden (Vorlagen, E-Mails, Mahnungen, Storno) stehen per Sie und in der **Ich-Form**, weil ein Einzelunternehmer schreibt: „anbei sende ich Ihnen meine Rechnung …“, „Bei Fragen stehe ich Ihnen gerne zur Verfügung.“ Kein „wir“, „uns“, „unser“.
+  - statt „Es sind keine Datensätze vorhanden.“ → „Keine offenen Rechnungen. Zeit für eine Pause.“
+  - statt „Vorgang erfolgreich abgeschlossen.“ → „Rechnung festgeschrieben.“
+  - Fehlermeldungen sagen, was zu tun ist: „Bitte einen Kunden wählen.“
+- Leere Zustände erklären in einem Satz den Nutzen und bieten genau eine Aktion an.
+- Fachbegriffe, die das Gesetz vorgibt (Festschreiben, Stornorechnung, Leitweg-ID), bleiben. Sie bekommen beim ersten Auftreten einen erklärenden Halbsatz.
+
+## 6a. Erklären statt Textwüste
+
+- Fachbegriffe bekommen ein dezentes ⓘ neben dem Feldnamen: Hover zeigt einen Satz, Klick öffnet seitlich das Hilfe-Panel mit „Was ist das?“, „Wann trifft es zu?“, „Was macht die App?“.
+- Alle Texte stehen zentral in `src/lib/help.ts` (ein Test prüft die Form). Neue Erklärung = neuer Eintrag dort, nie ein Textblock auf der Seite.
+- Bausteine: `<HelpHint id="…" />` und `<FieldLabelWithHelp help="…">`. Das ⓘ steht neben dem `<label>`, nie darin (ein Button im Label ist ungültiges HTML).
+- Paragrafen und Kennziffern gehören ins Hilfe-Panel bzw. klein neben den Klartext, nicht in Überschriften. Exporte für die Steuerberatung behalten die Fachbegriffe.
+- Folgenreiche Aktionen (Festschreiben, Storno, Verbuchen) sagen, was passiert, und zeigen den Ausweg: „Vertippt? Storno und neue Rechnung, so ist es vorgesehen.“
+
+## 7. Tastatur, Zugänglichkeit, kleine Bildschirme
+
+- Jedes Modal schließt mit `Esc`, der erste sinnvolle Eingabepunkt hat beim Öffnen den Fokus.
+- Die Tab-Reihenfolge folgt der Leserichtung. `Enter` sendet ein Formular ab, `⌘S` speichert in Editoren, `⌘K` öffnet die Suche.
+- Jedes interaktive Element hat einen sichtbaren Fokusring (`focus-visible:ring-2`, global in `globals.css` abgesichert).
+- Icon-Buttons haben ein `aria-label` und einen Tooltip.
+- Die Kopfzeile bricht nie um: Unter `xl` schrumpft die Stoppuhr auf Zeit + Start, unter `md` die Suche auf ein Symbol. Geprüft bei 1024, 1280 und 390 px.
+- Keine Seite scrollt horizontal. Breite Tabellen scrollen in ihrer eigenen Karte.
+- Hell und dunkel sind gleichwertig. Text erreicht mindestens 4,5 : 1 Kontrast, auch auf getönten Flächen (`muted-foreground` ist darauf abgestimmt; eigene Grautöne vermeiden).
+- Klickziele mindestens 24 × 24 px (WCAG 2.2), auch kleine Pfeil- oder Löschknöpfe (`size-6`).
+- Der Name eines Bedienelements enthält seinen sichtbaren Text (kein abweichendes `aria-label`). Auswahlfelder mit `role="combobox"` brauchen ein eigenes `aria-label`, ihr Inhalt zählt nicht als Name.
+- Tabs, die nur eine Liste filtern, bekommen `<Tabs filter>`. `ListGroup` liefert die Liste selbst: Zeilen direkt hinein, kein zusätzliches `<ul>`.
+- `npm run test:a11y` prüft alle Hauptseiten automatisch nach WCAG 2.2 AA (axe), auch in der CI.
+
+## Checkliste vor jedem Merge
+
+- [ ] Genau ein Primär-Button in der Ansicht?
+- [ ] Seltene Felder eingeklappt, mit sprechender Zusammenfassung?
+- [ ] Hauptaktion oben rechts (Detail) bzw. unten rechts (Formular)?
+- [ ] Skeleton statt Spinner, Toast nach jeder Aktion?
+- [ ] Karten mit `p-6`, Abstände `gap-6`?
+- [ ] Leerer Zustand mit freundlichem Satz und einer Aktion?
+- [ ] Titel und Zahlen mit `font-heading`, Listen mit `ListGroup`/`ListRow`?
+- [ ] Mit Tastatur allein bedienbar, Fokus sichtbar?
+- [ ] `npm run test:a11y` grün (neue Seite in `e2e/barrierefreiheit.spec.ts` eingetragen)?
+- [ ] Bei 1024 px und 390 px Breite geprüft, kein horizontales Scrollen?
+
+## Navigation
+
+- Das Menü folgt dem Arbeitsablauf: Tagesgeschäft, Geld, Stammdaten, Konfiguration. Neue Seiten kommen in `navGroups` (`src/config/navigation.ts`), nicht in die Sidebar-Komponente.
+- Ein Zähler am Menüpunkt (`badge`) steht nur, wenn etwas zu tun ist, und nur für Aufgaben, nie für Gesamtmengen. Farbe folgt dem Status (überfällig rose, zu prüfen amber, Hinweis grau). Eingeklappt erscheinen nur die dringenden Zähler, der Tooltip nennt immer den Klartext.
+- Handy: Die drei Tabs sind `mobileTabs`, alles andere liegt unter „Mehr“. Die Tab-Leiste ist 44 px und höher, Seiten lassen unten Platz (SidebarInset). Fixierte Leisten auf Seiten gehören über die Tab-Leiste (`max-md:bottom-[calc(5rem+env(safe-area-inset-bottom))]`).

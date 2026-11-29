@@ -1,0 +1,704 @@
+"use client";
+
+import { useMemo, useState, useTransition } from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { AlertTriangle, ArrowLeft, ArrowRightLeft, Ban, Banknote, Check, CheckCircle2, ChevronDown, CircleAlert, Clock, FileCode2, FileDown, FilePen, Lock, Mail, MessageSquareReply, MoreHorizontal, Send, ShieldCheck, ThumbsDown, ThumbsUp, TriangleAlert, Undo2 } from "lucide-react";
+import { toast } from "sonner";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Spinner } from "@/components/ui/spinner";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Disclosure } from "@/components/disclosure";
+import { StatusBadge } from "@/components/status-badge";
+import { buildRenderModel, servicePeriodLabel } from "@/features/templates/render-model";
+import { TEMPLATE_DEFAULTS } from "@/features/templates/types";
+import { formatCurrency, formatDate, formatDateTimeShort } from "@/lib/format";
+import { DEFAULT_RESERVE_PERCENT, invoiceReserve } from "@/lib/tax-reserve";
+import { cn } from "@/lib/utils";
+import { checkXRechnung, hasBlockingErrors } from "@/lib/xrechnung-check";
+import type { ValidationReport } from "@/lib/xrechnung-validator";
+import { convertQuoteToInvoice, createCancellation, createCorrectedInvoice, setDocumentStatus } from "./actions";
+import { HelpHint } from "@/components/help/help-hint";
+import { ChangeLogList } from "@/components/change-log-list";
+import type { ChangeLogView } from "@/lib/server/change-log-query";
+import { FitPreview } from "./editor/fit-preview";
+import { documentExtra, draftToRenderInput, draftToXRechnungInput } from "./mappers";
+import type { DocumentDetail, EditorContext } from "./queries";
+import type { DocumentStatusValue } from "./types";
+import { XRechnungCheckList } from "./xrechnung-check-list";
+import { buildEmail } from "./email-text";
+import { SendDialog } from "./send-dialog";
+import { FollowUpDialog } from "./follow-up-dialog";
+import { buildFollowUpEmail } from "./follow-up";
+import { RejectDialog } from "./reject-dialog";
+import { ConvertDialog } from "./convert-dialog";
+import { DunningCard } from "@/features/dunning/dunning-card";
+import { PaymentsCard, RecordPaymentDialog } from "@/features/payments/payments-card";
+
+/** Ergebnis der Strukturprüfung der XRechnung (serverseitig ermittelt) */
+export type XmlReport = (ValidationReport & { source: "archive" | "generated" }) | { blocked: string[] } | null;
+
+export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }: { doc: DocumentDetail; context: Pick<EditorContext, "company" | "templates">; xmlReport?: XmlReport; changeLog?: ChangeLogView[] }) {
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  const [stornoOpen, setStornoOpen] = useState(false);
+  // Nach dem Storno: korrigierte Rechnung als Entwurf anbieten
+  const [stornoDone, setStornoDone] = useState<{ id: string; number: string } | null>(null);
+  // Angebote: Nachfassen (auch per Link aus dem Dashboard, ?nachfassen=1) und Absage mit Grund
+  const searchParams = useSearchParams();
+  const [followOpen, setFollowOpen] = useState(() => doc.type === "QUOTE" && doc.status === "OPEN" && searchParams.has("nachfassen"));
+  const [rejectOpen, setRejectOpen] = useState(false);
+  const isInvoice = doc.type === "INVOICE";
+  const isCancellation = doc.type === "CANCELLATION";
+  const isCancelled = doc.status === "CANCELLED";
+  const invoiceLike = doc.type !== "QUOTE";
+  const extra = useMemo(() => documentExtra(doc), [doc]);
+  const d = doc.draft;
+  const company = context.company;
+  const template = context.templates.find((t) => t.id === d.templateId)?.config ?? context.templates.find((t) => t.isDefault)?.config ?? TEMPLATE_DEFAULTS;
+  const model = useMemo(() => buildRenderModel(template, company, draftToRenderInput(d, doc.number, extra)), [template, company, d, doc.number, extra]);
+  const checks = useMemo(
+    () => (invoiceLike ? checkXRechnung(draftToXRechnungInput(d, doc.number, company, doc.snapshot, extra)) : []),
+    [d, doc.number, company, doc.snapshot, invoiceLike, extra],
+  );
+  const xmlBlocked = hasBlockingErrors(checks);
+  const checkOpen = checks.filter((c) => !c.ok).length;
+  // XRechnung ist nur mit Leitweg-ID Pflicht (Behörden); sonst bleibt der Check ruhig und zu
+  const xrechnungRequired = !!doc.draft.leitwegId.trim();
+  const convertedInvoice = doc.derived.find((x) => x.type === "INVOICE");
+  // Mehrteilige Angebote: Teilrechnungen je Abschnitt; stornierte Rechnungen zählen nicht als abgerechnet
+  const partialInvoices = doc.derived.filter((x) => x.type === "INVOICE" && x.status !== "CANCELLED");
+  const sectioned = !!d.structure?.parts.some((p) => p.sections.length > 0);
+  const report = xmlReport && "issues" in xmlReport ? xmlReport : null;
+  const email = useMemo(
+    () =>
+      buildEmail({
+        type: doc.type === "CANCELLATION" ? "CANCELLATION" : doc.type === "QUOTE" ? "QUOTE" : "INVOICE",
+        number: doc.number ?? "",
+        salutation: model.salutation,
+        subject: d.subject,
+        gross: doc.gross,
+        open: doc.open,
+        dueDate: d.dueDate || null,
+        validUntil: d.validUntil || null,
+        iban: doc.snapshot.sellerIban ?? company?.iban ?? null,
+        sourceNumber: doc.source?.number ?? null,
+        withXml: invoiceLike && !xmlBlocked,
+        senderName: company?.ownerName || company?.companyName || "",
+        companyName: company?.companyName ?? "",
+        language: d.language,
+      }),
+    [doc, d, model.salutation, company, invoiceLike, xmlBlocked],
+  );
+
+  const followUpEmail = useMemo(
+    () =>
+      buildFollowUpEmail({
+        number: doc.number ?? "",
+        subject: d.subject,
+        salutation: model.salutation,
+        issueDate: d.issueDate,
+        validUntil: d.validUntil || null,
+        gross: doc.gross,
+        senderName: company?.ownerName || company?.companyName || "",
+        companyName: company?.companyName ?? "",
+        language: d.language,
+      }),
+    [doc.number, doc.gross, d.subject, d.issueDate, d.validUntil, d.language, model.salutation, company],
+  );
+  const closeFollowUp = (open: boolean) => {
+    setFollowOpen(open);
+    // Deep-Link-Parameter entfernen, damit ein Neuladen den Dialog nicht wieder öffnet
+    if (!open && searchParams.has("nachfassen")) router.replace(`/angebote/${doc.id}`, { scroll: false });
+  };
+
+  const changeStatus = (status: DocumentStatusValue) => {
+    if (!invoiceLike && status === "REJECTED") return setRejectOpen(true);
+    startTransition(async () => {
+      const res = await setDocumentStatus(doc.id, status);
+      if (res.ok) toast.success(res.message);
+      else toast.error(res.message);
+    });
+  };
+
+  const cancel = () =>
+    startTransition(async () => {
+      const res = await createCancellation(doc.id);
+      if (res.ok && res.data) {
+        toast.success(res.message);
+        setStornoOpen(false);
+        setStornoDone(res.data);
+        router.refresh();
+      } else toast.error(res.message);
+    });
+
+  const correctedInvoice = doc.derived.find((x) => x.type === "INVOICE");
+  const correct = () =>
+    startTransition(async () => {
+      const res = await createCorrectedInvoice(doc.id);
+      if (res.ok && res.data) {
+        toast.success(res.message, { description: "Ändere, was falsch war, und schreib sie dann neu fest." });
+        router.push(`/rechnungen/${res.data.id}`);
+      } else toast.error(res.message);
+    });
+
+  const convert = () =>
+    startTransition(async () => {
+      const res = await convertQuoteToInvoice(doc.id);
+      if (res.ok && res.data) {
+        toast.success(res.message);
+        router.push(`/rechnungen/${res.data.id}`);
+      } else toast.error(res.message);
+    });
+
+  const hasPayments = doc.payments.length > 0;
+  const reservePercent = company?.taxReservePercent ?? DEFAULT_RESERVE_PERCENT;
+  const reserve = isInvoice ? { percent: reservePercent, ...invoiceReserve(doc.net, doc.gross, doc.paid, reservePercent) } : null;
+  const statusActions: { status: DocumentStatusValue; label: string; icon: React.ElementType; disabled?: boolean }[] = isInvoice
+    ? [
+        { status: "PAID", label: hasPayments ? "Restbetrag als bezahlt buchen" : "Als bezahlt markieren", icon: CheckCircle2, disabled: doc.open <= 0 },
+        { status: "OPEN", label: "Als offen markieren", icon: Clock, disabled: hasPayments },
+        { status: "OVERDUE", label: "Als überfällig markieren", icon: AlertTriangle, disabled: hasPayments },
+      ]
+    : [
+        { status: "ACCEPTED", label: "Angenommen", icon: ThumbsUp },
+        { status: "REJECTED", label: "Abgelehnt …", icon: ThumbsDown },
+        { status: "OPEN", label: "Gesendet (offen)", icon: Send },
+      ];
+  const followUp = doc.followUp.state;
+
+  const timeline = [
+    doc.finalizedAt && { at: doc.finalizedAt, label: invoiceLike ? "Festgeschrieben & versendet" : "Abgeschlossen & gesendet", icon: Lock },
+    doc.archive.at && { at: doc.archive.at, label: `Archiviert (PDF${doc.archive.xmlSha256 ? " + XRechnung" : ""})`, icon: ShieldCheck },
+    doc.followUp.at && { at: doc.followUp.at, label: `Nachgefasst${doc.followUp.count > 1 ? ` (${doc.followUp.count}×)` : ""}`, icon: MessageSquareReply },
+    doc.acceptedAt && {
+      at: doc.acceptedAt,
+      label: doc.status === "REJECTED" ? `Abgelehnt${doc.rejection ? `: ${doc.rejection.label}` : ""}` : "Angenommen",
+      icon: doc.status === "REJECTED" ? ThumbsDown : ThumbsUp,
+    },
+    ...doc.payments.map((p, i) => ({
+      at: p.paymentDate,
+      label: `${i === doc.payments.length - 1 && doc.open <= 0 ? "Zahlung (vollständig)" : "Teilzahlung"} ${formatCurrency(p.amount)}`,
+      icon: Banknote,
+    })),
+  ].filter(Boolean) as { at: string; label: string; icon: React.ElementType }[];
+
+  const base = invoiceLike ? "/rechnungen" : "/angebote";
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center gap-3">
+        <Button variant="ghost" size="icon" asChild>
+          <Link href={base} aria-label="Zurück zur Übersicht">
+            <ArrowLeft />
+          </Link>
+        </Button>
+        <div className="mr-auto min-w-0 flex-1 basis-72">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+            <h1 className="font-heading truncate text-2xl font-bold tracking-tight">
+              {isCancellation ? "Stornorechnung" : isInvoice ? "Rechnung" : "Angebot"} <span className="num">{doc.number}</span>
+            </h1>
+            <StatusBadge status={doc.effectiveStatus} kind={doc.type} />
+            {doc.legacy && (
+              <span className="inline-flex items-center rounded-md border px-1.5 py-0.5 text-xs text-muted-foreground" title="Vor der App von Hand erstellt. Das Original-PDF ist archiviert, die Vorschau ist eine Nachbildung.">
+                Altbeleg
+              </span>
+            )}
+            {doc.createdVia && (
+              <span className="inline-flex items-center rounded-md border px-1.5 py-0.5 text-xs text-muted-foreground" title="Der Entwurf kam über den KI-Zugang (Einstellungen › KI-Assistenten).">
+                von {doc.createdVia} angelegt
+              </span>
+            )}
+            {invoiceLike && doc.finalizedAt && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <span className="inline-flex cursor-default items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs text-muted-foreground" tabIndex={0}>
+                    <Lock className="size-3" /> Festgeschrieben
+                  </span>
+                </TooltipTrigger>
+                <TooltipContent className="max-w-72">
+                  Diese Rechnung ist nach GoBD gesperrt: Nummer, Datum, Empfänger, Positionen und Beträge ändern sich nie mehr. Zahlungen kannst du weiter erfassen, Korrekturen laufen über eine Stornorechnung.
+                </TooltipContent>
+              </Tooltip>
+            )}
+          </div>
+          <p className="truncate text-sm text-muted-foreground">
+            {d.buyer.name} · <span className="num">{formatCurrency(doc.gross)}</span> brutto
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2 max-sm:w-full max-sm:flex-wrap max-sm:justify-end sm:shrink-0">
+        {/* Aktionen (DESIGN_PRINCIPLES §1/§3): leise Aktionen links, die eine Hauptaktion rechts, Seltenes im Menü */}
+        {!isCancellation && !isCancelled && (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" disabled={pending}>
+                Status <ChevronDown />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-60">
+              <DropdownMenuLabel className="text-xs text-muted-foreground">Status ändern</DropdownMenuLabel>
+              {statusActions.map((a) => (
+                <DropdownMenuItem key={a.status} onSelect={() => changeStatus(a.status)} disabled={doc.status === a.status || a.disabled}>
+                  <a.icon /> {a.label}
+                  {doc.status === a.status && <Check className="ml-auto" />}
+                </DropdownMenuItem>
+              ))}
+              {!invoiceLike && doc.status === "OPEN" && (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onSelect={() => setFollowOpen(true)}>
+                    <MessageSquareReply /> Nachfassen …
+                  </DropdownMenuItem>
+                </>
+              )}
+              {isInvoice && (
+                <>
+                  <DropdownMenuSeparator />
+                  <p className="px-2 py-1.5 text-xs text-muted-foreground">Der Status folgt den Zahlungen. Nach dem Fälligkeitsdatum gilt eine offene Rechnung automatisch als überfällig.</p>
+                </>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
+
+        <SendDialog
+          documentId={doc.id}
+          number={doc.number ?? "Dokument"}
+          recipient={d.buyer.email}
+          email={email}
+          xml={invoiceLike ? { ready: !xmlBlocked, errors: report?.errors ?? 0 } : null}
+          trigger={
+            <Button variant="outline">
+              <Mail /> Versenden
+            </Button>
+          }
+        />
+
+        {isInvoice && !isCancelled && doc.open > 0 && (
+          <RecordPaymentDialog
+            documentId={doc.id}
+            gross={doc.gross}
+            paid={doc.paid}
+            open={doc.open}
+            issueDate={d.issueDate}
+            trigger={
+              <Button>
+                <Banknote /> Zahlung erfassen
+              </Button>
+            }
+          />
+        )}
+        {!isInvoice && !isCancellation && sectioned && d.structure && (
+          <ConvertDialog
+            quoteId={doc.id}
+            structure={d.structure}
+            items={d.items}
+            invoices={partialInvoices}
+            trigger={
+              <Button variant={partialInvoices.length ? "outline" : "default"}>
+                <ArrowRightLeft /> {partialInvoices.length ? "Weitere Teilrechnung" : "In Rechnung umwandeln"}
+              </Button>
+            }
+          />
+        )}
+        {!isInvoice &&
+          !isCancellation &&
+          !sectioned &&
+          (convertedInvoice ? (
+            <Button variant="outline" asChild>
+              <Link href={`/rechnungen/${convertedInvoice.id}`}>
+                <ArrowRightLeft /> Zur Rechnung <span className="num">{convertedInvoice.number ?? "(Entwurf)"}</span>
+              </Link>
+            </Button>
+          ) : (
+            <Button onClick={convert} disabled={pending}>
+              {pending ? <Spinner /> : <ArrowRightLeft />} In Rechnung umwandeln
+            </Button>
+          ))}
+
+        {invoiceLike && (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" aria-label="Weitere Aktionen">
+                <MoreHorizontal />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-64">
+              <DropdownMenuItem asChild>
+                <a href={`/api/dokumente/${doc.id}/pdf`}>
+                  <FileDown /> PDF herunterladen
+                </a>
+              </DropdownMenuItem>
+              {xmlBlocked ? (
+                <DropdownMenuItem disabled>
+                  <FileCode2 /> XRechnung noch nicht bereit
+                </DropdownMenuItem>
+              ) : (
+                <DropdownMenuItem asChild>
+                  <a href={`/api/dokumente/${doc.id}/xrechnung`}>
+                    <FileCode2 /> XRechnung herunterladen (XML)
+                  </a>
+                </DropdownMenuItem>
+              )}
+              {xmlBlocked && <p className="px-2 pb-1.5 text-xs text-muted-foreground">Im XRechnung-Check rechts steht, was noch fehlt.</p>}
+              {isInvoice && !isCancelled && (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem variant="destructive" onSelect={() => setStornoOpen(true)} disabled={pending}>
+                    <Undo2 /> Stornorechnung erstellen …
+                  </DropdownMenuItem>
+                </>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
+        </div>
+      </div>
+
+      <AlertDialog open={!!stornoDone} onOpenChange={(o) => !o && setStornoDone(null)}>
+        <AlertDialogContent className="data-[size=default]:sm:max-w-lg">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Storno {stornoDone?.number} erstellt</AlertDialogTitle>
+            <AlertDialogDescription>
+              Die Rechnung {doc.number} ist damit ausgeglichen. Leg jetzt eine korrigierte Rechnung als Entwurf an: Kunde, Texte und alle Positionen sind schon drin, du änderst nur, was falsch war.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel asChild>
+              <Button variant="ghost" onClick={() => stornoDone && router.push(`/rechnungen/${stornoDone.id}`)}>
+                Zur Stornorechnung
+              </Button>
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(e) => {
+                e.preventDefault();
+                correct();
+              }}
+              disabled={pending}
+            >
+              {pending ? <Spinner /> : <FilePen />} Korrigierte Rechnung als Entwurf anlegen
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={stornoOpen} onOpenChange={setStornoOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-1">
+              Rechnung {doc.number} stornieren? <HelpHint id="storno" />
+            </AlertDialogTitle>
+            <AlertDialogDescription asChild>
+              <div className="space-y-3 text-sm">
+                <p>Eine festgeschriebene Rechnung lässt sich nicht ändern oder löschen. Stattdessen entsteht eine Stornorechnung, die sie vollständig ausgleicht:</p>
+                <ul className="list-disc space-y-1 pl-5">
+                  <li>
+                    Stornobetrag <span className="num font-medium text-foreground">{formatCurrency(-doc.gross)}</span>, zusammen ergibt das 0,00 €
+                  </li>
+                  <li>Diese Rechnung wird als „Storniert“ markiert</li>
+                  <li>Abgerechnete Zeiten sind danach wieder frei zum Abrechnen</li>
+                </ul>
+                {doc.paid > 0 && (
+                  <p className="rounded-lg bg-status-open-bg px-3 py-2 text-status-open">
+                    Es sind schon <span className="num font-medium">{formatCurrency(doc.paid)}</span> eingegangen. Diesen Betrag musst du erstatten oder verrechnen.
+                  </p>
+                )}
+                <p>Das Storno bleibt bestehen, so ist es vorgesehen. Gleich danach kannst du eine korrigierte Rechnung als Entwurf anlegen, mit allen Positionen.</p>
+              </div>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Abbrechen</AlertDialogCancel>
+            <AlertDialogAction variant="destructive" onClick={cancel}>
+              <Ban /> Stornorechnung erstellen
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {!invoiceLike && (
+        <>
+          <FollowUpDialog open={followOpen} onOpenChange={closeFollowUp} documentId={doc.id} recipient={d.buyer.email} email={followUpEmail} last={{ at: doc.followUp.at, count: doc.followUp.count }} />
+          <RejectDialog open={rejectOpen} onOpenChange={setRejectOpen} documentId={doc.id} number={doc.number ?? ""} />
+        </>
+      )}
+
+      {followUp.due && (
+        <div className={cn("flex flex-wrap items-center gap-3 rounded-xl border px-4 py-3 text-sm sm:px-6", followUp.reason === "expired" ? "border-status-open/30 bg-status-open-bg" : "border-info/20 bg-info-bg")}>
+          <MessageSquareReply className={cn("size-4 shrink-0", followUp.reason === "expired" ? "text-status-open" : "text-info")} aria-hidden />
+          <p className="min-w-0 flex-1">
+            <span className="font-medium">Das Angebot {followUp.reason === "expired" ? `ist ${followUp.text}` : followUp.reason === "silent" ? `wurde ${followUp.text}` : followUp.text}.</span>{" "}
+            {followUp.reason === "expired"
+              ? "Frag nach, ob noch Interesse besteht, oder markiere es als abgelehnt."
+              : followUp.reason === "silent"
+                ? "Noch keine Antwort. Eine kurze Nachfrage hilft oft."
+                : "Ein guter Moment für eine kurze Nachfrage."}
+          </p>
+          <Button size="sm" variant="outline" className="bg-background" onClick={() => setFollowOpen(true)}>
+            <MessageSquareReply /> Nachfassen
+          </Button>
+        </div>
+      )}
+
+      {doc.status === "REJECTED" && doc.rejection && (
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border bg-muted/40 px-4 py-3 text-sm sm:px-6">
+          <ThumbsDown className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+          <span className="font-medium">Abgelehnt: {doc.rejection.label}</span>
+          {doc.rejection.note && <span className="text-muted-foreground">· {doc.rejection.note}</span>}
+        </p>
+      )}
+
+      {(isCancelled || isCancellation) && (
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border bg-muted/40 px-6 py-3.5 text-sm">
+          <Undo2 className="size-4 shrink-0 text-muted-foreground" />
+          {isCancelled ? (
+            <p className="min-w-0 flex-1">
+              Diese Rechnung wurde storniert
+              {doc.cancelledBy && (
+                <>
+                  {" "}durch{" "}
+                  <Link href={`/rechnungen/${doc.cancelledBy.id}`} className="num font-medium underline-offset-2 hover:underline">
+                    {doc.cancelledBy.number}
+                  </Link>
+                </>
+              )}
+              . Umsatz und Umsatzsteuer werden mit der Stornorechnung verrechnet (Saldo 0,00 €).
+              {doc.paid > 0 && <> Bereits gezahlt: <span className="num font-medium">{formatCurrency(doc.paid)}</span>, Erstattung prüfen.</>}
+            </p>
+          ) : (
+            <p>
+              Stornorechnung zu{" "}
+              {doc.source ? (
+                <Link href={`/rechnungen/${doc.source.id}`} className="num font-medium underline-offset-2 hover:underline">
+                  {doc.source.number}
+                </Link>
+              ) : (
+                "einer Rechnung"
+              )}
+              {doc.source && <> vom <span className="num">{formatDate(doc.source.issueDate)}</span></>} · XRechnung Typ 384 (Rechnungskorrektur)
+            </p>
+          )}
+          {isCancelled && isInvoice && (
+            <div className="ml-auto shrink-0">
+              {correctedInvoice ? (
+                <Button variant="outline" size="sm" asChild>
+                  <Link href={`/rechnungen/${correctedInvoice.id}`}>
+                    <FilePen /> {correctedInvoice.number ? `Korrigiert: ${correctedInvoice.number}` : "Korrigierter Entwurf"}
+                  </Link>
+                </Button>
+              ) : (
+                <Button variant="outline" size="sm" onClick={correct} disabled={pending}>
+                  {pending ? <Spinner /> : <FilePen />} Korrigierte Rechnung anlegen
+                </Button>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="min-w-0">
+          <div className="mx-auto max-w-[794px]">
+            {doc.legacy ? (
+              // Altbeleg: das archivierte Original, nicht eine Nachbildung aus den gespeicherten Daten
+              <iframe src={`/api/dokumente/${doc.id}/pdf?inline`} title={`Original ${doc.number}`} className="aspect-[210/297] w-full rounded-md border bg-white" />
+            ) : (
+              <FitPreview template={template} model={model} label={`${model.title} ${doc.number}`} />
+            )}
+          </div>
+        </div>
+
+        <aside className="space-y-6">
+          {isInvoice && !isCancelled && doc.number && (
+            <DunningCard
+              documentId={doc.id}
+              invoiceNumber={doc.number}
+              invoiceDate={d.issueDate}
+              originalDueDate={d.dueDate || null}
+              gross={doc.gross}
+              paid={doc.paid}
+              overdue={doc.overdue}
+              notices={doc.dunning}
+              settings={{ feeLevel2: company?.dunningFeeLevel2 ?? 5, feeLevel3: company?.dunningFeeLevel3 ?? 5, days: company?.dunningDays ?? 7 }}
+              mail={{ salutation: model.salutation, iban: doc.snapshot.sellerIban ?? company?.iban ?? null, senderName: company?.ownerName || company?.companyName || "", companyName: company?.companyName ?? "" }}
+            />
+          )}
+          {isInvoice && (!isCancelled || doc.payments.length > 0) && (
+            <PaymentsCard
+              readOnly={isCancelled}
+              documentId={doc.id}
+              gross={doc.gross}
+              paid={doc.paid}
+              open={doc.open}
+              overpaid={doc.overpaid}
+              overdue={doc.overdue}
+              payments={doc.payments}
+              issueDate={d.issueDate}
+            />
+          )}
+          {changeLog.length > 0 && <ChangeLogList entries={changeLog} title="Protokoll der Zahlungen" />}
+          <Card className="gap-4 shadow-none">
+            <CardHeader>
+              <CardTitle>Übersicht</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2.5 text-sm">
+              <Row label="Kunde" value={d.buyer.name} />
+              {d.buyer.customerNumber && <Row label="Kundennr." value={d.buyer.customerNumber} num />}
+              <Row label={isInvoice ? "Rechnungsdatum" : "Datum"} value={formatDate(d.issueDate)} num />
+              {invoiceLike && d.serviceDateStart && <Row label="Leistung" value={servicePeriodLabel(d.serviceDateStart, d.serviceDateEnd)} num />}
+              {isInvoice && !isCancelled && doc.finalizedAt && reserve && reserve.percent > 0 && (
+                <>
+                  <Row label={`Steuer-Rücklage ${reserve.percent.toLocaleString("de-DE")} %`} value={formatCurrency(reserve.total)} num />
+                  {reserve.due < reserve.total && <Row label="davon jetzt fällig" value={formatCurrency(reserve.due)} num />}
+                </>
+              )}
+              {isInvoice && d.dueDate && <Row label="Fällig am" value={formatDate(d.dueDate)} num highlight={doc.effectiveStatus === "OVERDUE"} />}
+              {!isInvoice && d.validUntil && <Row label="Gültig bis" value={formatDate(d.validUntil)} num />}
+              <div className="border-t pt-2.5">
+                <Row label="Netto" value={formatCurrency(model.calc.net)} num />
+                <Row label="USt." value={formatCurrency(model.calc.tax)} num />
+                <Row label="Brutto" value={formatCurrency(model.calc.gross)} num strong />
+              </div>
+              {(doc.source || doc.derived.length > 0) && (
+                <div className="space-y-1 border-t pt-2.5">
+                  {doc.source && (
+                    <p className="text-muted-foreground">
+                      {isCancellation ? "Storno zu Rechnung" : "Aus Angebot"}{" "}
+                      <Link className="num font-medium text-foreground hover:underline" href={`${isCancellation ? "/rechnungen" : "/angebote"}/${doc.source.id}`}>
+                        {doc.source.number}
+                      </Link>
+                    </p>
+                  )}
+                  {doc.derived.map((x) => (
+                    <p key={x.id} className="text-muted-foreground">
+                      → {x.type === "CANCELLATION" ? "Stornorechnung" : "Rechnung"}{" "}
+                      <Link className="num font-medium text-foreground hover:underline" href={`/rechnungen/${x.id}`}>
+                        {x.number ?? "Entwurf"}
+                      </Link>
+                    </p>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          {isInvoice && (
+            <Disclosure
+              title="XRechnung-Check"
+              icon={FileCode2}
+              forceOpen={xmlBlocked && xrechnungRequired}
+              summary={
+                !xrechnungRequired && checkOpen > 0 ? (
+                  <span className="text-muted-foreground">nur für Behörden nötig</span>
+                ) : checkOpen > 0 ? (
+                  <span className="text-status-open">{checkOpen} {checkOpen === 1 ? "Hinweis" : "Hinweise"}</span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 text-status-paid">
+                    <CheckCircle2 className="size-3.5" /> bereit · {checks.length}/{checks.length}
+                  </span>
+                )
+              }
+              className="[&>button]:px-6 [&>button]:py-4 [&>div]:px-6 [&>div]:pb-6"
+            >
+              <XRechnungCheckList results={checks} optional={!xrechnungRequired} />
+              {report && <XmlValidation report={report} />}
+            </Disclosure>
+          )}
+
+          {timeline.length > 0 && (
+            <Card className="gap-4 shadow-none">
+              <CardHeader>
+                <CardTitle>Verlauf</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ol className="space-y-3">
+                  {timeline.map((t) => (
+                    <li key={`${t.at}-${t.label}`} className="flex items-center gap-2.5 text-sm">
+                      <t.icon className="size-4 text-muted-foreground" />
+                      <span className="flex-1">{t.label}</span>
+                      <time className="num text-xs text-muted-foreground">{formatDateTimeShort(t.at)}</time>
+                    </li>
+                  ))}
+                </ol>
+                <p className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <Lock className="size-3" /> Festgeschrieben. Korrekturen laufen über eine Stornorechnung.
+                </p>
+              </CardContent>
+            </Card>
+          )}
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+function Row({ label, value, num, strong, highlight }: { label: string; value: string; num?: boolean; strong?: boolean; highlight?: boolean }) {
+  return (
+    <div className="flex justify-between gap-3">
+      <span className="text-muted-foreground">{label}</span>
+      <span className={`${num ? "num" : ""} ${strong ? "font-semibold" : ""} ${highlight ? "text-status-overdue" : ""} text-right`}>{value}</span>
+    </div>
+  );
+}
+
+/** Strukturprüfung der fertigen XML (EN 16931 / XRechnung 3.0): Feld, Regel, was zu tun ist. */
+function XmlValidation({ report }: { report: ValidationReport & { source: "archive" | "generated" } }) {
+  const [open, setOpen] = useState(!report.ok);
+  return (
+    <div className="mt-5 border-t pt-4">
+      <button type="button" onClick={() => setOpen((v) => !v)} className="flex w-full items-center gap-2 text-left text-sm font-medium" aria-expanded={open}>
+        {report.ok ? <CheckCircle2 className="size-4 text-status-paid" /> : <CircleAlert className="size-4 text-status-overdue" />}
+        <span className="flex-1">Strukturprüfung der XML</span>
+        <span className={cn("num text-xs", report.ok ? "text-status-paid" : "text-status-overdue")}>
+          {report.ok ? `${report.checked} Regeln bestanden` : `${report.errors} ${report.errors === 1 ? "Fehler" : "Fehler"}`}
+          {report.warnings > 0 && <span className="text-status-open"> · {report.warnings} Hinweise</span>}
+        </span>
+      </button>
+      {open && (
+        <div className="mt-3 space-y-2">
+          <p className="text-xs text-muted-foreground">
+            {report.source === "archive" ? "Geprüft wird die archivierte XRechnung, genau die Datei, die dein Kunde bekommt." : "Geprüft wird die XRechnung, wie sie beim Download erzeugt wird."} EN 16931 und XRechnung 3.0 inklusive IBAN-Prüfsumme, Leitweg-ID, Einheitencodes und § 19 UStG.
+          </p>
+          {report.issues.length === 0 ? (
+            <p className="text-sm text-status-paid">Keine Beanstandungen.</p>
+          ) : (
+            <ul className="space-y-2">
+              {report.issues.map((i, n) => (
+                <li key={`${i.rule}-${n}`} className="flex gap-2.5 text-sm">
+                  {i.level === "error" ? <CircleAlert className="mt-0.5 size-4 shrink-0 text-status-overdue" aria-label="Fehler" /> : <TriangleAlert className="mt-0.5 size-4 shrink-0 text-status-open" aria-label="Hinweis" />}
+                  <div className="min-w-0">
+                    <p className="font-medium">{i.field}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {i.message} <span className="num text-muted-foreground/70">{[i.bt, i.rule].filter(Boolean).join(" · ")}</span>
+                      {i.fix === "settings" && (
+                        <>
+                          {" "}
+                          <Link href="/einstellungen" className="font-medium text-foreground underline-offset-2 hover:underline">
+                            Zu den Einstellungen
+                          </Link>
+                        </>
+                      )}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

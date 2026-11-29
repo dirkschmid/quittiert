@@ -1,0 +1,1449 @@
+# Changelog
+
+Alle Änderungen an belegt (bis 0.62 „Meine Buchhaltung“), neueste zuerst. Jede Version listet, was neu ist, was sich geändert hat, was behoben wurde und was du dazu wissen solltest. Den Funktionsumfang im Überblick findest du in [`FEATURES.md`](./FEATURES.md).
+
+## 0.79.2 · 29.11.2026 · Bereit für ein öffentliches Repository
+
+**Geändert**
+- **Ausrollen auf Fly.io und die nächtliche Sicherung über GitHub laufen nur noch in privaten Repositories.** Beide legen eine verschlüsselte Sicherung als Artefakt ab, und Artefakte eines öffentlichen Repositorys kann jeder herunterladen.
+- Links der Landingpage führen direkt zum Repository.
+
+**Neu**
+- **Prüfung auf persönliche Daten** (`npm run check:private`, auch in der CI): bricht ab, wenn eine IBAN außer den bekannten Beispiel-IBANs oder eine deutsche Handynummer in Code, Tests oder Doku steht.
+- `SECURITY.md`: wie man Sicherheitslücken vertraulich meldet.
+
+## 0.79.1 · 29.11.2026 · Beispielbelege neutral
+
+**Geändert**
+- **Beispielbelege in `docs/beispielbelege/`** neu erzeugt: Die Hosting-Rechnung stammt jetzt von der erfundenen „Serverwerk Online GmbH“ statt einer nachgebildeten Rechnung einer echten Firma, Empfängerin beider PDF-Rechnungen ist „Erika Muster“. Die ZUGFeRD-Rechnung trägt die Factur-X-Daten aus der Testvorlage. Demo-Daten und Tests nutzen denselben erfundenen Hoster.
+
+**Zum Wissen**
+- Neuer Test prüft, dass die E-Rechnung im Beispiel-PDF gefunden und gelesen wird.
+
+## 0.79.0 · 29.11.2026 · Vorlagen: Farben überarbeitet
+
+**Neu**
+- **Neue Farbschemata** im Vorlagen-Editor: Schiefer & Smaragd, Marine & Messing, Petrol & Rost, Bordeaux & Kupfer, Indigo & Himmel, Aubergine & Rosé, Wald & Moos und Schwarz. Sie sind im Druck klar zu unterscheiden, und beide Farben jedes Schemas sind als Text gut lesbar (mindestens 4,5 : 1 auf Weiß).
+
+**Geändert**
+- **Die Akzentfarbe gilt jetzt in jeder Design-Variante** für den Gesamtbetrag. Bisher wirkte sie nur bei „Studio Clean“ und „Editorial Mono“; bei „Leiste“, „Kopfband“ und „Akzent“ war sie unsichtbar. Jetzt: Leiste mit Linie in der Akzentfarbe über dem Betrag, Kopfband mit Fläche in der Akzentfarbe, Akzent mit Strich unter dem Titel und Betrag in der Akzentfarbe. Mahnungen ebenso.
+- **Zu helle Akzentfarben werden beim Betrag abgedunkelt**, nur so weit, dass er lesbar bleibt (4,5 : 1). Linien und Flächen behalten die gewählte Farbe.
+- Der Editor warnt schon unter 4,5 : 1 (bisher unter 3 : 1) und sagt, wo die Farbe als Text steht.
+- **Kurze Rechnungen passen wieder auf eine Seite:** Bei „Studio Clean“ und „Editorial Mono“ beginnt der Text nach DIN 5008 bei 98,4 mm (bisher 103,4 mm) und rückt nur bei langem Angabenblock tiefer. Etwas weniger Luft über der Fußzeile, bei den Summen und vor dem Schlusstext. Vorher rutschten Schlusstext und Gruß einer Rechnung mit vier Positionen bei vier von fünf Varianten auf eine zweite Seite, jetzt nur noch bei „Leiste“.
+- **„Leiste“ kompakter und farbiger:** Angaben-Leiste, Positionen und Fußzeile etwas enger, damit passen drei Positionen samt Schlusstext auf eine Seite (bisher zwei). Titel und Tabellenkopf stehen in der Primärfarbe, Leiste und Tabellenkopf sind etwas kräftiger getönt. Ab vier Positionen braucht die Leiste wegen der eigenen Angabenzeile unter der Anschrift weiter eine zweite Seite.
+
+**Zum Wissen**
+- Gespeicherte Vorlagen behalten ihre Farben. Sichtbar ändert sich nur, wo die Akzentfarbe zusätzlich auftaucht, und dass zu helle Beträge dunkler gedruckt werden. Bereits festgeschriebene PDFs bleiben, wie sie archiviert sind.
+
+## 0.78.0 · 29.11.2026 · Englisch durchgehend
+
+**Neu**
+- **Schalter „Dokumente auch auf Englisch“** (*Einstellungen › Firmendaten › Standards*): Erst damit erscheinen englische Felder bei Textbausteinen, Leistungen und Vorlagen. Wer nur deutsch schreibt, sieht sie nicht. Der Schalter schaltet sich von selbst ein, sobald ein Kunde oder ein Dokument auf Englisch steht; bestehende Installationen mit englischen Kunden oder Dokumenten haben ihn nach dem Update schon an.
+- **Umschalter DE | EN** in den Dialogen für Textbausteine und Leistungen und im Vorlagen-Editor bei Einleitung und Schlusstext. Auf EN steht der deutsche Text als Vorlage über den englischen Feldern; ein Punkt am „EN“ zeigt, dass die englische Fassung noch fehlt. In den Listen steht dann „EN fehlt“.
+- **Leistungskatalog auf Englisch:** englische Bezeichnung und Beschreibung je Leistung. Im englischen Angebot zeigt der Katalog die englischen Namen und fügt die englische Fassung ein. Der KI-Assistent bekommt sie als `titel_en` und `beschreibung_en`.
+- **Einleitung und Schlusstext der Vorlage auf Englisch:** eigene englische Fassung je Vorlage. Ohne sie gilt wie bisher ein eingebauter Text, jetzt passend zur Rechtsform in der Ich- oder Wir-Form.
+
+**Geändert**
+- **Sprachwechsel im Editor** tauscht neben den Textbausteinen auch Positionen aus dem Katalog, solange du sie nicht verändert hast.
+- Die Platzhalter für Einleitung und Schlusstext im Editor zeigen den Text in der Sprache des Dokuments.
+- Textbausteine: Der aufklappbare Bereich „Englische Fassung“ ist durch den Umschalter ersetzt.
+
+**Behoben**
+- **Rechnungen aus der Zeiterfassung** übernehmen die Sprache des Kunden (bisher immer deutsch). Leistungsname, „Service period“, Datum und die übrigen Texte der Positionen stehen dann auf Englisch, auch beim Übernehmen offener Zeiten in einen englischen Entwurf.
+
+**Zum Wissen**
+- Neue Spalten: `CompanySettings.documentsEnglish`, `ServiceItem.titleEn` und `descriptionEn`, je eine englische Fassung der vier Vorlagen-Texte (Migration `20261129120000`).
+
+## 0.77.0 · 29.11.2026 · Umsatzsteuer-Zahlungen vervollständigt
+
+**Neu**
+- **Dauerfristverlängerung als Einstellung** (*Einstellungen › Firmendaten › Besteuerung*): Voranmeldung und Zahlung sind dann einen Monat später fällig. Das gilt im Kalender-Abo, im Dashboard, in den Berichten und beim Buchen aus dem Bankabgleich. Damit zählt die Zahlung für Dezember, die Anfang Januar rausgeht, richtig im neuen Jahr statt nach der 10-Tage-Regel im alten.
+- **Zahlungen ans Finanzamt unter der EÜR** (Regelbesteuerte): Liste aller USt-Zahlungen und Erstattungen, die im Zeitraum zählen, mit Löschen. Dort erfasst du auch, was zu keiner Voranmeldung gehört: Nachzahlung oder Erstattung aus der Jahreserklärung und die Sondervorauszahlung.
+- **DATEV-Export mit USt-Zahlungen:** Zahlung auf 1780 (Voranmeldung), 1781 (Sondervorauszahlung) oder 1790 (Jahreserklärung) an 1200 Bank, Erstattungen umgekehrt, jeweils zum Zahlungsdatum.
+
+**Geändert**
+- **Änderungsprotokoll:** Anlegen und Löschen einer USt-Zahlung werden protokolliert (GoBD), auch über den Bankabgleich und „Zuordnung aufheben“.
+- **Bankabgleich:** Überweisungen mit Einkommensteuer, Kirchensteuer, Solidaritätszuschlag, Kfz- oder Grundsteuer im Text werden nicht mehr als USt-Zahlung vorgeschlagen; ein Hinweis am Knopf erklärt, dass private Steuern nicht in die EÜR gehören. Ohne gewählten Zeitraum gilt eine gebuchte Überweisung als Jahreserklärung.
+- **Seitenwechsel-Animation:** Nach dem Einblenden bleibt keine Transformation am Seiteninhalt stehen (`animation-fill-mode: backwards`). Sieht gleich aus, verhindert aber, dass sich künftige fest positionierte Elemente am Seitenrahmen statt am Bildschirm ausrichten.
+
+**Behoben**
+- README: „trifft nicht die KI“ statt „triffst“.
+
+**Zum Wissen**
+- Hast du die Dauerfristverlängerung beantragt und schon Zahlungen für Dezember aus dem Bankabgleich gebucht, prüfe ihr Jahr unter *Berichte › EÜR*. Lösch sie dort und buch sie neu, dann stimmt die Fälligkeit. Neue Spalten: `CompanySettings.vatDeadlineExtension`, `VatPayment.purpose` (Migration `20261129100000`).
+
+## 0.76.2 · 28.11.2026 · Datenschutzerklärung der Landingpage ausgebaut
+
+**Geändert**
+- Datenschutzerklärung der Landingpage: welche Daten GitHub Pages beim Aufruf verarbeitet, Übermittlung in die USA, Links, Kontakt per E-Mail, vollständige Betroffenenrechte inklusive Widerspruch. Kein Ersatz für eine Rechtsberatung; vor dem Veröffentlichen einmal gegenlesen.
+
+## 0.76.1 · 28.11.2026 · Landingpage an README angeglichen
+
+**Geändert**
+- Landingpage: Abschnitt "Für wen" (und für wen nicht) im Kopfbereich, dazu Karten zu Anlagen und Abschreibung sowie zu Zeiterfassung und KI-Anbindung. README, Links und Zahlen (über 600 Tests, Node 20, Fly.io unter 5 $) gegengelesen, keine Abweichungen gefunden.
+
+## 0.76.0 · 28.11.2026 · Aufgeräumte Kopfzeile, Liste der Tastenkürzel
+
+**Neu**
+- **Tastenkürzel-Liste:** `?` öffnet von überall eine Liste aller Kürzel (Suche, Seitenleiste, Speichern, Beleg verbuchen, Kundensuche). Sie ist auch über die Suche („Tastenkürzel anzeigen“) und unter *Hilfe* erreichbar. Beim Tippen in einem Feld bleibt `?` ein normales Zeichen.
+- **Suche als Knopf:** Auf dem Desktop ist die Suche nur noch ein Symbol statt eines Eingabefelds, das ohnehin nur einen Dialog öffnet. Der Tooltip zeigt `Strg K` bzw. `⌘ K`.
+
+**Geändert**
+- **Stoppuhr in der Kopfzeile:** Das Beschreibungsfeld erscheint erst ab 1536 px Breite (vorher 1280 px). Darunter bleiben Projekt, Uhr und Start; die Beschreibung trägst du beim Stoppen ein oder in der Zeiterfassung nach.
+- **Kunde und Projekt in der Kopfzeile:** Wo der Platz knapp ist (unter 1536 px), steht das Kundenkürzel statt des Namens, bei einem Projekt „Kürzel · Projekt“. Ohne Kürzel bleibt der gekürzte Name. Der Tooltip zeigt den vollen Namen.
+
+**Zum Wissen**
+- Die Liste liegt in `src/config/shortcuts.ts`. Neue Kürzel dort eintragen, damit sie auffindbar bleiben.
+
+## 0.75.0 · 28.11.2026 · EÜR mit Umsatzsteuer-Zahlungen
+
+**Neu**
+- **Zahlung ans Finanzamt und Erstattung** (nur Regelbesteuerte): An der abgegebenen Voranmeldung erfasst du Betrag, Zahlungsdatum und Fälligkeit. In der EÜR zählt die Zahlung als Ausgabe (Zeile 58), eine Erstattung als Einnahme (Zeile 18), beides mit Drilldown, im PDF und im Steuer-Paket.
+- **Aus dem Bankabgleich:** Sieht ein Umsatz nach einer Überweisung ans oder vom Finanzamt aus, bietet die App „Als USt-Zahlung buchen“ bzw. „Als USt-Erstattung buchen“ an, mit Auswahl des Voranmeldungszeitraums. „Zuordnung aufheben“ nimmt die Buchung wieder zurück.
+- **10-Tage-Regel zum Jahreswechsel:** Eine Zahlung oder Erstattung vom 1. bis 10. Januar für Dezember (oder das 4. Quartal) zählt zum Vorjahr, wenn sie auch bis zum 10. Januar fällig war. Mit Dauerfristverlängerung ist Dezember erst am 10. Februar fällig, dann zählt die Zahlung im neuen Jahr; für November (fällig am 10. Januar) greift die Regel weiter. Die App zeigt an, für welches Jahr eine Zahlung zählt, und du kannst das Jahr von Hand ändern.
+- **Steuer-Paket:** Das LIESMICH weist darauf hin, dass die Prüfsummen eine Veränderung der Dateien zeigen, und nennt für Buchführung nach Handelsrecht weiter 10 Jahre für Buchungsbelege.
+
+**Geändert**
+- Hinweise „8 Jahre“ für Buchungsbelege jetzt auch in der Sicherungs-ZIP, unter Einstellungen › System und in der Hilfe (dort stand noch 10 bzw. zehn Jahre).
+- „Vorläufig“ nennt in der EÜR nur noch, was wirklich fehlt: Privatanteile und Geldeinlagen.
+- **Verfügbares Netto:** Schon gezahlte USt steckt jetzt im geringeren Überschuss und wird nicht noch einmal als offene USt abgezogen. Das Ergebnis bleibt gleich, solange die Zahlungen zum Jahr passen.
+
+**Zum Wissen**
+- Kleinunternehmer sind unverändert: Sie zahlen keine Umsatzsteuer, die Zeilen 18 und 58 erscheinen nicht.
+- Fällt der 10. Januar auf ein Wochenende, ist die Zuordnung zum Vorjahr strittig. Ändere dann das Jahr von Hand, falls deine Steuerberatung es anders sieht.
+- Neue Tabelle `VatPayment` (Migration `20261128100000_vat_payments`). Sie ist nicht per Trigger geschützt wie Rechnungen; Löschen ist möglich.
+
+## 0.74.1 · 28.11.2026 · Nachgereicht: 0.73.1 und 0.73.2
+
+**Zum Wissen**
+- Die Änderungen 0.73.1 (Die ersten zehn Minuten) und 0.73.2 (Aufbewahrung und README) waren zwar als gemergt markiert, steckten aber nur in gestapelten Branches und fehlten in `main`. Sie sind hier nachgereicht, inhaltlich unverändert (Einträge unten).
+
+## 0.74.0 · 28.11.2026 · Sanfte Bewegung
+
+**Neu**
+- **Seitenwechsel:** Der Inhalt blendet kurz ein (200 ms, 6 px von unten). Menü, Kopfzeile und Tab-Leiste bleiben stehen.
+- **Platzhalter zu Inhalt:** Wo eine Seite erst lädt, blendet das graue Skeleton schnell aus und der echte Inhalt kommt leicht von unten herein. In Browsern ohne View Transitions erscheint der Inhalt einfach sofort.
+- **Dashboard:** Die Balken wachsen von unten, die Zeilen unter „Handlungsbedarf“ erscheinen im Abstand von 40 ms, die drei Beträge oben zählen kurz zum neuen Wert, wenn sie sich ändern (nicht beim ersten Anzeigen).
+- **Kopieren in der Voranmeldung:** Der Knopf zeigt eineinhalb Sekunden ein Häkchen, zusätzlich zum Hinweis unten.
+- **Handy:** Die Markierung in der Tab-Leiste gleitet zum neuen Tab.
+- **Kleinigkeiten:** Knöpfe geben beim Drücken leicht nach (`scale 0.98`), Status-Pillen wechseln die Farbe weich, die Ablagefläche im Bankabgleich wächst beim Darüberziehen minimal.
+
+**Geändert**
+- Einheitliche Zeiten und Kurven (`--dur-fast` 120 ms, `--dur-base` 200 ms, `--dur-slow` 300 ms, `--ease-out`) in `globals.css`.
+- Stellst du im Betriebssystem „weniger Bewegung“ ein, entfallen alle Übergänge, Zahlen springen sofort und die Balken stehen gleich da.
+
+**Zum Wissen**
+- Die Bewegung kommt ohne neue Bibliothek aus (CSS und React `ViewTransition`).
+- Nicht umgesetzt: das Wandern der Rechnungsnummer von der Liste in die Detailansicht. Die Detailseite lädt hinter einem Platzhalter, deshalb entstünde kein Paar und die Animation bliebe wirkungslos.
+## 0.73.2 · 27.11.2026 · Aufbewahrung und README
+
+**Verbessert**
+- **Aufbewahrungsfristen im Steuer-Paket:** Das LIESMICH nennt, wie lange was aufzuheben ist (Stand 2025, § 147 AO und § 14b UStG): Rechnungen, Belege und Kontoauszüge 8 Jahre, EÜR, Buchungsjournal und Anlagenverzeichnis 10 Jahre, Geschäftsbriefe 6 Jahre. Dazu, wann die Frist beginnt, und der einfache Rat, das ganze Paket 10 Jahre aufzuheben.
+- **README:** für wen quittiert gedacht ist (und für wen nicht), „Von einem Agenten aufsetzen lassen“ und häufige Fragen: Woher weiß ich, dass die Zahlen stimmen? Ist das GoBD-konform? Was kostet es? Wo liegen meine Daten? Ersetzt es die Steuerberatung?
+
+
+## 0.73.1 · 27.11.2026 · Die ersten zehn Minuten
+
+**Behoben**
+- **Frische Installation widersprach sich:** Die Einstellungen schlagen „Kleinunternehmer“ vor, Seitenleiste, Dashboard und Editor gingen aber von Regelbesteuerung aus und kündigten eine Umsatzsteuer-Voranmeldung an. Solange keine Firmendaten gespeichert sind, steht jetzt „Besteuerung noch festlegen“ in der Seitenleiste, und das Dashboard kündigt keine Voranmeldung an.
+- **Falsches Firmenkürzel:** Eine frische Installation speicherte „FA“ (aus dem noch leeren Firmennamen), die erste Rechnung hieß dann „FA-R-…“. Das Kürzel folgt jetzt dem Firmennamen, solange du kein eigenes einträgst; die Vorschau der Nummern auch.
+- **XRechnung-Check erschreckte bei normalen Kunden:** An der fertigen Rechnung stand rot „Noch 2 Punkte bis zur XRechnung“, obwohl nur Behörden eine XRechnung brauchen. Ohne Leitweg-ID bleibt der Check jetzt zu und grau („nur für Behörden nötig“).
+
+**Verbessert**
+- **Rechnung vor den Firmendaten:** Der Editor sagt oben, was fehlt (Absender, Kleinunternehmer oder 19 %), mit Knopf „Firmendaten eintragen“, und kündigt keine Nummer an, deren Kürzel noch nicht feststeht.
+- **Stoppuhr in der Kopfzeile:** Wer noch nie Zeiten erfasst hat, sieht nur einen kleinen Stoppuhr-Knopf; Tätigkeit und Projekt erscheinen nach dem ersten Eintrag.
+
+**Intern**
+- Neuer Browser-Test „Erste zehn Minuten“ gegen einen zweiten Server mit frischer Installation (ohne Passwort, ohne Daten): Einrichtung mit Code, Dashboard, Rechnung vor und nach den Firmendaten, Nummer, XRechnung-Check.
+
+
+## 0.73.0 · 27.11.2026 · Abgang, Steuer-Paket und DATEV für Anlagen
+
+**Neu**
+- **Abgang einer Anlage:** „Verkauft, entnommen oder ausgemustert“ in der Anlagenliste. Die AfA läuft bis einschließlich des Abgangsmonats, der Restbuchwert zählt dann als Ausgabe (mit Vorschau im Dialog).
+  - **Verkauft:** Den Erlös erfasst du als Rechnung an den Käufer, damit auch die Umsatzsteuer stimmt; die Anlage zählt ihn nicht doppelt.
+  - **Privat übernommen (Entnahme):** Der heutige Zeitwert zählt als Einnahme.
+  - **Defekt oder entsorgt:** nur der Restbuchwert.
+  - Ein Abgang lässt sich zurücknehmen; beides steht im Änderungsprotokoll.
+- **Anlagenverzeichnis im Steuer-Paket** als CSV (wie die Anlage AVEÜR): Wert am Anfang des Zeitraums, Zugang, AfA, Abgang und Wert am Ende, mit Summenzeile.
+- **DATEV-Export mit Anlagen:** Der Beleg einer Anlage geht auf das Anlagekonto statt auf ein Aufwandskonto (0490, Pkw 0320). Dazu kommen die AfA (4830), die Einlage aus dem Privatvermögen (1890), der Abgang mit Restbuchwert (2310) und bei Entnahme der Zeitwert (1800 an 8920).
+
+
+## 0.72.0 · 27.11.2026 · Anlagen und Abschreibungen
+
+**Neu**
+- **Anlagen und Abschreibungen (AfA)** unter `/anlagen`:
+  - **Als Anlage erfassen** direkt am Beleg über 800 €. Der Kaufpreis zählt dann nicht auf einmal als Ausgabe, sondern verteilt über die Nutzungsdauer. Die Vorsteuer ziehst du weiterhin sofort ab; als Kleinunternehmer zählt der Bruttopreis.
+  - **Monatsgenau** ab dem Anschaffungsmonat, auf den Cent genau über alle Jahre. **Computer, Tablet, Monitor, Drucker und Software** laut BMF mit einem Jahr Nutzungsdauer, voll im Anschaffungsjahr.
+  - **Nutzungsdauer zur Auswahl** aus der AfA-Tabelle (Smartphone 5, Foto- und Videotechnik 7, Büromöbel 13, Pkw 6 Jahre) oder selbst angeben.
+  - **Gerät aus Privatbesitz einlegen:** für Geräte, die du vor der Selbstständigkeit gekauft hast. Die App rechnet den Einlagewert live aus; ist nichts mehr übrig (etwa ein Laptop, der älter als ein Jahr ist), sagt sie das.
+  - **Anlagenverzeichnis** mit AfA und Restwert je Jahr.
+- **In der EÜR** steht die AfA als eigene Zeile „Abschreibungen (AfA)“ mit Drilldown. Dashboard und verfügbares Netto rechnen sie mit.
+
+**Verbessert**
+- Der Hinweis „Über 800 €: Abschreibung nötig“ am Beleg führt jetzt direkt zu „Als Anlage erfassen“; eine erfasste Anlage steht am Beleg mit Link.
+- Die EÜR nennt sich nicht mehr wegen fehlender Abschreibungen „vorläufig“; offen bleiben Privatanteile, Geldeinlagen und die an das Finanzamt gezahlte Umsatzsteuer.
+
+**Was du wissen solltest**
+- Anlegen und Entfernen stehen im Änderungsprotokoll. Der Beleg einer Anlage lässt sich nicht löschen, solange die Anlage besteht.
+
+
+## 0.71.0 · 27.11.2026 · Konditionen als Liste
+
+**Neu**
+- **Konditionen als Liste:** Statt eines Textfelds mit `**Zahlung:** … {zahlungsziel}` zeigt der Editor jeden Punkt mit Titel und fertigem Text, Platzhalter wie Zahlungsziel und Stundensatz sind schon ausgefüllt. Je Punkt bearbeiten, nach oben oder unten schieben, entfernen; „Bausteine“ fügt Textbausteine hinzu, „Eigener Punkt“ einen freien Punkt. Gespeichert wird wie bisher.
+- **Neue Angebote gegliedert beginnen** (Einstellungen › Standards): Wer meist Projektangebote schreibt, startet direkt mit Teil A und Abschnitt A1. Ausgeschaltet bleibt ein neues Angebot eine einfache Liste.
+- **Gliederung auflösen:** Ein gegliedertes Angebot wird wieder eine einfache Liste von Positionen, mit Rückfrage. Alle Positionen bleiben.
+
+**Verbessert**
+- **Textbausteine in der Wir-Form bei Firmen:** Mit einer Rechtsform wie GmbH oder UG stehen die Bausteine des Grundbestands in der Wir-Form („Wir haften …“, „rechnen wir … ab“), bei Einzelunternehmen und Freiberuflern in der Ich-Form. Die App stellt das beim Speichern der Firmendaten um; selbst geschriebene oder angepasste Bausteine bleiben unverändert.
+
+
+## 0.70.1 · 27.11.2026 · Einfacher für alle
+
+**Verbessert**
+- **Einfache Angebote bleiben einfach:** „Nicht enthalten“ und „Hinweise zu den Kosten“ sind im Angebot eingeklappt. Sie öffnen sich von selbst, sobald das Angebot in Teile gegliedert ist oder die Listen schon Einträge haben.
+- **KI-Assistent statt Claude:** Der Import-Dialog kopiert das „Format für KI-Assistenten“, denn es passt für jeden Assistenten, nicht nur für Claude. Die Sätze in den Einstellungen heißen „Weitere Sätze für Angebote mit KI-Assistent“ mit lesbaren Namen (Stundensatz Veranstaltungen, Stundensatz Beratung, Tagessatz) statt der YAML-Schlüssel.
+
+**Intern**
+- Die Browser-Durchläufe (Kunde bis Storno, YAML-Angebot, Smartphone) waren veraltet und liefen nicht mehr durch; sie sind wieder grün. Der Test der vergrößerten Vorschau wartet jetzt auf das Ende der Öffnungsanimation.
+
+
+## 0.70.0 · 27.11.2026 · KI-Assistenten anbinden
+
+**Neu**
+- **KI-Assistenten per MCP** unter *Einstellungen › KI-Assistenten*: Claude oder jeder andere Assistent mit MCP arbeitet direkt mit der Buchhaltung, statt YAML über die Zwischenablage zu tauschen. Beispiel: „Mach ein Angebot für Nordlicht über zwei Workshoptage“, am Ende steht ein Link zum fertigen Entwurf.
+  - **Lesen:** Kunden (mit Kürzel), Leistungskatalog, Textbausteine, Angebote mit ihren Abschnitten, offene und überfällige Rechnungen, Umsatz, Gewinn, Steuer-Rücklage, verfügbares Netto und Kontingente.
+  - **Format selbst erklären:** Der Assistent holt sich die Beschreibung von Format 3 mit Beispielen aus der App, aus derselben Quelle wie „Format für Claude kopieren“.
+  - **Prüfen ohne Anlegen:** antwortet wie die Vorschau im Import-Dialog, mit Fehlern und Hinweisen; der Assistent korrigiert selbst.
+  - **Entwürfe anlegen:** Angebote und Rechnungen, bei Bedarf mit neuem Kunden. Am Entwurf steht „von Claude angelegt“ (Name des Zugangs).
+  - **Eigener Schlüssel je Zugang**, einmalig angezeigt, mit fertiger Adresse für claude.ai und die Claude-App und fertigem Befehl für Claude Code; jederzeit sperrbar, „zuletzt genutzt“ sichtbar. Gespeichert ist nur ein Hash.
+  - **Grenze:** Festschreiben und Versenden bleiben in der App bei dir.
+
+**Behoben**
+- Die Brotkrumen-Leiste zeigte unter *Einstellungen* bei Textbausteinen und Kalender „Details“ statt des Namens.
+
+**Was du wissen solltest**
+- claude.ai und die Claude-App verbinden sich über die Server von Anthropic. Das klappt nur, wenn die App aus dem Internet erreichbar ist (zum Beispiel auf Fly.io). Claude Code auf deinem Rechner erreicht auch eine lokale App.
+
+
+## 0.69.2 · 27.11.2026 · Vorschau in Originalgröße
+
+**Behoben**
+- **„Vergrößern“ schnitt die Seite rechts ab:** Bei Fensterbreiten unter etwa 1.620 px (zum Beispiel 1.470 px) bekam der Vorschau-Dialog nur die halbe Fensterbreite und zeigte einen seitlichen Scrollbalken. Die A4-Seite steht jetzt vollständig im Dialog, in Originalgröße, sobald das Fenster breit genug ist. Auf schmalen Bildschirmen wird sie auf die Breite verkleinert, die Unterzeile nennt dann den Maßstab.
+
+
+## 0.69.1 · 25.11.2026 · Lange Leistungsbeschreibungen
+
+**Behoben**
+- **YAML-Import scheiterte bei langen Abschnitten** mit „items: Maximal 2000 Zeichen“, etwa bei einem Abschnitt mit sieben Leistungsblöcken (2.214 Zeichen). Positionsbeschreibungen dürfen jetzt bis zu 5.000 Zeichen haben.
+- **Lange Positionen im PDF** liefen über Fußzeile und Seitenrand hinaus, und der Titel überlappte den Text. Sehr lange Beschreibungen brechen jetzt sauber auf die nächste Seite um, in gegliederten Angeboten wie in der Positionstabelle von Rechnungen.
+
+**Verbessert**
+- **Verständliche Meldung, wenn etwas zu lang ist:** Schon die Vorschau im Import-Dialog nennt die betroffene Position, ihre Länge und den Ausweg („auf zwei Abschnitte aufteilen“). Das gilt auch für Betreff, Einleitung, Schlusstext und Titel.
+- **Formatbeschreibung für Claude** nennt die Grenze von 5.000 Zeichen je Abschnitt.
+
+
+## 0.69.0 · 24.11.2026 · Kalender-Abo und Prüfsummen
+
+**Neu**
+- **Termine als Kalender-Abo** unter *Einstellungen › Kalender*:
+  - Umsatzsteuer-Voranmeldung und Zahlung (bei Regelbesteuerung, monatlich oder je Quartal, Erinnerung 3 Tage vorher).
+  - Monatsabschluss am Ersten (Belege, Bank, Steuer-Rücklage).
+  - Fälligkeit offener Rechnungen.
+  - Ablauf gesendeter Angebote (Erinnerung 5 Tage vorher, passend zum Nachfassen).
+  - Ein Klick abonniert in Apple Kalender; der Link funktioniert auch in Google Kalender und Outlook. Die Seite zeigt die nächsten Termine als Vorschau.
+- **Prüfsummen im Steuer-Paket:** `PRUEFSUMMEN.sha256` mit dem SHA-256-Wert jeder Datei; prüfen mit `shasum -a 256 -c PRUEFSUMMEN.sha256`. Die LIESMICH-Datei erklärt das.
+
+**Hinweise**
+- **Der Kalender-Link ist der Zugang:** Kalender-Apps können sich nicht anmelden, deshalb enthält der Link einen langen geheimen Schlüssel. Er öffnet nur die Termine, nichts anderes. „Neuen Link erzeugen“ macht den alten sofort ungültig.
+- **Datenschutz:** Kalender-Dienste sehen Titel und Beschreibung der Termine. Deshalb stehen dort keine Beträge, nur Nummern und Kundennamen.
+- **Google Kalender** holt Termine von seinen eigenen Servern ab; das geht nur, wenn die App aus dem Internet erreichbar ist. Apple Kalender auf Mac und iPhone funktioniert auch im Heimnetz.
+
+
+## 0.68.0 · 24.11.2026 · Barrierefreiheit geprüft
+
+**Neu**
+- **Prüfung nach WCAG 2.2 AA** mit axe-core für jede Hauptseite (Übersicht, Rechnungen, Angebote mit Editor, Belege, Bankabgleich, Berichte, Kunden, Zeiterfassung, Fahrten, Vorlagen, Einstellungen, Hilfe, Anmeldung), jeweils hell und dunkel, auf Desktop und Smartphone. Lokal mit `npm run test:a11y`, in der CI als eigener Job „Barrierefreiheit“ mit Bericht bei Befunden.
+
+**Behoben**
+- **Kontrast:** Grauer Nebentext erreichte auf getönten Flächen nur 4,2 bis 4,4 : 1. Der Farbwert ist minimal dunkler und schafft jetzt überall mindestens 4,6 : 1.
+- **Filter-Reiter** (Alle, Offen, Entwürfe …, Woche/Monat, Umsatzsteuer/EÜR) verwiesen auf Inhaltsbereiche, die es nicht gibt; Screenreader bekamen dadurch falsche Angaben.
+- **Suche:** Der Knopf heißt für Screenreader jetzt so, wie er aussieht („Suchen…“).
+- **Status in der Angebotsliste:** Der Knopf nennt den sichtbaren Status („Gesendet: Status ändern …“).
+- **Editor:** Kundenauswahl mit Namen, Datumsfelder (Rechnungs-, Angebotsdatum, Gültig bis) mit ihrer Beschriftung verknüpft, die Pfeile zum Verschieben von Positionen sind 24 × 24 px groß.
+- **Listen** im Leistungskatalog und bei den Fahrten waren doppelt verschachtelt.
+
+**Hinweise**
+- Die Dokumentvorschau ist von der Prüfung ausgenommen: Sie zeigt das Dokument in den Farben deiner Vorlage, so wie es als PDF erscheint.
+- Ergebnis vor dem Merge: 0 Befunde in 76 Seitenaufrufen mit Demo-Daten und in allen vier Varianten der CI-Prüfung.
+
+
+## 0.67.0 · 23.11.2026 · Neuer Name: quittiert.
+
+**Geändert**
+- **Die App heißt jetzt „quittiert.“** statt „belegt.“. Grund: Unter „belegt“ gibt es bereits ein älteres, aktiv entwickeltes Projekt in derselben Nische (selbst gehostetes GoBD-Archiv mit XRechnung, ebenfalls AGPL-3.0) und eine gleichnamige Software für Einsatzprotokolle. „quittiert.“ behält das Wortspiel (Quittung, bestätigt), Logo, Farben und Claim bleiben.
+- Umgestellt: Seitenleiste, Anmeldung, Einrichtung, Fenstertitel, App-Name beim Installieren, PDF-Metadaten, Landingpage, README, Anleitungen, Quellcode-Link (`github.com/dirkschmid/quittiert`), Update-Prüfung.
+- **Docker:** Dienst, Container und Image heißen `quittiert` (`ghcr.io/dirkschmid/quittiert`), das Volume `quittiert-daten`. Da noch kein Image veröffentlicht war, betrifft das keine bestehende Installation.
+
+**Hinweise**
+- Die Einträge 0.63.0 bis 0.66.0 nennen noch „belegt“; so hieß die App in diesen Versionen.
+- Technische Namen bleiben: Paket und Repository `meine-buchhaltung`, Datenordner `storage/`.
+
+
+## 0.66.0 · 22.11.2026 · Selbst betreiben ohne Fachwissen
+
+**Neu**
+- **Einrichtung im Browser:** Eine neue Installation braucht keine `.env` mehr. Beim ersten Aufruf führt die App zu „Willkommen“: Einrichtungs-Code eingeben und ein Passwort festlegen (mindestens 12 Zeichen). Der Code steht beim Start im Protokoll des Servers (`docker compose logs belegt`, `fly logs`) und schützt eine frische Installation davor, dass jemand anderes sie zuerst einrichtet. Danach ist die Einrichtung gesperrt.
+- **Erste Schritte** im Dashboard: Firmendaten, Steuern, Bankverbindung, Rechnungsvorlage und Sicherung, jeweils mit Direktweg. Erledigtes hakt sich aus den Daten selbst ab; „Ausblenden“ blendet die Liste aus.
+- **`docker-compose.yml`:** `docker compose up -d`, Daten im Volume `belegt-daten`, Neustart von selbst, Gesundheitsprüfung.
+- **Fertiges Image** für Intel/AMD und ARM in der GitHub Container Registry, gebaut bei jedem Versions-Tag (`v0.66.0`), mit GitHub-Release aus dem passenden Changelog-Abschnitt.
+- **Hinweis auf neue Versionen** unten in der Seitenleiste und unter *Einstellungen › Datensicherung & System* mit der passenden Anleitung (Docker, Fly.io, NAS). Die App fragt dafür einmal am Tag bei GitHub nach der neuesten Versionsnummer; `UPDATE_CHECK=off` schaltet das ab.
+- **Anleitung `docs/selbst-hosten.md`:** Starten, Einrichten, Sichern, Aktualisieren, Passwort vergessen, ohne Fachjargon.
+
+**Behoben**
+- **Dialoge liefen über den Rand:** Im Dialog „Nachfassen“ schob ein langer Betreff den Inhalt über die rechte Kante hinaus, auf dem Smartphone samt Knöpfen. Lange Zeilen werden jetzt gekürzt (Kopieren übernimmt sie vollständig), Text und Knöpfe bleiben im Dialog. Gilt für alle Dialoge, z. B. auch „Versenden“.
+
+**Geändert**
+- Ohne Passwort ist die App im Betrieb nicht mehr „gesperrt“, sondern führt zur Einrichtung. `ADMIN_PASSWORD` aus der Umgebung funktioniert weiter und hat Vorrang; bestehende Installationen merken keinen Unterschied.
+
+**Hinweise**
+- Passwort-Hash und Sitzungsschlüssel aus der Einrichtung liegen in `storage/config/zugang.json` (nur für den App-Nutzer lesbar) und gehören bewusst nicht zur Datensicherung.
+- Passwort vergessen: die Datei löschen und neu starten, dann fragt die App wieder nach dem Einrichtungs-Code; die Daten bleiben.
+
+
+## 0.65.0 · 22.11.2026 · Lizenz und Vorbereitung der Veröffentlichung
+
+**Neu**
+- **Lizenz AGPL-3.0** (`LICENSE`, Angabe in `package.json`). In der Seitenleiste steht neben der Version ein Link „Quellcode“, unter *Einstellungen › Datensicherung & System* die Lizenz. Wer eine veränderte Fassung betreibt, setzt `NEXT_PUBLIC_SOURCE_URL` auf das eigene Repository.
+- **`CONTRIBUTING.md`:** Fehler melden, Ideen, Pull Requests; Herkunft per DCO (`git commit -s`) statt Rechteabtretung.
+- **Offen zur Entstehung:** README und Landingpage sagen, dass belegt mit KI-Unterstützung entsteht, jede Änderung getestet und beschrieben ist und im eigenen Betrieb läuft.
+
+**Geändert**
+- **Der Name der Fly-App steht nicht mehr im Repository.** `fly.toml` enthält ihn nicht mehr; `npm run deploy:fly` liest ihn aus `.env.fly` (`FLY_APP`), das Ausrollen über GitHub aus der Repository-Variable `FLY_APP`. Fehlt die Variable, bricht das Ausrollen mit einem klaren Hinweis ab.
+- Letzte persönliche Spuren im aktuellen Stand entfernt (Rechnungsnummer im Changelog 0.42.1, Name in einem Test).
+
+**Hinweise**
+- **Vor dem Mergen:** `FLY_APP` mit dem Namen deiner Fly-App anlegen, als Variable (`gh variable set FLY_APP --body <name>`) oder als Secret; sonst rollt die CI nicht aus. (Anfangs las die CI nur die Variable; ein Secret führte zum Abbruch „FLY_APP fehlt“. Behoben, beides geht.)
+- Die Git-Historie dieses Repositorys enthält noch frühere persönliche Daten. Veröffentlicht wird deshalb nicht dieses Repository, sondern ein neues mit bereinigtem Stand (siehe ROADMAP.md).
+
+
+## 0.64.0 · 22.11.2026 · Eigene Vorlagen-Designs, neutrale Demo-Daten
+
+Vorbereitung auf die Veröffentlichung: Drei Designs, die sich bisher eng an Vorlagen eines anderen Anbieters anlehnten, haben jetzt ein eigenes Gesicht und eigene Namen.
+
+**Geändert**
+- **Leiste** (bisher „Modern Horizon“): Die Angaben (Datum, Kundennummer, Leistungsdatum, Fälligkeit, Ansprechpartner …) stehen in einer leicht getönten Leiste, ab sechs Angaben zweizeilig. Der Tabellenkopf hat dieselbe Tönung, die Fußzeile steht in einer getönten Fläche. Der **SEPA-GiroCode** sitzt jetzt neben der Summe, mit dem Hinweis „Mit der Banking-App scannen“; dort gehört er beim Bezahlen hin.
+- **Kopfband** (bisher „Color Header“): schmales Farbband mit Logo oder Firmenname darin, Positionen mit feinen Linien, Gesamtbetrag farbig hinterlegt, feine Farbkante am Seitenende.
+- **Akzent** (bisher „Accent Banner“): großer Titel mit der Nummer darunter und einem kurzen Akzentstrich, Gesamtbetrag in der Primärfarbe, Fußzeile mit feiner Linie.
+- **Fußzeile:** Alle drei nutzen die Fußzeilen-Spalten aus den Einstellungen (wie Studio Clean), in ihrer eigenen Gestaltung. Der Schlusstext steht wieder im Brief. Die Spalten lassen sich im Layoutdesigner unter „Fußzeile“ anpassen.
+- **Startfarben** neuer Vorlagen: Kopfband Petrol und Orange, Akzent Navy und Gold (statt Indigo).
+- **Demo- und Testdaten:** E-Mail-Adressen und Websites enden auf `.example` (für Beispiele reserviert, gehört niemandem); die Demo-Behörde heißt „Stadtverwaltung Musterstadt“ statt einer echten Stadtverwaltung. Beispieldaten, die aus fremden Vorlagen stammten, sind ersetzt.
+
+**Hinweise**
+- Gespeicherte Vorlagen laufen ohne Umstellung weiter und zeigen das neue Design; die Farben bleiben, wie du sie gewählt hast. **Festgeschriebene Rechnungen ändern sich nicht**, ihr PDF liegt unverändert im Archiv.
+- Neue Landingpage-Screenshots mit den neutralen Demo-Daten.
+- Tests: Die Datenbank-Tests (`*.db.test.ts`) laufen jetzt nacheinander, die übrigen weiter parallel. Vorher brach unter Last gelegentlich eine Transaktion ab, weil mehrere Testprozesse gleichzeitig in dieselbe SQLite-Datei schrieben.
+
+
+## 0.63.0 · 22.11.2026 · Neuer Name: belegt.
+
+**Geändert**
+- **Name und Logo:** Die App heißt jetzt **belegt.** Das Zeichen ist ein Kassenbon mit Haken auf Indigo, der Schriftzug „belegt.“ steht in Space Grotesk mit Indigo-Punkt.
+- **Überall eingebaut:** Sidebar, Kopfzeile auf dem Smartphone, Anmeldeseite, Browser-Tab (SVG-Favicon und `favicon.ico`), Symbol auf dem Home-Bildschirm (iPhone, Android, auch als „maskable“ Icon), App-Name beim Installieren, Fenstertitel („Dashboard · belegt“).
+- **PDFs und Exporte** nennen belegt als Ersteller (Rechnungen, Mahnungen, Berichte, Eigenbelege, Steuer-Paket, Datensicherung). Bereits archivierte Dokumente bleiben unverändert.
+- **Landingpage** mit neuem Logo und Namen.
+- **README auf das Wesentliche gekürzt:** Was die App ist, Funktionen in Kürze, Schnellstart, Links. Betrieb (Server, Docker, Fly.io, NAS, Updates, Datenablage) steht jetzt in `docs/betrieb.md`, Arbeitsweise und technische Notizen in `docs/entwicklung.md`. Die Arbeitsweise beschreibt jetzt den tatsächlichen Ablauf (Branch je Änderung, Pull Request nach `main`).
+
+**Hinweise**
+- Nach dem Update zeigt ein auf dem Home-Bildschirm installiertes Symbol eventuell noch das alte Icon. Entfernen und neu hinzufügen hilft.
+- Technische Namen bleiben: Paket, Repository, Docker-Image und Datenordner heißen weiter `meine-buchhaltung` bzw. `storage/`.
+
+## 0.62.0 · 22.11.2026 · Angebote nachfassen
+
+**Neu**
+- **Erinnerung im Dashboard:** „Angebot nachfassen“ erscheint 5 Tage vor „gültig bis“ und bleibt nach dem Ablauf stehen, bis du das Angebot als angenommen oder abgelehnt markierst. Angebote ohne Gültigkeit meldet die App 14 Tage nach dem Versand. Bei einem Angebot führt der Link direkt in den Nachfass-Dialog.
+- **Nachfass-Dialog** am Angebot (Hinweis oben auf der Seite oder „Status“ → „Nachfassen …“): fertiger Text per Sie in der Sprache des Angebots, mit Nummer, Datum, Betrag und Gültigkeit; bei abgelaufenen Angeboten mit dem Angebot, es zu verlängern. Kopieren, abschicken, „Als nachgefasst vermerken“. Danach ruht die Erinnerung eine Woche; der Verlauf zeigt, wann und wie oft du nachgefasst hast.
+- **Absage mit Grund:** „Abgelehnt …“ fragt nach dem Grund (Preis zu hoch, Zeitpunkt passt nicht, anderer Anbieter, Umfang geändert, keine Rückmeldung, anderer Grund) und einer optionalen Notiz. Grund und Notiz stehen am Angebot und im Verlauf.
+- **Annahmequote** über der Angebotsliste: angenommen von entschiedenen Angeboten des Jahres, angenommenes und offenes Volumen, Absagegründe mit Anzahl.
+- **Liste:** Offene Angebote mit fälliger Erinnerung zeigen „läuft in 3 Tagen ab, nachfassen“ (abgelaufen in Rose) und einen Knopf „Nachfassen“.
+
+**Hinweise**
+- Neue Migration `quote_follow_up` (vier Spalten am Dokument). Sie läuft wie immer automatisch, mit Sicherung vorab. Die Felder ändern den Inhalt eines Angebots nicht und sind daher auch nach dem Abschließen beschreibbar (GoBD-Schutz unverändert).
+- Wer ein abgelehntes Angebot zurück auf „Gesendet“ oder „Angenommen“ stellt, löscht damit den Absagegrund.
+
+## 0.61.0 · 22.11.2026 · Farben, Schritt 2: Fortschritt, Badges, Hinweise
+
+Der zweite Teil der neuen Farbgebung: Was den gleichen Sinn hat, sieht jetzt überall gleich aus.
+
+**Geändert**
+- **Ein Fortschrittsbalken für die ganze App:** Projekt-Budgets, Kontingente im Abrechnungs-Wächter, Zahlungen einer Rechnung, Wochenlimit, Kleinunternehmer-Grenzen (Dashboard und Berichte) und die Wochentage in der Zeiterfassung. Kontingente und Grenzen laufen in Indigo, ab 80 % Amber, ab 100 % Rose; „vollständig bezahlt“ wird Emerald. Bisher waren Grenzen im grünen Bereich grün und Budgets mal Indigo, mal Rose-500.
+- **Monatsabschluss mit Fortschrittsring:** füllt sich in Indigo und wird bei allen Punkten Emerald mit Häkchen.
+- **Steuer-Rücklage mit Balken** „zurückgelegt“ gegen „fällig“; voll zurückgelegt wird er Emerald.
+- **Status als weiche Pille:** Dokument-Status, Beleg-Status („Zu prüfen“, „Verbucht“), E-Rechnung, Zeiteinträge („Abgerechnet“, „Offen“, „Intern“) haben dieselbe runde Form mit Icon und Text. Badges kennen dafür die Töne `success`, `warning`, `danger`, `info`, `neutral` und `accent`.
+- **Icon-Chips** auf Indigo-Fläche vor den Kennzahlen im Dashboard, an der Steuer-Rücklage und den Kleinunternehmer-Grenzen.
+- **Hinweise in Sky:** Tipps zum Beleg (Glühbirne) stehen auf hellblauer Fläche; das ⓘ neben Feldnamen färbt sich beim Überfahren blau. Warnungen bleiben Amber.
+- **Listen:** Zeilen in Listen, Tabellen, „Handlungsbedarf“ und im Monatsabschluss sind beim Überfahren leicht indigo getönt.
+- **„Alles erledigt“** steht in einem grünen Kreis; Leerzustände kennen dafür die Variante `success`.
+
+**Behoben**
+- Der Hinweis „Mehr abgerechnet als angeboten“ im Abrechnungs-Wächter konnte auf schmalen Bildschirmen über den Rand laufen; er bricht jetzt um.
+
+**Hinweise**
+- Neue Bausteine: `Meter` (Balken), `ProgressRing` und `IconChip` in `src/components/ui/`. `DESIGN_PRINCIPLES.md` nennt sie.
+- „Noch nicht vorhanden“ in `FEATURES.md`: doppelten Eintrag zu Rückerstattungen nach Storno entfernt (steht beim Jahresabschluss).
+
+## 0.60.0 · 21.11.2026 · Abrechnungs-Wächter für laufende Projekte
+
+**Neu**
+- **Dashboard-Karte „Laufende Projekte“:** Für angenommene (oder schon teilweise abgerechnete) Angebote mit Stunden- oder Tageskontingent steht je Abschnitt ein Balken: „31 von 40 h“. Bis 80 % in Indigo, ab 80 % Amber mit „fast ausgeschöpft“, über 100 % Rose mit „überschritten“ und dem Hinweis, kurz mit dem Kunden zu sprechen. Überschrittene Projekte stehen oben; fertig abgerechnete ohne offene Zeiten verschwinden.
+- **„… h offen abrechnen“** an jedem Projekt mit offenen Zeiten des Kunden öffnet das Angebot direkt in „In Rechnung umwandeln“, Art „Monat“, mit den Zeiten des Vormonats.
+- **Monatsabschluss:** neuer Punkt „Zeiten abgerechnet“ („6,5 h aus Oktober noch nicht abgerechnet“). Gehören die Zeiten zu genau einem laufenden Projekt, führt der Link direkt in die Monatsabrechnung dieses Monats, sonst in die Zeiterfassung. Ohne erfasste Zeiten entfällt der Punkt.
+
+**Hinweise**
+- Pauschalen haben kein Kontingent und erscheinen nicht im Wächter; ihr Stand steht weiter im Umwandeln-Dialog.
+- Offene Zeiten zählen je Kunde: Hat ein Kunde mehrere laufende Angebote, steht dieselbe Zahl an jedem.
+
+## 0.59.0 · 21.11.2026 · Mehr Farbe: Akzent Indigo
+
+Die Oberfläche bekommt eine Akzentfarbe. Rechnungen, Angebote, PDF und Vorschau bleiben unverändert sachlich.
+
+**Geändert**
+- **Indigo für alles, was du bedienst:** Hauptaktionen, gewählte Elemente (Checkbox, Schalter, Radio), Fortschrittsbalken und der Fokusring. Hell Indigo-600, dunkel Indigo-400, jeweils mit ausreichendem Kontrast.
+- **Navigation:** Der aktive Menüpunkt ist leicht indigo hinterlegt und hat links einen feinen Strich. Zähler behalten ihre Statusfarbe.
+- **Umschalter als Segmented Control** (Sprache, Abschnitte/Monat, Filter, Zeitraum in den Berichten …): graue Schiene, gewähltes Segment hell mit Schatten und Indigo-Schrift.
+- **Hover und Auswahl** in Menüs, Auswahllisten und der Suche sind leicht indigo getönt statt grau.
+- **Leerzustände:** Das Symbol steht in einem sanft getönten Kreis.
+- **Hintergrund** minimal wärmer (Stone statt Slate). Im Diagramm stehen Ausgaben jetzt grau neben grünen Einnahmen; Indigo bleibt der Bedienung vorbehalten.
+- Neue Hinweisfarbe Sky (`info`) für Tipps, getrennt von Status und Akzent.
+
+**Hinweise**
+- Die Statusfarben (Emerald, Amber, Rose, Slate) sind unverändert. `DESIGN_PRINCIPLES.md` beschreibt die neue Rolle des Akzents.
+- Neu auf der Liste „Noch nicht vorhanden“: Jahresabschluss mit AfA, Belege per Teilen, Angebote nachfassen.
+
+## 0.58.1 · 21.11.2026 · Migrationen immer automatisch
+
+**Geändert**
+- **`npm run dev` spielt fehlende Migrationen selbst ein**, mit Sicherung vorab (wie `npm start`). Ist die Datenbank aktuell, passiert nichts und es entsteht keine Sicherung. Bisher endete ein Update lokal mit einem Fehler, bis man `npm run migrate` aufrief.
+- **Sicherung vor jedem Ausrollen auf Fly.io:** Die CI holt vor dem Deploy eine frische, verschlüsselte Sicherung und legt sie 30 Tage als Artefakt `vor-deploy-<commit>` ab. Schlägt das fehl, wird nicht ausgerollt.
+- Nächtliche Sicherung und Sicherung vor dem Ausrollen nutzen dasselbe Skript (`scripts/backup-fetch.sh`).
+
+**Hinweise**
+- Auf Fly.io lief die Migration schon bisher automatisch beim Start, mit Sicherung auf dem Volume. Ablauf und Vorgehen bei einer gescheiterten Migration stehen in `docs/backup.md`.
+
+## 0.58.0 · 21.11.2026 · Textbausteine auf Englisch
+
+**Neu**
+- **Textbausteine zweisprachig:** Jeder Baustein hat eine englische Fassung (Einstellungen › Textbausteine, „Englische Fassung“). Der Grundbestand ist übersetzt; die Liste zeigt „DE · EN“ bzw. „nur deutsch“.
+- **Im Editor** fügt „Bausteine“ die Fassung in der Sprache des Dokuments ein. Fehlt die englische, steht die deutsche da (die Liste sagt es dir vorher).
+- **Sprache wechseln** (Weitere Angaben oder ein Kunde mit Sprache Englisch): unveränderte Bausteine wechseln automatisch mit. Angepasste Zeilen und eigene Punkte bleiben, wie sie sind; die App übersetzt keine freien Texte.
+- **YAML-Import:** Für Kunden mit Sprache Englisch setzt die App die englische Fassung der genannten Bausteine ein. „Als YAML kopieren“ erkennt Bausteine in beiden Sprachen.
+
+**Geändert**
+- Platzhalter in den Konditionen folgen der Sprache des Dokuments: `{stundensatz}` als „€95.00“, `{gueltig_bis}` als „21/12/2026“.
+
+**Hinweise**
+- Neue Migration (zwei Spalten, Übersetzung des Grundbestands); sie überschreibt keine englischen Texte, die es schon gibt.
+- Die englischen Fassungen von Haftung, Abnahme und Nutzungsrechten sind Formulierungsvorschläge wie die deutschen; lass sie bei Gelegenheit prüfen.
+
+## 0.57.0 · 21.11.2026 · Monats- und Teilabrechnung aus dem Angebot
+
+Fünfter Schritt der Überarbeitung von Angeboten und Rechnungen (Teil 2 von 2): Projekte über mehrere Monate sauber abrechnen.
+
+**Neu**
+- **„In Rechnung umwandeln“ hat zwei Arten:** „Abschnitte“ wie bisher (Gesamt- oder Teilrechnung) und neu **„Monat“**.
+- **Monat abrechnen:** Monat wählen, die offenen Zeiten des Kunden aus der Zeiterfassung erscheinen nach Projekt. Je Projekt wählst du den Abschnitt (z. B. A1 Vorbereitung), bei Bedarf jeden Eintrag einzeln. Die App merkt sich die Wahl je Projekt für das nächste Mal. Jeder Abschnitt wird eine Position mit den Einträgen als Aufzählung, zum Satz aus dem Angebot; die Zeiten gelten danach als abgerechnet. Leistungszeitraum und Betreff („Abrechnung Oktober 2026“) setzt die App.
+- **Pauschalen ganz oder anteilig:** In beiden Arten trägst du beim Haken einen Anteil in Prozent ein (Standard: was noch offen ist). Die Rechnung nennt den Anteil („Anteil 50 % von 1.800,00 €“).
+- **Abrechnungsstand an jedem Abschnitt:** „12 von 40 h abgerechnet“ bei Aufwand, „50 % abgerechnet“ bei Pauschalen; im Monat dazu „danach … von …“, farbig, wenn das Kontingent überschritten wird.
+
+**Hinweise**
+- Zeiten, die du auf „Nicht abrechnen“ lässt, bleiben offen und erscheinen im nächsten Lauf wieder.
+- Hat ein Abschnitt Tagessätze statt Stunden, rechnet die App die Stunden in Tage um (8 Stunden je Tag).
+- Die gemerkte Zuordnung Projekt → Abschnitt gilt je Angebot und Browser.
+
+## 0.56.0 · 21.11.2026 · YAML Format 3: Angebote und Rechnungen
+
+Fünfter Schritt der Überarbeitung von Angeboten und Rechnungen (Teil 1 von 2): eine feste YAML-Struktur für beide Dokumentarten, Teile nur bei Bedarf.
+
+**Neu**
+- **Format 3** mit `art: angebot` oder `art: rechnung`. Einfache Dokumente bestehen nur aus `positionen` (`pauschale`, `stunden`, `tage` oder `menge` mit Preis), gegliederte Angebote wie bisher aus `abschnitte` oder `teile`. `datum` und `betreff` stehen oben, ohne `angebot:`-Block.
+- **Rechnungen per YAML** unter „Neue Rechnung, Aus YAML importieren“: mit `leistungszeitraum` (`2026-11` für einen ganzen Monat oder `{ von, bis }`) und optional `zahlungsziel`. Mit `bezug: { angebot: Nummer }` gehört die Rechnung zum Angebot: Positionen nennen ihren `abschnitt`, Satz, Titel und Kunde kommen aus dem Angebot, und die Rechnung ist wie bei „In Rechnung umwandeln“ verknüpft. Ohne Bezug ist sie frei stehend.
+- **„Als YAML kopieren“** (Menü eines Entwurfs, erweiterte Funktionen): derselbe Entwurf als Format 3, z. B. zum Weiterbearbeiten im Chat. Unveränderte Textbausteine erscheinen als Kürzel. Ein Test stellt sicher, dass Hin- und Rückweg dasselbe Dokument ergeben.
+- **Formatbeschreibung für Claude** mit drei Beispielen (gegliedertes Angebot, einfaches Angebot, Rechnung zu einem Angebot); `docs/angebot-yaml.md` ist aktualisiert.
+
+**Hinweise**
+- Format 2 läuft unverändert weiter.
+- Rechnungen enthalten keine Spannen und keine Richtwerte; der Import meldet das.
+- Beim Kopieren als YAML stehen eigene Konditionen und Bausteine in zwei Gruppen. Wechseln sie sich im Dokument ab, kann sich ihre Reihenfolge ändern.
+- Dein Claude-Skill für Angebote kann auf Format 3 umgestellt werden; „Format für Claude kopieren“ liefert die aktuelle Beschreibung samt deinen Bausteinen.
+
+## 0.55.0 · 21.11.2026 · Textbausteine für Konditionen
+
+Vierter Schritt der Überarbeitung von Angeboten und Rechnungen: feste Konditionen einmal formulieren, dann mit einem Haken einfügen.
+
+**Neu**
+- **Einstellungen › Textbausteine:** Konditionen mit Titel, Text und Kürzel anlegen, bearbeiten, sortieren und löschen. Ein Schalter legt fest, welche Bausteine bei neuen Angeboten automatisch dabei sind.
+- **Grundbestand per Sie** (15 Bausteine): Zahlung, Abrechnung nach Aufwand, Teilabrechnung, Mitwirkung, Termine, Änderungen, **Abnahme**, Richtwerte, Nebenkosten, Nutzungsrechte, **Haftung**, Absage von Einsätzen, Gültigkeit, Vertrag, Datenschutz. Zahlung, Mitwirkung und Änderungen sind bei neuen Angeboten dabei. Haftung, Abnahme, Nutzungsrechte und Absage sind Vorschläge; lass sie bei Gelegenheit juristisch prüfen.
+- **Im Editor:** „Bausteine“ neben den Konditionen öffnet die Liste zum An- und Abhaken. Ein Haken fügt „Titel: Text“ an, ein zweiter nimmt die Zeile wieder heraus. Was du danach im Text änderst, gilt nur für dieses Dokument.
+- **Platzhalter** füllt das Dokument selbst: `{zahlungsziel}` (aus Rechnungs- und Fälligkeitsdatum bzw. den Einstellungen), `{stundensatz}`, `{tagessatz}`, `{gueltig_bis}`.
+- **YAML:** `konditionen: bausteine: [zahlung, mitwirkung, abnahme]` nimmt deine Bausteine aus den Einstellungen (`standard` geht weiter). „Format für Claude kopieren“ hängt deine Bausteine mit Kürzel an, damit Claude die richtigen Namen nennt.
+
+**Behoben**
+- Konditionen, Kostenhinweise und „Nicht enthalten“ zeigten in einfachen Dokumenten (ohne Gliederung) die Sternchen von „**Titel:**“. Der Titel steht jetzt fett, in Vorschau und PDF.
+
+**Hinweise**
+- Bestehende Dokumente bleiben, wie sie sind. Bausteine werden beim Einfügen kopiert, Löschen oder Ändern eines Bausteins ändert keine Angebote oder Rechnungen.
+- Der Baustein „Zahlungsziel“ aus dem YAML heißt jetzt „Zahlung“ und nennt die Tage über den Platzhalter.
+- Dein Claude-Skill für Angebote sollte künftig `bausteine` mit deinen Kürzeln verwenden. Die Formatbeschreibung (`docs/angebot-yaml.md`) ist aktualisiert.
+
+## 0.54.0 · 21.11.2026 · Gliederung ohne Fachbegriffe
+
+Dritter Schritt der Überarbeitung von Angeboten und Rechnungen: Mehrteilige Angebote schreibst du jetzt genauso bequem von Hand wie per YAML.
+
+**Neu**
+- **Positionen stehen in ihrem Abschnitt:** Teile und Abschnitte bilden die Positionen-Karte selbst. „Position hinzufügen“ in einem Abschnitt legt die Position direkt dort an, der Katalog ebenso. Die eigene Karte „Gliederung“ und die Auswahl „Abschnitt“ an jeder Position entfallen.
+- **Eine Wahl „Art“ je Abschnitt:** Fest, Richtwert, Option oder Laufend, jeweils mit einem Satz, was das im Angebot bedeutet. Die Positionen des Abschnitts zählen danach automatisch zur Summe oder eben nicht.
+- **Was das YAML schon konnte, geht jetzt auch von Hand:** „Wovon hängt der Betrag ab?“ bei Richtwert und Option, „Pauschale bis“ für Richtwert-Pauschalen, bei Laufend Betrag monatlich oder jährlich, Rechnungsrhythmus und Abrechnung im Voraus, Option auch mit wiederkehrendem Betrag.
+- **Spannen direkt in der Menge:** „5–7“ oder „5-7“ tippen. Außerhalb von Richtwerten kommt ein Hinweis und die untere Menge gilt. Das Feld „Menge bis“ entfällt.
+- **„In Teile gliedern“** nimmt die vorhandenen Positionen in den ersten Abschnitt mit.
+
+**Geändert**
+- **Kennungen vergibt die App** aus der Reihenfolge (A, B …; A1, A2 …). Teile und Abschnitte verschiebst du über ihr Menü, die Kennungen und die Zuordnung der Positionen ziehen mit.
+- Seltenes ist eingeklappt: je Abschnitt **Details** (Zeitraum, Abrechnung, Beschreibung, Ergebnis, Hinweise) und **Darstellung** (Abrechnungsart, Summenzeile, Titel in der Kostenübersicht); je Teil „Übersicht und Beschreibung“.
+- In eine andere Gruppe verschiebst du eine Position über „Verschieben nach …“ im aufgeklappten Positionsbereich. Dabei übernimmt sie die Art des neuen Abschnitts.
+- Auf schmalen Bildschirmen fehlt der Ziehgriff der Positionen, die Bezeichnung bekommt den Platz.
+
+**Hinweise**
+- Datenmodell, PDF und YAML-Format bleiben gleich. Eigene Kennungen aus einem YAML (`kennung`) werden beim ersten Ändern der Gliederung fortlaufend neu vergeben.
+
+## 0.53.0 · 21.11.2026 · Vorschau verknüpft mit dem Editor
+
+Zweiter Schritt der Überarbeitung von Angeboten und Rechnungen: Du siehst jederzeit, wo ein Feld im Dokument steht.
+
+**Neu**
+- **Feld im Fokus, Stelle in der Vorschau markiert:** Betreff, Anrede, Einleitung, jede Position, Empfänger, Daten, Konditionen, „Nicht enthalten“, Kostenhinweise und Schlusstext leuchten in der Vorschau auf, sobald du im passenden Feld bist. Ist die Stelle gerade nicht im Bild, scrollt die Vorschau dorthin, der Editor bleibt stehen.
+- **Klick in die Vorschau springt zum Feld:** ein Klick auf eine Position, die Anrede oder den Infoblock setzt den Cursor ins passende Feld. Summe und Gliederung scrollen zum Bereich.
+- **Vorschau breiter oder ausblenden** (über der Vorschau). Dein Browser merkt sich die Wahl. Die Vorschau hat auf großen Bildschirmen einen eigenen Scrollbereich, Summe und Check bleiben stehen.
+
+**Geändert**
+- „Vergrößern“ ist jetzt ein eigener Knopf oben rechts in der Vorschau. Bei festgeschriebenen Dokumenten öffnet weiterhin ein Klick auf das Blatt die große Ansicht.
+- Die Kopfkarte (Empfänger und Daten) richtet ihre Spalten nach der eigenen Breite, damit nichts abgeschnitten wird, wenn die Vorschau breit ist.
+
+## 0.52.0 · 21.11.2026 · Editor in Dokument-Reihenfolge
+
+Erster Schritt der Überarbeitung von Angeboten und Rechnungen: Der Editor folgt jetzt dem Aufbau des PDFs, Seltenes ist leiser.
+
+**Geändert**
+- **Reihenfolge wie im Dokument:** Empfänger und Daten, dann **Betreff und Einleitung**, Positionen, **Bedingungen und Schluss**, zuletzt eingeklappt **Weitere Angaben**. Jede Karte sagt, wo ihr Inhalt im Dokument steht.
+- **Betreff** lässt sich jetzt im Editor eintragen und steht im PDF fett über der Anrede (bisher nur über den YAML-Import und nur bei mehrteiligen Angeboten).
+- **Anrede** für alle Dokumente, direkt neben dem Betreff; leer bleibt die automatische Anrede aus dem Ansprechpartner (als graue Vorgabe sichtbar). Bisher nur in der Gliederung.
+- **Konditionen, „Nicht enthalten“ und Kostenhinweise** stehen bei Angeboten in „Bedingungen und Schluss“, auch ohne Gliederung. Bei Rechnungen leise unter „Hinweise und Bedingungen ergänzen“.
+- **Leistungszeitraum** als ein Feld „von bis“ mit Schnellwahl „am Rechnungsdatum“ und „Vormonat“.
+- **Weitere Angaben** (eingeklappt): Sprache, Design (bisher „Vorlage“), Steuerart und bei Rechnungen die Angaben für E-Rechnung. Ein Reverse-Charge-Kunde zeigt das als kleinen Hinweis direkt beim Empfänger.
+- **E-Rechnung ohne Fachnummern:** statt BT-10, BT-13 … steht bei jedem Feld „auf der Rechnung“ oder „nur E-Rechnung“; gruppiert in „Angaben des Kunden“ und „Zahlung“. Die Leitweg-ID erscheint nur, wenn der Kunde eine hat oder du sie bewusst einträgst.
+- **Rabatt und Artikelnummer** sind ausgeblendet. Einschalten über das Regler-Symbol unter den Positionen (merkt sich dein Browser); hat eine Position schon einen Rabatt oder eine Artikelnummer, ist die Spalte von selbst da.
+- **Gliederung** erscheint bei Angeboten erst über „In Teile gliedern“ bei den Positionen, statt immer als eigener Bereich.
+
+**Hinweise**
+- Daten, PDF-Aufbau und YAML-Format bleiben gleich. Neu im PDF ist nur der Betreff bei einfachen Dokumenten.
+
+## 0.51.0 · 21.11.2026 · Beleg aus dem Bankabgleich
+
+**Neu**
+- **„Beleg hochladen“ an jeder offenen Abbuchung:** Datei wählen, fertig. Die App liest den Beleg aus wie gewohnt, übernimmt „bezahlt am“ aus dem Umsatz und füllt Betrag, Lieferant und Belegdatum, wo der Beleg selbst nichts hergibt. Der Umsatz ist sofort zugeordnet; du bleibst im Bankabgleich, der Beleg wartet unter „Zu prüfen“ („Beleg prüfen“ im Hinweis führt hin).
+- **„Kontoauszug genügt“** (im Menü der Abbuchung): für Kontoführung oder Zahlungsgebühren ohne eigenen Beleg. Legt einen Beleg ohne Datei an, Kategorie Bankgebühren, ohne Vorsteuer, Nachweis Kontoauszug.
+- **Dashboard:** „3 Abbuchungen ohne Beleg“ mit Summe unter Handlungsbedarf.
+
+**Behoben**
+- Ein noch nicht verbuchter Beleg, der einem Bankumsatz zugeordnet war, ließ sich nicht löschen (Serverfehler). Jetzt wird die Zuordnung dabei gelöst und der Umsatz ist wieder offen.
+
+**Hinweise**
+- Gibt es zur Abbuchung schon einen Treffervorschlag, liegt „Anderen Beleg hochladen“ leise im Menü, damit die Zeile ruhig bleibt.
+- War die Datei schon einmal hochgeladen, ordnet die App den vorhandenen Beleg zu, sofern er noch nicht bezahlt ist.
+
+## 0.50.0 · 21.11.2026 · Monatsabschluss
+
+**Neu**
+- **„Oktober abschließen“:** Vom 1. bis zum 10. eines Monats steht auf dem Dashboard eine schlanke Karte für den Vormonat. Die Häkchen setzen sich selbst: Belege verbucht, nichts in Klärung, Bankumsätze zugeordnet, Voranmeldung abgegeben (und nicht abweichend), Rücklage zurückgelegt. Offene Punkte führen per Klick direkt hin; die Rücklage lässt sich gleich in der Karte eintragen.
+- **Abschlusszeile:** Ist alles erledigt, bleibt nur eine ruhige Zeile mit dezentem Häkchen: „Oktober abgeschlossen. 8.020,00 € Umsatz, 1.657,29 € Ausgaben, 2.807,00 € zurückgelegt.“
+
+**Hinweise**
+- Was für dich nicht gilt, entfällt: Bankabgleich ohne Importe, Voranmeldung als Kleinunternehmer oder bei Quartalszahlern außerhalb des Quartalsendes, Rücklage bei 0 %.
+- Gezählt wird bis zum Monatsende: Belege mit späterem Datum gehören in den nächsten Abschluss. Im Januar zählt die Rücklage des Vorjahres.
+
+## 0.49.0 · 21.11.2026 · Abgegebene Voranmeldung und Änderungsprotokoll
+
+**Neu**
+- **„Als abgegeben markieren“** in der Voranmeldung (Monat oder Quartal): Die App hält die gemeldeten Kennziffern samt der Belege und Zahlungen dahinter fest. Jede Abgabe ist eine Version (Erstmeldung, Berichtigung 1 …); verglichen wird mit der letzten.
+- **Abweichungen fallen auf:** „Oktober 2026: 120,00 € Vorsteuer mehr als gemeldet. Korrigierte Voranmeldung nötig.“ Steht in den Berichten mit „Unterschiede ansehen“ (Kennziffer gemeldet und heute, dazu jeder neue, geänderte oder entfernte Posten mit Link) und als To-do ganz oben im Dashboard.
+- **Rückfrage vor dem Speichern:** Änderst du einen verbuchten Beleg so, dass sich die Vorsteuer eines gemeldeten Zeitraums verschiebt, oder erfasst bzw. entfernst du bei Ist-Versteuerung eine Zahlung darin, fragt die App nach. „Trotzdem speichern“ bleibt möglich.
+- **Änderungsprotokoll (GoBD):** Jede Änderung an verbuchten Belegen und jede neue oder entfernte Zahlung wird mit Zeitpunkt, Ort (Beleg-Formular, Bankabgleich, Zahlung erfassen, Fahrten), Anmeldung und altem und neuem Wert festgehalten. Sichtbar eingeklappt am Beleg und an der Rechnung („Protokoll der Zahlungen“).
+
+**Hinweise**
+- Abgaben und Protokoll lassen sich nicht ändern oder löschen (Datenbank-Trigger). Eine Korrektur ist eine neue Abgabe.
+- Der Bankabgleich fragt nicht nach (er bestätigt auch in Serie), protokolliert aber und nennt einen betroffenen gemeldeten Zeitraum in der Rückmeldung.
+- „Wer“ steht als „angemeldet“ bzw. „ohne Anmeldung“: Die App hat einen einzigen Zugang. Neue Rechnungen mit rückdatiertem Datum in einem gemeldeten Zeitraum fragen nicht nach, erscheinen aber als Abweichung.
+- Migration `20261121180000_vat_filing_change_log`: zwei neue Tabellen mit Sperr-Triggern, keine bestehenden Daten werden verändert.
+
+## 0.48.0 · 21.11.2026 · Lieferanten-Gedächtnis
+
+**Neu**
+- **Die App merkt sich, wie du Lieferanten zuordnest.** Vor den festen Schlagwörtern schaut sie, welche Kategorie deine verbuchten Belege desselben Lieferanten hatten: „Vorschlag: Werbung & Marketing, wie bei deinen letzten 2 Belegen von Fotostudio Licht (meist 19 %).“ Schon ein früherer Beleg zählt; bei gemischter Historie gewinnt die häufigste Kategorie der letzten 10, bei Gleichstand die jüngste.
+- **Namen werden tolerant verglichen:** Groß/klein, Satzzeichen, Umlaute und Rechtsformen (GmbH, AG, Ltd, Limited …) spielen keine Rolle, damit OCR-Varianten passen.
+- **Steuersatz aus der Historie,** aber nur, wenn der Beleg selbst keinen hergibt. Er wird nicht als „erkannt“ markiert.
+- **Geschäftsessen:** „Wie zuletzt: Projektbesprechung“ übernimmt den letzten Anlass mit einem Klick, nie automatisch.
+
+**Hinweise**
+- Der Vorschlag bestimmt nur den Startwert; du kannst jede Kategorie wählen. Belege im Klärungsbedarf zählen nicht als Historie.
+
+## 0.47.0 · 21.11.2026 · Kleinunternehmer-Grenze beim Festschreiben
+
+**Neu**
+- **Grenzprüfung im Festschreiben-Dialog** (nur Kleinunternehmer): Die App rechnet vor, wo dein Umsatz mit dieser Rechnung landet. Sie zählt vorsichtig: schon eingegangen, plus offene festgeschriebene Rechnungen des Jahres, plus diese Rechnung (netto). Ab 80.000 € steht ein ruhiger Hinweis da, über 100.000 € eine klare Warnung, denn ab diesem Umsatz gilt die Regelbesteuerung und die Rechnung braucht Umsatzsteuer.
+- **Vorjahr über 25.000 €:** Dieselbe Warnung, weil die Kleinunternehmerregelung dann im ganzen laufenden Jahr nicht gilt.
+- **Schnellweg „Auf Regelbesteuerung umstellen“:** stellt das Steuerprofil um und rechnet die Positionen des Entwurfs mit dem Standardsatz neu. Der Entwurf bleibt offen zum Prüfen; Ist/Soll und Voranmeldungszeitraum bleiben wie gespeichert und sollen in den Einstellungen bestätigt werden.
+
+**Hinweise**
+- Gesperrt wird nichts, die Entscheidung bleibt bei dir. Der Monitor in den Berichten zählt weiterhin nur eingegangene Beträge.
+- Die Prognose gilt für Rechnungen mit Datum im laufenden Jahr. Leistungen an Firmen im EU-Ausland zählen mit, obwohl sie streng genommen nicht zum Gesamtumsatz gehören; die App warnt damit eher zu früh als zu spät.
+- Der Menüzähler-Test darf bis zu zweimal wiederholen, weil andere Testdateien parallel in dieselbe Testdatenbank schreiben.
+
+## 0.46.1 · 21.11.2026 · XRechnung für alle Firmenkunden
+
+**Behoben**
+- **Keine XRechnung bei normalen Firmenkunden:** Die XRechnung verlangt immer eine Käuferreferenz (BT-10). Ohne Leitweg-ID und ohne eingetragene Käuferreferenz galt das als Fehler, und beim Festschreiben entstand nur das PDF. Jetzt füllt die App das Feld selbst, in dieser Reihenfolge: Leitweg-ID, eigene Käuferreferenz, Bestellnummer des Kunden, Kundennummer, Rechnungsnummer.
+
+**Hinweise**
+- Die Käuferreferenz wird beim Erzeugen der XML bestimmt, am Dokument ändert sich nichts. Auch schon festgeschriebene Rechnungen ohne XML bekommen sie damit beim nächsten Download (Rechnung öffnen, „XRechnung herunterladen“), sofern die übrigen Angaben stimmen.
+- Im Editor zeigt das Feld „Käuferreferenz“ unter „E-Rechnung & Referenzen“, welcher Wert automatisch verwendet wird; eine eigene Angabe (z. B. Kostenstelle) hat Vorrang.
+
+## 0.46.0 · 21.11.2026 · Verständlich für alle
+
+**Neu**
+- **Hilfe überall, wo es um Steuern geht:** Ein dezentes ⓘ neben Feldnamen zeigt einen Satz zur Erklärung, ein Klick öffnet seitlich „Was ist das? Wann trifft es zu? Was macht die App?“. Alle Texte stehen zentral in `src/lib/help.ts`. Neue Seite **Hilfe** (`/hilfe`) mit allen Begriffen von A bis Z.
+- **Kategorien in Alltagssprache:** „Software & Abos: Adobe, Figma, Fonts“ statt „SKR03 4964“. Zwölf häufige Kategorien zuerst, Wareneinkauf und Seltenes unter „Weitere“, Suche über alles. Die Kontonummern bleiben im Hintergrund für Export und Steuerberatung.
+- **Vorschläge mit Begründung:** „Vorschlag: Software & Abos, weil der Lieferant ‚Adobe‘ enthält.“
+- **Hinweise zu typischen Stolpersteinen** direkt unter der Kategorie: Reverse Charge auf ausländischen Rechnungen (Adobe, Google, Meta aus Irland), Geräte über 800 € (Abschreibung nötig), Tanken neben der Kilometerpauschale, private Versicherungen, Privatanteil bei Telefon und Internet, Geschäftsessen.
+- **Geschäftsessen:** Anlass und Gäste sind Pflichtfelder beim Verbuchen.
+- **Klärungsbedarf:** Unsichere Belege mit kurzer Notiz parken (z. B. „Privatanteil prüfen“), ohne Kategorie. Eigener Filter in der Belegliste, Hinweis im Dashboard; in EÜR und Voranmeldung zählen sie erst nach dem Verbuchen, die Berichte sagen, wie viele noch fehlen.
+- **Storno mit Ausweg:** Direkt nach dem Storno bietet die App an, eine korrigierte Rechnung als Entwurf anzulegen (Kunde, Texte, alle Positionen). Auch später an der stornierten Rechnung.
+- **Kleinunternehmer-Grenzen auf dem Dashboard** (25.000 € Vorjahr, 100.000 € laufendes Jahr).
+- **Steuer-Rücklage mit Voreinstellungen** (25 %, 35 %, eigener Wert, aus) und Vorschau, was von 1.000 € zurückzulegen ist.
+- **Erweiterte Funktionen** als Schalter in den Einstellungen: YAML-Angebote, Altbeleg-Import und Wochenlimit nur, wenn du sie brauchst.
+
+**Geändert**
+- **Festschreiben** erklärt ruhig: „Danach ist die Rechnung amtlich. Vertippt? Kein Problem: Storno und neue Rechnung, so ist es vorgesehen.“ GoBD steht im Hilfe-Panel.
+- **Steuerprofil** mit „Woher weiß ich das?“ zu Kleinunternehmer, Ist/Soll und Voranmeldungszeitraum.
+- **Als Kleinunternehmer** verschwinden Vorsteuer-Felder bei Belegen, Kennziffern in den Berichten und Reverse Charge im Editor (außer der Kunde bringt es mit). Der Bericht heißt dort „Kleinunternehmer“.
+- **Voranmeldung:** Klartext („Deine Umsätze zu 19 %“, „Das zahlst du ans Finanzamt“), die Kennziffer steht klein daneben.
+- **EÜR:** Zeilennummern und Konten nur noch im Export.
+- **XRechnung-Check** nur bei Kunden mit Leitweg-ID farbig, sonst grau „nur für Behörden nötig“.
+- **Regeln** sind aus dem Hauptmenü in die Hilfe gezogen („Wie die App rechnet“, `/hilfe/wie-die-app-rechnet`); `/regeln` leitet weiter.
+- Texte ohne Entwicklersprache: Sicherung („Die automatische Sicherung läuft nicht“ statt GitHub-Job), Anmeldung, Systemzustand, Seitenleiste („Kleinunternehmer · ohne Voranmeldung“). „OCR erkannt“ heißt jetzt „erkannt“.
+- Beleg: Löschen und Zwischenspeichern liegen im „…“-Menü, damit Klärungsbedarf und Verbuchen in eine Zeile passen.
+
+**Behoben**
+- Belegansicht auf dem Smartphone: kein waagerechtes Scrollen mehr, und die Tab-Leiste verdeckt die Aktionen nicht mehr.
+- EÜR-Hinweis nannte Fahrtkosten-Pauschalen als fehlend, obwohl Fahrten seit 0.45.0 als Eigenbeleg eingehen.
+
+**Hinweise**
+- „Telefon & Internet“ (4920) und „Internetkosten“ (4925) sind zusammengelegt: 4925 ist nicht mehr wählbar, die EÜR fasst beide in einer Zeile zusammen. Gespeicherte Belege und DATEV-Exporte bleiben unverändert.
+- Reverse-Charge-Einkäufe erkennt die App jetzt, rechnet sie aber noch nicht in die Voranmeldung (Kz 46/47, 67). Abschreibungen über mehrere Jahre fehlen weiterhin.
+- Migration `20261121120000_receipt_clarify_help`: neue Spalten für Klärungsnotiz, Bewirtungsangaben und den Schalter „Erweiterte Funktionen“; bestehende Installationen behalten die Spezialfunktionen eingeschaltet, neue starten ohne.
+
+## 0.45.0 · 18.11.2026 · Fahrten und Leistungskategorien
+
+**Neu**
+- **Fahrten** (`/fahrten`, Menü Tagesgeschäft, auch über „Neu“): Betriebliche Fahrten mit dem privaten Auto erfassen, mit Start, Ziel, Zweck, Datum und Kilometern. Der Satz steht auf 0,30 € je km und liegt eingeklappt; „× 2“ verdoppelt die Strecke für Hin und zurück, Orte schlägt die App aus früheren Fahrten vor.
+- **Eigenbeleg als PDF:** Ein Klick erzeugt den Eigenbeleg mit Aussteller, fortlaufender Nummer (`EB-JJJJ-0001`, je Jahr), Strecke, Anlass, Kilometern, Satz, Betrag, Begründung und Unterschriftsfeld. Er liegt unverändert im Beleg-Archiv (SHA-256) und ist sofort verbucht: SKR03 4673 Reisekosten Fahrtkosten, ohne Vorsteuer, Aufwand am Tag der Fahrt. So geht er direkt in die EÜR. „Alle als Eigenbeleg“ erledigt alle offenen Fahrten, die Nummern folgen dem Datum.
+- **Leistungskatalog mit Kategorien:** Leistungen bekommen eine optionale Kategorie (mit Vorschlägen aus den vorhandenen). Die Verwaltung und die Auswahl „Aus Leistungskatalog“ im Editor gruppieren danach, die Suche findet auch die Kategorie.
+
+**Geändert**
+- „Aus Leistungskatalog“ steht im Editor jetzt immer da; bei leerem Katalog führt die Auswahl zur Pflege des Katalogs.
+
+**Hinweise**
+- Eine Fahrt mit Eigenbeleg ist festgeschrieben: Sie lässt sich nicht mehr ändern oder löschen, und Betrag, Datum und Datei des Eigenbelegs auch nicht. Das sichern App und Datenbank-Trigger ab. Die Belegansicht zeigt solche Belege nur zum Ansehen.
+- Die Pauschale gilt für betriebliche Fahrten, nicht für den Weg zur eigenen Betriebsstätte (dafür gilt die Entfernungspauschale). Eine Korrektur nach dem Festschreiben ist noch nicht vorgesehen.
+- Den Artikelstamm gab es schon als Leistungskatalog (Bezeichnung, Beschreibung, Preis, Einheit, Steuersatz, Archiv). Die Felder heißen in der Datenbank weiter `title`, `defaultRate` und `taxRate`; neu ist nur `category`.
+- Migration `20261118120000_service_category_mileage`: neue Spalte und neue Tabelle, keine bestehenden Daten werden verändert. `npm start` sichert die Datenbank wie immer vorher.
+
+## 0.44.0 · 18.11.2026 · Ruhige Übersicht
+
+**Neu**
+- **Übersicht neu aufgebaut, mit viel Weißraum.** Oben drei Karten: Netto-Umsatz des Monats (mit Vergleich zum Vormonat bis zum selben Tag), Verfügbares Netto und Offene Forderungen. Darunter links ein Balkendiagramm der letzten 6 Monate, rechts „Handlungsbedarf“. Auf dem Smartphone steht „Handlungsbedarf“ vor dem Diagramm.
+- **Verfügbares Netto** = Überschuss der EÜR im laufenden Jahr, minus berechnete Steuer-Rücklage, minus der im Überschuss enthaltenen Umsatzsteuer (vereinnahmte USt abzüglich gezahlter Vorsteuer). Die Umsatzsteuer gehört nicht dir, deshalb zieht die Karte genau den Teil ab, der im Überschuss steckt. Das passt bei Ist und Soll gleichermaßen und auch nach einem Wechsel in die Kleinunternehmerregelung. Gibt es nichts abzuziehen (Kleinunternehmer, Rücklage 0 %), entfällt die Aufschlüsselung.
+- **Vergleich zum Vormonat** mit dem echten Netto-Umsatz des Vormonats bis zum selben Tag (am Monatsletzten mit dem ganzen Vormonat). Erst ab dem 5. des Monats, davor ist die Basis zu klein.
+- **Handlungsbedarf** zeigt nur, was auf dich wartet: überfällige Rechnungen, Belege zur Prüfung, fällige Abo-Rechnungen, Wochenlimit, Sicherung, Entwürfe und die Voranmeldung. Jede Zeile ist ein Link; die Voranmeldung öffnet genau den Zeitraum, den sie nennt.
+- **Berichte, Umsatzsteuer** öffnet ohne Angabe den zuletzt abgeschlossenen Voranmeldungszeitraum (Monat oder Quartal laut Einstellungen), nach Berliner Datum, auch wenn der Server in UTC läuft.
+
+**Geändert**
+- Offene Forderungen markieren nur noch den überfälligen Teil farbig.
+- Die Steuer-Rücklage mit dem Feld „schon zurückgelegt“ steht jetzt hinter „Rücklage ansehen“ in der Karte Verfügbares Netto.
+- Kz 86 (7 %) erscheint in der Voranmeldung nur noch, wenn es Umsätze zu 7 % gibt.
+
+**Entfernt**
+- Von der Übersicht: letzte Aktivitäten, letzte Rechnungen, das Diagramm mit Tabelle und 12-Monats-Umschalter, der Banner für fällige Abos (steht jetzt unter Handlungsbedarf).
+
+**Hinweise**
+- Zahlungen ans Finanzamt erfasst die App nicht. Verfügbares Netto zeigt deshalb, was dir vom Zufluss nach Steuern zusteht, nicht deinen Kontostand.
+- Der Prozentvergleich nutzt echte Werte. Liegen die Rechnungen des Vormonats am Monatsende, fällt er Mitte des Monats entsprechend hoch aus.
+- Der Test der Nummernvergabe läuft jetzt auf einer eigenen Datenbank (`storage/db/test-numbering.db`); in der gemeinsamen Testdatenbank scheiterte er sporadisch an Schreibsperren anderer Testdateien.
+
+## 0.43.2 · 16.11.2026 · PDF mit Festlegung
+
+**Behoben**
+- Das PDF eines Angebots mit „festlegung“ (z. B. „Verbindlich nach Abschluss des Konzepts“) ließ sich nicht herunterladen, es kam ein Serverfehler 500. Die Festlegung wurde kursiv gesetzt, die PDF-Schrift hat aber keinen Kursivschnitt. Sie steht jetzt in normaler Schrift, in PDF und Vorschau. Ein Test erzeugt das PDF jetzt mit.
+
+## 0.43.1 · 16.11.2026 · Kostenübersicht in der Vorschau
+
+**Behoben**
+- Lange Positionsbezeichnungen in der Kostenübersicht liefen in der Vorschau in die Spalte „Rechnung“ und überdeckten deren Text („nach der Veranstaltung“). Die Bezeichnung bricht jetzt um.
+- Die Spalte „Rechnung“ der Kostenübersicht stand in der Vorschau je Zeile an einer anderen Stelle, weil die Betragsspalte unterschiedlich breit war. Sie hat jetzt eine feste Breite, die Termine stehen linksbündig unter der Überschrift. Das PDF war nicht betroffen.
+
+## 0.43.0 · 15.11.2026 · Angebotsformat 2
+
+**Neu**
+- **Ein festes Format für Angebote aus dem Chat.** Jeder Abschnitt hat drei Angaben: `preis` (aufwand oder pauschale), `verbindlichkeit` (fest, richtwert, option) und `takt` (einmalig, monatlich, jährlich). Daraus ergibt sich alles andere, Sonderlösungen pro Angebot entfallen. Spezifikation: `docs/angebot-yaml.md`.
+- **Pauschalen mit Leistungsblöcken.** Mehrere Leistungen unter einem Preis (`block` und `punkte`), Preis steht genau einmal.
+- **Richtwert als Pauschale mit Spanne** (`betrag: [1500, 2000]`) und `festlegung` („Verbindlich nach Abschluss des Konzepts“). Die App zeigt eine eigene „Summe der Richtwerte“ und lässt die Angebotssumme leer, wenn nichts verbindlich ist.
+- **Optionen und laufende Kosten** erscheinen in eigenen Tabellen und zählen nie in die Angebotssumme.
+- **Abo aus dem Angebot:** Im Umwandeln-Dialog legt „Als Abo anlegen“ eine wiederkehrende Rechnung an (z. B. quartalsweise im Voraus, Menge 3 Monate, Zeitraum per Platzhalter).
+- **Button „Format für Claude kopieren“** im YAML-Import: Text für den Chat, damit Claude immer dasselbe Format liefert.
+
+**Geändert**
+- Strengere Prüfung beim Import: Leistungen ohne Preis, Pauschale ohne Betrag, Spanne bei „fest“, unbekannte Werte und Schlüssel werden mit Abschnitt gemeldet. Summen in Kostenhinweisen, die nicht zur Rechnung passen, erzeugen einen Hinweis.
+- Das alte Format (`art`, `positionen`, `option: true`) wird weiter gelesen. Nur `nur_leistung` ohne Preis ist jetzt ein Fehler.
+
+**Gut zu wissen**
+- Optionen sind beim Umwandeln nicht vorausgewählt, wiederkehrende Abschnitte lassen sich nur als Abo anlegen.
+
+## 0.42.1 · 15.11.2026 · Vivid-Kontoauszug
+
+**Neu**
+- **Bankabgleich liest den CSV-Export von Vivid.** Erkannt werden die Spalten „Completed date“, „Counterparty name“, „Reference“, „Payment amount“ und „Payment currency“. Vorher kam „Spalten nicht erkannt“.
+- Das eigene Konto (IBAN) wird aus dem Dateinamen gelesen, wenn die Datei sie nicht selbst enthält (Vivid: `Statement_DE02…_2026-11-01_-_2026-11-15.csv`). Bitte die Datei nicht umbenennen.
+
+**Gut zu wissen**
+- Vivid liefert keine IBAN des Gegenübers. Die Zuordnung läuft über Rechnungsnummer im Verwendungszweck und Betrag, z. B. „Rechnungsnummer RE-2026-0042“ mit 200 €. Das Gegenkonto heißt oft anders als der Kunde („MUSTERVEREIN BER“), das stört nicht.
+- Eigene Umbuchungen wie „Deposit to interest rate account“ bleiben ohne Treffer. Du kannst sie ignorieren.
+
+## 0.42.0 · 15.11.2026 · Steuer-Rücklage
+
+**Neu**
+- **Steuer-Rücklage** (Einstellungen, Standards): Anteil vom Netto bezahlter Rechnungen, den du für Steuern beiseitelegen sollst, Standard 35 %. 0 schaltet den Hinweis ab.
+- **Dashboard-Karte**: „Noch zurückzulegen“ für das laufende Jahr, dazu die Rücklage aus dem aktuellen Monat und die erwartete Rücklage aus offenen Rechnungen („kommt noch“). Im Feld „Bisher zurückgelegt“ trägst du ein, was du für das Jahr schon beiseitegelegt hast, daraus ergibt sich der Rest.
+- **An jeder Rechnung**: Zeile „Steuer-Rücklage 35 %“ mit dem Betrag, bei offenen oder teilbezahlten Rechnungen zusätzlich „davon jetzt fällig“.
+- **Beim Erfassen einer Zahlung** (auch aus dem Bankabgleich): „Lege jetzt 70,00 € für die Steuer beiseite.“ Bei Teilzahlung zählt nur der gezahlte Anteil, eine Überzahlung nicht.
+
+**Regeln**
+- Gerechnet wird vom Netto (bei Kleinunternehmern gleich dem Brutto), erst ab Zahlungseingang. Stornierte Rechnungen, Entwürfe, Stornobelege und Angebote zählen nicht. Monat und Jahr richten sich nach dem Zahlungsdatum.
+- Ein Richtwert aus den Einnahmen, keine Steuerberechnung. Ausgaben und Freibeträge senken die tatsächliche Steuer.
+
+**Tests (neu)**
+- Berechnung: Kleinunternehmer, Regelbesteuerung, Teilzahlung, Überzahlung, offene und stornierte Rechnungen, Monats- und Jahresgrenzen, Satz 0.
+- Zahlungshinweis gegen die Datenbank (volle Zahlung, Teilzahlung, Überzahlung), Eintragen und Überschreiben des Zurückgelegten, Eingabeprüfung der Einstellung.
+
+**Hinweise**
+- Migration `tax_reserve`: neue Spalte `taxReservePercent` (Standard 35) und Tabelle `TaxReserveYear`. Bestehende Daten bleiben unverändert.
+- Das Zurückgelegte ist ein Merkzettel, die App bucht oder überweist nichts.
+
+---
+
+## 0.41.0 · 15.11.2026 · Altbelege importieren, Sicherung im Strom
+
+**Neu**
+- **Altbeleg-Import** (`/altbeleg`, Knopf „Altbeleg“ in den Listen Rechnungen und Angebote): Von Hand erstellte, schon verschickte Belege kommen mit ihrer Originalnummer ins System. Das Original-PDF wird unverändert archiviert (SHA-256) und später genau so ausgeliefert, auch in der Vorschau. Der Beleg ist sofort festgeschrieben, bezahlte Rechnungen bekommen die Zahlung zum angegebenen Datum, Angebote ihren Status (gesendet, angenommen, abgelehnt). Positionen werden als Zeilen eingegeben (`Titel | Menge | Einheit | Preis`), ein `~` macht eine Position bei Angeboten unverbindlich (Optionen, Richtwerte, Spannen).
+- Importierte Belege tragen in Liste und Detailansicht die Marke „Altbeleg“. Der App-Zähler und die Nummern der App sind davon unabhängig.
+- Eine importierte Rechnung lässt sich wie jede andere per Stornorechnung stornieren (neue Nummer aus dem Storno-Kreis).
+
+**Geändert**
+- **Datensicherung wird gestreamt**: Dateien werden Block für Block gelesen und sofort ausgeliefert statt als ganzes ZIP im Arbeitsspeicher aufgebaut. Der Speicherbedarf bleibt klein, egal wie groß Belege und Archiv werden. Das ZIP-Format ist kompatibel (Prüfsumme und Größe stehen hinter jeder Datei); ab 4 GiB bricht die Sicherung mit Fehler ab, statt ein beschädigtes ZIP zu liefern. Ein abgebrochener Abruf räumt den Zwischenordner auf.
+- Regeln-Seite: Der Eintrag „Nummernformat“ nannte fälschlich einen täglichen Neustart des Zählers. Richtig und jetzt so beschrieben: Der Zähler läuft je Art fortlaufend und wird nie zurückgesetzt.
+
+**Tests (neu)**
+- ZIP-Strom: Blockweise Prüfsumme, Umlaute, leere Dateien, Prüfung mit Python `zipfile`, Abbruch, Lesefehler.
+- Sicherung: Zwischenordner wird nach vollständigem und abgebrochenem Abruf entfernt.
+- Altbeleg: Eingabeprüfung, Positionen (Optionen, Spannen), Import mit Archiv (Bytegleichheit), Zähler unberührt, GoBD-Sperre, doppelte Nummer, Zahlung, Angebot mit Optionen, Import und Storno.
+
+**Hinweise**
+- Migration `legacy_documents` fügt Document eine Spalte hinzu, bestehende Belege bleiben unverändert.
+- Altbelege können wie alle festgeschriebenen Belege nicht mehr geändert werden. Fehler beim Import lassen sich nur per Storno und neuem Beleg korrigieren, also vor dem Absenden die Nummer und Beträge prüfen.
+
+---
+
+## 0.40.0 · 15.11.2026 · Sicherung außerhalb des Servers, Alarm, mehr Tests
+
+**Neu**
+- **Nächtliche Kopie über GitHub** (`.github/workflows/backup.yml`): Der Job holt jede Nacht die komplette Sicherung, prüft sie (ZIP, Datenbank enthalten), verschlüsselt sie mit AES-256 und deinem Passwort und legt sie 30 Tage als Artefakt ab. Eine Gegenprobe entschlüsselt die Datei und vergleicht sie mit dem Original. Fehlt ein Secret oder schlägt der Abruf fehl, wird der Job rot und GitHub schickt eine E-Mail.
+- **Alarm**: Die App merkt sich, wann die Daten zuletzt abgeholt wurden (Abruf oder Download von Hand). Nach mehr als 3 Tagen, oder wenn es noch nie eine Sicherung gab, steht auf dem Dashboard ein roter Hinweis „Sicherung“. Unter Einstellungen, System zeigt die neue Karte „Kopie außerhalb des Servers“ beide Zeitpunkte.
+- `scripts/backup-crypt.sh` zum Entschlüsseln auf deinem Rechner, `docs/backup.md` mit Einrichtung, Entschlüsseln und Wiederherstellen.
+
+**Tests (neu)**
+- **Restore-Test**: erzeugt eine Sicherung, spielt sie in einen leeren Ordner zurück und prüft Datenbank (Integrität, Daten, Tabellen), Belege, Archiv und Prüfsummen.
+- **Zugriffsregeln**: welche Pfade öffentlich und welche geschützt sind, Umleitung und 401, Backup-Schlüssel nur für GET auf den Backup-Endpunkt, Sperre ohne `ADMIN_PASSWORD`.
+- **Sitzung und Passwort**: Ablauf nach 7 Tagen, manipulierte und fremde Token, Passwort-Hash.
+- **Archiv**: nie überschreiben, jede Veränderung (auch ein Byte) fällt auf, kein Zugriff außerhalb des Archivs.
+- **Verschlüsselung** mit dem echten Skript, **Workflow** (statische Prüfung), Backup-Status, Alarm-Logik, Dashboard-Hinweis.
+
+**Hinweise**
+- Damit die Kopie läuft, müssen einmalig drei Secrets im GitHub-Repo angelegt werden: `FLY_URL`, `BACKUP_TOKEN`, `BACKUP_PASSPHRASE`. Schritt für Schritt in `docs/backup.md`. Das Passwort gehört in deinen Passwortmanager, ohne es sind die Sicherungen unlesbar.
+- Bis die Secrets gesetzt sind und der Job einmal lief, zeigt das Dashboard den roten Hinweis. Das ist gewollt.
+- Das NAS-Skript bleibt als optionale zweite Kopie im Repo, es ist nicht eingerichtet.
+- Die End-to-End-Tests schalten den Alarm ab (`BACKUP_ALARM=off`).
+
+---
+
+## 0.39.0 · 14.11.2026 · Seite „Regeln & Entscheidungen“
+
+**Neu**
+- **Regeln & Entscheidungen** unter Konfiguration im Menü (`/regeln`). Die Seite sammelt alles, was für die App festgelegt wurde: Rechnungen und Steuern, Wochenlimit, Menü und Handy, Design, Texte und Ton, Betrieb und Zusammenarbeit. Jede Regel nennt, was gilt, warum, seit welcher Version und wo du sie in der App siehst.
+- Ganz unten steht „Noch offen“: Entscheidungen, die noch ausstehen (Primärfarbe, Logo, Hell und Dunkel nach Sonnenuntergang u. a.), und bekannte Lücken.
+
+**Hinweise**
+- Die Einträge liegen in `src/features/decisions/data.ts`. Eine neue Entscheidung ist ein neuer Eintrag. Ein Test prüft, dass jede genannte Version im Changelog steht, die Links bestehen und die Texte den Ton-Regeln folgen.
+- Die Seite ist statisch und braucht keine Datenbank.
+
+---
+
+## 0.38.0 · 14.11.2026 · Wochenlimit für abgerechnete Stunden
+
+**Neu**
+- **Stundenlimit pro Woche** unter Einstellungen, Standards (leer = kein Limit). Gedacht für Nebentätigkeit, z. B. 8 Stunden. Es ist ein Hinweis, gesperrt wird nichts.
+- **Gezählt werden abgerechnete Stunden aus Rechnungen** (Stundenpositionen, ein Tagessatz zählt 8 Stunden, Stornos mindern). Jede Rechnung verteilt ihre Stunden gleichmäßig nach Kalendertagen auf die Wochen ihres Leistungszeitraums. Wer eine Rechnung über vier Wochen streckt, belastet jede Woche nur anteilig. Ohne Leistungszeitraum zählt das Rechnungsdatum. Entwürfe zählen mit, Wochen laufen Montag bis Sonntag.
+- **Zeiterfassung:** Karte „Wochenlimit“ mit Balken (grün, ab 75 % gelb, darüber rot), Restzeit und kleinem Verlauf der letzten acht Wochen. Darunter die erfassten, abrechenbaren und noch nicht abgerechneten Stunden, mit Hinweis, über wie viele Wochen du sie abrechnen müsstest.
+- **Rechnungseditor:** Ein gelber Hinweis unter den Positionen nennt die Wochen, die diese Rechnung über das Limit bringt, und wie viele Wochen Leistungszeitraum reichen würden. Beim Festschreiben steht derselbe Hinweis im Dialog. Speichern und Festschreiben bleiben möglich.
+- **Dashboard:** „Heute zu tun“ meldet ab 75 % des Wochenlimits „Wochenlimit fast erreicht“, darüber „Wochenlimit überschritten“.
+
+**Hinweise**
+- Das Limit zählt nur Rechnungen, nicht die erfasste Zeit. Erfasste Zeit zählt erst, wenn du sie abrechnest.
+- Die Datenbank bekommt eine neue Spalte (Migration `weekly_hour_limit`), bestehende Daten bleiben unberührt.
+
+---
+
+## 0.37.0 · 14.11.2026 · Als App aufs iPhone
+
+**Neu**
+- **Installierbare Web-App (PWA):** In Safari die Seite öffnen, Teilen, „Zum Home-Bildschirm“. Danach startet die Buchhaltung im Vollbild ohne Safari-Leiste, mit eigenem Icon (Initialen „DS“ auf dunklem Grund) und dem Namen „Buchhaltung“. Auf Android genauso über „App installieren“ im Browsermenü.
+- Statusleiste und Tab-Leiste respektieren Home-Indikator und Notch, die Farbe der Browserleiste folgt Hell und Dunkel.
+
+**Hinweise**
+- Die App lädt ihre Daten wie die Webseite vom Server, es gibt keinen Offline-Modus. Updates kommen sofort mit jedem Deploy, nichts ist neu zu installieren.
+- Das Icon ist ein Platzhalter. Sobald es ein Logo gibt, genügen vier Dateien in `public/` (`apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`).
+
+---
+
+## 0.36.0 · 14.11.2026 · Menü mit Zählern, Tab-Leiste auf dem Handy
+
+**Neu**
+- **Zähler am Menü:** Rechnungen zeigt die überfälligen (rot), Belege die zu prüfenden (gelb), Bankabgleich die ungeklärten Umsätze (grau). Ohne offene Aufgabe steht keine Zahl da. Ab 100 steht „99+“. Die Zahlen kommen live aus den Daten.
+- **Handy: untere Tab-Leiste** mit Heute, Rechnungen, großem „+“, Belege und Mehr. Das „+“ öffnet Rechnung, Angebot, Beleg hochladen und Kunde. „Mehr“ öffnet ein Sheet mit allen übrigen Bereichen in Kacheln, dazu Abmelden und Version. Der Hamburger und der Drawer entfallen, oben bleibt die Marke.
+
+**Geändert**
+- **Sidebar nach Arbeitsablauf gruppiert:** Tagesgeschäft (Dashboard, Angebote, Rechnungen, Belege), Geld (Bankabgleich, Berichte), Stammdaten (Kunden, Zeiterfassung), Konfiguration (Vorlagen, Einstellungen).
+- **Eingeklappte Sidebar:** Die dringenden Zähler (überfällig, zu prüfen) sitzen als kleine Zahl an der Icon-Ecke. Der Tooltip nennt den Zähler im Klartext („Belege · 2 zu prüfen“). Der graue Bankzähler entfällt dort, sein Wert steht im Tooltip. Die Gruppen sind durch feine Linien getrennt.
+
+**Behoben**
+- Eingeklappte Sidebar: Die unsichtbaren Gruppentitel haben das letzte Icon der Gruppe darüber überdeckt und Klicks abgefangen.
+- Einstellungen: Die „Speichern“-Leiste liegt auf dem Handy über der Tab-Leiste.
+
+**Hinweise**
+- Die Zahlen aktualisieren sich nach jeder Aktion (bezahlt buchen, Beleg prüfen) und beim Neuladen. Wird eine Rechnung um Mitternacht fällig, springt der Zähler erst beim nächsten Laden.
+
+---
+
+## 0.35.0 · 14.11.2026 · Alle Seiten im gleichen Stil
+
+**Geändert**
+- **Wiederkehrende Rechnungen** stehen in Gruppen: Fällig, Aktiv, Pausiert (eingeklappt). Fällige haben die Aktion „Jetzt erstellen“, bei mehreren verpassten Stichtagen „3 erstellen“. Der Hinweis oben blendet auf dieser Seite den überflüssigen Link „Ansehen“ aus.
+- **Leistungskatalog** nutzt dieselbe Zeile: Beschreibung unter dem Namen, Einheit und Nutzung in der Mitte, Preis mit Steuersatz rechts.
+- **Zeiterfassung:** Die Tage sind Gruppen mit Titel in Space Grotesk und Tagessumme, einklappbar. Die Dauer steht fett.
+- **Dashboard:** „Letzte Rechnungen“ nutzt die Listenzeile. Auf dem Handy wird nichts mehr abgeschnitten, der Status steht in der Zeile. Der Titel „Einnahmen & Ausgaben“ bricht dort nicht mehr in vier Zeilen um, die Schalter rutschen darunter.
+- **Berichte, Projekte, Formulare:** Kennzahlen und Beträge in der Schrift des Dashboards. Abschnittstitel in Formularen (Einstellungen, Rechnungseditor) in Space Grotesk.
+- **Bankabgleich:** Beträge der Umsätze fett, Name normal, wie in den anderen Listen.
+- **Gruppenköpfe getönt:** Die Kopfzeile jeder Gruppe ist leicht in der Statusfarbe eingefärbt und der Titel in der Statusfarbe gesetzt (Überfällig rose, Offen amber, Bezahlt grün, Entwürfe neutral), hell wie dunkel.
+- Die Mittelspalte der Listenzeile ist etwas breiter (Rhythmus und Datum eines Abos stehen in einer Zeile).
+
+**Hinweise**
+- Unverändert bleiben: PDF-Vorlagen und ihre Vorschau (eigene Schriften), der Vorlagen-Editor, Dialoge und Formulare im Inneren, Tabellen in Dialogen. Die Tabellen im Diagramm-Umschalter („Tabelle“) und im Vorlagen-Editor sind Datentabellen und bleiben Tabellen.
+
+---
+
+## 0.34.0 · 14.11.2026 · Belege und Kunden im gleichen Stil
+
+**Geändert**
+- **Belege** stehen wie die Rechnungen in Gruppen: Zu prüfen, Offen, Bezahlt (eingeklappt), mit Anzahl und Summe. Je Beleg gibt es eine Aktion: „Prüfen“ oder „Als bezahlt buchen“. Die Vorsteuer steht unter dem Betrag, die Kategorie unter dem Lieferanten.
+- **Kunden** nutzen dieselbe Zeile: Name, darunter Kundennummer und Ansprechperson, dazu Ort und E-Rechnung. Ein Klick öffnet wie bisher das Bearbeiten-Fenster.
+- **Kennzahlen** (Belege, Bankabgleich) sind eine gemeinsame Karte in der Schrift des Dashboards: Beschriftung in Versalien, Zahl in Space Grotesk. Bei den Belegen bleiben nur Ausgaben und Vorsteuer, „Noch zu bezahlen“ und „Zu prüfen“ stehen jetzt in den Gruppen.
+- Auf dem Handy bricht die Zeile sauber um: Name und Betrag oben, darunter Datum bzw. Ort und die Aktion.
+
+**Hinweise**
+- Die Spalten Netto, Vorsteuer und Kategorie der alten Beleg-Tabelle gibt es nicht mehr einzeln. Die Summen stehen weiter in den Gruppen und Kennzahlen, Netto zeigt der Beleg selbst.
+- Berichte, Zeiterfassung, Leistungen und Abos haben noch den alten Stil.
+
+---
+
+## 0.33.0 · 14.11.2026 · Rechnungen und Angebote nach Dringlichkeit
+
+**Neu**
+- **Liste nach Dringlichkeit:** Rechnungen stehen in Gruppen: Überfällig, Offen, Entwürfe, Bezahlt, Storniert. Jede Gruppe zeigt Anzahl und Summe. Bei Überfällig und Offen ist es der noch offene Restbetrag, er stimmt mit dem Dashboard überein. Bezahlt und Storniert starten eingeklappt. Angebote sind nach Stand gruppiert: Gesendet, Entwürfe, Angenommen, Abgelehnt.
+- **Fälligkeit als Satz:** „46 Tage überfällig“, „fällig in 2 Tagen“ statt zwei Datumsspalten. Ab einer Woche vor Fälligkeit wird der Text amber, danach rose. Bei Angeboten steht „gültig noch 26 Tage“.
+- **Eine passende Aktion je Zeile:** Überfällig → „Mahnen“, Offen → „Als bezahlt buchen“, Entwurf → „Weiterbearbeiten“. Die Zeile bleibt als Ganzes klickbar.
+- **Gemeinsame Bausteine** (`src/components/list`): Gruppenkopf, Zeile und Fälligkeitstext. Sie nutzen dieselbe Typografie wie das Dashboard (Space Grotesk für Gruppentitel und Summen, Inter für Zeilen). Belege und Kunden ziehen später nach.
+
+**Geändert**
+- Die drei Kennzahlkarten über der Liste entfallen, die Gruppenköpfe zeigen die Summen. Der Zahlungseingang des Jahres steht weiter im Dashboard.
+- Bei teilbezahlten Rechnungen steht der Restbetrag groß und „von …“ (Gesamtbetrag) klein darunter.
+- Ist ein Filter oder eine Suche aktiv, sind alle Gruppen aufgeklappt.
+
+**Hinweise**
+- „Mahnen“ öffnet die Rechnung, dort liegt wie bisher das Mahnwesen. Eine Sammelaktion für mehrere Rechnungen gibt es noch nicht.
+- Belege, Kunden und Zeiterfassung haben noch die alte Tabelle.
+
+---
+
+## 0.32.0 · 14.11.2026 · Typografie: bolder mit Space Grotesk
+
+**Geändert**
+- **Titel und große Zahlen** stehen jetzt in Space Grotesk: Seitentitel 44 px und fett, Kartentitel fett, Hauptkennzahl im Dashboard 64 px. Die kleine Beschriftung darüber steht in Versalien mit weitem Abstand.
+- Fließtext, Tabellen und Beträge in Listen bleiben Inter, damit die Ziffern in kleinen Größen ruhig bleiben.
+- Die Schrift wird mit der App ausgeliefert (`@fontsource-variable/space-grotesk`), es gibt keine Anfrage an Google.
+
+**Hinweise**
+- PDF-Vorlagen und ihre Schriften sind unverändert.
+- Auf dem Handy bricht der Titel „Einnahmen & Ausgaben“ im Dashboard-Diagramm weiter um. Das war schon vorher so und ist noch offen.
+
+---
+
+## 0.31.0 · 14.11.2026 · Dashboard: „Heute zu tun“
+
+**Neu**
+- **Heute zu tun:** Ein Block ganz oben zeigt nur, was auf dich wartet, nach Dringlichkeit sortiert: überfällige Rechnungen, Belege zur Prüfung, Rechnungsentwürfe und die USt-Voranmeldung. Jede Zeile hat Betrag und eine Aktion. Bei genau einer Rechnung führt sie direkt hinein, sonst in die Liste. Ist nichts offen, steht dort ein kurzer Hinweis.
+
+**Geändert**
+- **Kennzahlen:** „Offene Forderungen“ ist jetzt die große Zahl, mit einem Balken für überfällig und noch nicht fällig. Einnahmen, Ausgaben und Ergebnis des Monats stehen ruhig in einer Karte.
+- Die USt-Zahllast ist keine eigene Kennzahl mehr, sie steht bei „Heute zu tun“ (nicht bei Kleinunternehmern).
+- Der gelbe Beleg-Banner entfällt, die Belege stehen jetzt im neuen Block.
+
+**Hinweise**
+- Neuer Unit-Test für die Auswahl und Reihenfolge der Punkte (`todos.test.ts`).
+
+---
+
+## 0.30.1 – 13.11.2026 · Fehler auf der Vorlagen-Seite behoben
+
+**Behoben**
+- Die Seite *Vorlagen* lud seit 0.29.0 nicht („A server error occurred“). Das Render-Modell enthielt eine Funktion für die Seitenzahl, die sich nicht vom Server an die Vorschau im Browser übergeben ließ. Die Seitenzahl ergibt sich jetzt aus der Dokumentsprache.
+
+**Hinweise**
+- Ein neuer Test stellt sicher, dass das Render-Modell keine Funktionen enthält; das gilt für alle fünf Varianten, beide Sprachen und mehrteilige Angebote.
+- Der Smartphone-Test ruft jetzt auch `/vorlagen` auf.
+
+---
+
+## 0.30.0 – 13.11.2026 · Entwürfe aus der Übersicht löschen, Smartphone-Optimierung
+
+**Neu**
+- **Entwürfe direkt in der Übersicht löschen** (Angebote und Rechnungen): im Aktionsmenü (`…`) unter „Entwurf löschen“, mit Rückfrage „Angebots-Entwurf wirklich löschen?“. Der Eintrag verschwindet sofort, es entsteht keine Lücke im Nummernkreis.
+- **Versendete Angebote** lassen sich nicht löschen. Im Aktionsmenü stehen sie stattdessen auf „Als abgelehnt markieren“ (GoBD).
+- **Beleg fotografieren:** Auf dem Smartphone öffnet ein eigener Knopf direkt die Rückkamera. Die Upload-Fläche bietet Kamera, Fotos und Dateien an (`accept="image/*,application/pdf"`).
+
+**Geändert**
+- **Menü auf dem Handy:** Der Drawer schließt nach dem Tippen auf einen Menüpunkt; bisher blieb er offen und verdeckte die Seite. Der Menü-Knopf heißt jetzt „Menü ein- oder ausblenden“.
+- **Kennzahlen auf dem Handy:** kompakt nebeneinander statt drei bildschirmfüllender Karten (Angebote, Rechnungen, Belege, Bankabgleich).
+- **Listen auf dem Handy:** Der Kunde steht unter der Nummer, sodass Status, Betrag und Aktionsmenü im Bild bleiben. Breite Tabellen scrollen innerhalb ihrer Karte.
+- **Berichte:** Die Export-Leiste bricht auf schmalen Bildschirmen um; die Seite scrollte bisher seitlich.
+- HEIC-Fotos aus der iPhone-Mediathek bekommen eine verständliche Meldung. Direkt mit der Kamera aufgenommene Bilder kommen als JPEG.
+
+**Hinweise**
+- Neuer E2E-Test „Smartphone“ (390 × 844):
+  - kein seitliches Scrollen auf allen Hauptseiten;
+  - der Drawer öffnet und schließt;
+  - der Kamera-Upload ist vorhanden;
+  - das Löschen eines Entwurfs läuft mit Rückfrage.
+
+---
+
+## 0.29.0 – 13.11.2026 · Englische Dokumente und EU Reverse Charge
+
+**Neu**
+- **Dokumentsprache Deutsch/Englisch:**
+  - Im Angebots- und Rechnungs-Editor steht der Umschalter „Sprache“; beim Kunden legst du die Standardsprache fest, und der Editor übernimmt sie bei der Kundenauswahl.
+  - Auf Englisch erscheinen alle festen Beschriftungen in PDF und Live-Vorschau englisch: Invoice, Quote, Credit Note, Invoice No., Date, Due Date, Description, Quantity, Unit Price, Total, Page X of Y, DRAFT, außerdem das Leistungsangebot und die Fußzeilen.
+  - Beträge erscheinen englisch formatiert (€1,190.00), Datumsangaben als 13/11/2026.
+  - Ohne eigenen Text nutzt ein englisches Dokument englische Standardtexte in der Ich-Form; auch der E-Mail-Kopiertext ist dann englisch.
+- **EU Reverse Charge:**
+  - Im Editor wählst du die Steuerart, beim Kunden gibt es die Option „EU Reverse Charge“. Damit erhalten alle Positionen 0 % und die Steuerkategorie AE, und auf dem Dokument steht der Pflichthinweis:
+    - deutsch: „Steuerschuldnerschaft des Leistungsempfängers (Reverse Charge gemäß § 13b UStG).“
+    - englisch: „Reverse Charge – VAT payable by the recipient (Art. 196 Council Directive 2006/112/EC).“
+  - Die USt-IdNr. des Kunden steht in den Angaben, die eigene in der Fußzeile (§ 14a UStG).
+  - **XRechnung:** Steuerkategorie `AE`, Befreiungscode `VATEX-EU-AE`, der Hinweis in der Dokumentsprache sowie die USt-IdNrn. von Verkäufer (BT-31) und Käufer (BT-48).
+- **Auch für Kleinunternehmer:** Reverse-Charge-Positionen bleiben `AE` statt § 19. Der § 19-Hinweis erscheint nur noch für die übrigen Positionen.
+
+**Geändert**
+- Festschreiben mit Reverse Charge verlangt beide USt-IdNrn., ab jetzt auch für Kleinunternehmer. Der XRechnung-Check meldet eine fehlende eigene USt-IdNr. (BR-AE-02).
+- Ein Kunde mit Reverse Charge braucht eine gültige USt-IdNr. und einen Sitz im Ausland.
+- Wiederkehrende Rechnungen und der YAML-Import übernehmen die Sprache des Kunden. Umwandlung und Storno behalten die Sprache des Ausgangsdokuments.
+
+**Hinweise**
+- Die Migration ergänzt `Customer.language`, `Customer.reverseCharge` und `Document.language`. Die Sprache gehört zum festgeschriebenen Inhalt und ist per GoBD-Trigger gesperrt.
+- Mahnungen bleiben vorerst deutsch.
+- Für Reverse Charge brauchst du eine eigene USt-IdNr. Kleinunternehmer beantragen sie beim Bundeszentralamt für Steuern. Bitte die steuerliche Einordnung im Einzelfall mit der Steuerberatung klären.
+
+---
+
+## 0.28.0 – 13.11.2026 · Kundentexte in der Ich-Form
+
+**Geändert**
+- **Vorlagen-Standardtexte** in der Ich-Form:
+  - „gerne unterbreite ich Ihnen folgendes Angebot:“
+  - „Ich freue mich auf Ihre Rückmeldung und die Zusammenarbeit.“
+  - „vielen Dank für Ihren Auftrag. Hiermit berechne ich Ihnen folgende Leistungen:“
+- **E-Mail-Texte zum Kopieren:** „anbei sende ich Ihnen meine Rechnung …“ bzw. „… mein Angebot …“ und „… die Stornorechnung zu meiner Rechnung …“. Darunter steht „Bei Fragen stehe ich Ihnen gerne zur Verfügung.“, beim Angebot zusätzlich „Ich freue mich auf Ihre Rückmeldung.“
+- **Mahnungen**, alle drei Stufen, in PDF und E-Mail:
+  - „meine Rechnung …“, „ich konnte bisher keinen Zahlungseingang feststellen“, „Ich fordere Sie hiermit letztmalig auf …“.
+  - Zahlungserinnerung und 1. Mahnung bieten an, bei Fragen zur Verfügung zu stehen.
+- **Stornorechnung:** „hiermit storniere ich meine Rechnung …“.
+- **Hinweise in der App** sprechen nicht mehr als „wir“, sondern neutral oder direkt an dich („Die Kundennummer wird automatisch vergeben.“, „Du bekommst Vorschläge …“).
+- **DESIGN_PRINCIPLES §6:** Kundentexte per Sie in der Ich-Form, die App per Du ohne „wir“.
+
+**Hinweise**
+- Die Migration ersetzt in bestehenden Vorlagen nur die bisherigen Standardtexte. Selbst formulierte Texte bleiben, festgeschriebene Dokumente sind unverändert (GoBD).
+- Ein Test prüft, dass in Vorlagen-, E-Mail- und Mahntexten kein „wir“, „uns“ oder „unser“ mehr vorkommt.
+
+---
+
+## 0.27.0 – 13.11.2026 · Drei neue Layouts und kompakte Vorlagen-Auswahl
+
+**Neu**
+- **Modern Horizon:**
+  - Logo oben rechts, darüber der Anschrift eine einzeilige graue Absenderzeile.
+  - Rechts daneben ein **SEPA-GiroCode** (EPC-QR) für Rechnungen, abschaltbar unter *Layout*.
+  - Metadaten-Leiste zwischen zwei feinen Linien: Datum, Ansprechpartner, Referenz/Leitweg-ID, Lieferdatum, Kundennummer.
+  - Tabellenkopf in Versalien, Positionstitel fett, zentrierte Fußzeile mit der Seitenzahl darüber.
+- **Color Header:**
+  - Vollflächiger Farbkopf mit Logo-Kachel (ohne Logo: Monogramm) und weißer Absenderzeile.
+  - Angaben rechts neben der Anschrift, Linien in der Primärfarbe.
+  - Fußzeile in zwei Spalten: links der Schlusstext, rechts Bankverbindung und Steuerdaten.
+- **Accent Banner:**
+  - Logo und Firmenname oben links, Steuerdaten oben rechts, „Empfänger“-Block.
+  - Abgerundetes Titel-Banner in der Primärfarbe, farbige Tabellen- und Summenbeschriftung.
+  - Zentrierte Fußzeile mit Schlusstext, Bankverbindung und Steuerdaten.
+- **Kompakte Vorlagen-Auswahl im Layoutdesigner:**
+  - Fünf Mini-Seiten (Wireframes) in der aktuellen Primärfarbe, drei je Zeile, Name in 11 px.
+  - Die aktive Vorlage bekommt einen Ring und ein Häkchen; ein Tooltip beschreibt die Variante.
+- **Vorlagen-Auswahl im Editor** mit Mini-Vorschau und Name der Design-Variante. „Neue Vorlage“ zeigt die Varianten ebenfalls als Mini-Seiten.
+
+**Geändert**
+- Die Design-Varianten setzen Seitenaufbau, Schrift, Tabellenabstände und Fußzeile. **Farben bleiben erhalten**: Deine Markenfarbe gilt in jeder Variante.
+- „Studio Nordic“ heißt jetzt „Studio Clean“. Das Preset „Technical Mono“ entfällt; die Schrift Technical Mono bleibt wählbar und ist Teil von „Editorial Mono“.
+- Bei Color Header und Accent Banner beginnt der Inhalt tiefer, wenn rechts viele Angaben stehen. Nichts überlappt mehr.
+
+**Hinweise**
+- Alle Layouts nutzen Primärfarbe, Schrift und Firmendaten der Vorlage und unterstützen den Kleinunternehmer-Modus: keine USt-Zeile, Hinweis nach § 19 UStG.
+- Die Migration ergänzt `DocumentTemplate.layout` und `showGiroCode`. Bestehende Vorlagen bleiben „Studio Clean“ bzw. „Editorial Mono“.
+
+---
+
+## 0.26.0 – 13.11.2026 · Eine Schrift je Vorlage
+
+**Geändert**
+- Die Schriftmischung „Roboto + Mono“ ist entfernt; jede Vorlage hat genau eine Schrift. Überschriften, Beträge und Fußzeile nutzen dieselbe Schrift wie der Text.
+- Das Preset **„Editorial Mono“** nutzt jetzt **Technical Mono** (JetBrains Mono), mit Tiefschwarz und der Editorial-Fußzeile.
+
+**Hinweise**
+- Vorlagen mit „Roboto + Mono“ stellt die Migration automatisch auf Technical Mono um.
+
+---
+
+## 0.25.1 – 13.11.2026 · Preset „Klar“ entfernt
+
+**Geändert**
+- Das Stil-Preset „Klar“ ist entfernt. Es wiederholte „Editorial Mono“ ohne dessen Fußzeile. Die Schrift „Roboto + Mono“ bleibt wählbar.
+
+**Hinweise**
+- Vorlagen, die mit „Klar“ gestaltet wurden, bleiben unverändert; ihre Einstellungen sind in der Vorlage gespeichert.
+
+---
+
+## 0.25.0 – 13.11.2026 · Fußzeile „Editorial Mono“
+
+**Neu**
+- **Fußzeilen-Stil „Editorial Mono“** für Angebote, Rechnungen und Mahnungen, in der Live-Vorschau und im PDF:
+  - Ein kurzer, kräftiger Akzentbalken oben links.
+  - Darunter ein Raster aus drei Spalten in Mono-Schrift. In Schwarz Name und Telefon (`T …`), Straße und E-Mail (`M …`), PLZ und Ort.
+  - Darunter in Grau Finanzamt, Steuernummer und USt-IdNr., dann Bank und BIC, dann IBAN.
+  - Die Seitenzahl steht rechts auf Höhe des Balkens.
+- **Preset „Editorial Mono“** im Layoutdesigner: Roboto + Roboto Mono, Tiefschwarz, Editorial-Fußzeile mit einem Klick.
+- **Auswahl im Layoutdesigner** unter *Fußzeile → Stil*: „Spalten“ (bisher) oder „Editorial Mono“. Auch als Freitext möglich: Zeile 1–2 dunkel, ab Zeile 3 grau.
+- **Finanzamt** als neues Feld unter *Einstellungen → Steuern*, in der Fußzeile als „FA Musterstadt“.
+
+**Hinweise**
+- Alle Angaben kommen aus den Firmendaten. Leere Felder, etwa eine fehlende IBAN, entfallen ohne Lücke, und der Platz für den Inhalt passt sich an.
+- Die Migration ergänzt nur zwei Spalten (`DocumentTemplate.footerStyle`, `CompanySettings.taxOffice`). Bestehende Vorlagen behalten ihre Fußzeile.
+
+---
+
+## 0.24.0 – 13.11.2026 · Leistungsangebot im Format aus dem Claude-Chat
+
+**Neu**
+- **Leistungsangebot für mehrteilige Angebote**, aufgebaut wie die Angebote aus dem Chat (PDF und Live-Vorschau):
+  - Seite 1: Übersicht der Teile mit Kurzbeschreibung, Zeitraum, Betrag und „zzgl. Richtwert“.
+  - Jeder Teil auf eigener Seite. Abschnittsköpfe mit Art, Satz und Zeitraum („Stundenkontingent · 80 €/h · Okt. 2026 bis Jan. 2027“).
+  - Positionen mit Menge („6 h“, „5 bis 7 h“), Tagessätze als Datum | Leistung | Betrag.
+  - Abschnittsfuß („35 h à 80 €“, „Pauschale (ca. 9 h)“, „Richtwert 11 bis 17 h à 100 €“), „Ergebnis:“ und graue Hinweise mit Fettdruck.
+  - Danach Kostenübersicht (Position | Rechnung | Betrag, zusätzlich die Richtwerte), „Anmerkungen zum Angebot“ mit Zwischentiteln und „Nicht enthalten“.
+- **Schrift „Roboto + Mono“** und Stil-Preset **„Klar“**: Text in Roboto, Überschriften und Beträge in Roboto Mono, schwarz-weiß.
+- **YAML-Import versteht das Chat-Format vollständig:**
+  - `absender` (nur als Hinweis), `kunde.adresse` als Liste.
+  - `kurz`/`zeitraum` je Teil, `art: stunden | tage | pauschale | richtwert`.
+  - Positions-Arrays als zusammenhängender Text.
+  - `konditionen.standard` mit Textbausteinen (zahlung, ust_kleinunternehmer, vertrag, datenschutz) und Markdown-Fettdruck.
+- **Teilrechnung:** Pauschal-Abschnitte (z. B. B1, C1) werden eine Position „B1 Klärung und Konzept – Pauschale“ mit den Leistungen als Aufzählung. Abschnitte nach Aufwand (A1) bleiben einzelne Stunden.
+- Grußformel passend zur Anrede: „Viele Grüße“ bei „Lieber …“, sonst „Mit freundlichen Grüßen“.
+
+**Behoben**
+- Die Seitenzahl „Seite x von y“ fehlte im PDF auf vielen Seiten, das betraf auch normale Rechnungen.
+- `art: pauschale` ohne Betrag ergab 0,00 €. Jetzt gilt Stunden × Satz.
+- Der Import-Dialog lässt sich bei langem YAML scrollen; „Angebotsentwurf anlegen“ war sonst nicht erreichbar.
+
+**Hinweise**
+- Hinterlege die Sätze unter *Einstellungen → Standards → Sätze für Angebote aus YAML* (laut deinem Angebot: Event 80 €, Beratung 100 €, Tagessatz 800 €). Die Import-Prüfung zeigt, welche Sätze sie verwendet hat.
+- Für das Aussehen wie im Chat wähle im Layoutdesigner das Preset „Klar“ oder die Schrift „Roboto + Mono“.
+
+---
+
+## 0.23.0 – 13.11.2026 · Mehrteilige Angebote aus YAML, fortlaufender Nummernzähler
+
+**Neu**
+- **Angebote aus YAML importieren** (`/angebote/neu` → „Aus YAML importieren“): YAML aus dem Chat einfügen oder als `.yaml`-Datei wählen, prüfen, Entwurf anlegen. Der Kunde wird über Kürzel oder Namen gefunden oder neu angelegt. Übernommen werden Betreff, Anrede, Einleitung, Teile und Abschnitte (Kennung, Titel, Zeitraum, Beschreibung, Ergebnis, Hinweise, Abrechnung), Positionen als Array oder Tages-Objekt, Kostenhinweise, individuelle Konditionen und „nicht enthalten“. Format: [`docs/angebot-yaml.md`](./docs/angebot-yaml.md).
+- **Mehrteilige Angebote:** Gliederung in Teile (A, B, C) und Abschnitte (A1, A2 …) im Editor, in der Live-Vorschau, im Layoutdesigner (Ansicht „Mehrteilig“) und im PDF – mit Abschnittssummen, Ergebnis-Box, Hinweisen, Abrechnungsinfo und Positionsnummern wie „A1.2“.
+- **Richtwerte:** unverbindliche Positionen und Mengenspannen („5–7 Std.“) erscheinen mit Spanne im PDF, zählen aber nicht zur Angebotssumme. Die Summe der Richtwerte steht separat unter der Angebotssumme.
+- **Teilrechnungen:** „In Rechnung umwandeln“ fragt bei mehrteiligen Angeboten, welche Abschnitte abgerechnet werden (z. B. nur B1 und C1 im Dezember). Bereits abgerechnete Abschnitte sind markiert.
+- **Sätze für den YAML-Import** unter *Einstellungen → Standards*: `stundensatz_event`, `stundensatz_beratung`, `tagessatz`.
+- **Schrift „Roboto Mono“** im Layoutdesigner und im PDF.
+
+**Geändert**
+- **Nummern zählen global fortlaufend je Dokumentart:** `EM-R-20261113-0001`, `EM-R-20261114-0002`, `EM-R-20261120-0003` – der Zähler beginnt nicht mehr jeden Tag neu. Rechnungen, Angebote und Stornos haben je einen eigenen Zähler.
+
+**Hinweise**
+- Beim ersten Festschreiben nach dem Update übernimmt der Zähler den Stand aus den bereits vergebenen Nummern im aktuellen Format (Anzahl bzw. höchster Zähler). So kann keine Nummer doppelt entstehen.
+- Die Migration ergänzt nur Spalten. Die Gliederung festgeschriebener Dokumente ist wie alle übrigen Inhalte per GoBD-Trigger gesperrt.
+- Rechnungen enthalten nie Richtwerte. Bei der Umwandlung werden sie mit der unteren Menge übernommen; die tatsächliche Menge trägst du im Entwurf ein.
+
+---
+
+## 0.22.0 – 13.11.2026 · Versionsanzeige
+
+**Neu**
+- **Version in der App:** unten in der Sidebar („Version 0.22.0“, Klick führt zu *Einstellungen → Datensicherung & System*). Dort stehen Version, Build (Commit) und Erstellungszeit. So siehst du nach einem Deployment sofort, welcher Stand live läuft.
+- `npm run deploy:fly` meldet am Ende Version und Build und weist auf nicht committete Änderungen hin. Hängt der Build bei Fly.io, hilft `npm run deploy:fly -- --recreate-builder` (frischer Build-Server); die laufende Version bleibt bei einem Fehlschlag unverändert.
+
+**Geändert**
+- Firmenkürzel für Nummern: 2–3 statt 2–5 Großbuchstaben.
+
+**Hinweise**
+- Die Versionsnummer steht in `package.json`; ein Test stellt sicher, dass sie zum neuesten Eintrag hier im CHANGELOG passt.
+
+---
+
+## 0.21.0 – 12.11.2026 · Neues Nummernformat mit Firmenkürzel
+
+**Neu**
+- **Nummern mit eigenem Firmenkürzel:** Rechnungen `ABC-R-20261112-0001`, Angebote `ABC-A-…`, Stornorechnungen `ABC-S-…` – Kürzel, Art, 8-stelliges Datum, 4-stelliger Zähler. Der Zähler beginnt je Art täglich bei 0001.
+- **Einstellungen → Standards:** Firmenkürzel (2–3 Großbuchstaben, Vorschlag aus dem Firmennamen) mit Live-Vorschau der nächsten Nummern; Nummernvorlagen mit Platzhaltern (`{COMPANY}`, `{CUSTOMER}`, `YYYY`, `YY`, `MM`, `DD`, `{SEQ4}`), geprüft und untereinander eindeutig.
+- Die nächste Nummer steht im Editor sofort fest – ein Kundenkürzel ist nicht mehr nötig.
+- **⌘K-Suche** findet Nummern auch ohne Trennzeichen („abcr202611120001“, „ABC R 20261112“).
+
+**Geändert**
+- Präfixe und das Format-Feld („Jahr“ bzw. „Kundenkürzel + Datum“) sind durch die Vorlagen ersetzt. Bereits vergebene Nummern bleiben unverändert (GoBD); neue Dokumente bekommen das neue Format.
+
+**Hinweise**
+- Fehlt das Firmenkürzel, wird es beim ersten Festschreiben aus dem Firmennamen abgeleitet und gespeichert (bei dir: „DS“).
+- Der Bankabgleich erkannte Nummern schon unabhängig von Trennzeichen; Tests für das neue Format sind ergänzt.
+
+---
+
+## 0.20.0 – 12.11.2026 · Betrieb auf Fly.io mit Sicherung aufs NAS
+
+**Neu**
+- **`npm run deploy:fly`:** Ersteinrichtung (App, 1-GB-Datenträger in Frankfurt, Passwort, Sitzungs- und Backup-Schlüssel als Fly-Secrets) und jedes weitere Update mit einem Befehl. Gebaut wird auf den Servern von Fly.io, lokal ist kein Docker nötig.
+- **`fly.toml`** für unter 5 $/Monat: 512 MB RAM plus Auslagerungsspeicher, automatisches Anhalten im Leerlauf, Gesundheitsprüfung, HTTPS.
+- **Schlankes Docker-Image:** nur Standalone-Server, Migrationen und Prisma-CLI (gemessener Spitzenverbrauch mit Texterkennung: rund 380 MB).
+- **Backup-Schlüssel** (`BACKUP_TOKEN`): öffnet ausschließlich den Backup-Download, für den automatischen Abruf.
+- **`scripts/nas-backup-pull.sh`** für die Synology (auch DSM 7.1): holt nachts das Backup von Fly.io und behält 30 Stände.
+
+**Behoben**
+- Im Produktions-Build fehlten die Worker von Tesseract (Texterkennung) und pdf.js (PDF-Textebene, ZUGFeRD). Mit `npm start`, auf dem Server und im Container scheiterte deshalb die Analyse von Fotos und PDF-Belegen. Beide sind jetzt fest im Build enthalten.
+
+**Hinweise**
+- Das Docker-Image ist weiterhin nicht lokal gebaut worden (kein Docker auf diesem Rechner). Getestet wurde die gleiche Ordnerstruktur ohne Container: Migration über die Runtime-Konfiguration, kompletter E2E-Durchlauf, alle fünf Belegarten, Speicherverbrauch, Backup-Abruf.
+- `deploy:nas` bleibt für Server mit Node.js ≥ 20; die DS214play (32 Bit, DSM 7.1) kann die App nicht selbst betreiben.
+
+---
+
+## 0.19.0 – 12.11.2026 · Produktivstart auf dem Synology NAS
+
+**Neu**
+- **`npm run deploy:nas`** (`scripts/deploy-nas.sh`): baut, stellt ein Paket nur aus Produktions-Build, statischen Dateien, `public` und Migrationen zusammen, prüft es auf Daten und Geheimnisse, überträgt es per `scp` und richtet auf dem NAS alles ein: leere `storage`-Ordner, Prisma und better-sqlite3 für die NAS-Plattform, Sicherung, Migration, Start, Erreichbarkeitsprüfung. `start.sh`/`stop.sh` für Neustart und Autostart; die letzten 3 Versionen bleiben erhalten. Modi `--package` (nur Paket) und `--local` (Ablauf lokal testen).
+- **Isolierte Tests:** Vitest nutzt `storage/db/test.db`, Playwright `storage/db/test-e2e.db`; frisch migriert, eigene Testdaten, danach gelöscht. Die echte Datenbank wird nie berührt (Sperre im Code).
+- `output: "standalone"` für einen eigenständigen Server ohne vollständige `node_modules`.
+
+**Behoben**
+- Die Login-Seite wurde beim Bauen statisch vorgerendert: Ohne Passwort im Build zeigte sie dauerhaft „nicht eingerichtet“, auch wenn auf dem Server eines gesetzt war. Login-Seite und Abmelden-Knopf entscheiden jetzt zur Laufzeit.
+- Der Build zog über die Start-Routine Dateien aus `storage/` (Belege, Archiv) und die lokale `.env` mit. Das Deploy-Paket filtert beides und bricht ab, falls doch etwas enthalten wäre.
+
+**Hinweise**
+- Der Ablauf ist vollständig mit `--local` getestet (Erstinstallation mit leerer Datenbank, Update mit Sicherung, kompletter E2E-Durchlauf gegen den ausgelieferten Server), aber noch nicht auf einem echten Synology NAS.
+- Auf dem NAS braucht es SSH und Node.js ≥ 20 aus dem Paket-Zentrum sowie beim ersten Update Internet (Installation von Prisma und better-sqlite3).
+
+---
+
+## 0.18.0 – 12.11.2026 · Entwicklungs- und Update-Workflow
+
+**Neu**
+- **Zwei Branches:** `dev` zum Entwickeln und Testen, `main` für das Live-System. Die CI läuft jetzt auch bei jedem Push auf `dev`.
+- **`scripts/safe-migrate.js`:** Vor jedem Produktionsstart wird die Datenbank gesichert (`storage/db/backups/auto-backup-JJJJ-MM-TT_HH-MM.db`, geprüft, die letzten 10 bleiben), erst danach laufen die Migrationen. Eingebunden in `npm start` und das neue `Dockerfile`; einzeln mit `npm run migrate`.
+- **Dockerfile** für Docker, Fly.io und NAS: Daten im Volume `/app/storage`, Start ohne Root-Rechte.
+
+**Hinweise**
+- Das Docker-Image ist nicht gebaut und getestet worden, weil auf diesem Rechner kein Docker installiert ist.
+- Die Auto-Backups liegen im selben Volume wie die Datenbank. Sie schützen vor fehlgeschlagenen Migrationen, nicht vor Datenverlust des Datenträgers – dafür gibt es das Backup-ZIP unter *Einstellungen → Datensicherung & System*.
+
+---
+
+## 0.17.0 – 12.11.2026 · Login, Datensicherung, automatisierte Tests
+
+**Neu**
+- **Anmeldung** unter `/login`: Einzelbenutzer mit Passwort-Hash (`ADMIN_PASSWORD`, erzeugt mit `npm run passwort`), verschlüsseltes HTTP-only-Sitzungscookie (jose), Schutz aller Seiten und `/api/*` über `src/proxy.ts`, Bremse gegen Durchprobieren, „Abmelden“ unten in der Sidebar.
+- **Einstellungen → Datensicherung & System:** „Backup herunterladen“ als `buchhaltung-backup-JJJJ-MM-TT.zip` mit Datenbank, Uploads und GoBD-Archiv; Systemzustand von Datenbank, Speicherordnern, XRechnung-Erzeugung und Anmeldung.
+- **Vitest** statt node:test (`npm test`), neue Tests für Nummernvergabe gegen eine echte Datenbank (inkl. Parallelität), EÜR/UStVA an einem durchgerechneten Quartal (Kleinunternehmer vs. Regelbesteuerung, Storno, Teilzahlungen) und XRechnung-Codes (S, E, 384).
+- **Playwright-E2E** (`npm run test:e2e`) auf isolierter Datenbank: Login → Kunde → Angebot → Rechnung → XRechnung → Storno → EÜR → Backup.
+- **GitHub Actions** (`.github/workflows/ci.yml`): Lint, Build und Tests bei jedem Push auf `main`.
+
+**Geändert**
+- Wird ein Angebot ohne Leistungsdatum in eine Rechnung umgewandelt, ist das Leistungsdatum jetzt mit heute vorbelegt (wie bei neuen Rechnungen). Vorher scheiterte das Festschreiben an der Pflichtangabe.
+
+**Hinweise**
+- Ohne `ADMIN_PASSWORD` bleibt die App lokal (`npm run dev`) offen; `next start` ist ohne Passwort gesperrt.
+- Wiederherstellen ist bewusst kein Knopf: Server stoppen, ZIP entpacken, starten. Die Anleitung liegt im Backup.
+- Die E2E-Tests laufen nicht in CI, nur lokal.
+
+---
+
+## 0.16.0 – 12.11.2026 · Design-System umbenannt
+
+**Geändert**
+- Das Stil-Preset für Rechnungen und Angebote heißt jetzt „Studio Nordic“. Verweise auf externe Vorbilder sind aus Code und Dokumentation entfernt.
+
+---
+
+## 0.15.0 – 12.11.2026 · Abos, Mahnwesen, Steuer-Paket
+
+**Neu**
+- **Wiederkehrende Rechnungen** unter *Rechnungen → Wiederkehrend* (`/rechnungen/abos`): im Rechnungs-Editor über `⋯ → Als wiederkehrende Rechnung speichern` anlegen; monatlich, quartalsweise oder jährlich, mit optionalem Enddatum und „automatisch festschreiben“.
+- **Banner** auf Dashboard und Rechnungsliste: „3 fällige Abo-Rechnungen bereit zum Erstellen“. Ein Klick erzeugt je verpasstem Stichtag eine Rechnung mit heutigem Datum, passendem Leistungszeitraum und aktueller Kundenanschrift. Platzhalter `{monat}`, `{quartal}`, `{jahr}`, `{zeitraum}` in Betreff, Texten und Positionen.
+- **Abo-Verwaltung:** Rhythmus, Stichtag, Ende, Automatik und Positionen (Bezeichnung, Menge, Preis) bearbeiten; pausieren, fortsetzen, löschen.
+- **Mahnwesen in drei Stufen** an überfälligen Rechnungen: Zahlungserinnerung (kostenlos), 1. Mahnung, letzte Zahlungsaufforderung. Vorschau der Beträge vor dem Erstellen, PDF im Design der Rechnungsvorlage mit Bezug auf Rechnung und Teilzahlungen, revisionssicher archiviert, Mahnhistorie an der Rechnung, „Mahntext für Proton Mail kopieren“.
+- **Einstellungen → Standards → Mahnwesen:** Gebühr 1. und 2. Mahnung, neue Frist in Tagen (Standard 5,00 € / 5,00 € / 7 Tage).
+- **Komplettes Steuer-Paket (.zip)** unter *Berichte* für Monat, Quartal oder Jahr: `01_Einnahmen` (PDF + XRechnung), `02_Ausgaben` (Belege als `JJJJ-MM-TT_Lieferant_Brutto`), `03_Auswertung` (EÜR, Buchungsjournal mit SKR03-Konten, UStVA bei Regelbesteuerung, LIESMICH mit fehlenden Dateien).
+
+**Hinweise**
+- Kann ein Abo nicht automatisch festgeschrieben werden (z. B. fehlende Pflichtangabe), bleibt die Rechnung als Entwurf liegen und der Hinweis nennt den Grund. Der Stichtag rückt trotzdem weiter.
+- Mahngebühren sind nur in Höhe tatsächlicher Kosten durchsetzbar. Verzugszinsen und die 40-€-Pauschale (§ 288 BGB) berechnet die App nicht. Gebühren erhöhen nicht den offenen Betrag der Rechnung.
+- Im Steuer-Paket folgen die Ordner 01/02 dem Rechnungs- bzw. Belegdatum, die EÜR dem Zahlungsdatum. Belege ohne Datei stehen im Journal und in der LIESMICH, aber nicht im Ordner.
+- Das Kommandozeilen-`unzip` von macOS zeigt Umlaute in Dateinamen falsch an; der Finder und andere Programme lesen sie korrekt.
+
+---
+
+## 0.14.0 – 12.11.2026 · E-Rechnungen: Eingang & Versand
+
+**Neu**
+- **E-Rechnungen als Belege:** Der Beleg-Upload nimmt XRechnung-XML (UBL und CII) und ZUGFeRD-/Factur-X-PDFs an und liest sie exakt aus, ohne OCR: Lieferant mit Anschrift, USt-IdNr. und IBAN, Rechnungsnummer, Rechnungs- und Fälligkeitsdatum, Netto, Umsatzsteuer je Satz und Brutto.
+- **Badge „E-Rechnung (100 % verifiziert ausgelesen)“**, sobald alle Summen der XML aufgehen. Sonst gelb mit Hinweis.
+- **Lesbare Rechnungsansicht** für XML-Belege mit Positionen, Lieferant und Zahlungsdaten, umschaltbar auf den XML-Quelltext. Bei ZUGFeRD zusätzlich das PDF.
+- **Bankabgleich:** Die IBAN aus der E-Rechnung zählt bei der Zuordnung wie ein Namenstreffer.
+- **Strukturprüfung der XRechnung** (EN 16931 / XRechnung 3.0) in der Rechnungsansicht: Pflichtfelder, IBAN-Prüfsumme, Leitweg-ID, Einheitencodes, Summen, § 19 UStG. Jede Meldung nennt Feld, BT-Nummer und Regel.
+- **Versenden:** Dialog mit „Versand-Paket herunterladen (.zip)“ (PDF + XML, benannt nach der Rechnungsnummer), Empfänger, Betreff und einem fertigen E-Mail-Text zum Kopieren, gedacht für Proton Mail.
+- Beispieldateien: `docs/beispielbelege/xrechnung-wolkenwerk.xml` und `zugferd-bueromarkt.pdf`.
+
+**Geändert**
+- In der Rechnungsansicht ersetzt „Versenden“ den PDF-Knopf. Das PDF allein gibt es im Dialog und im `…`-Menü.
+- Der XRechnung-Download heißt jetzt `<Nummer>.xml` statt `<Nummer>_xrechnung.xml`.
+
+**Hinweise**
+- Die Strukturprüfung ersetzt nicht den offiziellen KoSIT-Validator (Schematron).
+- Sie läuft nur für festgeschriebene Rechnungen; Entwürfe prüft weiterhin der Live-Check im Editor.
+- Gutschriften (Typ 381) als Eingangsbeleg werden mit positiven Beträgen erfasst und in der Beschreibung als „Gutschrift“ markiert.
+- Der Status ändert sich beim Herunterladen des Pakets nicht; „versendet“ gilt weiterhin ab dem Festschreiben.
+
+---
+
+## 0.13.0 – 12.11.2026 · Kleinunternehmer & Berichte
+
+**Neu**
+- **Steuerprofil** in *Einstellungen → Besteuerung*: Kleinunternehmer (§ 19 UStG) oder Regelbesteuerung mit Ist- oder Soll-Versteuerung und monatlicher oder vierteljährlicher Voranmeldung. Bei einer neuen Installation ist Kleinunternehmer vorausgewählt.
+- **Berichte** unter `/berichte` mit Zeitraum-Auswahl (Monat, Quartal, Jahr) und Export als PDF und CSV.
+- **Umsatzsteuer für Kleinunternehmer:** Karte „Keine regelmäßige Umsatzsteuer-Voranmeldung nötig“ mit Umsatzgrenzen-Monitor (25.000 € Vorjahr, 100.000 € laufendes Jahr, Warnung ab 80 %, Hinweis aufs Folgejahr).
+- **Umsatzsteuer-Voranmeldung bei Regelbesteuerung:** ELSTER-Kennzahlen 81, 86, 66 und 83 mit Kopier-Knopf. Umsätze zu 0 % landen in Kz 48, 41, 43, 21, 60, 87 oder 45.
+- **Einnahmenüberschussrechnung** nach Zufluss und Abfluss (§ 11 EStG): Einnahmen nach Zahlungseingang, Ausgaben nach Zahlungsdatum, gruppiert nach SKR03. Bewirtung zu 70 % abziehbar, Ergebniskarte mit Vorjahresvergleich.
+- **Drill-down:** Jede Zeile, Kennzahl und jeder Grenzbalken öffnet eine Seitenleiste mit allen Einzelbelegen und Rechnungen.
+
+**Geändert**
+- XRechnung schreibt bei Kleinunternehmern als Befreiungsgrund „Kein Ausweis von Umsatzsteuer, da Kleinunternehmer gemäß § 19 UStG“ (Kategorie `E`).
+- Versteuerungsart und Voranmeldungszeitraum sind aus „Für die Steuerkanzlei“ in den neuen Abschnitt „Besteuerung“ gewandert. Dort stehen jetzt nur noch die DATEV-Nummern.
+
+**Hinweise**
+- Kz 66 rechnet nach Belegdatum, nicht nach Zahlung (§ 15 UStG). In der EÜR zählen Belege dagegen nach Zahlungsdatum.
+- Ausgaben in der EÜR richten sich nach dem *aktuellen* Steuerprofil. Bei einem Wechsel mitten im Jahr stimmt die Zeit davor nicht ganz.
+- Die EÜR ist vorläufig: Abschreibungen, Privatanteile, Einlagen und die an das Finanzamt gezahlte Umsatzsteuer fehlen. Ebenso fehlen Reverse-Charge-Bezüge (Kz 46/47, 84/85) und Korrekturen nach § 17 UStG.
+- Belege ohne Zahlungsdatum zählen erst, wenn sie als bezahlt markiert sind. Die Seite zeigt sie gesondert an.
+
+---
+
+## 0.12.0 – 12.11.2026 · Mehrseitige Vorschau
+
+**Behoben**
+- Rechnungen und Angebote mit vielen Positionen wurden in der Vorschau abgeschnitten („Inhalt läuft auf Seite 2 über“). Die Vorschau verteilt den Inhalt jetzt auf so viele DIN-A4-Blätter wie nötig. Briefkopf steht nur auf Seite 1, Tabellenkopf, Fußzeile und „Seite x von y“ auf jeder Seite, nichts liegt unter Kopf- oder Fußbereich.
+- Im PDF erschien der Tabellenkopf auch auf einer Seite ohne Positionen (nur Summe und Schlusstext). Er erscheint jetzt nur noch, solange die Tabelle läuft.
+
+**Hinweise**
+- Vorschau und PDF brechen nicht immer an exakt derselben Stelle um. Maßgeblich ist das PDF.
+
+---
+
+## 0.11.0 – 12.11.2026 · Validierung nach § 14 UStG
+
+**Neu**
+- **Pflichtangaben beim Festschreiben von Rechnungen** (§ 14 Abs. 4 UStG): Anschrift und Steuernummer oder USt-IdNr. des Ausstellers (auch für Kleinunternehmer), Empfängeranschrift, Leistungsdatum, Menge und Art jeder Position, Befreiungsgrund bei steuerfreien Positionen, USt-IdNrn. bei Reverse Charge und innergemeinschaftlicher Lieferung (§ 14a), Betrag über 0 €.
+- **Kleinbetragsrechnung bis 250 € brutto** (§ 33 UStDV) mit den gesetzlichen Erleichterungen.
+- **Markierung im Editor:** Fehlende Angaben stehen am betroffenen Feld, der Hinweis nennt die Rechtsgrundlage.
+- **Entwürfe:** Widersprüchliche Angaben werden beim Speichern abgelehnt, z. B. Fälligkeit vor Rechnungsdatum, Rabatt über 100 % oder Steuerkategorie passt nicht zum Satz.
+- **Kunden:** Anschrift vollständig oder leer, deutsche PLZ mit 5 Ziffern, Telefonformat, Leitweg-ID mit Prüfziffer (nur für deutsche Kunden).
+
+**Behoben**
+- Datenbankfehler wie eine verschobene SQLite-Datei führten zum Absturz der Seite. Jetzt gibt es eine verständliche Meldung.
+
+**Hinweise**
+- Ob eine USt-IdNr. tatsächlich vergeben ist, prüft nur das BZSt bzw. VIES, die App prüft das Format.
+
+---
+
+## 0.10.0 – 12.11.2026 · Datenablage in `storage/` & GitHub
+
+**Neu**
+- Alle Laufzeitdaten liegen in `storage/`: Datenbank (`storage/db/database.db`), Belege und Logos (`storage/uploads/…`), GoBD-Archiv (`storage/archive/`), Cache (`storage/cache/`). Versioniert ist nur die Ordnerstruktur über `.gitkeep`.
+- `ensureStorage()` legt fehlende Ordner beim Serverstart, vor der ersten Datenbankverbindung und in `npm run setup` an.
+- `npm run setup` macht einen frischen Klon mit einem Befehl betriebsbereit, eine `.env` ist nicht nötig.
+- `/api/files/[...path]` liefert Logos und Belege aus, sonst nichts. Datenbank, Archiv und Cache sind darüber nicht erreichbar.
+- Repository auf GitHub (privat).
+
+**Geändert**
+- Vorlagen-Logos liegen als Datei statt als Text in der Datenbank. Gleiche Logos teilen sich eine Datei.
+- `DATABASE_URL` ist `file:./storage/db/database.db`, relativ zum Projektordner (Prisma 7).
+
+---
+
+## 0.9.0 – 12.11.2026 · Dokument-Stil im Layoutdesigner
+
+**Neu**
+- Stil-Presets „Studio Nordic (Luftig)“ und „Technical Mono (Präzise & minimalistisch)“ setzen Schrift, Farben und Tabellenabstände mit einem Klick.
+- Schriftart *Technical Mono* (JetBrains Mono), auch im PDF eingebettet.
+- Tabellenabstände „Luftig“ und „Kompakt“.
+- „Neue Vorlage“ bietet beide Presets als Startpunkt an.
+
+**Hinweise**
+- Ein app-weiter Theme- und Dichte-Umschalter war kurz eingebaut und ist wieder entfernt worden. Die Oberfläche hat nur Hell und Dunkel, der Stil gilt allein für Dokumente.
+
+---
+
+## 0.8.0 – 12.11.2026 · Design-Überarbeitung
+
+**Neu**
+- [`DESIGN_PRINCIPLES.md`](./DESIGN_PRINCIPLES.md) mit sieben verbindlichen Regeln und einer Checkliste. Die Oberfläche spricht per Du, Kundendokumente bleiben per Sie.
+- Baustein `<Disclosure>` für eingeklappte Bereiche mit sprechender Zusammenfassung.
+
+**Geändert**
+- **Überall:** eine Hauptaktion pro Ansicht, Karten mit `p-6`, Abstände `gap-6`, tabellarische Ziffern, Klickziele mindestens 32 px, Skeletons in Form des Inhalts, freundliche Leerzustände.
+- **Dashboard & Kopfzeile:** größere Kennzahlen, ruhige Kopfzeile (bleibt bei 390–1280 px einzeilig).
+- **Zeiterfassung:** Schnellerfassung mit vier Feldern, Details eingeklappt, Filter in einem Knopf.
+- **Kunden & Projekte:** Steuerfelder eingeklappt, Budgetbalken mit 80-%-Marke.
+- **Rechnungen & Angebote:** Hauptaktion oben rechts, seltene Aktionen im `…`-Menü, Status direkt in der Liste änderbar, XRechnung-Check als Accordion.
+- **Belege, Bankabgleich, Einstellungen:** Netto/Vorsteuer, Handelsregister, Nummernkreise und DATEV eingeklappt.
+
+**Behoben**
+- Die Tätigkeitsspalte der Zeiterfassung war bei 1024 px auf 0 px gequetscht.
+
+---
+
+## 0.7.0 – 11.11.2026 · Globale Suche
+
+**Neu**
+- Befehlspalette mit ⌘K bzw. Strg+K: sucht Rechnungen, Angebote, Kunden, Projekte, Belege und Beträge. Schnellaktionen (u. a. Stoppuhr starten), Direktlinks auf Kunden und Projekte.
+
+**Behoben**
+- Absturz beim Klick auf die Suche in der Kopfzeile.
+
+**Hinweise**
+- Groß-/Kleinschreibung wird bei Umlauten unterschieden (SQLite). Verwendungszwecke im Bankabgleich und Zeiteinträge werden nicht durchsucht.
+
+---
+
+## 0.6.0 – 11.11.2026 · Bankabgleich
+
+**Neu**
+- Import von CAMT.053 und CSV (Sparkasse, Volksbank/VR, N26, Kontist, Qonto, DKB) mit Duplikaterkennung.
+- Zuordnung zu offenen Rechnungen und Belegen in Trefferstufen von 100 % bis 40 %, Sammelbestätigung für eindeutige Treffer, Teilzahlungen, Zuordnung aufheben, Ignorieren.
+- Beispieldateien unter `docs/beispielumsaetze/`.
+
+**Hinweise**
+- Die CSV-Formate sind mit selbst erstellten Beispielen getestet, echte Exporte können abweichen.
+
+---
+
+## 0.5.0 – 11.11.2026 · GoBD, Zahlungen, Storno
+
+**Neu**
+- **Festschreibung:** Datenbank-Trigger sperren festgeschriebene Dokumente. PDF und XRechnung werden revisionssicher archiviert (SHA-256).
+- **Stornorechnung** mit einem Klick (XRechnung Typ 384 mit Bezug aufs Original).
+- **Zahlungen:** Teilzahlungen; Status (offen, teilbezahlt, bezahlt) ergibt sich allein aus den Zahlungen.
+- **Steuerstatus-Snapshot** am Dokument: Kleinunternehmer ja/nein zum Zeitpunkt der Ausstellung.
+
+**Hinweise**
+- Rückerstattungen nach einem Storno werden nicht gebucht.
+- Ältere Rechnungen werden beim ersten Abruf nachträglich archiviert.
+
+---
+
+## 0.4.0 – 11.11.2026 · Zeiterfassung & Projekte
+
+**Neu**
+- Globale Stoppuhr in der Kopfzeile, Zeiterfassung mit flexibler Dauer-Eingabe („2,5h“, „02:30“, „90m“).
+- Projekte mit Budget in Stunden oder Euro, Leistungskatalog, Abrechnung offener Zeiten mit einem Klick.
+- Rechnungsnummern wahlweise `RE-2026-0001` oder `RE-[KÜRZEL]-JJMMTT-XXX`.
+
+---
+
+## 0.3.0 – 11.11.2026 · Belege, OCR, DATEV
+
+**Neu**
+- Beleg-Upload mit Duplikaterkennung, Texterkennung (PDF-Text oder tesseract.js offline), Split-Screen-Erfassung, SKR03-Vorschlag.
+- Echte Dashboard-Kennzahlen.
+- DATEV-Export (EXTF 700, SKR03).
+
+---
+
+## 0.2.0 – 11.11.2026 · Angebote, Rechnungen, XRechnung
+
+**Neu**
+- Angebote und Rechnungen mit Entwurf → Festschreiben, lückenlose Nummernkreise, PDF nach DIN 5008.
+- XRechnung 3.0 (UBL) mit Live-Check vor dem Export.
+- Umwandlung Angebot → Rechnung.
+
+---
+
+## 0.1.0 – 11.11.2026 · Grundgerüst
+
+**Neu**
+- Next.js 16, Prisma 7 + SQLite, App-Shell mit Sidebar und Kopfzeile, Hell- und Dunkelmodus.
+- Firmeneinstellungen, Kundenverwaltung.
+- Layoutdesigner mit Live-DIN-A4-Vorschau.

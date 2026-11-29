@@ -1,0 +1,13 @@
+/** Läuft einmal beim Start des Next.js-Servers, bevor Anfragen angenommen werden. */
+export async function register() {
+  if (process.env.NEXT_RUNTIME !== "nodejs") return;
+  const { ensureStorage } = await import("@/lib/server/ensure-storage");
+  ensureStorage();
+  // Neue Installation ohne Passwort: Einrichtungs-Code ins Protokoll, damit nur, wer den Server sieht, sie einrichtet
+  const { passwordHash } = await import("@/lib/auth/session");
+  if (!passwordHash()) {
+    const { formatSetupCode, setupCode } = await import("@/lib/auth/local-auth");
+    const code = formatSetupCode(setupCode());
+    console.log(`\n  quittiert ist noch nicht eingerichtet.\n  Öffne die App im Browser und gib diesen Einrichtungs-Code ein:  ${code}\n`);
+  }
+}

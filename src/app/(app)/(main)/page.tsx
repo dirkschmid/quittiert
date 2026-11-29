@@ -1,0 +1,89 @@
+import { Reveal } from "@/components/reveal";
+import Link from "next/link";
+import { connection } from "next/server";
+import { Plus, Upload } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { PageHeader } from "@/components/page-header";
+import { ActionList } from "@/features/dashboard/action-list";
+import { CashflowChart } from "@/features/dashboard/cashflow-chart";
+import { KpiBar } from "@/features/dashboard/kpi-bar";
+import { SmallBusinessLimits } from "@/features/dashboard/small-business-limits";
+import { MonthCloseCard } from "@/features/dashboard/month-close-card";
+import { ProjectWatchCard } from "@/features/dashboard/project-watch-card";
+import { getDashboardData } from "@/features/dashboard/queries";
+import { getCompanySettings } from "@/features/settings/queries";
+import { checklistHidden, setupSteps } from "@/features/setup/checklist";
+import { SetupChecklist } from "@/features/setup/setup-checklist";
+
+async function DashboardContent({ searchParams }: { searchParams: Promise<{ willkommen?: string }> }) {
+  await connection();
+  const [data, company, steps, hidden, params] = await Promise.all([getDashboardData(), getCompanySettings(), setupSteps(), checklistHidden(), searchParams]);
+  const showSetup = !hidden && steps.some((s) => !s.done);
+  const today = new Intl.DateTimeFormat("de-DE", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Berlin" }).format(new Date());
+  return (
+    <>
+      <PageHeader
+        title="Übersicht"
+        description={`${company?.companyName || "Dein Unternehmen"} · ${today}`}
+        actions={
+          <>
+            <Button variant="ghost" asChild>
+              <Link href="/belege/neu">
+                <Upload /> Beleg hochladen
+              </Link>
+            </Button>
+            <Button asChild>
+              <Link href="/rechnungen/neu">
+                <Plus /> Rechnung schreiben
+              </Link>
+            </Button>
+          </>
+        }
+      />
+      <div className="space-y-8">
+        {showSetup && <SetupChecklist steps={steps} welcome={params.willkommen === "1"} />}
+        <KpiBar data={data} />
+        {data.smallBusinessLimits && <SmallBusinessLimits limits={data.smallBusinessLimits} />}
+        {data.monthClose && <MonthCloseCard close={data.monthClose} />}
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+          {/* Handlungsbedarf steht im DOM und auf dem Smartphone vor dem Diagramm, ab lg rechts daneben */}
+          {/* min-w-0: im einspaltigen Grid (Handy) sonst so breit wie der längste Text */}
+          <div className="min-w-0 space-y-8">
+            <ActionList todos={data.todos} />
+            <ProjectWatchCard projects={data.projects} />
+          </div>
+          <div className="lg:order-first">
+            <CashflowChart data={data.monthly} grossExpenses={data.available.smallBusiness} />
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+
+export default function DashboardPage({ searchParams }: { searchParams: Promise<{ willkommen?: string }> }) {
+  return (
+    <Reveal
+      fallback={
+        <div className="space-y-8">
+          <div className="mb-8 space-y-2">
+            <Skeleton className="h-8 w-40" />
+            <Skeleton className="h-4 w-72" />
+          </div>
+          <div className="grid gap-4 md:grid-cols-3">
+            {[0, 1, 2].map((i) => (
+              <Skeleton key={i} className="h-36 rounded-xl" />
+            ))}
+          </div>
+          <div className="grid gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+            <Skeleton className="h-96 rounded-xl" />
+            <Skeleton className="h-96 rounded-xl" />
+          </div>
+        </div>
+      }
+    >
+      <DashboardContent searchParams={searchParams} />
+    </Reveal>
+  );
+}

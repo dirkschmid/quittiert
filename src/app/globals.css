@@ -1,0 +1,311 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ───────────────────────────────────────────────────────────
+   Design-System „Buchhaltung“
+   Light: Slate-Canvas, weiße Karten, Slate-900 Primär, Emerald-Akzent
+   Dark:  Zinc-Canvas #09090B, Karten #121215, Rahmen #27272A
+   ─────────────────────────────────────────────────────────── */
+
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Überschriften und große Zahlen: Space Grotesk. Fließtext, Tabellen und Beträge in Listen bleiben Inter. */
+  --font-heading: "Space Grotesk Variable", var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Finanz-Akzent (Emerald) */
+  --color-brand: var(--brand);
+  --color-info: var(--info);
+  --color-info-bg: var(--info-bg);
+  --color-brand-foreground: var(--brand-foreground);
+
+  /* Status-Badges: dezenter Hintergrund, kräftige Schrift */
+  --color-status-paid: var(--status-paid);
+  --color-status-paid-bg: var(--status-paid-bg);
+  --color-status-open: var(--status-open);
+  --color-status-open-bg: var(--status-open-bg);
+  --color-status-overdue: var(--status-overdue);
+  --color-status-overdue-bg: var(--status-overdue-bg);
+  --color-status-draft: var(--status-draft);
+  --color-status-draft-bg: var(--status-draft-bg);
+
+  /* Charts – validiert (CVD/Kontrast) in Light & Dark */
+  --color-chart-income: var(--chart-income);
+  --color-chart-expense: var(--chart-expense);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --radius: 0.5rem;
+
+  --background: #fafaf9; /* Stone-50: minimal wärmer als Slate */
+  --foreground: #0f172a; /* Slate-900 */
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+
+  /* Akzent Indigo: Hauptaktionen, Auswahl, Fokus, Fortschritt, aktive Navigation (DESIGN_PRINCIPLES §5) */
+  --primary: #4f46e5; /* Indigo-600, Weiß darauf 6,3:1 */
+  --primary-foreground: #ffffff;
+  --secondary: #f1f5f9; /* Slate-100 */
+  --secondary-foreground: #0f172a;
+  --muted: #f1f5f9;
+  --muted-foreground: #5f6e84; /* Slate-500, etwas dunkler: mindestens 4,5:1 auch auf getönten Flächen (WCAG AA) */
+  --accent: #eef2ff; /* Indigo-50: Hover und Auswahl in Listen und Menüs */
+  --accent-foreground: #3730a3; /* Indigo-800 */
+  --destructive: #e11d48; /* Rose-600 */
+
+  --border: #e2e8f0; /* Slate-200 */
+  --input: #e2e8f0;
+  --ring: #6366f1; /* Indigo-500 */
+
+  --brand: #4f46e5; /* gleich dem Akzent: Fortschritt, Ablegen */
+  --brand-foreground: #ffffff;
+
+  /* Hinweis (Tipps, „Gut zu wissen“): Sky, bewusst getrennt von Status und Akzent */
+  --info: #0369a1;
+  --info-bg: #f0f9ff;
+
+  --status-paid: #047857;
+  --status-paid-bg: #ecfdf5;
+  --status-open: #b45309;
+  --status-open-bg: #fffbeb;
+  --status-overdue: #be123c;
+  --status-overdue-bg: #fff1f2;
+  --status-draft: #475569;
+  --status-draft-bg: #f1f5f9;
+
+  --chart-income: #059669;
+  --chart-expense: #94a3b8; /* ruhig neben Emerald; Indigo bleibt dem Akzent vorbehalten */
+  --chart-grid: #e2e8f0;
+  --chart-1: #059669;
+  --chart-2: #6366f1;
+  --chart-3: #0ea5e9;
+  --chart-4: #d97706;
+  --chart-5: #64748b;
+
+  --sidebar: #ffffff;
+  --sidebar-foreground: #0f172a;
+  --sidebar-primary: #4f46e5;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #eef2ff;
+  --sidebar-accent-foreground: #3730a3;
+  --sidebar-border: #e2e8f0;
+  --sidebar-ring: #6366f1;
+}
+
+.dark {
+  --background: #09090b;
+  --foreground: #fafafa;
+  --card: #121215;
+  --card-foreground: #fafafa;
+  --popover: #121215;
+  --popover-foreground: #fafafa;
+
+  --primary: #818cf8; /* Indigo-400, dunkle Schrift darauf 6,9:1 */
+  --primary-foreground: #1e1b4b;
+  --secondary: #1c1c20;
+  --secondary-foreground: #fafafa;
+  --muted: #1c1c20;
+  --muted-foreground: #a1a1aa; /* Zinc-400 */
+  --accent: rgb(99 102 241 / 0.16);
+  --accent-foreground: #e0e7ff;
+  --destructive: #fb7185;
+
+  --border: #27272a;
+  --input: #27272a;
+  --ring: #818cf8;
+
+  --brand: #818cf8;
+  --brand-foreground: #1e1b4b;
+
+  --info: #38bdf8;
+  --info-bg: rgb(14 165 233 / 0.12);
+
+  --status-paid: #34d399;
+  --status-paid-bg: rgb(16 185 129 / 0.12);
+  --status-open: #fbbf24;
+  --status-open-bg: rgb(245 158 11 / 0.12);
+  --status-overdue: #fb7185;
+  --status-overdue-bg: rgb(244 63 94 / 0.12);
+  --status-draft: #a1a1aa;
+  --status-draft-bg: rgb(161 161 170 / 0.12);
+
+  --chart-income: #059669;
+  --chart-expense: #71717a;
+  --chart-grid: #27272a;
+
+  --sidebar: #121215;
+  --sidebar-foreground: #fafafa;
+  --sidebar-primary: #818cf8;
+  --sidebar-primary-foreground: #1e1b4b;
+  --sidebar-accent: rgb(99 102 241 / 0.16);
+  --sidebar-accent-foreground: #c7d2fe;
+  --sidebar-border: #27272a;
+  --sidebar-ring: #818cf8;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    font-feature-settings: "cv11", "ss01"; /* Inter: ruhigere Ziffern & Glyphen */
+    /* DESIGN_PRINCIPLES §6: Ziffern sind überall tabellarisch – Beträge, Zeiten, Nummern springen nie */
+    font-variant-numeric: tabular-nums;
+  }
+  /* DESIGN_PRINCIPLES §7: sichtbarer Fokusring für alles, was keinen eigenen mitbringt */
+  :where(a, button, [role="button"], [role="tab"], [role="option"], [tabindex]:not([tabindex="-1"]), summary):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* ── Zahlen-Utilities ─────────────────────────────────────────
+   tabular-nums ist Pflicht für Beträge, Steuersätze, Belegnummern. */
+@utility num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum", "cv11";
+  letter-spacing: -0.01em;
+}
+
+@utility amount {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum", "cv11";
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  text-align: right;
+}
+
+/* ── Bewegung ─────────────────────────────────────────────────
+   Ruhig und schnell: 120 ms für Berührung, 200 ms für Standard, 300 ms für Flächen.
+   Nur Transparenz und Verschiebung. Alles fällt bei „weniger Bewegung“ weg (Ende der Datei). */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-slow: 300ms;
+}
+
+@keyframes motion-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes motion-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Seitenwechsel: Der Inhalt blendet kurz ein, Menü und Kopfzeile bleiben ruhig stehen (template.tsx).
+   „backwards“ statt „both“: Nach dem Einblenden bleibt kein transform stehen, sonst richteten sich Elemente mit
+   position: fixed innerhalb der Seite am Seitenrahmen aus statt am Bildschirm. */
+.page-enter {
+  animation: motion-rise var(--dur-base) var(--ease-out) backwards;
+}
+
+/* Gestaffeltes Erscheinen einer Liste: style="--i: 0, 1, 2 …" */
+.stagger-in {
+  animation: motion-rise var(--dur-base) var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 40ms);
+}
+
+/* Skeleton → Inhalt (React ViewTransition, siehe components/reveal.tsx) */
+::view-transition-old(.reveal-out) {
+  animation: var(--dur-fast) var(--ease-out) both motion-fade reverse;
+}
+::view-transition-new(.reveal-in) {
+  animation: var(--dur-base) var(--ease-out) var(--dur-fast) both motion-rise;
+}
+
+/* Aktiver Tab am Handy gleitet zum neuen Tab (components/layout/mobile-tab-bar.tsx) */
+::view-transition-group(.tab-glide) {
+  animation-duration: var(--dur-slow);
+  animation-timing-function: var(--ease-out);
+}
+
+/* Während einer Überblendung bleibt die Seite bedienbar */
+::view-transition {
+  pointer-events: none;
+}
+
+/* „Weniger Bewegung“ im Betriebssystem: kein Verschieben, kein Gleiten, Wechsel sofort */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}

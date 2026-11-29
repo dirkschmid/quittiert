@@ -1,0 +1,14 @@
+node_modules
+.next
+storage
+.env
+.env.*
+!.env.example
+.git
+test-results
+playwright-report
+blob-report
+docs
+*.db
+.DS_Store
+.deploy

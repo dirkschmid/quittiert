@@ -1,0 +1,130 @@
+import {
+  BarChart3,
+  FileText,
+  LayoutDashboard,
+  LifeBuoy,
+  Palette,
+  Receipt,
+  ScrollText,
+  Settings,
+  ArrowLeftRight,
+  Car,
+  Timer,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
+
+/** Welcher Zähler an einem Menüpunkt hängt (Werte liefert getNavCounts). */
+export type NavBadgeKey = "overdue" | "inbox" | "bank";
+
+export type NavItem = {
+  title: string;
+  href: string;
+  icon: LucideIcon;
+  /** Tastenkürzel-Hinweis für die Befehlspalette */
+  keywords?: string[];
+  /** Zähler am Menüpunkt, nur wenn etwas zu tun ist */
+  badge?: NavBadgeKey;
+};
+
+export type NavGroupConfig = { label: string; items: NavItem[] };
+
+const dashboard: NavItem = { title: "Dashboard", href: "/", icon: LayoutDashboard, keywords: ["übersicht", "kpi", "heute"] };
+const quotes: NavItem = { title: "Angebote", href: "/angebote", icon: ScrollText, keywords: ["quote", "kostenvoranschlag"] };
+const invoices: NavItem = {
+  title: "Rechnungen",
+  href: "/rechnungen",
+  icon: FileText,
+  keywords: ["invoice", "xrechnung", "e-rechnung"],
+  badge: "overdue",
+};
+const receipts: NavItem = { title: "Belege", href: "/belege", icon: Receipt, keywords: ["ausgaben", "ocr", "quittung"], badge: "inbox" };
+const bank: NavItem = {
+  title: "Bankabgleich",
+  href: "/bankabgleich",
+  icon: ArrowLeftRight,
+  keywords: ["bank", "konto", "kontoauszug", "camt", "zahlungen", "umsätze"],
+  badge: "bank",
+};
+const reports: NavItem = {
+  title: "Berichte",
+  href: "/berichte",
+  icon: BarChart3,
+  keywords: ["euer", "eür", "ustva", "umsatzsteuer", "voranmeldung", "elster", "gewinn", "kleinunternehmer", "steuer"],
+};
+const time: NavItem = {
+  title: "Zeiterfassung",
+  href: "/zeiterfassung",
+  icon: Timer,
+  keywords: ["zeit", "stunden", "stoppuhr", "tracking", "projekte"],
+};
+const trips: NavItem = {
+  title: "Fahrten",
+  href: "/fahrten",
+  icon: Car,
+  keywords: ["kilometer", "km", "pauschale", "fahrtkosten", "eigenbeleg", "auto", "reisekosten"],
+};
+const customers: NavItem = { title: "Kunden", href: "/kunden", icon: Users, keywords: ["kontakte", "debitoren"] };
+const templates: NavItem = { title: "Vorlagen", href: "/vorlagen", icon: Palette, keywords: ["template", "layout", "design"] };
+const help: NavItem = {
+  title: "Hilfe",
+  href: "/hilfe",
+  icon: LifeBuoy,
+  keywords: ["begriffe", "erklärung", "regeln", "entscheidungen", "wie rechnet", "warum", "gobd", "steuer", "glossar"],
+};
+const settings: NavItem = { title: "Einstellungen", href: "/einstellungen", icon: Settings, keywords: ["firma", "bank", "steuer"] };
+
+/** Menü nach Arbeitsablauf: erst das Tagesgeschäft, dann Geld, dann Stammdaten und Konfiguration. */
+export const navGroups: NavGroupConfig[] = [
+  { label: "Tagesgeschäft", items: [dashboard, quotes, invoices, receipts, trips] },
+  { label: "Geld", items: [bank, reports] },
+  { label: "Stammdaten", items: [customers, time] },
+  { label: "Konfiguration", items: [templates, settings, help] },
+];
+
+export const allNav: NavItem[] = navGroups.flatMap((g) => g.items);
+
+/** Handy: diese drei liegen als Tabs in der unteren Leiste, alles andere unter „Mehr“. */
+export const mobileTabs: { item: NavItem; label: string }[] = [
+  { item: dashboard, label: "Heute" },
+  { item: invoices, label: "Rechnungen" },
+  { item: receipts, label: "Belege" },
+];
+const tabHrefs = new Set(mobileTabs.map((t) => t.item.href));
+export const moreNavGroups: NavGroupConfig[] = navGroups
+  .map((g) => ({ ...g, items: g.items.filter((i) => !tabHrefs.has(i.href)) }))
+  .filter((g) => g.items.length > 0);
+
+/** Segment-Labels für Breadcrumbs (Unterseiten kommen in späteren Phasen hinzu). */
+export const segmentLabels: Record<string, string> = {
+  angebote: "Angebote",
+  rechnungen: "Rechnungen",
+  belege: "Belege",
+  kunden: "Kunden",
+  vorlagen: "Vorlagen",
+  einstellungen: "Einstellungen",
+  regeln: "Wie die App rechnet",
+  hilfe: "Hilfe",
+  "wie-die-app-rechnet": "Wie die App rechnet",
+  altbeleg: "Altbeleg importieren",
+  neu: "Neu",
+  leistungen: "Leistungskatalog",
+  textbausteine: "Textbausteine",
+  kalender: "Kalender",
+  "ki-assistenten": "KI-Assistenten",
+  system: "Datensicherung & System",
+  bankabgleich: "Bankabgleich",
+  berichte: "Berichte",
+  anlagen: "Anlagen",
+  abos: "Wiederkehrend",
+  zeiterfassung: "Zeiterfassung",
+  fahrten: "Fahrten",
+};
+
+export const createActions = [
+  { title: "Rechnung", href: "/rechnungen/neu", icon: FileText, shortcut: "R" },
+  { title: "Angebot", href: "/angebote/neu", icon: ScrollText, shortcut: "A" },
+  { title: "Beleg hochladen", href: "/belege/neu", icon: Receipt, shortcut: "B" },
+  { title: "Fahrt", href: "/fahrten?neu", icon: Car, shortcut: "F" },
+  { title: "Kunde", href: "/kunden?neu", icon: Users, shortcut: "K" },
+] as const;

@@ -1,0 +1,130 @@
+name: CI
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+    branches: [main]
+  # Von Hand starten (GitHub-App: Actions, CI, Run workflow). Auf main baut und rollt das auch aus.
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: Build & Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      # postinstall erzeugt den Prisma-Client und kopiert den pdf.js-Worker
+      - run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      # Öffentliches Repository: keine echten IBANs oder Handynummern in Code, Tests und Doku
+      - name: Persönliche Daten
+        run: npm run check:private
+
+      - name: Build
+        run: npm run build
+
+      - name: Tests (Vitest)
+        run: npm run test
+
+  # Barrierefreiheit nach WCAG 2.2 AA (axe-core): jede Hauptseite hell und dunkel, Desktop und Smartphone, gegen einen
+  # echten Produktions-Build mit eigener Testdatenbank. Eigener Job, damit ein Befund sichtbar ist, ohne das Ausrollen
+  # zu blockieren.
+  accessibility:
+    name: Barrierefreiheit (WCAG 2.2 AA)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Browser installieren
+        run: npx playwright install --with-deps chromium
+
+      - name: Prüfen
+        run: npm run test:a11y
+
+      - name: Bericht bei Befunden
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: barrierefreiheit-bericht
+          path: playwright-report/
+          retention-days: 14
+
+  # Ausrollen auf Fly.io, nur auf main und nur nach grüner CI. Der Build läuft auf den Servern von Fly
+  # (kein Docker nötig). Beim Start sichert die App ihre Datenbank und spielt Migrationen ein.
+  # Einrichtung: Repo, Settings, Secrets and variables, Actions: Secret FLY_API_TOKEN (Deploy-Token der App) und
+  # FLY_APP (Name der App, als Variable oder Secret; steht absichtlich nicht in fly.toml).
+  # Ohne das Secret wird der Schritt übersprungen und nichts ausgerollt.
+  # Nur in privaten Repositories: Der Job legt eine verschlüsselte Sicherung als Artefakt ab, und Artefakte eines
+  # öffentlichen Repositorys kann jeder herunterladen. In einem öffentlichen Repository läuft er deshalb nie.
+  deploy:
+    name: Deploy auf Fly.io
+    needs: build-and-test
+    if: github.event.repository.private && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: deploy-fly
+      cancel-in-progress: false
+    env:
+      FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+    steps:
+      - name: Token prüfen
+        if: ${{ env.FLY_API_TOKEN == '' }}
+        run: echo "::notice::FLY_API_TOKEN fehlt, es wird nicht ausgerollt. Secret im Repo anlegen (Settings, Secrets and variables, Actions)."
+
+      - uses: actions/checkout@v4
+        if: ${{ env.FLY_API_TOKEN != '' }}
+
+      # Vor jedem Ausrollen eine frische Kopie außerhalb von Fly.io (die nächtliche kann bis zu 24 h alt sein).
+      # Schlägt sie fehl, wird nicht ausgerollt. Beim Start sichert die App zusätzlich auf dem Volume und migriert.
+      - name: Sicherung vor dem Ausrollen
+        if: ${{ env.FLY_API_TOKEN != '' }}
+        env:
+          FLY_URL: ${{ secrets.FLY_URL }}
+          BACKUP_TOKEN: ${{ secrets.BACKUP_TOKEN }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: bash scripts/backup-fetch.sh "vor-deploy-$(date -u +%Y-%m-%d_%H-%M)-${GITHUB_SHA::7}.zip.enc"
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ env.FLY_API_TOKEN != '' }}
+        with:
+          name: vor-deploy-${{ github.sha }}
+          path: vor-deploy-*.zip.enc
+          retention-days: 30
+          compression-level: 0
+          if-no-files-found: error
+
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+        if: ${{ env.FLY_API_TOKEN != '' }}
+
+      - name: Ausrollen
+        if: ${{ env.FLY_API_TOKEN != '' }}
+        # App-Name aus FLY_APP: als Variable (Variables) oder als Secret (Secrets), beides geht
+        env:
+          FLY_APP: ${{ vars.FLY_APP || secrets.FLY_APP }}
+        run: |
+          [ -n "$FLY_APP" ] || { echo "::error::FLY_APP fehlt: Name der Fly-App als Variable oder Secret anlegen (Settings, Secrets and variables, Actions)."; exit 1; }
+          flyctl deploy --remote-only --app "$FLY_APP"

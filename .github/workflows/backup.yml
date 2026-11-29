@@ -1,0 +1,42 @@
+name: Backup
+
+# Holt jede Nacht die vollständige Sicherung (Datenbank, Belege, Archiv) vom Server, verschlüsselt sie mit deinem
+# Passwort und legt sie als Artefakt dieses Repositorys ab. So gibt es eine Kopie außerhalb von Fly.io.
+# Schlägt der Job fehl, schickt GitHub dir eine E-Mail. Einrichtung und Wiederherstellung: docs/backup.md
+# Läuft nur in einem privaten Repository: Artefakte eines öffentlichen Repositorys kann jeder herunterladen.
+
+on:
+  schedule:
+    - cron: "17 2 * * *" # täglich 02:17 UTC (03:17 oder 04:17 deutscher Zeit)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    name: Nächtliche Sicherung
+    if: github.event.repository.private
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      FLY_URL: ${{ secrets.FLY_URL }}
+      BACKUP_TOKEN: ${{ secrets.BACKUP_TOKEN }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sicherung abholen, prüfen und verschlüsseln
+        run: bash scripts/backup-fetch.sh "buchhaltung-backup-$(date -u +%Y-%m-%d).zip.enc"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: buchhaltung-backup
+          path: buchhaltung-backup-*.zip.enc
+          retention-days: 30
+          compression-level: 0
+          if-no-files-found: error

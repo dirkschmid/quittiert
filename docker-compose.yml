@@ -1,0 +1,36 @@
+# quittiert selbst betreiben (Rechner, Server oder NAS mit Docker). Anleitung: docs/selbst-hosten.md
+#
+#   docker compose up -d          # starten, danach http://localhost:3000 öffnen
+#   docker compose logs quittiert # zeigt beim ersten Start den Einrichtungs-Code
+#   docker compose pull && docker compose up -d   # auf die neueste Version aktualisieren
+#
+# Alle Daten (Datenbank, Belege, Archiv, automatische Sicherungen) liegen im Volume „quittiert-daten“.
+# Vor jedem Start mit neuer Version sichert die App ihre Datenbank selbst und spielt Änderungen ein.
+
+services:
+  quittiert:
+    image: ghcr.io/dirkschmid/quittiert:latest
+    # Ohne fertiges Image (oder für eigene Änderungen) wird aus dem Quellcode in diesem Ordner gebaut
+    build: .
+    container_name: quittiert
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    volumes:
+      - quittiert-daten:/app/storage
+    environment:
+      # Passwort legst du beim ersten Aufruf im Browser fest. Wer es lieber vorgibt: Hash mit `npm run passwort`.
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      # Im Heimnetz ohne HTTPS nötig, damit die Anmeldung funktioniert. Hinter einem HTTPS-Proxy auf 0 setzen.
+      SESSION_INSECURE: ${SESSION_INSECURE:-1}
+      # Fragt einmal am Tag bei GitHub nach, ob es eine neuere Version gibt (nur die Versionsnummer). Aus: off
+      UPDATE_CHECK: ${UPDATE_CHECK:-on}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/login').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
+
+volumes:
+  quittiert-daten:

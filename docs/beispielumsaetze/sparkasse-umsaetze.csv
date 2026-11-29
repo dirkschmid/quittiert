@@ -1,0 +1,7 @@
+"Auftragskonto";"Buchungstag";"Valutadatum";"Buchungstext";"Verwendungszweck";"Glaeubiger ID";"Mandatsreferenz";"Kundenreferenz (End-to-End)";"Sammlerreferenz";"Lastschrift Ursprungsbetrag";"Auslagenersatz Ruecklastschrift";"Beguenstigter/Zahlungspflichtiger";"Kontonummer/IBAN";"BIC (SWIFT-Code)";"Betrag";"Waehrung";"Info"
+"DE89370400440532013000";"05.11.26";"05.11.26";"DAUERAUFTRAG";"Miete Coworking November";"";"";"";"";"";"";"WeWork Berlin GmbH";"DE75512108001245126199";"";"-1.800,66";"EUR";"Umsatz gebucht"
+"DE89370400440532013000";"08.11.26";"08.11.26";"KARTENZAHLUNG";"ADOBE *CREATIVE CLD";"";"";"";"";"";"";"ADOBE *CREATIVE CLD";"";"";"-65,10";"EUR";"Umsatz gebucht"
+"DE89370400440532013000";"09.11.26";"09.11.26";"GUTSCHR. UEBERWEISUNG";"Zahlung Rechnung RE-2026-0030 Bergmann & Söhne";"";"";"NOTPROVIDED";"";"";"";"BERGMANN UND SOEHNE KG";"DE02120300000000202051";"";"1.245,93";"EUR";"Umsatz gebucht"
+"DE89370400440532013000";"11.11.26";"11.11.26";"GUTSCHR. UEBERWEISUNG";"RE-2026-0026";"";"";"";"";"";"";"Lumen Architekten";"DE44500105175407324931";"";"2.310,69";"EUR";"Umsatz gebucht"
+"DE89370400440532013000";"11.11.26";"11.11.26";"GUTSCHR. UEBERWEISUNG";"Privateinlage";"";"";"";"";"";"";"Erika Muster";"DE91100000000123456789";"";"250,00";"EUR";"Umsatz gebucht"
+"DE89370400440532013000";"12.11.26";"12.11.26";"LASTSCHRIFT";"Vorgemerkt";"";"";"";"";"";"";"Test";"";"";"-1,00";"EUR";"Umsatz vorgemerkt"

@@ -1,0 +1,57 @@
+import "server-only";
+import { db } from "@/lib/db";
+import { toDateInput } from "@/lib/dates";
+
+/** Stammdaten für Stoppuhr, Schnellerfassung und Abrechnungsdialog. */
+export async function getTrackerContext() {
+  const [customers, projects, services, company, anyEntry] = await Promise.all([
+    db.customer.findMany({ where: { archivedAt: null }, orderBy: [{ companyName: "asc" }, { contactName: "asc" }], select: { id: true, companyName: true, contactName: true, shortCode: true, language: true } }),
+    db.project.findMany({ where: { status: { not: "COMPLETED" } }, orderBy: { name: "asc" }, select: { id: true, name: true, color: true, customerId: true, hourlyRate: true, status: true } }),
+    db.serviceItem.findMany({ where: { archivedAt: null }, orderBy: { title: "asc" } }),
+    db.companySettings.findUnique({ where: { id: 1 }, select: { defaultHourlyRate: true } }),
+    db.timeEntry.findFirst({ select: { id: true } }),
+  ]);
+  return {
+    customers: customers.map((c) => ({ id: c.id, name: c.companyName ?? c.contactName ?? "—", shortCode: c.shortCode, language: c.language as string | undefined }) as { id: string; name: string; shortCode: string | null; language?: string }),
+    projects: projects.map((p) => ({ id: p.id, name: p.name, color: p.color, customerId: p.customerId, hourlyRate: p.hourlyRate?.toNumber() ?? null, status: p.status })),
+    services: services.map((s) => ({ id: s.id, title: s.title, description: s.description, defaultRate: s.defaultRate.toNumber(), unit: s.unit, taxRate: s.taxRate.toNumber() })),
+    defaultHourlyRate: company?.defaultHourlyRate.toNumber() ?? 95,
+    /** Schon einmal Zeiten erfasst? Sonst zeigt die Kopfzeile nur einen kleinen Stoppuhr-Knopf */
+    hasEntries: !!anyEntry,
+  };
+}
+
+export type TrackerContext = Awaited<ReturnType<typeof getTrackerContext>>;
+
+export async function listTimeEntries() {
+  const rows = await db.timeEntry.findMany({
+    orderBy: [{ date: "desc" }, { startTime: "desc" }, { createdAt: "desc" }],
+    include: {
+      customer: { select: { companyName: true, contactName: true } },
+      project: { select: { name: true, color: true } },
+      serviceItem: { select: { title: true } },
+      invoice: { select: { id: true, number: true, status: true } },
+    },
+  });
+  return rows.map((r) => ({
+    id: r.id,
+    description: r.description,
+    date: toDateInput(r.date),
+    startTime: r.startTime?.toISOString() ?? null,
+    endTime: r.endTime?.toISOString() ?? null,
+    durationMinutes: r.durationMinutes,
+    hourlyRate: r.hourlyRate.toNumber(),
+    billable: r.billable,
+    invoiced: r.invoiced,
+    customerId: r.customerId,
+    customerName: r.customer.companyName ?? r.customer.contactName ?? "—",
+    projectId: r.projectId,
+    projectName: r.project?.name ?? null,
+    projectColor: r.project?.color ?? null,
+    serviceItemId: r.serviceItemId,
+    serviceTitle: r.serviceItem?.title ?? null,
+    invoice: r.invoice ? { id: r.invoice.id, number: r.invoice.number, draft: r.invoice.status === "DRAFT" } : null,
+  }));
+}
+
+export type TimeEntryRow = Awaited<ReturnType<typeof listTimeEntries>>[number];

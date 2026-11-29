@@ -1,0 +1,103 @@
+"use client";
+
+import { useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { CheckCircle2, CircleAlert, FileUp, Landmark } from "lucide-react";
+import { toast } from "sonner";
+import { Spinner } from "@/components/ui/spinner";
+import { formatDate } from "@/lib/format";
+import { cn } from "@/lib/utils";
+
+type Result = { name: string; ok: boolean; text: string };
+
+/** Kontoauszüge per Drag & Drop importieren (CAMT.053, Bank-CSV). */
+export function ImportDropzone({ compact }: { compact?: boolean }) {
+  const router = useRouter();
+  const input = useRef<HTMLInputElement>(null);
+  const [dragging, setDragging] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [results, setResults] = useState<Result[]>([]);
+
+  const upload = async (files: File[]) => {
+    setBusy(true);
+    const out: Result[] = [];
+    for (const file of files) {
+      const body = new FormData();
+      body.set("file", file);
+      try {
+        const res = await fetch("/api/bankabgleich/import", { method: "POST", body });
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.error);
+        const period = json.period ? ` · ${formatDate(json.period.from)} – ${formatDate(json.period.to)}` : "";
+        out.push({
+          name: file.name,
+          ok: true,
+          text: `${json.format}${period} · ${json.imported} neu${json.duplicates ? `, ${json.duplicates} bereits vorhanden` : ""}${json.skipped ? `, ${json.skipped} übersprungen` : ""}${json.warnings?.length ? ` · ${json.warnings.join(" · ")}` : ""}`,
+        });
+        toast.success(`${json.imported} Umsätze importiert`, { description: `${file.name} · ${json.format}` });
+      } catch (e) {
+        out.push({ name: file.name, ok: false, text: e instanceof Error ? e.message : "Import fehlgeschlagen" });
+        toast.error("Import fehlgeschlagen", { description: `${file.name}: ${e instanceof Error ? e.message : ""}` });
+      }
+    }
+    setResults(out);
+    setBusy(false);
+    router.refresh();
+  };
+
+  return (
+    <div className="space-y-2">
+      <button
+        type="button"
+        onClick={() => input.current?.click()}
+        onDragOver={(e) => {
+          e.preventDefault();
+          setDragging(true);
+        }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setDragging(false);
+          if (e.dataTransfer.files.length) upload([...e.dataTransfer.files]);
+        }}
+        disabled={busy}
+        className={cn(
+          "flex w-full items-center gap-4 rounded-xl border-2 border-dashed bg-card text-left transition-all duration-200",
+          compact ? "px-6 py-4" : "flex-col px-6 py-16 text-center",
+          dragging ? "scale-[1.01] border-brand bg-brand/5" : "hover:border-ring hover:bg-accent/40",
+        )}
+      >
+        <div className="flex size-10 shrink-0 items-center justify-center rounded-lg border bg-background">
+          {busy ? <Spinner className="size-4" /> : compact ? <FileUp className="size-4 text-muted-foreground" /> : <Landmark className="size-5 text-muted-foreground" />}
+        </div>
+        <div className="min-w-0">
+          <p className={cn("font-semibold", compact ? "text-sm" : "text-base")}>{busy ? "Lese Umsätze ein …" : dragging ? "Jetzt loslassen" : "Zieh deinen Kontoauszug hierher oder klick zum Auswählen"}</p>
+          <p className={cn("text-muted-foreground", compact ? "text-xs" : "mx-auto mt-1 max-w-md text-sm")}>CSV oder CAMT.053 aus deinem Online-Banking. Doppelt hochladen ist kein Problem, Duplikate werden erkannt.</p>
+        </div>
+        <input
+          ref={input}
+          type="file"
+          accept=".csv,.txt,.xml,text/csv,application/xml,text/xml"
+          multiple
+          hidden
+          onChange={(e) => {
+            if (e.target.files?.length) upload([...e.target.files]);
+            e.target.value = "";
+          }}
+        />
+      </button>
+      {results.length > 0 && (
+        <ul className="space-y-1">
+          {results.map((r) => (
+            <li key={r.name} className={cn("flex items-start gap-2 text-xs", r.ok ? "text-muted-foreground" : "text-status-overdue")}>
+              {r.ok ? <CheckCircle2 className="mt-px size-3.5 shrink-0 text-status-paid" /> : <CircleAlert className="mt-px size-3.5 shrink-0" />}
+              <span>
+                <span className="font-medium text-foreground">{r.name}</span> – {r.text}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}

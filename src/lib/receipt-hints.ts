@@ -1,0 +1,132 @@
+import { GWG_ACCOUNT, GWG_LIMIT, PRIVATE_INSURANCE } from "./skr03";
+import type { HelpId } from "./help";
+
+/**
+ * Hinweise beim Zuordnen eines Belegs: typische Stolpersteine, die Freelancer ohne Steuerwissen nicht kennen.
+ * Reine Funktion, damit sie im Formular live mitläuft und sich testen lässt. Die App entscheidet nichts,
+ * sie sagt nur, was zu prüfen ist.
+ */
+export type ReceiptHintId = "reverse-charge" | "gwg-over-limit" | "fuel-with-trips" | "fuel-private-car" | "private-insurance" | "insurance" | "private-share" | "entertainment";
+
+export type ReceiptHint = {
+  id: ReceiptHintId;
+  /** warn = sollte man sich ansehen, info = gut zu wissen */
+  tone: "warn" | "info";
+  title: string;
+  text: string;
+  help?: HelpId;
+  /** Optionaler Link (z. B. zu den Fahrten) */
+  link?: { label: string; href: string };
+};
+
+export type ReceiptHintInput = {
+  account: string;
+  /** Was als Ausgabe zählt: netto, bei Kleinunternehmern brutto */
+  cost: number;
+  supplier: string;
+  /** Erkannter Text des Belegs (OCR, PDF-Text oder E-Rechnung) */
+  text: string;
+  /** Gibt es erfasste Fahrten mit Kilometerpauschale? */
+  hasTrips: boolean;
+  /** Gespeicherter Beleg (für „Als Anlage erfassen“) und ggf. schon angelegte Anlage */
+  receiptId?: string;
+  asset?: { id: string; name: string } | null;
+};
+
+/** Vermerke für Reverse Charge auf Eingangsrechnungen, deutsch und englisch (z. B. Adobe, Google, Meta aus Irland). */
+export const REVERSE_CHARGE = /reverse[\s-]?charge|steuerschuldnerschaft des leistungsempfängers|§\s*13b\s*ustg|vat (is )?reverse[\s-]?charged|tax to be (paid|accounted for|self-assessed) by the (recipient|customer)|autoliquidation|art\.?\s*196 (der )?(mwstsystrl|richtlinie|directive)/i;
+const FUEL = /tankstelle|aral|shell|esso|total ?energies|\bjet\b|diesel|super e10|benzin|kraftstoff|ladesäule|e-tankstelle/i;
+
+export function receiptHints(input: ReceiptHintInput): ReceiptHint[] {
+  const { account, cost, supplier, text, hasTrips } = input;
+  const all = `${supplier}\n${text}`;
+  const hints: ReceiptHint[] = [];
+
+  if (REVERSE_CHARGE.test(all))
+    hints.push({
+      id: "reverse-charge",
+      tone: "warn",
+      title: "Reverse Charge auf dem Beleg",
+      text: "Der Anbieter berechnet keine deutsche Umsatzsteuer, die meldest du selbst beim Finanzamt an. Die Voranmeldung der App rechnet das noch nicht mit: bitte mit deiner Steuerberatung klären.",
+      help: "reverse-charge-eingang",
+    });
+
+  if (input.asset)
+    hints.push({
+      id: "gwg-over-limit",
+      tone: "info",
+      title: `Als Anlage erfasst: ${input.asset.name}`,
+      text: "Der Kaufpreis zählt nicht sofort als Ausgabe, sondern über die Nutzungsdauer als Abschreibung (AfA).",
+      help: "gwg",
+      link: { label: "Zur Anlage", href: `/anlagen#${input.asset.id}` },
+    });
+  else if (account === GWG_ACCOUNT && cost > GWG_LIMIT)
+    hints.push({
+      id: "gwg-over-limit",
+      tone: "warn",
+      title: "Über 800 €: Abschreibung nötig",
+      text: "Geräte über 800 € netto setzt du über mehrere Jahre ab, nicht auf einmal. Erfass das Gerät als Anlage; die App verteilt den Kaufpreis dann als Abschreibung (AfA) auf die Nutzungsdauer.",
+      help: "gwg",
+      ...(input.receiptId ? { link: { label: "Als Anlage erfassen", href: `/anlagen?beleg=${input.receiptId}` } } : {}),
+    });
+
+  const fuel = account === "4530" || FUEL.test(all);
+  if (fuel && hasTrips)
+    hints.push({
+      id: "fuel-with-trips",
+      tone: "warn",
+      title: "Tanken und Kilometerpauschale",
+      text: "Du rechnest Fahrten mit 0,30 € je km ab. Damit ist das Tanken für dieses Auto schon abgegolten. Zählt der Beleg zum selben Auto, gehört er nicht zusätzlich in die Ausgaben.",
+      help: "kilometerpauschale",
+      link: { label: "Fahrten ansehen", href: "/fahrten" },
+    });
+  else if (fuel)
+    hints.push({
+      id: "fuel-private-car",
+      tone: "info",
+      title: "Privates Auto?",
+      text: "Für ein privates Auto rechnest du betriebliche Fahrten meist einfacher mit 0,30 € je km ab, statt Tankbelege zu sammeln.",
+      help: "kilometerpauschale",
+      link: { label: "Fahrt erfassen", href: "/fahrten?neu" },
+    });
+
+  if (PRIVATE_INSURANCE.test(all))
+    hints.push({
+      id: "private-insurance",
+      tone: "warn",
+      title: "Sieht nach privater Versicherung aus",
+      text: "Kranken-, Renten-, Lebens- oder Hausratversicherung sind keine Betriebsausgaben. Sie gehören in deine Einkommensteuererklärung, nicht in die Buchhaltung.",
+      help: "versicherungen",
+    });
+  else if (account === "4360")
+    hints.push({ id: "insurance", tone: "info", title: "Nur betriebliche Versicherungen", text: "Zum Beispiel die Berufshaftpflicht. Private Policen gehören nicht hierher.", help: "versicherungen" });
+
+  if (account === "4920" || account === "4925")
+    hints.push({
+      id: "private-share",
+      tone: "info",
+      title: "Privat mitgenutzt?",
+      text: "Nur den betrieblichen Anteil ansetzen. Trag den Anteil als Betrag ein und notier den Prozentsatz in der Notiz.",
+      help: "privatanteil",
+    });
+
+  if (account === "4650")
+    hints.push({
+      id: "entertainment",
+      tone: "info",
+      title: "Geschäftsessen",
+      text: "Nur Essen mit Geschäftspartnern, dein eigenes Essen allein zählt nicht. Anlass und Gäste sind Pflicht; 70 % sind absetzbar.",
+      help: "bewirtung",
+    });
+
+  return hints;
+}
+
+/** Bewirtung (4650): ohne Anlass und Teilnehmer erkennt das Finanzamt den Beleg nicht an. */
+export function entertainmentProblems(account: string, occasion: string, guests: string): Record<string, string[]> {
+  if (account !== "4650") return {};
+  const p: Record<string, string[]> = {};
+  if (!occasion.trim()) p.entertainmentOccasion = ["Bitte den Anlass eintragen, z. B. Projektbesprechung"];
+  if (!guests.trim()) p.entertainmentGuests = ["Bitte die Gäste eintragen, z. B. Anna Muster (Muster GmbH)"];
+  return p;
+}

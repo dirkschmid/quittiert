@@ -1,0 +1,76 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files (can opt-in for committing if needed)
+.env*
+!.env.example
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+/src/generated/prisma
+
+# Laufzeitdaten: Datenbank, Belege, Logos, Archiv, Cache – gehören nie ins Repository.
+# Versioniert wird nur die Ordnerstruktur über .gitkeep (Ordner wieder einschließen, sonst greift !.gitkeep nicht).
+/storage/**
+!/storage/**/
+!/storage/**/.gitkeep
+
+# SQLite-Dateien überall, falls jemand DATABASE_URL woandershin zeigt
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+
+
+# pdf.js-Worker (wird per postinstall kopiert)
+/public/pdf.worker.min.mjs
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+
+# Deployment
+/.deploy/
+.env.nas
+.env.fly
+
+# Editor-Zwischendateien (Vim, Emacs)
+*.swp
+*.swo
+*~

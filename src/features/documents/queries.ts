@@ -1,0 +1,201 @@
+import "server-only";
+import { followUpState, rejectionLabel } from "./follow-up";
+import { db } from "@/lib/db";
+import { getBilledWeeklyLoads } from "@/features/limits/queries";
+import { getSmallBusinessBasis } from "./small-business-basis";
+import { toDateInput } from "@/lib/dates";
+import { peekDocumentNumber } from "@/lib/numbering";
+import { DEFAULT_NUMBER_TEMPLATES, suggestCompanyCode } from "@/lib/number-format";
+import { getCompanySettings } from "@/features/settings/queries";
+import { listTemplates } from "@/features/templates/queries";
+import { listConditionBlocks } from "@/features/conditions/queries";
+import { rowToDraft, type DocumentRow } from "./mappers";
+import { paymentMethodLabel } from "@/lib/payments";
+import { effectiveStatus, isOverdue } from "./status";
+import type { DocumentKind, DocumentStatusValue, DocumentType } from "./types";
+
+export async function listDocuments(kind: DocumentKind) {
+  const rows = await db.document.findMany({
+    // Rechnungsliste zeigt auch Stornorechnungen
+    where: kind === "INVOICE" ? { type: { in: ["INVOICE", "CANCELLATION"] } } : { type: kind },
+    orderBy: [{ issueDate: "desc" }, { createdAt: "desc" }],
+    select: {
+      id: true, type: true, number: true, status: true, issueDate: true, dueDate: true, validUntil: true,
+      sourceDocument: { select: { number: true } },
+      buyerName: true, grossTotal: true, netTotal: true, paidAmount: true, leitwegId: true, createdAt: true, legacy: true,
+      sentAt: true, followedUpAt: true, rejectionReason: true,
+      derivedDocuments: { select: { id: true, number: true, type: true } },
+    },
+  });
+  const now = new Date();
+  return rows.map((r) => {
+    const type = r.type as DocumentType;
+    const billable = type === "INVOICE" && r.status !== "DRAFT" && r.status !== "CANCELLED";
+    return {
+    id: r.id,
+    type,
+    number: r.number,
+    legacy: r.legacy,
+    status: r.status as DocumentStatusValue,
+    effectiveStatus: effectiveStatus(kind, r.status as DocumentStatusValue, r.dueDate, now),
+    issueDate: r.issueDate.toISOString(),
+    dueDate: (kind === "INVOICE" ? r.dueDate : r.validUntil)?.toISOString() ?? null,
+    buyerName: r.buyerName ?? "—",
+    gross: r.grossTotal.toNumber(),
+    net: r.netTotal.toNumber(),
+    paid: r.paidAmount.toNumber(),
+    open: billable ? Math.max(0, Math.round((r.grossTotal.toNumber() - r.paidAmount.toNumber()) * 100) / 100) : 0,
+    overdue: billable && isOverdue(kind, r.status as DocumentStatusValue, r.dueDate, now),
+    eInvoice: !!r.leitwegId,
+    convertedTo: r.derivedDocuments.find((d) => d.type === "INVOICE") ?? null,
+    cancelledBy: r.derivedDocuments.find((d) => d.type === "CANCELLATION") ?? null,
+    cancels: type === "CANCELLATION" ? (r.sourceDocument?.number ?? null) : null,
+    /** Angebote: braucht es eine Erinnerung? (gleiche Regel wie im Dashboard) */
+    followUp: kind === "QUOTE" ? followUpState({ status: r.status, validUntil: r.validUntil, sentAt: r.sentAt, issueDate: r.issueDate, followedUpAt: r.followedUpAt }, now) : ({ due: false } as const),
+    followedUpAt: r.followedUpAt?.toISOString() ?? null,
+    rejectionReason: r.rejectionReason,
+    };
+  });
+}
+
+export type DocumentListRow = Awaited<ReturnType<typeof listDocuments>>[number];
+
+export async function getDocument(id: string) {
+  const d = await db.document.findUnique({
+    where: { id },
+    include: {
+      items: { orderBy: { position: "asc" } },
+      sourceDocument: { select: { id: true, number: true, type: true, issueDate: true } },
+      derivedDocuments: { select: { id: true, number: true, type: true, status: true, items: { select: { section: true, quantity: true, unitCode: true, lineNet: true } } } },
+      payments: { orderBy: { paymentDate: "asc" } },
+      dunningNotices: { orderBy: { issuedAt: "asc" } },
+    },
+  });
+  if (!d) return null;
+  const gross = d.grossTotal.toNumber();
+  const paid = d.payments.reduce((s, p) => s + p.amount.toNumber(), 0);
+  return {
+    id: d.id,
+    type: d.type as DocumentType,
+    status: d.status as DocumentStatusValue,
+    effectiveStatus: effectiveStatus(d.type, d.status as DocumentStatusValue, d.dueDate),
+    number: d.number,
+    finalizedAt: d.finalizedAt?.toISOString() ?? null,
+    smallBusiness: d.smallBusiness,
+    paidAt: d.paidAt?.toISOString() ?? null,
+    acceptedAt: d.acceptedAt?.toISOString() ?? null,
+    sentAt: d.sentAt?.toISOString() ?? null,
+    followUp: {
+      at: d.followedUpAt?.toISOString() ?? null,
+      count: d.followUpCount,
+      state: d.type === "QUOTE" ? followUpState({ status: d.status, validUntil: d.validUntil, sentAt: d.sentAt, issueDate: d.issueDate, followedUpAt: d.followedUpAt }) : ({ due: false } as const),
+    },
+    rejection: d.rejectionReason ? { reason: d.rejectionReason, label: rejectionLabel(d.rejectionReason) ?? d.rejectionReason, note: d.rejectionNote } : null,
+    updatedAt: d.updatedAt.toISOString(),
+    gross,
+    net: d.netTotal.toNumber(),
+    paid: Math.round(paid * 100) / 100,
+    open: Math.max(0, Math.round((gross - paid) * 100) / 100),
+    overpaid: Math.max(0, Math.round((paid - gross) * 100) / 100),
+    overdue: isOverdue(d.type, d.status as DocumentStatusValue, d.dueDate),
+    payments: d.payments.map((p) => ({
+      id: p.id,
+      amount: p.amount.toNumber(),
+      paymentDate: p.paymentDate.toISOString(),
+      method: p.method,
+      methodLabel: paymentMethodLabel(p.method),
+      note: p.note,
+      fromBank: !!p.bankTransactionId,
+    })),
+    draft: rowToDraft(d as unknown as DocumentRow),
+    snapshot: { sellerIban: d.sellerIban, sellerBic: d.sellerBic, sellerAccountName: d.sellerAccountName },
+    dunning: d.dunningNotices.map((n) => ({
+      id: n.id,
+      level: n.level as 1 | 2 | 3,
+      issuedAt: toDateInput(n.issuedAt),
+      dueDate: toDateInput(n.dueDate),
+      gross: n.invoiceGross.toNumber(),
+      paid: n.paidAmount.toNumber(),
+      open: n.openAmount.toNumber(),
+      fee: n.fee.toNumber(),
+      totalDue: n.totalDue.toNumber(),
+    })),
+    source: d.sourceDocument ? { ...d.sourceDocument, issueDate: toDateInput(d.sourceDocument.issueDate) } : null,
+    cancelledBy: d.derivedDocuments.find((x) => x.type === "CANCELLATION") ?? null,
+    legacy: d.legacy,
+    createdVia: d.createdVia,
+    archive: {
+      at: d.archivedAt?.toISOString() ?? null,
+      pdfSha256: d.archivedPdfSha256,
+      xmlSha256: d.archivedXmlSha256,
+    },
+    derived: d.derivedDocuments.map(({ items, ...x }) => ({
+      ...x,
+      status: x.status as DocumentStatusValue,
+      /** abgerechnete Abschnitte ("" = Positionen ohne Abschnitt) – für Teilrechnungen aus Angeboten */
+      sections: [...new Set(items.map((i) => i.section ?? ""))],
+      /** Positionen je Abschnitt: Abrechnungsstand (Stunden, Anteil der Pauschale) */
+      lines: items.map((i) => ({ section: i.section ?? "", quantity: i.quantity.toNumber(), unitCode: i.unitCode, net: i.lineNet.toNumber() })),
+    })),
+  };
+}
+
+export type DocumentDetail = NonNullable<Awaited<ReturnType<typeof getDocument>>>;
+
+/** Alles, was der Editor zum Arbeiten braucht. */
+export async function getEditorContext(kind: DocumentKind, excludeId?: string) {
+  const [customers, templates, company, services, openTime, conditionBlocks] = await Promise.all([
+    db.customer.findMany({ where: { archivedAt: null }, orderBy: [{ companyName: "asc" }, { contactName: "asc" }] }),
+    listTemplates(),
+    getCompanySettings(),
+    db.serviceItem.findMany({ where: { archivedAt: null }, orderBy: [{ category: { sort: "asc", nulls: "last" } }, { title: "asc" }] }),
+    db.timeEntry.groupBy({ by: ["customerId"], where: { billable: true, invoiced: false }, _sum: { durationMinutes: true } }),
+    listConditionBlocks(),
+  ]);
+  const openMinutes = new Map(openTime.map((t) => [t.customerId, t._sum.durationMinutes ?? 0]));
+  // Wochenlimit (Nebentätigkeit): Stunden aller anderen Rechnungen je Woche, der Editor addiert den Entwurf live
+  const weeklyLimit = kind === "INVOICE" && company?.advancedFeatures && company?.weeklyHourLimit ? { limit: company.weeklyHourLimit, loads: await getBilledWeeklyLoads(excludeId) } : null;
+  // Nummer für heute – steht sofort fest, ohne Kundenkürzel
+  const numberTemplate = (kind === "INVOICE" ? company?.invoiceNumberTemplate : company?.quoteNumberTemplate) ?? DEFAULT_NUMBER_TEMPLATES[kind];
+  const companyCode = company?.companyShortCode ?? suggestCompanyCode(company?.companyName);
+  const nextNumber = await peekDocumentNumber(db, kind, numberTemplate, { company: companyCode, date: new Date() });
+  // Kleinunternehmer: Zahlen für die Grenzprüfung beim Festschreiben
+  const smallBusinessBasis = kind === "INVOICE" && company?.isSmallBusiness ? await getSmallBusinessBasis() : null;
+  return {
+    company,
+    templates: templates.map((t) => ({ id: t.id, name: t.config.name, isDefault: t.isDefault, config: t.config })),
+    customers: customers.map((c) => ({
+      id: c.id,
+      customerNumber: c.customerNumber,
+      type: c.type,
+      companyName: c.companyName,
+      contactName: c.contactName,
+      street: c.street,
+      zip: c.zip,
+      city: c.city,
+      countryCode: c.countryCode,
+      vatId: c.vatId,
+      email: c.email,
+      leitwegId: c.leitwegId,
+      buyerReference: c.buyerReference,
+      paymentTermDays: c.paymentTermDays,
+      shortCode: c.shortCode,
+      language: c.language === "EN" ? ("EN" as const) : ("DE" as const),
+      reverseCharge: c.reverseCharge,
+      openMinutes: openMinutes.get(c.id) ?? 0,
+    })),
+    nextNumber,
+    numberTemplate,
+    companyCode,
+    weeklyLimit,
+    smallBusinessBasis,
+    /** Erweiterte Funktionen (YAML-Import u. a.) eingeschaltet */
+    advanced: !!company?.advancedFeatures,
+    /** Textbausteine für die Konditionen */
+    conditionBlocks,
+    services: services.map((s) => ({ id: s.id, title: s.title, description: s.description, titleEn: s.titleEn, descriptionEn: s.descriptionEn, defaultRate: s.defaultRate.toNumber(), unit: s.unit, taxRate: s.taxRate.toNumber(), category: s.category })),
+  };
+}
+
+export type EditorContext = Awaited<ReturnType<typeof getEditorContext>>;
+export type EditorCustomer = EditorContext["customers"][number];

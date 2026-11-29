@@ -1,0 +1,629 @@
+"use client";
+
+import { Meter, meterText, quotaTone } from "@/components/ui/meter";
+import { useState, useTransition } from "react";
+import Link from "next/link";
+import {
+  Check,
+  FolderKanban,
+  MoreHorizontal,
+  Pencil,
+  Plus,
+  Timer,
+  Trash2,
+} from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Spinner } from "@/components/ui/spinner";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Textarea } from "@/components/ui/textarea";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { formatHours } from "@/lib/duration";
+import { formatCurrency, formatDate } from "@/lib/format";
+import { cn } from "@/lib/utils";
+import { deleteProject, saveProject, type ProjectInput } from "./actions";
+import type { ProjectRow } from "./queries";
+
+export const PROJECT_COLORS = [
+  "#6366F1",
+  "#059669",
+  "#0EA5E9",
+  "#D97706",
+  "#E11D48",
+  "#7C3AED",
+  "#0F766E",
+  "#64748B",
+];
+
+const STATUS_LABEL = {
+  ACTIVE: "Aktiv",
+  PAUSED: "Pausiert",
+  COMPLETED: "Abgeschlossen",
+} as const;
+const STATUS_TONE = {
+  ACTIVE: "bg-status-paid-bg text-status-paid",
+  PAUSED: "bg-status-open-bg text-status-open",
+  COMPLETED: "bg-status-draft-bg text-status-draft",
+} as const;
+
+export function ProjectStatusBadge({
+  status,
+}: {
+  status: ProjectRow["status"];
+}) {
+  return (
+    <span
+      className={cn(
+        "inline-flex rounded-md px-1.5 py-0.5 text-xs font-medium",
+        STATUS_TONE[status],
+      )}
+    >
+      {STATUS_LABEL[status]}
+    </span>
+  );
+}
+
+/** Budget-Fortschritt: < 80 % Marke, ab 80 % Warnung, ab 100 % überschritten. */
+export function BudgetProgress({
+  project,
+  compact,
+}: {
+  project: ProjectRow;
+  compact?: boolean;
+}) {
+  const { budget, budgetType, used, progress } = project;
+  if (!budget || !budgetType || progress === null) {
+    return (
+      <p className="text-xs text-muted-foreground">
+        Kein Budget ·{" "}
+        <span className="num">{formatHours(project.minutes)}</span> erfasst
+      </p>
+    );
+  }
+  const pct = Math.round(progress * 100);
+  const tone = quotaTone(progress);
+  const fmt = (v: number) =>
+    budgetType === "HOURS" ? formatHours(v * 60) : formatCurrency(v);
+  return (
+    <div className="space-y-1.5">
+      <div className="flex items-baseline justify-between gap-2 text-xs">
+        <span className="num text-muted-foreground">
+          {fmt(used)} von {fmt(budget)}
+        </span>
+        <span className={cn("num font-semibold", meterText(tone))}>
+          {pct} %
+        </span>
+      </div>
+      {/* 80-%-Marke: ab hier warnt der Balken */}
+      <Meter
+        value={pct}
+        max={100}
+        tone={tone}
+        size={compact ? "sm" : "lg"}
+        mark={compact ? undefined : 0.8}
+        label={`Budget ${pct} % verbraucht`}
+      />
+      {progress >= 1 && !compact && (
+        <p className="num text-xs text-status-overdue">
+          {fmt(used - budget)} über Budget. Zeit für ein Gespräch mit dem
+          Kunden?
+        </p>
+      )}
+      {progress >= 0.8 && progress < 1 && !compact && (
+        <p className="num text-xs text-status-open">
+          Noch {fmt(budget - used)} übrig
+        </p>
+      )}
+    </div>
+  );
+}
+
+export function ProjectCard({
+  project,
+  onEdit,
+}: {
+  project: ProjectRow;
+  onEdit: (p: ProjectRow) => void;
+}) {
+  const [, startTransition] = useTransition();
+  const remove = () =>
+    startTransition(async () => {
+      const r = await deleteProject(project.id);
+      if (r.ok) toast.success(r.message);
+      else toast.error(r.message);
+    });
+  return (
+    <Card
+      className={cn(
+        "gap-0 py-0 shadow-none transition-shadow hover:shadow-sm",
+        project.status === "COMPLETED" && "opacity-70",
+      )}
+    >
+      <CardContent className="space-y-5 p-6">
+        <div className="flex items-start gap-3">
+          <span
+            className="mt-1 size-3 shrink-0 rounded-full ring-2 ring-background"
+            style={{
+              background: project.color,
+              boxShadow: `0 0 0 1px ${project.color}40`,
+            }}
+          />
+          <div className="min-w-0 flex-1">
+            <button
+              type="button"
+              onClick={() => onEdit(project)}
+              className="block max-w-full truncate text-left text-sm font-semibold hover:underline"
+            >
+              {project.name}
+            </button>
+            <p className="truncate text-xs text-muted-foreground">
+              {project.customerName}
+            </p>
+          </div>
+          <ProjectStatusBadge status={project.status} />
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="-mt-1.5 -mr-2"
+                aria-label="Aktionen"
+              >
+                <MoreHorizontal />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onSelect={() => onEdit(project)}>
+                <Pencil /> Bearbeiten
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link href="/zeiterfassung">
+                  <Timer /> Zeiten ansehen
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                variant="destructive"
+                disabled={project.entryCount > 0}
+                onSelect={remove}
+              >
+                <Trash2 /> Löschen
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+        <BudgetProgress project={project} />
+        <div className="grid grid-cols-3 gap-2 border-t pt-4 text-xs">
+          <Metric label="Erfasst" value={formatHours(project.minutes, 1)} />
+          <Metric label="Wert" value={formatCurrency(project.value)} />
+          <Metric
+            label="Offen"
+            value={formatCurrency(project.value - project.invoicedValue)}
+            highlight={project.value - project.invoicedValue > 0}
+          />
+        </div>
+        <p className="text-xs text-muted-foreground">
+          {project.hourlyRate !== null ? (
+            <>Satz {formatCurrency(project.hourlyRate)}/h</>
+          ) : (
+            "Satz aus Leistung bzw. Standard"
+          )}
+          {project.lastActivity && (
+            <> · zuletzt {formatDate(project.lastActivity)}</>
+          )}
+        </p>
+      </CardContent>
+    </Card>
+  );
+}
+
+function Metric({
+  label,
+  value,
+  highlight,
+}: {
+  label: string;
+  value: string;
+  highlight?: boolean;
+}) {
+  return (
+    <div>
+      <p className="text-[0.6875rem] font-semibold tracking-[0.09em] text-muted-foreground uppercase">{label}</p>
+      <p className={cn("num font-heading mt-0.5 text-base font-bold tracking-tight", highlight && "text-status-open")}>
+        {value}
+      </p>
+    </div>
+  );
+}
+
+type CustomerOption = { id: string; name: string };
+
+export type ProjectDialogState = {
+  id: string | null;
+  data: ProjectInput;
+} | null;
+
+export const newProjectState = (
+  customerId = "",
+  color = PROJECT_COLORS[0],
+): ProjectDialogState => ({
+  id: null,
+  data: {
+    customerId,
+    name: "",
+    description: "",
+    color,
+    status: "ACTIVE",
+    hourlyRate: "",
+    budgetType: "NONE",
+    budget: "",
+  },
+});
+
+export const projectToState = (p: ProjectRow): ProjectDialogState => ({
+  id: p.id,
+  data: {
+    customerId: p.customerId,
+    name: p.name,
+    description: p.description ?? "",
+    color: p.color,
+    status: p.status,
+    hourlyRate:
+      p.hourlyRate !== null ? p.hourlyRate.toLocaleString("de-DE") : "",
+    budgetType: p.budgetType ?? "NONE",
+    budget: p.budget !== null ? p.budget.toLocaleString("de-DE") : "",
+  },
+});
+
+export function ProjectDialog({
+  state,
+  customers,
+  onClose,
+}: {
+  state: ProjectDialogState;
+  customers: CustomerOption[];
+  onClose: () => void;
+}) {
+  return (
+    <Dialog open={!!state} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="sm:max-w-lg">
+        {/* Formular wird bei jedem Öffnen neu montiert → Startwerte (z. B. vorgewählter Kunde) greifen immer */}
+        {state && (
+          <ProjectForm state={state} customers={customers} onClose={onClose} />
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function ProjectForm({
+  state,
+  customers,
+  onClose,
+}: {
+  state: NonNullable<ProjectDialogState>;
+  customers: CustomerOption[];
+  onClose: () => void;
+}) {
+  const [d, setD] = useState<ProjectInput>(state.data);
+  const [errors, setErrors] = useState<Record<string, string[] | undefined>>(
+    {},
+  );
+  const [pending, startTransition] = useTransition();
+  const set = <K extends keyof ProjectInput>(k: K, v: ProjectInput[K]) =>
+    setD((s) => ({ ...s, [k]: v }));
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    // Dialog liegt im React-Baum ggf. innerhalb eines anderen Formulars (Kunden-Drawer) –
+    // Submit-Events laufen auch durch Portals nach oben, daher stoppen.
+    e.stopPropagation();
+    startTransition(async () => {
+      const r = await saveProject(state.id, d);
+      if (r.ok) {
+        toast.success(r.message);
+        onClose();
+      } else {
+        setErrors(r.fieldErrors ?? {});
+        toast.error(r.message);
+      }
+    });
+  };
+
+  return (
+    <form onSubmit={submit} className="space-y-4">
+      <DialogHeader>
+        <DialogTitle>
+          {state.id ? "Projekt bearbeiten" : "Neues Projekt"}
+        </DialogTitle>
+        <DialogDescription>
+          Projekte bündeln Zeiten eines Kunden und überwachen das Budget.
+        </DialogDescription>
+      </DialogHeader>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field
+          className="sm:col-span-2"
+          data-invalid={!!errors.name || undefined}
+        >
+          <FieldLabel>Projektname</FieldLabel>
+          <Input
+            value={d.name}
+            onChange={(e) => set("name", e.target.value)}
+            placeholder="z. B. Website-Relaunch"
+            autoFocus
+          />
+          {errors.name && <FieldError>{errors.name[0]}</FieldError>}
+        </Field>
+        <Field data-invalid={!!errors.customerId || undefined}>
+          <FieldLabel>Kunde</FieldLabel>
+          <Select
+            value={d.customerId}
+            onValueChange={(v) => set("customerId", v)}
+          >
+            <SelectTrigger className="w-full">
+              <SelectValue placeholder="Kunde wählen" />
+            </SelectTrigger>
+            <SelectContent>
+              {customers.map((c) => (
+                <SelectItem key={c.id} value={c.id}>
+                  {c.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          {errors.customerId && <FieldError>{errors.customerId[0]}</FieldError>}
+        </Field>
+        <Field>
+          <FieldLabel>Status</FieldLabel>
+          <Select
+            value={d.status}
+            onValueChange={(v) => set("status", v as ProjectInput["status"])}
+          >
+            <SelectTrigger className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="ACTIVE">Aktiv</SelectItem>
+              <SelectItem value="PAUSED">Pausiert</SelectItem>
+              <SelectItem value="COMPLETED">Abgeschlossen</SelectItem>
+            </SelectContent>
+          </Select>
+        </Field>
+        <Field className="sm:col-span-2">
+          <FieldLabel>Farbe</FieldLabel>
+          <div className="flex flex-wrap gap-2">
+            {PROJECT_COLORS.map((c) => (
+              <button
+                key={c}
+                type="button"
+                onClick={() => set("color", c)}
+                className={cn(
+                  "flex size-7 items-center justify-center rounded-full ring-offset-2 ring-offset-background transition",
+                  d.color === c && "ring-2 ring-ring",
+                )}
+                style={{ background: c }}
+                aria-label={`Farbe ${c}`}
+                aria-pressed={d.color === c}
+              >
+                {d.color === c && <Check className="size-3.5 text-white" />}
+              </button>
+            ))}
+          </div>
+        </Field>
+        <Field>
+          <FieldLabel>Stundensatz (optional)</FieldLabel>
+          <Input
+            value={d.hourlyRate ?? ""}
+            onChange={(e) => set("hourlyRate", e.target.value)}
+            placeholder="Standard"
+            inputMode="decimal"
+            className="num text-right"
+          />
+        </Field>
+        <Field data-invalid={!!errors.budget || undefined}>
+          <FieldLabel>Budget</FieldLabel>
+          <div className="flex gap-2">
+            <ToggleGroup
+              type="single"
+              variant="outline"
+              size="sm"
+              value={d.budgetType}
+              onValueChange={(v) =>
+                v && set("budgetType", v as ProjectInput["budgetType"])
+              }
+              className="shrink-0"
+            >
+              <ToggleGroupItem value="NONE" className="px-2 text-xs">
+                –
+              </ToggleGroupItem>
+              <ToggleGroupItem value="HOURS" className="px-2 text-xs">
+                h
+              </ToggleGroupItem>
+              <ToggleGroupItem value="AMOUNT" className="px-2 text-xs">
+                €
+              </ToggleGroupItem>
+            </ToggleGroup>
+            <Input
+              value={d.budget ?? ""}
+              onChange={(e) => set("budget", e.target.value)}
+              disabled={d.budgetType === "NONE"}
+              placeholder={
+                d.budgetType === "HOURS"
+                  ? "Stunden"
+                  : d.budgetType === "AMOUNT"
+                    ? "Euro netto"
+                    : "kein Budget"
+              }
+              inputMode="decimal"
+              className="num h-8 text-right"
+            />
+          </div>
+          {errors.budget && <FieldError>{errors.budget[0]}</FieldError>}
+        </Field>
+        <Field className="sm:col-span-2">
+          <FieldLabel>Beschreibung (optional)</FieldLabel>
+          <Textarea
+            rows={2}
+            value={d.description ?? ""}
+            onChange={(e) => set("description", e.target.value)}
+          />
+        </Field>
+      </div>
+      <DialogFooter>
+        <Button type="button" variant="ghost" onClick={onClose}>
+          Abbrechen
+        </Button>
+        <Button type="submit" disabled={pending}>
+          {pending && <Spinner />} Speichern
+        </Button>
+      </DialogFooter>
+    </form>
+  );
+}
+
+/** Projektübersicht (Tab „Projekte“ in /kunden). */
+export function ProjectsBoard({
+  projects,
+  customers,
+  focusProjectId = null,
+}: {
+  projects: ProjectRow[];
+  customers: CustomerOption[];
+  /** ?projekt=<id> (globale Suche) → Projekt-Dialog direkt öffnen */
+  focusProjectId?: string | null;
+}) {
+  const [filter, setFilter] = useState<
+    "ACTIVE" | "PAUSED" | "COMPLETED" | "ALL"
+  >("ACTIVE");
+  const [dialog, setDialog] = useState<ProjectDialogState>(null);
+  const [handledFocus, setHandledFocus] = useState<string | null>(null);
+  if (focusProjectId !== handledFocus) {
+    setHandledFocus(focusProjectId);
+    const target = focusProjectId
+      ? projects.find((p) => p.id === focusProjectId)
+      : undefined;
+    if (target) {
+      if (target.status !== filter) setFilter("ALL");
+      setDialog(projectToState(target));
+    }
+  }
+  const visible = projects.filter(
+    (p) => filter === "ALL" || p.status === filter,
+  );
+  const count = (s: string) =>
+    projects.filter((p) => s === "ALL" || p.status === s).length;
+  const overBudget = projects.filter(
+    (p) => p.status !== "COMPLETED" && (p.progress ?? 0) >= 0.8,
+  ).length;
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center gap-3">
+        <Tabs filter
+          value={filter}
+          onValueChange={(v) => setFilter(v as typeof filter)}
+        >
+          <TabsList className="h-9">
+            {(["ACTIVE", "PAUSED", "COMPLETED", "ALL"] as const).map((s) => (
+              <TabsTrigger key={s} value={s} className="gap-1.5 px-3 text-xs">
+                {s === "ALL" ? "Alle" : STATUS_LABEL[s]}{" "}
+                <span className="num text-muted-foreground">{count(s)}</span>
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
+        {overBudget > 0 && (
+          <span className="rounded-full bg-status-open-bg px-2.5 py-1 text-xs font-medium text-status-open">
+            {overBudget} {overBudget === 1 ? "Projekt" : "Projekte"} ≥ 80 %
+            Budget
+          </span>
+        )}
+        <Button
+          className="ml-auto h-9 px-3.5"
+          onClick={() => setDialog(newProjectState(customers[0]?.id ?? ""))}
+        >
+          <Plus /> Neues Projekt
+        </Button>
+      </div>
+      {visible.length === 0 ? (
+        <Card className="py-0 shadow-none">
+          <Empty className="py-14">
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <FolderKanban />
+              </EmptyMedia>
+              <EmptyTitle>
+                {projects.length === 0
+                  ? "Projekte halten dein Budget im Blick"
+                  : "Hier ist gerade nichts"}
+              </EmptyTitle>
+              <EmptyDescription>
+                {projects.length === 0
+                  ? "Leg ein Projekt an, buch Zeiten darauf und sieh sofort, wie viel vom Budget noch übrig ist."
+                  : "In diesem Status gibt es kein Projekt. Schau in einen anderen Reiter."}
+              </EmptyDescription>
+            </EmptyHeader>
+            <EmptyContent>
+              <Button
+                size="sm"
+                onClick={() =>
+                  setDialog(newProjectState(customers[0]?.id ?? ""))
+                }
+              >
+                <Plus /> Projekt anlegen
+              </Button>
+            </EmptyContent>
+          </Empty>
+        </Card>
+      ) : (
+        <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+          {visible.map((p) => (
+            <ProjectCard
+              key={p.id}
+              project={p}
+              onEdit={(x) => setDialog(projectToState(x))}
+            />
+          ))}
+        </div>
+      )}
+      <ProjectDialog
+        state={dialog}
+        customers={customers}
+        onClose={() => setDialog(null)}
+      />
+    </div>
+  );
+}

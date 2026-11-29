@@ -1,0 +1,892 @@
+// Prisma-Schema – Buchhaltung für KMU & Freelancer
+//
+// Hinweise zur Portabilität (SQLite → PostgreSQL):
+// - Beträge sind `Decimal` (PostgreSQL: numeric). Für PG später z. B. `@db.Decimal(14, 2)` ergänzen.
+// - Enums werden von Prisma auf SQLite emuliert und in PG nativ angelegt.
+// - Keine SQLite-spezifischen Features verwenden; nur `provider` + URL ändern.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+// ─────────────────────────────────────────────────────────────
+// Enums
+// ─────────────────────────────────────────────────────────────
+
+enum DocumentType {
+  QUOTE // Angebot
+  INVOICE // Rechnung
+  CREDIT_NOTE // Gutschrift
+  CANCELLATION // Stornorechnung
+}
+
+enum DocumentStatus {
+  DRAFT // Entwurf – noch editierbar, noch ohne Nummer
+  OPEN // Festgeschrieben & versendet, Zahlung offen
+  ACCEPTED // Angebot angenommen
+  REJECTED // Angebot abgelehnt
+  PARTIALLY_PAID
+  PAID
+  OVERDUE
+  CANCELLED // storniert
+}
+
+enum CustomerType {
+  COMPANY
+  PERSON
+}
+
+enum LogoPosition {
+  LEFT
+  CENTER
+  RIGHT
+}
+
+enum InfoBlockPosition {
+  RIGHT // DIN 5008: Informationsblock rechts neben dem Anschriftfeld
+  BELOW // als Zeile unterhalb des Anschriftfelds
+}
+
+enum TaxationMethod {
+  IST // Ist-Versteuerung (§ 20 UStG): USt bei Zahlungseingang
+  SOLL // Soll-Versteuerung: USt mit Rechnungsstellung
+}
+
+enum VatPeriod {
+  MONTHLY
+  QUARTERLY
+}
+
+enum ProjectStatus {
+  ACTIVE
+  PAUSED
+  COMPLETED
+}
+
+enum BudgetType {
+  HOURS
+  AMOUNT
+}
+
+enum PaymentMethod {
+  BANK_TRANSFER // Überweisung
+  DIRECT_DEBIT // Lastschrift
+  CASH // Bar
+  PAYPAL
+  CARD // Karte
+  OTHER
+}
+
+enum BankTransactionStatus {
+  UNMATCHED // Unzugeordnet
+  MATCHED // Zugeordnet (Rechnung oder Beleg)
+  IGNORED // Ignoriert (z. B. Umbuchung, Privatentnahme)
+}
+
+enum ReceiptStatus {
+  INBOX // hochgeladen, noch nicht erfasst
+  CLARIFY // Klärungsbedarf: gesichert, aber noch nicht verbucht (Notiz in clarifyNote)
+  BOOKED // erfasst / verbucht
+  ARCHIVED
+}
+
+// ─────────────────────────────────────────────────────────────
+// Stammdaten
+// ─────────────────────────────────────────────────────────────
+
+/// Singleton (id = 1): Firmen-/Verkäuferdaten – Pflichtangaben § 14 UStG & XRechnung BG-4.
+model CompanySettings {
+  id Int @id @default(1)
+
+  companyName String
+  legalForm   String? // z. B. GmbH, UG, Einzelunternehmen
+  ownerName   String? // Inhaber / Geschäftsführung
+  street      String
+  zip         String
+  city        String
+  countryCode String  @default("DE") // ISO 3166-1 alpha-2 (BT-40)
+  email       String?
+  phone       String?
+  website     String?
+
+  // Steuer
+  vatId           String? // USt-IdNr. (BT-31)
+  taxNumber       String? // Steuernummer (BT-32)
+  taxOffice       String? // Finanzamt, z. B. „Musterstadt“ (Fußzeile „FA Musterstadt“)
+  isSmallBusiness Boolean @default(false) // Kleinunternehmer § 19 UStG
+  defaultTaxRate  Decimal @default(19)
+
+  // Handelsregister
+  registerCourt  String?
+  registerNumber String?
+
+  // Bank / SEPA (BG-17)
+  bankName      String?
+  accountHolder String?
+  iban          String?
+  bic           String?
+
+  // Defaults für Dokumente
+  currency          String @default("EUR") // ISO 4217 (BT-5)
+  paymentTermDays   Int    @default(14)
+  quoteValidityDays Int    @default(30)
+  /// Neue Angebote starten gegliedert (Teil A mit Abschnitt A1) statt als einfache Positionsliste
+  quoteStartStructured Boolean @default(false)
+  /// Dokumente auch auf Englisch: zeigt englische Felder bei Textbausteinen, Leistungen und Vorlagen
+  documentsEnglish     Boolean @default(false)
+
+  // Umsatzsteuer & DATEV
+  taxationMethod        TaxationMethod @default(IST)
+  vatPeriod             VatPeriod      @default(MONTHLY)
+  /// Dauerfristverlängerung (§ 46 UStDV): Voranmeldung und Zahlung einen Monat später fällig
+  vatDeadlineExtension  Boolean        @default(false)
+  datevConsultantNumber Int? // Beraternummer
+  datevClientNumber     Int? // Mandantennummer
+
+  // Mahnwesen: Gebühren je Stufe (Stufe 1 = Zahlungserinnerung, immer kostenlos) und neue Frist in Tagen
+  dunningFeeLevel2 Decimal @default(5)
+  dunningFeeLevel3 Decimal @default(5)
+  dunningDays      Int     @default(7)
+
+  // Rechnungsnummern & Zeiterfassung
+  /// Eigenes Firmenkürzel für Nummern (2–3 Großbuchstaben), Vorschlag aus dem Firmennamen
+  companyShortCode           String?
+  /// Nummernvorlagen, Platzhalter siehe src/lib/number-format.ts
+  invoiceNumberTemplate      String  @default("{COMPANY}-R-YYYYMMDD-{SEQ4}")
+  quoteNumberTemplate        String  @default("{COMPANY}-A-YYYYMMDD-{SEQ4}")
+  cancellationNumberTemplate String  @default("{COMPANY}-S-YYYYMMDD-{SEQ4}")
+  defaultHourlyRate          Decimal @default(95)
+  /// Sätze für den YAML-Angebotsimport (stundensatz_event, stundensatz_beratung, tagessatz); leer = Standard-Stundensatz
+  rateEventHourly            Decimal?
+  rateConsultingHourly       Decimal?
+  rateDaily                  Decimal?
+  /// Obergrenze abgerechneter Stunden pro Woche (z. B. Nebentätigkeit); leer = kein Limit. Nur Hinweis, keine Sperre.
+  weeklyHourLimit            Decimal?
+  /// Anteil vom Netto bezahlter Rechnungen, den du für Steuern beiseitelegst (Hinweis, keine Buchung)
+  taxReservePercent          Decimal @default(35)
+  /// Spezialfunktionen (YAML-Angebote, Altbelege, Wochenlimit) einblenden
+  advancedFeatures           Boolean @default(false)
+
+  logoPath  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+/// Lückenlose Nummernkreise (GoBD). key z. B. "INVOICE:2026".
+/// Inkrement nur innerhalb einer Transaktion beim Festschreiben eines Dokuments.
+model NumberSequence {
+  key        String   @id
+  lastNumber Int      @default(0)
+  updatedAt  DateTime @updatedAt
+}
+
+model Customer {
+  id             String       @id @default(cuid())
+  customerNumber String       @unique // z. B. K-10001
+  /// Kürzel für Rechnungsnummern (RE-[KÜRZEL]-JJMMDD-XXX), 2–6 Zeichen A–Z/0–9
+  shortCode      String?      @unique
+  type           CustomerType @default(COMPANY)
+
+  companyName String?
+  contactName String?
+  email       String?
+  phone       String?
+
+  street      String?
+  zip         String?
+  city        String?
+  countryCode String  @default("DE")
+
+  vatId           String? // USt-IdNr. des Käufers (BT-48)
+  leitwegId       String? // Standard-Leitweg-ID für öffentliche Auftraggeber (→ BT-10)
+  buyerReference  String? // Standard-Käuferreferenz (BT-10), falls keine Leitweg-ID
+  paymentTermDays Int?
+  notes           String?
+  /// Standardsprache für Angebote und Rechnungen: DE oder EN
+  language        String  @default("DE")
+  /// EU-Kunde mit USt-IdNr.: Rechnungen standardmäßig mit Reverse Charge (Steuerkategorie AE, 0 %)
+  reverseCharge   Boolean @default(false)
+
+  documents   Document[]
+  projects    Project[]
+  timeEntries TimeEntry[]
+  recurring   RecurringInvoice[]
+
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  archivedAt DateTime?
+
+  @@index([companyName])
+}
+
+// ─────────────────────────────────────────────────────────────
+// Vorlagen
+// ─────────────────────────────────────────────────────────────
+
+model DocumentTemplate {
+  id        String  @id @default(cuid())
+  name      String
+  isDefault Boolean @default(false)
+
+  // ── Design & Logo ──
+  /// Dateiname in storage/uploads/logos (SHA-256 des Inhalts, PNG/JPG, max. 500 KB).
+  /// Ausgeliefert über /api/files/logos/<logoPath>, fürs PDF als Data-URL eingebettet.
+  logoPath       String?
+  logoPosition   LogoPosition @default(RIGHT)
+  logoWidth      Int          @default(45) // Breite in mm auf dem A4-Blatt
+  primaryColor   String       @default("#0F172A")
+  secondaryColor String       @default("#059669") // Akzentfarbe
+  fontFamily     String       @default("Inter") // Inter | Roboto | Merriweather | JetBrainsMono | RobotoMono
+  tableDensity   String       @default("COMFORTABLE") // COMFORTABLE | COMPACT: Zeilenabstand der Positionstabelle
+
+  // ── Layout & Elemente ──
+  showSenderLine         Boolean           @default(true) // Rücksendeangabe im Anschriftfeld (DIN 5008)
+  infoBlockPosition      InfoBlockPosition @default(RIGHT)
+  infoShowCustomerNumber Boolean           @default(true)
+  infoShowServiceDate    Boolean           @default(true)
+  infoShowDueDate        Boolean           @default(true)
+  infoShowContact        Boolean           @default(true)
+  showFoldMarks          Boolean           @default(true) // Falz- & Lochmarken (auch im PDF)
+
+  // ── Positionstabelle ──
+  showPositionNumber  Boolean @default(true)
+  showArticleNumber   Boolean @default(false)
+  showUnit            Boolean @default(true)
+  showUnitPrice       Boolean @default(true)
+  showDiscount        Boolean @default(false)
+  showTaxRate         Boolean @default(true)
+  showItemDescription Boolean @default(true)
+
+  // ── Texte ──
+  quoteIntroText     String?
+  quoteClosingText   String?
+  invoiceIntroText   String?
+  invoiceClosingText String?
+  /// Englische Fassungen; leer = eingebauter englischer Text (Ich- oder Wir-Form nach Rechtsform)
+  quoteIntroTextEn     String?
+  quoteClosingTextEn   String?
+  invoiceIntroTextEn   String?
+  invoiceClosingTextEn String?
+
+  // ── Fußzeile ──
+  /// true = Spalten werden live aus CompanySettings erzeugt, false = Freitext footerColumn1–4
+  footerAutoFill    Boolean @default(true)
+  /// Seitenaufbau: CLASSIC · HORIZON (Metadaten-Leiste) · COLOR_HEADER (Farbkopf) · ACCENT_BANNER (Titel-Banner)
+  layout            String  @default("CLASSIC")
+  /// SEPA-GiroCode (EPC-QR) auf Rechnungen im Layout HORIZON
+  showGiroCode      Boolean @default(true)
+  /// COLUMNS = Spalten mit Linie · EDITORIAL = Akzentbalken und Mono-Raster (Preset „Editorial Mono“)
+  footerStyle       String  @default("COLUMNS")
+  footerColumnCount Int     @default(3) // 3 oder 4
+  footerColumn1     String?
+  footerColumn2     String?
+  footerColumn3     String?
+  footerColumn4     String?
+
+  recurring RecurringInvoice[]
+  documents Document[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ─────────────────────────────────────────────────────────────
+// Angebote, Rechnungen, Gutschriften, Stornos
+// ─────────────────────────────────────────────────────────────
+
+model Document {
+  id     String         @id @default(cuid())
+  type   DocumentType
+  status DocumentStatus @default(DRAFT)
+
+  /// Wird erst beim Festschreiben vergeben (z. B. RE-2026-0001) → lückenlos.
+  number String? @unique
+
+  issueDate        DateTime  @default(now()) // Rechnungsdatum (BT-2)
+  serviceDateStart DateTime? // Leistungsdatum / -zeitraum (§ 14 Abs. 4 Nr. 6 UStG, BG-14)
+  serviceDateEnd   DateTime?
+  dueDate          DateTime? // Fälligkeit (BT-9)
+  validUntil       DateTime? // nur Angebote
+
+  subject     String?
+  introText   String?
+  closingText String?
+  currency    String  @default("EUR")
+
+  // Kunde + Snapshot der Empfängeranschrift (Unveränderbarkeit nach Festschreibung)
+  customerId          String?
+  customer            Customer? @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  buyerName           String?
+  buyerContact        String?
+  buyerStreet         String?
+  buyerZip            String?
+  buyerCity           String?
+  buyerCountryCode    String?
+  buyerVatId          String?
+  buyerEmail          String?
+  buyerCustomerNumber String?
+
+  templateId String?
+  template   DocumentTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
+
+  // Summen (redundant gespeichert für Unveränderbarkeit & schnelle Auswertung)
+  netTotal   Decimal   @default(0) // BT-109
+  taxTotal   Decimal   @default(0) // BT-110
+  grossTotal Decimal   @default(0) // BT-112
+  paidAmount Decimal   @default(0)
+  paidAt     DateTime?
+
+  // Steuerbefreiung / Reverse Charge Hinweis (BT-120)
+  taxExemptionReason String?
+
+  // ── E-Rechnung / XRechnung ──
+  leitwegId              String? // Leitweg-ID → wird als BT-10 Buyer reference ausgegeben
+  buyerReference         String? // BT-10, falls keine Leitweg-ID
+  purchaseOrderReference String? // BT-13 Bestellnummer des Käufers
+  salesOrderReference    String? // BT-14 Auftragsnummer des Verkäufers
+  contractReference      String? // BT-12 Vertragsnummer
+  paymentTermsText       String? // BT-20 Zahlungsbedingungen
+  paymentMeansCode       String  @default("58") // BT-81 (58 = SEPA-Überweisung)
+  paymentReference       String? // BT-83 Verwendungszweck
+  sellerIban             String? // BT-84 (Snapshot)
+  sellerBic              String? // BT-86 (Snapshot)
+  sellerAccountName      String? // BT-85 (Snapshot)
+
+  // Ketten: Angebot → Rechnung, Rechnung → Storno
+  sourceDocumentId String?
+  sourceDocument   Document?  @relation("DocumentSource", fields: [sourceDocumentId], references: [id], onDelete: SetNull)
+  derivedDocuments Document[] @relation("DocumentSource")
+
+  items            DocumentItem[]
+  /// Über „Offene Zeiten abrechnen“ übernommene Zeiteinträge
+  timeEntries      TimeEntry[]
+  /// Zahlungseingänge (Voll- und Teilzahlungen). paidAmount/paidAt sind daraus abgeleitet.
+  payments         Payment[]
+  /// Zugeordnete Bankumsätze (Bankabgleich)
+  bankTransactions BankTransaction[]
+
+  /// Snapshot beim Festschreiben: als Kleinunternehmer (§ 19 UStG) ausgestellt?
+  /// Maßgeblich für Darstellung/XRechnung – nicht die heutige Einstellung.
+  smallBusiness Boolean @default(false)
+
+  // Aus einer wiederkehrenden Rechnung erzeugt
+  recurringInvoiceId String?
+  recurringInvoice   RecurringInvoice? @relation(fields: [recurringInvoiceId], references: [id], onDelete: SetNull)
+  dunningNotices     DunningNotice[]
+
+  /// GoBD: ab Festschreibung keine inhaltlichen Änderungen mehr (nur Storno).
+  /// Durchgesetzt per Datenbank-Trigger (siehe Migration „gobd_immutability“).
+  finalizedAt DateTime?
+
+  /// Gliederung mehrteiliger Angebote als JSON (siehe src/features/documents/structure.ts): Teile, Abschnitte,
+  /// Anrede, Kostenhinweise, Konditionen, „nicht enthalten“. null = einfache Positionsliste.
+  structure String?
+
+  /// Dokumentsprache: DE oder EN (feste Beschriftungen, Standardtexte, E-Mail-Text)
+  language String @default("DE")
+
+  /// Altbeleg: vor der App von Hand erstellt und importiert. Nummer frei vergeben, Original-PDF archiviert.
+  legacy Boolean @default(false)
+
+  // Revisionssichere Ablage des versendeten Dokuments (PDF + XRechnung), beim Festschreiben erzeugt
+  archivedPdfPath   String?
+  archivedPdfSha256 String?
+  archivedXmlPath   String?
+  archivedXmlSha256 String?
+  archivedAt        DateTime?
+  sentAt            DateTime?
+  acceptedAt        DateTime? // Angebot angenommen / abgelehnt (Statuswechsel)
+  /// Angebote nachfassen: zuletzt nachgefasst und wie oft (zählt nicht zum Inhalt, daher nicht im GoBD-Trigger)
+  followedUpAt      DateTime?
+  followUpCount     Int       @default(0)
+  /// Absagegrund (PRICE, TIMING, COMPETITOR, SCOPE, NO_ANSWER, OTHER) und optionale Notiz
+  rejectionReason   String?
+  rejectionNote     String?
+  /// Name des KI-Zugangs (MCP), der den Entwurf angelegt hat; leer bei Entwürfen aus der App
+  createdVia        String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@index([type, status])
+  @@index([issueDate])
+  @@index([customerId])
+}
+
+model DocumentItem {
+  id         String   @id @default(cuid())
+  documentId String
+  document   Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  position        Int // Sortierung, 1-basiert (BT-126)
+  articleNumber   String? // BT-155 Artikelnummer des Verkäufers
+  title           String // BT-153 Artikelname
+  description     String? // BT-154
+  quantity        Decimal @default(1) // BT-129
+  unitCode        String  @default("C62") // UN/ECE Rec 20 (C62 Stück, HUR Stunde, DAY Tag, …) BT-130
+  unitPrice       Decimal @default(0) // Netto-Einzelpreis BT-146
+  discountPercent Decimal @default(0)
+  taxRate         Decimal @default(19) // BT-152
+  taxCategory     String  @default("S") // UNCL5305: S, Z, E, AE, K, G, O BT-151
+  lineNet         Decimal @default(0) // BT-131
+  /// Abschnitt der Gliederung (Kennung, z. B. "A1"); null = ohne Abschnitt
+  section         String?
+  /// Unverbindlicher Richtwert (nur Angebote): erscheint im PDF, zählt nicht zur Angebotssumme
+  estimate        Boolean  @default(false)
+  /// Obergrenze bei Mengenspannen ("5-7" → quantity 5, quantityMax 7)
+  quantityMax     Decimal?
+
+  @@index([documentId, position])
+}
+
+// ─────────────────────────────────────────────────────────────
+// Belege (Eingangsrechnungen / Ausgaben)
+// ─────────────────────────────────────────────────────────────
+
+model Receipt {
+  id     String        @id @default(cuid())
+  status ReceiptStatus @default(INBOX)
+
+  supplierName  String?
+  receiptNumber String?
+  receiptDate   DateTime?
+  description   String?
+  /// Grund für „Klärungsbedarf“, z. B. „Privatanteil prüfen“
+  clarifyNote   String?
+  /// Bewirtung (Konto 4650): Pflichtangaben Anlass und Teilnehmer
+  entertainmentOccasion String?
+  entertainmentGuests   String?
+
+  netAmount   Decimal?
+  taxRate     Decimal? // 19, 7, 0
+  taxAmount   Decimal? // Vorsteuer
+  grossAmount Decimal?
+  currency    String   @default("EUR")
+
+  // Aus einer E-Rechnung (XRechnung/ZUGFeRD) exakt übernommen
+  supplierVatId  String?
+  supplierIban   String? // für den Bankabgleich
+  dueDate        DateTime?
+  /// "XRechnung (UBL)" | "XRechnung (CII)" | "ZUGFeRD / Factur-X" – null bei normalen Belegen
+  einvoiceFormat String?
+  /// Die strukturierte Rechnung als XML (bei ZUGFeRD aus dem PDF extrahiert). Rechtlich maßgeblich.
+  einvoiceXml    String?
+
+  skr03Account String? // z. B. "4930" Bürobedarf
+  skr03Label   String?
+
+  paidAt DateTime?
+
+  // Datei (GoBD: Original unverändert aufbewahren, Hash zur Integritätsprüfung)
+  fileName   String
+  filePath   String
+  mimeType   String
+  fileSize   Int
+  fileSha256 String
+
+  /// Vorschaubild (kleines JPEG als Data-URL), clientseitig beim Upload erzeugt
+  thumbnailDataUrl String?
+
+  /// Bei mehreren Steuersätzen auf einem Beleg: JSON [{ rate, net, tax }]
+  taxLines String?
+
+  // OCR
+  ocrText       String?
+  ocrConfidence Float?
+  ocrSource     String? // "pdf-text" | "ocr"
+  /// JSON: { feld: erkannterWert } – für die „OCR erkannt“-Markierung im Formular
+  ocrDetected   String?
+
+  bookedAt  DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  bankTransactions BankTransaction[]
+  /// Gesetzt, wenn der Beleg ein Eigenbeleg für eine erfasste Fahrt ist (Kilometerpauschale)
+  mileageTrip      MileageTrip?
+  /// Beleg über ein Wirtschaftsgut, das über mehrere Jahre abgeschrieben wird (zählt dann nicht sofort als Ausgabe)
+  asset            Asset?
+
+  @@index([receiptDate])
+  @@index([status])
+}
+
+// ─────────────────────────────────────────────────────────────
+// Zeiterfassung, Projekte & Leistungskatalog
+// ─────────────────────────────────────────────────────────────
+
+model Project {
+  id          String        @id @default(cuid())
+  customerId  String
+  customer    Customer      @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  name        String
+  description String?
+  color       String        @default("#6366F1")
+  status      ProjectStatus @default(ACTIVE)
+  /// Individueller Stundensatz (netto); leer = Satz der Leistung bzw. Firmen-Standard
+  hourlyRate  Decimal?
+  budgetType  BudgetType?
+  /// Budget in Stunden (HOURS) oder Euro netto (AMOUNT)
+  budget      Decimal?
+
+  timeEntries TimeEntry[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([customerId, status])
+}
+
+/// Textbaustein für Konditionen in Angeboten und Rechnungen („**Titel:** Text“); Platzhalter wie {zahlungsziel} füllt das Dokument
+model ConditionBlock {
+  id        String   @id @default(cuid())
+  /// Kürzel, z. B. „mitwirkung“; so heißt der Baustein auch im YAML (konditionen.bausteine)
+  key       String   @unique
+  title     String
+  text      String
+  /// Englische Fassung für Dokumente auf Englisch ("" = keine, dann gilt die deutsche)
+  titleEn   String   @default("")
+  textEn    String   @default("")
+  /// Bei neuen Angeboten automatisch dabei
+  defaultOn Boolean  @default(false)
+  sort      Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ServiceItem {
+  id          String  @id @default(cuid())
+  title       String
+  description String?
+  /// Englische Fassung für Dokumente auf Englisch ("" bzw. null = keine, dann gilt die deutsche)
+  titleEn       String  @default("")
+  descriptionEn String?
+  defaultRate Decimal // Stunden- bzw. Einzel-/Pauschalpreis netto
+  unit        String  @default("HUR") // UN/ECE Rec 20: HUR, C62, DAY …
+  taxRate     Decimal @default(19)
+  /// Freie Gruppe für Katalog und Auswahlliste, z. B. „Beratung“, „Hosting“
+  category    String?
+
+  timeEntries TimeEntry[]
+
+  archivedAt DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+}
+
+model TimeEntry {
+  id            String       @id @default(cuid())
+  customerId    String
+  customer      Customer     @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  projectId     String?
+  project       Project?     @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  serviceItemId String?
+  serviceItem   ServiceItem? @relation(fields: [serviceItemId], references: [id], onDelete: SetNull)
+  invoiceId     String?
+  invoice       Document?    @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+
+  description     String
+  date            DateTime // Leistungstag (12:00 Uhr lokal)
+  startTime       DateTime?
+  endTime         DateTime?
+  durationMinutes Int
+  hourlyRate      Decimal // Satz zum Zeitpunkt der Erfassung (netto)
+  billable        Boolean   @default(true)
+  invoiced        Boolean   @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([customerId, invoiced])
+  @@index([projectId])
+  @@index([date])
+}
+
+// ─────────────────────────────────────────────────────────────
+// Zahlungen (Voll- & Teilzahlungen auf Rechnungen)
+// ─────────────────────────────────────────────────────────────
+
+model Payment {
+  id                String        @id @default(cuid())
+  documentId        String
+  document          Document      @relation(fields: [documentId], references: [id], onDelete: Restrict)
+  amount            Decimal // Bruttobetrag des Zahlungseingangs
+  paymentDate       DateTime
+  method            PaymentMethod @default(BANK_TRANSFER)
+  note              String?
+  /// Verweis auf den Bankumsatz (Bankabgleich) – eindeutig, damit ein Umsatz nie doppelt verbucht wird
+  bankTransactionId String?       @unique
+
+  createdAt DateTime @default(now())
+
+  @@index([documentId])
+  @@index([paymentDate])
+}
+
+// ─────────────────────────────────────────────────────────────
+// Bankabgleich
+// ─────────────────────────────────────────────────────────────
+
+model BankImport {
+  id          String    @id @default(cuid())
+  fileName    String
+  format      String // z. B. "CAMT.053", "Sparkasse (CSV)", "N26 (CSV)"
+  accountIban String?
+  periodFrom  DateTime?
+  periodTo    DateTime?
+  total       Int // Umsätze in der Datei
+  imported    Int // neu übernommen
+  duplicates  Int // bereits vorhanden (Hash)
+  createdAt   DateTime  @default(now())
+
+  transactions BankTransaction[]
+}
+
+model BankTransaction {
+  id   String @id @default(cuid())
+  /// Eindeutiger Fingerabdruck – verhindert Duplikate beim erneuten Import
+  hash String @unique
+
+  importId String?
+  import   BankImport? @relation(fields: [importId], references: [id], onDelete: SetNull)
+
+  accountIban      String? // eigenes Konto
+  date             DateTime // Buchungstag
+  valueDate        DateTime?
+  amount           Decimal // + Eingang, − Ausgang
+  currency         String    @default("EUR")
+  counterpartyName String?
+  counterpartyIban String?
+  purpose          String    @default("")
+  bankReference    String? // EndToEndId / AcctSvcrRef
+
+  status     BankTransactionStatus @default(UNMATCHED)
+  matchedAt  DateTime?
+  /// Zuordnung: Rechnung (Zahlungseingang) …
+  documentId String?
+  document   Document?             @relation(fields: [documentId], references: [id], onDelete: Restrict)
+  /// … oder Ausgabenbeleg (Zahlungsausgang)
+  receiptId  String?
+  receipt    Receipt?              @relation(fields: [receiptId], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, date])
+  @@index([documentId])
+  @@index([receiptId])
+}
+
+enum RecurringInterval {
+  MONTHLY
+  QUARTERLY
+  YEARLY
+}
+
+/// Abo / Retainer: Vorlage für Rechnungen, die in festem Rhythmus entstehen.
+model RecurringInvoice {
+  id         String            @id @default(cuid())
+  name       String
+  customerId String
+  customer   Customer          @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  templateId String?
+  template   DocumentTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
+
+  interval     RecurringInterval @default(MONTHLY)
+  /// nächster Stichtag (= Beginn des abgerechneten Leistungszeitraums)
+  nextRunDate  DateTime
+  /// letzter Stichtag, danach inaktiv
+  endDate      DateTime?
+  active       Boolean           @default(true)
+  /// direkt festschreiben statt nur einen Entwurf anzulegen
+  autoFinalize Boolean           @default(false)
+
+  /// Rechnungsinhalt als JSON (Entwurf ohne Datumsfelder: Positionen, Texte, Referenzen)
+  draft    String
+  /// Nettobetrag je Rechnung, für die Übersicht
+  netTotal Decimal @default(0)
+
+  lastRunAt DateTime?
+  runCount  Int        @default(0)
+  documents Document[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([active, nextRunDate])
+}
+
+/// Zahlungserinnerung (Stufe 1) und Mahnungen (Stufe 2, 3) zu einer Rechnung. PDF revisionssicher archiviert.
+model DunningNotice {
+  id         String   @id @default(cuid())
+  documentId String
+  document   Document @relation(fields: [documentId], references: [id], onDelete: Restrict)
+  /// 1 = Zahlungserinnerung, 2 = 1. Mahnung, 3 = 2. Mahnung / letzte Zahlungsaufforderung
+  level      Int
+  issuedAt   DateTime @default(now())
+  /// neue Zahlungsfrist
+  dueDate    DateTime
+
+  invoiceGross Decimal
+  paidAmount   Decimal
+  openAmount   Decimal
+  fee          Decimal @default(0)
+  totalDue     Decimal
+
+  archivedPdfPath   String?
+  archivedPdfSha256 String?
+  createdAt         DateTime @default(now())
+
+  @@index([documentId])
+}
+
+/// Was du pro Jahr tatsächlich für Steuern beiseitegelegt hast (von Hand eingetragen), Grundlage für „noch zurückzulegen“
+model TaxReserveYear {
+  year        Int      @id
+  savedAmount Decimal  @default(0)
+  updatedAt   DateTime @updatedAt
+}
+
+/// Betriebliche Fahrt mit dem privaten Fahrzeug, abgerechnet mit der Kilometerpauschale.
+/// Mit dem Eigenbeleg (receiptId) ist die Fahrt festgeschrieben: Trigger verhindern Änderung und Löschung.
+model MileageTrip {
+  id            String   @id @default(cuid())
+  date          DateTime
+  purpose       String
+  startLocation String
+  endLocation   String
+  kilometers    Decimal
+  ratePerKm     Decimal  @default(0.30)
+  totalAmount   Decimal
+
+  receiptId String?  @unique
+  receipt   Receipt? @relation(fields: [receiptId], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([date])
+}
+
+/// Abgegebene Umsatzsteuer-Voranmeldung: gemeldete Werte je Zeitraum, jede Abgabe als neue Version (1 = Erstmeldung,
+/// 2 = 1. Berichtigung …). Unveränderbar (Trigger); verglichen wird mit der letzten Version.
+model VatFiling {
+  id        String   @id @default(cuid())
+  /// Period.key, z. B. "2026-10" oder "2026-Q4"
+  periodKey String
+  label     String
+  from      String
+  to        String
+  method    String
+  version   Int
+  /// JSON: [{ key, ref, amount, tax?, entries: [{ id, amount, title, date, href }] }]
+  lines     String
+  payable   Decimal
+  filedAt   DateTime @default(now())
+
+  @@unique([periodKey, version])
+  @@index([periodKey])
+}
+
+/// Zahlung an das Finanzamt oder Erstattung der Umsatzsteuer (EÜR Zeile 58 bzw. 18, nur Regelbesteuerte).
+/// `assignedYear` ist nur gesetzt, wenn das Jahr von Hand vom Standard (Zahlungsjahr, 10-Tage-Regel) abweicht.
+model VatPayment {
+  id                String   @id @default(cuid())
+  /// "PAYMENT" (gezahlt) oder "REFUND" (erstattet)
+  kind              String
+  /// Immer positiv; die Art bestimmt die Richtung
+  amount            Decimal
+  paidAt            DateTime
+  /// Voranmeldungszeitraum (Period.key), falls zuzuordnen; bei der Jahreserklärung leer
+  periodKey         String?
+  /// Fälligkeit; steuert die 10-Tage-Regel (bei Dauerfristverlängerung später als der 10.)
+  dueDate           DateTime?
+  assignedYear      Int?
+  /// Ohne Voranmeldungszeitraum: "ANNUAL" (Jahreserklärung) oder "SPECIAL" (Sondervorauszahlung 1/11); bestimmt das DATEV-Konto
+  purpose           String?
+  note              String?
+  /// Bankumsatz, aus dem die Zahlung gebucht wurde – eindeutig, damit ein Umsatz nie doppelt verbucht wird
+  bankTransactionId String?  @unique
+  createdAt         DateTime @default(now())
+
+  @@index([paidAt])
+  @@index([periodKey])
+}
+
+/// Änderungsprotokoll (GoBD): Änderungen an verbuchten Belegen und an Zahlungen. Unveränderbar (Trigger).
+model ChangeLog {
+  id        String   @id @default(cuid())
+  /// "receipt" | "payment"
+  entity    String
+  entityId  String
+  /// Zugehöriges Dokument (bei Zahlungen die Rechnung, bei Belegen der Beleg selbst)
+  refId     String
+  /// "create" | "update" | "delete" | "book"
+  action    String
+  /// Wo die Änderung herkam, z. B. „Beleg-Formular“, „Bankabgleich“
+  channel   String
+  /// „angemeldet“ oder „ohne Anmeldung“ (die App hat einen einzigen Zugang)
+  actor     String
+  /// JSON: [{ field, label, from, to }]
+  changes   String
+  /// Betroffene, schon gemeldete Voranmeldung (Bezeichnung), falls vorhanden
+  filedPeriod String?
+  createdAt DateTime @default(now())
+
+  @@index([refId, createdAt])
+  @@index([entity, entityId])
+}
+
+
+/// KI-Zugang per MCP: je Assistent ein eigener Schlüssel. Gespeichert ist nur der SHA-256-Hash; der Schlüssel
+/// selbst wird einmal beim Anlegen angezeigt. Gesperrte Zugänge bleiben stehen, damit „angelegt von“ lesbar bleibt.
+model AiAccess {
+  id         String    @id @default(cuid())
+  name       String
+  keyHash    String    @unique
+  /// die ersten Zeichen des Schlüssels zum Wiedererkennen (z. B. „qk_3f9a…“)
+  keyPrefix  String
+  createdAt  DateTime  @default(now())
+  lastUsedAt DateTime?
+  revokedAt  DateTime?
+}
+
+/// Anlagenverzeichnis: Wirtschaftsgüter, die über ihre Nutzungsdauer abgeschrieben werden (AfA, § 7 EStG).
+/// Gekauft (mit Beleg) oder aus dem Privatvermögen eingelegt (§ 6 Abs. 1 Nr. 5 EStG). Die AfA rechnet
+/// src/lib/depreciation.ts monatsgenau aus diesen Feldern; gespeichert werden nur die Eingaben.
+model Asset {
+  id               String    @id @default(cuid())
+  name             String
+  /// "PURCHASE" (gekauft) | "CONTRIBUTION" (aus dem Privatvermögen eingelegt)
+  kind             String    @default("PURCHASE")
+  /// Anschaffung bzw. Einlage: ab diesem Monat läuft die AfA
+  acquiredAt       DateTime
+  /// Bemessungsgrundlage: Anschaffungskosten (netto, als Kleinunternehmer brutto) bzw. Einlagewert
+  cost             Decimal
+  /// (Rest-)Nutzungsdauer in Monaten
+  usefulLifeMonths Int
+  /// Computer und Software (BMF): ganz im Jahr der Anschaffung statt monatsgenau
+  fullFirstYear    Boolean   @default(false)
+  /// Vorlage der Nutzungsdauer, z. B. "computer", "furniture", "custom"
+  category         String    @default("custom")
+  receiptId        String?   @unique
+  receipt          Receipt?  @relation(fields: [receiptId], references: [id], onDelete: Restrict)
+  /// Einlage: ursprünglicher privater Kauf (zur Nachvollziehbarkeit des Einlagewerts)
+  privateAcquiredAt DateTime?
+  privateCost      Decimal?
+  /// Abgang: Restbuchwert wird Ausgabe. "SALE" (Erlös kommt über eine Rechnung in der App), "WITHDRAWAL" (privat
+  /// entnommen: Zeitwert ist Einnahme), "SCRAP" (defekt oder entsorgt)
+  disposedAt       DateTime?
+  disposalKind     String?
+  /// Entnahme: Zeitwert; Verkauf: Erlös nur zur Information (zählt über die Rechnung)
+  disposalProceeds Decimal?
+  note             String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([acquiredAt])
+}
