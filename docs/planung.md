@@ -4,7 +4,7 @@ Ausarbeitungen zu den Vorhaben aus der [Roadmap](../ROADMAP.md): wie etwas gedac
 
 ## Backup ohne GitHub: Zeitplan und Ziele in der App
 
-Die App sichert selbst, unabhängig von GitHub und von Fly.io: eigener Zeitplan, eigene Ziele, verschlüsselt wie bisher (AES-256, PBKDF2, `scripts/backup-crypt.sh`). Unter *Einstellungen › System › Backup*: Rhythmus (täglich, wöchentlich, monatlich), Aufbewahrung (wie viele Kopien), Ziele, „Jetzt sichern“ und „Verbindung testen“.
+Die App sichert selbst, unabhängig von GitHub und von Fly.io: eigener Zeitplan, eigene Ziele, verschlüsselt wie bisher (AES-256, PBKDF2, `scripts/backup-crypt.sh`). Unter *Einstellungen › System › Sicherung nach Zeitplan*: Rhythmus (täglich, wöchentlich, monatlich), Aufbewahrung (wie viele Kopien), Ziele, „Jetzt sichern“ und „Verbindung testen“.
 
 Warum: Artefakte in öffentlichen Repositorys kann jeder mit GitHub-Konto herunterladen, geplante Workflows schaltet GitHub dort nach 60 Tagen ohne Aktivität ab, und im kostenlosen Plan sind private Artefakte auf 500 MB begrenzt. Außerdem betreiben nicht alle auf Fly.io.
 
@@ -13,7 +13,9 @@ Warum: Artefakte in öffentlichen Repositorys kann jeder mit GitHub-Konto herunt
 - **Meldung bei Fehlern:** „Sicherung gelungen“ oder „seit 3 Tagen nicht gelungen“ per E-Mail über den eigenen SMTP-Zugang (Postfach des Nutzers, kein Fremddienst), zusätzlich wie heute der rote Hinweis im Dashboard. Auf Fly.io besser einen Relay-Dienst (Brevo gratis, 300 pro Tag), weil geteilte IPs bei SMTP oft abgewiesen werden. Ohne Beträge und Kundennamen in der Nachricht.
 - **GitHub bleibt Zusatz** im privaten Betriebs-Repository. Selbsthoster legen ein privates Repository an, statt zu forken (gehört in `docs/backup.md`), dazu eine kurze Anleitung für den Abruf per Cron mit `scripts/backup-fetch.sh`.
 
-Aufwand: Zeitplan und Ordner etwa 1 Tag, SFTP und S3 je 0,5 bis 1 Tag, Fehlermeldung per SMTP 0,5 Tag. *Prüfen:* Sicherung landet im Ziel, Wiederherstellung aus dem Ziel auf frischer Installation, Aufbewahrung löscht nur eigene Dateien, falsche Zugangsdaten melden sich im Dashboard, Zugangsdaten nicht im Klartext in der Datenbank, Test auf Fly mit angehaltener App.
+**Stand:** Zeitplan, Ordner als Ziel, Verschlüsselung, Aufbewahrung, „Prüfen“ und „Jetzt sichern“ sind seit 0.80.0 fertig (`src/features/system/scheduled-backup`). Einstellungen und Passwort liegen in `storage/config/sicherung.json`, nicht in der Datenbank. Offen: Ziele im Netz, Meldung per E-Mail, Weckzeitplan auf Fly.io.
+
+Aufwand für den Rest: SFTP und S3 je 0,5 bis 1 Tag, WebDAV 0,5 Tag, Fehlermeldung per SMTP 0,5 Tag. *Prüfen:* Sicherung landet im Ziel, Wiederherstellung aus dem Ziel auf frischer Installation, Aufbewahrung löscht nur eigene Dateien, falsche Zugangsdaten melden sich im Dashboard, Zugangsdaten nicht im Klartext in der Datenbank, Test auf Fly mit angehaltener App.
 
 ## Benachrichtigungen
 
