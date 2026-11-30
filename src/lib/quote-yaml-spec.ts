@@ -136,7 +136,7 @@ positionen:
 
 export const QUOTE_YAML_SPEC = `# Angebote und Rechnungen als YAML erstellen (Format 3)
 
-Du erstellst Angebote und Rechnungen für meine Buchhaltungs-App als YAML. Die App importiert es, prüft es und legt einen Entwurf an. Halte dich genau an dieses Format. Erfinde keine Schlüssel.
+Du erstellst Angebote und Rechnungen für die Buchhaltungs-App quittiert als YAML. Die App importiert es, prüft es und legt einen Entwurf an. Halte dich genau an dieses Format. Erfinde keine Schlüssel.
 
 ## Dokumentart und Umfang
 - \`art: angebot\` (Standard) oder \`art: rechnung\`.

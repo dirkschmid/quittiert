@@ -1,4 +1,4 @@
-# Meine Buchhaltung – Produktions-Image (Fly.io, Docker-Server)
+# quittiert: Produktions-Image (Docker, Fly.io, NAS mit Docker)
 # Laufzeit: Next-Standalone-Server (schlank, passt in 512 MB) + Prisma-CLI nur für die Migration.
 # Daten liegen im Volume /app/storage (Datenbank, Uploads, Archiv, Auto-Backups).
 # Start: Rechte des Volumes setzen → Datenbank sichern → prisma migrate deploy → server.js (ohne Root-Rechte).

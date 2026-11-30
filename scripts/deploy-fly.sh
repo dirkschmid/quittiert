@@ -31,7 +31,7 @@ REGION="$(sed -n 's/^primary_region = "\(.*\)"/\1/p' fly.toml)"
 if [ -z "$APP" ] || ! "$FLY" status -a "$APP" >/dev/null 2>&1; then
   say "Ersteinrichtung auf Fly.io (Region $REGION)."
   # openssl statt `tr </dev/urandom | head`: Letzteres endet mit SIGPIPE und bricht unter pipefail still ab
-  default="meine-buchhaltung-$(openssl rand -hex 3)"
+  default="quittiert-$(openssl rand -hex 3)"
   read -r -p "App-Name, wird zu https://<name>.fly.dev [$default]: " APP
   APP="${APP:-$default}"
   "$FLY" apps create "$APP" --org personal
