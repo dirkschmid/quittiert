@@ -22,11 +22,11 @@ test("Sicherung nach Zeitplan: einrichten und sofort sichern", async ({ page }) 
 
     // Relativer Pfad wird abgelehnt
     await page.getByLabel("Ordner").fill("sicherungen");
-    await page.getByRole("button", { name: "Prüfen" }).click();
+    await page.getByRole("button", { name: "Verbindung prüfen" }).click();
     await expect(page.getByText(/vollständigen Pfad/).first()).toBeVisible();
 
     await page.getByLabel("Ordner").fill(folder);
-    await page.getByRole("button", { name: "Prüfen" }).click();
+    await page.getByRole("button", { name: "Verbindung prüfen" }).click();
     await expect(page.getByText(/Ordner erreichbar und beschreibbar/).first()).toBeVisible();
 
     await page.getByLabel(/^(Neues )?Passwort$/).fill("E2E-Sicherung-2026");

@@ -2,6 +2,23 @@
 
 Alle Änderungen an belegt (bis 0.62 „Meine Buchhaltung“), neueste zuerst. Jede Version listet, was neu ist, was sich geändert hat, was behoben wurde und was du dazu wissen solltest. Den Funktionsumfang im Überblick findest du in [`FEATURES.md`](./FEATURES.md).
 
+## 0.81.0 · 30.11.2026 · Sicherung ins Netz: SFTP, WebDAV, S3
+
+**Neu**
+- **Ziele im Netz für die Sicherung nach Zeitplan** (*Einstellungen › System*): neben dem Ordner jetzt auch
+  - **SFTP**, etwa eine Hetzner Storage Box oder ein NAS mit SSH, mit Passwort oder privatem Schlüssel. Die App merkt sich beim Einrichten den Schlüssel des Servers und bricht ab, wenn sich später ein anderer Server meldet.
+  - **WebDAV**, etwa Nextcloud, ownCloud oder die Storage Box.
+  - **S3-Speicher**: AWS, Backblaze B2, Cloudflare R2, Hetzner Object Storage, MinIO und andere, mit Ordner im Bucket.
+- **„Verbindung prüfen“** testet Anmeldung und Schreibrecht und legt den Zielordner bei Bedarf an.
+
+**Geändert**
+- Jede Sicherung entsteht erst vollständig im Temp-Ordner des Servers und wird dann ins Ziel geladen. Ein Abbruch beim Hochladen hinterlässt im Ziel nichts Halbes.
+- Damit taugt die Sicherung nach Zeitplan auch auf Fly.io: Ein Ziel im Netz liegt nicht auf dem Daten-Volume.
+
+**Zum Wissen**
+- Zugangsdaten liegen wie das Passwort der Verschlüsselung nur in `storage/config/sicherung.json`. Einstellungen aus 0.80 (nur Ordner) werden übernommen.
+- Neue Abhängigkeiten: `ssh2` (SFTP) und `@aws-sdk/client-s3` (S3). WebDAV kommt ohne Zusatzpaket aus.
+
 ## 0.80.1 · 30.11.2026 · Alter Name aufgeräumt
 
 **Geändert**
