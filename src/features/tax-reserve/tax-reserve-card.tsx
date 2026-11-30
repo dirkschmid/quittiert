@@ -29,7 +29,10 @@ export function TaxReserveCard({ summary, year, monthLabel }: { summary: TaxRese
     <Card className="shadow-none">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <IconChip icon={PiggyBank} /> Steuer-Rücklage · {percent.toLocaleString("de-DE")} %
+          <IconChip icon={PiggyBank} />
+          <span>
+            Steuer-Rücklage · <span className="whitespace-nowrap">{percent.toLocaleString("de-DE")} %</span>
+          </span>
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -47,20 +50,21 @@ export function TaxReserveCard({ summary, year, monthLabel }: { summary: TaxRese
         {y.reserve > 0 && (
           <div className="space-y-1">
             <Meter value={y.saved} max={y.reserve} size="md" tone={y.missing <= 0 ? "done" : "accent"} label={`Zurückgelegt ${formatCurrency(y.saved)} von ${formatCurrency(y.reserve)} fällig`} />
-            <p className="num flex justify-between gap-3 text-xs text-muted-foreground">
-              <span>Zurückgelegt {formatCurrency(y.saved)}</span>
-              <span>Fällig {formatCurrency(y.reserve)}</span>
+            <p className="num flex flex-wrap justify-between gap-x-3 text-xs text-muted-foreground">
+              <span className="whitespace-nowrap">Zurückgelegt {formatCurrency(y.saved)}</span>
+              <span className="whitespace-nowrap">Fällig {formatCurrency(y.reserve)}</span>
             </p>
           </div>
         )}
+        {/* Bezeichnung über dem Betrag: lange Texte brechen um, der Betrag bleibt im Kasten */}
         <dl className="grid gap-2 text-sm sm:grid-cols-2">
-          <div className="flex justify-between gap-3 rounded-md border px-3 py-2">
-            <dt className="text-muted-foreground">Aus bezahlten Rechnungen im {monthLabel}</dt>
-            <dd className="num font-medium">{formatCurrency(month.reserve)}</dd>
+          <div className="min-w-0 space-y-0.5 rounded-md border px-3 py-2">
+            <dt className="text-xs text-muted-foreground">Aus bezahlten Rechnungen im {monthLabel}</dt>
+            <dd className="num font-medium whitespace-nowrap">{formatCurrency(month.reserve)}</dd>
           </div>
-          <div className="flex justify-between gap-3 rounded-md border px-3 py-2">
-            <dt className="text-muted-foreground">Kommt noch (offene Rechnungen)</dt>
-            <dd className="num font-medium">{formatCurrency(expected.reserve)}</dd>
+          <div className="min-w-0 space-y-0.5 rounded-md border px-3 py-2">
+            <dt className="text-xs text-muted-foreground">Kommt noch aus offenen Rechnungen</dt>
+            <dd className="num font-medium whitespace-nowrap">{formatCurrency(expected.reserve)}</dd>
           </div>
         </dl>
         <form
