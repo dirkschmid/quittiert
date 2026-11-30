@@ -6,7 +6,7 @@
 #   npm run deploy:nas -- --local /pfad   Wie auf dem NAS, aber in einen lokalen Ordner (Test des Ablaufs)
 #
 # Konfiguration in .env.nas (nicht im Git) oder per Abfrage:
-#   NAS_HOST=192.168.178.XX   NAS_USER=admin   NAS_PORT=22   NAS_DIR=/volume1/meine-buchhaltung   APP_PORT=3000
+#   NAS_HOST=192.168.178.XX   NAS_USER=admin   NAS_PORT=22   NAS_DIR=/volume1/quittiert   APP_PORT=3000
 #
 # Übertragen wird NUR der Produktions-Build (.next/standalone, .next/static, public, prisma/migrations + Schema).
 # Der lokale storage/-Ordner, .env-Dateien und Datenbanken gelangen nie aufs NAS – das Paket wird vor dem Upload geprüft.
@@ -27,7 +27,7 @@ fail() { printf '\033[31m[deploy] %s\033[0m\n' "$*" >&2; exit 1; }
 
 # ── 1. Ziel ──
 [ -f .env.nas ] && { set -a; . ./.env.nas; set +a; }
-NAS_USER="${NAS_USER:-admin}"; NAS_PORT="${NAS_PORT:-22}"; NAS_DIR="${NAS_DIR:-/volume1/meine-buchhaltung}"; APP_PORT="${APP_PORT:-3000}"
+NAS_USER="${NAS_USER:-admin}"; NAS_PORT="${NAS_PORT:-22}"; NAS_DIR="${NAS_DIR:-/volume1/quittiert}"; APP_PORT="${APP_PORT:-3000}"
 if [ "$MODE" = "remote" ]; then
   if [ -z "${NAS_HOST:-}" ]; then
     read -r -p "NAS-IP oder Hostname (z. B. 192.168.178.XX): " NAS_HOST
@@ -76,7 +76,7 @@ grep -rqs "ADMIN_PASSWORD=scrypt" "$STAGE" && fail "Paket enthält einen Passwor
 SIZE=$(du -sh "$STAGE" | cut -f1)
 say "Paket geprüft: keine Datenbank, kein storage/, keine .env ($SIZE)."
 
-TAR="$ROOT/.deploy/meine-buchhaltung-$RELEASE.tgz"
+TAR="$ROOT/.deploy/quittiert-$RELEASE.tgz"
 COPYFILE_DISABLE=1 tar -czf "$TAR" -C "$ROOT/.deploy" "$RELEASE"
 say "Archiv: .deploy/$(basename "$TAR") ($(du -h "$TAR" | cut -f1))"
 

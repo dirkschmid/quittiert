@@ -1,4 +1,4 @@
-# Fly.io – Meine Buchhaltung in Frankfurt.
+# Fly.io: quittiert in Frankfurt.
 # Ausgelegt auf < 5 $/Monat (Rechnungen darunter erlässt Fly.io für die persönliche Organisation):
 # 512 MB RAM + 512 MB Auslagerungsspeicher, 1 GB Datenträger, geteilte IPv4, automatisches Anhalten im Leerlauf.
 # Der App-Name steht bewusst nicht hier (das Repository ist öffentlich): lokal in .env.fly (FLY_APP, legt

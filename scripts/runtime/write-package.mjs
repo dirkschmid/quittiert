@@ -11,7 +11,7 @@ writeFileSync(
   path.join(target, "package.json"),
   JSON.stringify(
     {
-      name: "meine-buchhaltung-runtime",
+      name: "quittiert-runtime",
       private: true,
       description: "Prisma-CLI und better-sqlite3 für Migration und Betrieb auf dem Server",
       dependencies: { prisma: v("prisma"), "better-sqlite3": v("better-sqlite3"), dotenv: v("dotenv") },

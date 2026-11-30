@@ -1,6 +1,6 @@
 #!/bin/sh
 # Startet die aktive Version (current/) im Hintergrund. Auch für die Synology-Aufgabenplanung
-# („Ausgelöste Aufgabe → Hochfahren“): bash /volume1/meine-buchhaltung/start.sh
+# („Ausgelöste Aufgabe → Hochfahren“): bash /volume1/quittiert/start.sh
 DIR="$(cd "$(dirname "$0")" && pwd)"
 cd "$DIR"
 export PATH="/usr/local/bin:/var/packages/Node.js_v22/target/usr/local/bin:/var/packages/Node.js_v20/target/usr/local/bin:$PATH"

@@ -1,10 +1,10 @@
 # Architektur
 
-Stand: Version 0.43.2 (17.11.2026). Dieses Dokument beschreibt, wie "Meine Buchhaltung" technisch aufgebaut ist. Was die App kann, steht in [`FEATURES.md`](./FEATURES.md), was sich wann geändert hat in [`CHANGELOG.md`](./CHANGELOG.md), die Datensicherung in [`docs/backup.md`](./docs/backup.md), das Angebotsformat in [`docs/angebot-yaml.md`](./docs/angebot-yaml.md).
+Zuletzt überarbeitet mit Version 0.80.1 (30.11.2026). Dieses Dokument beschreibt, wie quittiert technisch aufgebaut ist und warum: Datenmodell, GoBD-Schutz, E-Rechnung, Betrieb. Wo welcher Code liegt und wie man daran arbeitet, steht in [`docs/entwicklung.md`](./docs/entwicklung.md). Was die App kann, steht in [`FEATURES.md`](./FEATURES.md), was sich wann geändert hat in [`CHANGELOG.md`](./CHANGELOG.md), die Datensicherung in [`docs/backup.md`](./docs/backup.md), das Angebotsformat in [`docs/angebot-yaml.md`](./docs/angebot-yaml.md).
 
 ## 1. Überblick
 
-Eine Ein-Personen-Buchhaltung für Freelancer und Kleinstunternehmen: Angebote, Rechnungen, Belege mit OCR, Zeiterfassung, Bankabgleich, Steuerberichte. Es gibt genau einen Nutzer und genau eine Firma. Die App ist ein einziger Next.js-Prozess mit SQLite-Datei und Dateiablage auf einem Volume. Es gibt keinen separaten API-Server, keine Queue und keinen Cron im Prozess.
+Eine Ein-Personen-Buchhaltung für Freelancer und Kleinstunternehmen: Angebote, Rechnungen, Belege mit OCR, Zeiterfassung, Bankabgleich, Steuerberichte. Es gibt genau einen Nutzer und genau eine Firma. Die App ist ein einziger Next.js-Prozess mit SQLite-Datei und Dateiablage auf einem Volume. Es gibt keinen separaten API-Server und keine Queue; einziger Hintergrundauftrag ist ein Timer für die Sicherung nach Zeitplan (`src/instrumentation.ts`).
 
 ```
 Browser ── Next.js (App Router, Server Actions, Route Handlers)
@@ -30,8 +30,8 @@ Leitlinie im Code: Fachlogik steht in `src/lib` als reine, getestete Funktionen.
 | Angebots-Import | `js-yaml`, Validierung mit `zod` |
 | Anmeldung | `jose` (verschlüsselte Sitzung als JWE), scrypt aus dem Node-Kern |
 | Tests | Vitest (Unit und `*.db.test.ts` gegen eigene Test-Datenbank), Playwright (E2E, mobil) |
-| Betrieb | Docker, Fly.io (Frankfurt, App-Name in `.env.fly` bzw. Repository-Variable `FLY_APP`, Volume `buchhaltung_daten`), alternativ NAS-Skripte |
-| CI | GitHub Actions: `ci.yml` (Lint, Build, Tests, Deploy), `backup.yml` (nächtliche Sicherung) |
+| Betrieb | Docker-Image `ghcr.io/dirkschmid/quittiert`, Fly.io (Frankfurt, App-Name in `.env.fly` bzw. Variable `FLY_APP`, Volume `buchhaltung_daten`, der Name stammt aus der Zeit vor quittiert), alternativ NAS-Skripte |
+| CI | GitHub Actions: `ci.yml` (Lint, Prüfung auf persönliche Daten, Build, Tests, Barrierefreiheit; Deploy nur in privaten Repositories), `backup.yml` (nächtliche Sicherung, nur privat), `release.yml` (Docker-Image und Release je Tag), `pages.yml` (Landingpage) |
 
 Hinweis aus `AGENTS.md`: Die Next.js-Version weicht von älteren Versionen ab. Vor Änderungen am Framework-Code die Doku in `node_modules/next/dist/docs/` lesen.
 
@@ -41,14 +41,14 @@ Hinweis aus `AGENTS.md`: Die Next.js-Version weicht von älteren Versionen ab. V
 |---|---|
 | `src/app/(app)/(main)/` | Seiten: Dashboard, Rechnungen, Angebote, Altbelege, Kunden, Belege, Bankabgleich, Zeiterfassung, Berichte, Vorlagen, Einstellungen, Regeln |
 | `src/app/api/` | Route Handlers: `dokumente/[id]/{pdf,xrechnung,versandpaket,mahnungen}`, `belege`, `bankabgleich/import`, `berichte/{export,steuerpaket}`, `export/datev`, `files/[...path]`, `system/backup`, `search` |
-| `src/features/` | Fachmodule: `documents`, `templates`, `customers`, `payments`, `bank`, `receipts`, `recurring`, `dunning`, `time`, `reports`, `tax-reserve`, `limits`, `export`, `settings`, `system`, `decisions`, `dashboard`, `search` |
+| `src/features/` | Fachmodule: `documents`, `templates`, `conditions`, `customers`, `projects`, `services`, `payments`, `bank`, `receipts`, `assets`, `mileage`, `recurring`, `dunning`, `time`, `reports`, `tax-reserve`, `limits`, `export`, `calendar`, `ai-access`, `settings`, `setup`, `system`, `decisions`, `dashboard`, `search`, `navigation` |
 | `src/lib/` | Reine Logik: `calc`, `numbering`, `number-format`, `xrechnung`, `xrechnung-check`, `xrechnung-validator`, `einvoice`, `payments`, `payment-matching`, `dunning`, `recurring`, `reports`, `tax-reserve`, `datev`, `skr03`, `receipt-parser`, `quote-yaml`, `legacy-import`, `bank-import/` |
 | `src/lib/server/` | Dateisystem und Server-Helfer: `storage-root`, `document-archive`, `receipt-storage`, `logo-storage`, `einvoice-extract`, `ocr` |
-| `src/lib/auth/` | `session`, `password`, `backup-token` |
+| `src/lib/auth/` | `session`, `password`, `local-auth` (Zugang aus dem Einrichtungs-Assistenten), `backup-token` |
 | `src/proxy.ts` | Zugangsschutz für alle Seiten und `/api/*` |
-| `prisma/` | `schema.prisma`, 24 Migrationen, Seeds |
+| `prisma/` | `schema.prisma`, Migrationen (von Hand geschrieben, angewendete werden nie geändert), Seeds |
 | `scripts/` | `safe-migrate.js`, Deploy- und NAS-Skripte, Backup-Verschlüsselung |
-| `storage/` | Laufzeitdaten (nicht im Repository): `db/`, `uploads/receipts`, `uploads/logos`, `archive/`, `cache/` |
+| `storage/` | Laufzeitdaten (nicht im Repository): `db/`, `uploads/receipts`, `uploads/logos`, `archive/`, `cache/`, `config/` (Zugang, Kalender-Schlüssel, Sicherung nach Zeitplan; nicht Teil der Sicherung) |
 | `e2e/` | Playwright-Tests mit eigener Datenbank und eigenem Speicher |
 
 ### Bewegung
@@ -102,7 +102,13 @@ Löschverhalten: Beziehungen auf Kunden, Zahlungen, Mahnungen und Bankumsätze s
 | `BankImport`, `BankTransaction` | Kontoauszug-Import, Umsätze mit Fingerabdruck (`hash`, eindeutig) gegen Doppelimport |
 | `Project`, `ServiceItem`, `TimeEntry` | Zeiterfassung mit Sätzen, Budget und Abrechnung in Rechnungen |
 | `VatPayment` | Zahlung ans Finanzamt oder Erstattung (EÜR Zeile 58 bzw. 18), optional mit eindeutigem Verweis auf einen Bankumsatz, Fälligkeit und änderbarem Zuordnungsjahr (10-Tage-Regel) |
+| `VatFiling` | Abgegebene Voranmeldung: gemeldete Werte je Zeitraum, jede Abgabe als neue Version (Erstmeldung, Berichtigungen). Unveränderbar (Trigger) |
 | `TaxReserveYear` | Von Hand gepflegter Betrag, den du pro Jahr für Steuern zurückgelegt hast |
+| `Asset` | Anlagenverzeichnis: gekauft oder aus dem Privatvermögen eingelegt, mit Nutzungsdauer; die AfA rechnet `lib/depreciation.ts` monatsgenau aus den Eingaben |
+| `MileageTrip` | Betriebliche Fahrt mit Kilometerpauschale; mit Eigenbeleg festgeschrieben (Trigger) |
+| `ConditionBlock` | Textbaustein für Konditionen in Angeboten und Rechnungen, mit englischer Fassung |
+| `ChangeLog` | Änderungsprotokoll (GoBD) für verbuchte Belege, Zahlungen und Umsatzsteuer-Zahlungen. Unveränderbar (Trigger) |
+| `AiAccess` | KI-Zugang per MCP: je Assistent ein Schlüssel, gespeichert nur als SHA-256-Hash |
 
 Aufzählungen: `DocumentType`, `DocumentStatus` (`DRAFT`, `OPEN`, `ACCEPTED`, `REJECTED`, `PARTIALLY_PAID`, `PAID`, `OVERDUE`, `CANCELLED`), `CustomerType`, `TaxationMethod` (`IST`, `SOLL`), `VatPeriod`, `PaymentMethod`, `BankTransactionStatus`, `ReceiptStatus`, `RecurringInterval`, `ProjectStatus`, `BudgetType`, Layout-Aufzählungen.
 
@@ -133,6 +139,8 @@ Migration `20261111224304_gobd_immutability`, später dreimal um neue Spalten er
 Fehlermeldung bei Verstoß: "GoBD: Festgeschriebenes Dokument ist unveränderbar, Korrektur nur per Stornorechnung".
 
 Bewusst weiter änderbar bleiben nur: `status`, `paidAmount`, `paidAt`, `sentAt`, `acceptedAt`, `updatedAt` sowie die Archivfelder, und diese nur einmalig. Ist `archivedPdfSha256` oder `archivedXmlSha256` einmal gesetzt, sind Pfad und Hash gesperrt.
+
+Weitere Trigger mit derselben Wirkung schützen `VatFiling` (abgegebene Voranmeldungen), `ChangeLog` (Änderungsprotokoll) und festgeschriebene `MileageTrip` (Fahrten mit Eigenbeleg).
 
 Nicht von den Triggern erfasst (Stand heute): `legacy`, `sourceDocumentId`, `recurringInvoiceId`, `Payment`, `DunningNotice`, `Receipt`, `TimeEntry`. Für Belege gilt der Schutz über Hash und Dateiablage (5.3), nicht über Trigger. Die Trigger sind SQLite-Syntax. Bei einem Wechsel auf PostgreSQL müssen sie als PL/pgSQL neu geschrieben werden.
 
@@ -227,33 +235,26 @@ Bereits versendete Belege werden mit freier Nummer und Original-PDF erfasst und 
 
 ## 8. Anmeldung, Betrieb, Datensicherung
 
-- **Zugang:** `src/proxy.ts` schützt alle Seiten und `/api/*`. Anmeldung mit einem Passwort aus `ADMIN_PASSWORD` (scrypt-Hash, erzeugt mit `npm run passwort`). Die Sitzung ist ein verschlüsseltes JWT (JWE) im HTTP-only-Cookie, 7 Tage gültig. Ohne `ADMIN_PASSWORD` ist die App lokal offen und im Produktivbetrieb gesperrt.
+- **Zugang:** `src/proxy.ts` schützt alle Seiten und `/api/*`. Das Passwort legt man beim ersten Aufruf im Einrichtungs-Assistenten fest, abgesichert mit einem Einrichtungs-Code aus dem Server-Protokoll; Hash und Sitzungsschlüssel liegen dann in `storage/config/zugang.json` (nur für die App lesbar). Alternativ `ADMIN_PASSWORD` (scrypt-Hash, `npm run passwort`) und `SESSION_SECRET` aus der Umgebung, sie haben Vorrang. Die Sitzung ist ein verschlüsseltes JWT (JWE) im HTTP-only-Cookie, 7 Tage gültig.
 - **Backup-Zugang:** `GET /api/system/backup` akzeptiert alternativ `Authorization: Bearer <BACKUP_TOKEN>` (mindestens 32 Zeichen, Vergleich in konstanter Zeit). Nur dieser Endpunkt, nur lesend.
-- **Datensicherung in drei Ebenen** (Details `docs/backup.md`): Auto-Backup vor jeder Migration (die letzten 10, mit `PRAGMA quick_check`), nächtliche verschlüsselte Kopie über GitHub Actions (`backup.yml`, täglich 02:17 UTC, 30 Tage Aufbewahrung), Download von Hand. Das Dashboard warnt, wenn die letzte Abholung länger als 3 Tage zurückliegt.
+- **Datensicherung** (Details `docs/backup.md`): Auto-Backup vor jeder Migration (die letzten 10, mit `PRAGMA quick_check`), Sicherung nach Zeitplan in einen Ordner (`features/system/scheduled-backup`, verschlüsselt im openssl-Format von `scripts/backup-crypt.sh`), nächtliche verschlüsselte Kopie über GitHub Actions (nur aus einem privaten Repository, weil Artefakte öffentlicher Repositorys für jeden ladbar sind), Download von Hand. Das Dashboard warnt, wenn die letzte Sicherung länger als 3 Tage zurückliegt.
 - **Migration:** `npm start` führt zuerst `scripts/safe-migrate.js` aus (Sicherung, dann `prisma migrate deploy`). Scheitert die Sicherung, wird weder migriert noch gestartet.
-- **Deployment:** Push auf `main` löst die CI aus, danach Deploy auf Fly.io (512 MB RAM, Auto-Stop im Leerlauf, Volume für `storage/`). Docker-Image mit Next-Standalone-Server. Alternativ `npm run deploy:nas`.
+- **Releases:** Ein Tag `vX.Y.Z` baut das Docker-Image für amd64 und arm64 (`ghcr.io/dirkschmid/quittiert`) und das GitHub-Release mit dem Abschnitt aus dem CHANGELOG. Ausrollen auf einen eigenen Server ist Sache des Betreibers: Docker (`docker compose pull`), Fly.io (`npm run deploy:fly` oder ein privates Repository mit `ci.yml`), NAS (`npm run deploy:nas`).
 - **Zeitzone:** Alle Datums- und Fälligkeitsrechnungen laufen in `Europe/Berlin`, in ganzen Kalendertagen.
 
-## 9. Persönliche Daten im Repository
+## 9. Keine echten Daten im Repository
 
-Im Anwendungscode stand nie etwas Persönliches. Firma, Bank, Steuernummer und Kunden kommen zur Laufzeit aus `CompanySettings` und `Customer` in der Datenbank. Echte Daten fanden sich nur in Tests, Beispieldateien, Changelog-Texten und der Betriebskonfiguration. Sie wurden durch Platzhalter ersetzt.
-
-Konvention für neue Tests und Beispiele: nur erfundene Daten verwenden.
+Firma, Bank, Steuernummer und Kunden kommen zur Laufzeit aus `CompanySettings` und `Customer` in der Datenbank, nie aus dem Code. Tests, Beispiele, Seeds und Doku verwenden nur erfundene Daten. `npm run check:private` (auch in der CI) bricht ab, wenn eine IBAN außer den bekannten Beispiel-IBANs oder eine deutsche Handynummer auftaucht.
 
 | Bereich | Platzhalter |
 |---|---|
-| Person und Firma | "Erika Muster", "Muster Digital GmbH", Kürzel `EM`, Musterstraße 1, 12345 Berlin |
-| Kontakt | `mail@example.com`, Telefon `030 123456` |
-| Steuer | Finanzamt "Musterstadt", Steuernummer `30/123/45678` |
+| Person und Firma | "Erika Muster", "Max Mustermann", "Muster Digital GmbH", Kürzel `EM` bzw. `MD`, Friedrichstraße 123, 10117 Berlin |
+| Kontakt | Adressen unter `example.com` bzw. `*.example`, Telefon `030 123456` |
+| Steuer | Finanzamt "Musterstadt", Steuernummer `30/123/45678`, USt-IdNr. `DE123456789` |
 | Bank | "Musterbank", BIC `COBADEFFXXX`, IBAN `DE89 3704 0044 0532 0130 00` bzw. `DE02 1203 0000 0000 2020 51` |
-| Kunden | "Verein Muster e. V." (Kürzel `VMU`), "Muster Verband e.V.", "Beispiel GmbH" |
+| Kunden und Lieferanten | "Nordlicht Medien GmbH", "Verein Pro Region e. V.", "Serverwerk Online GmbH", "Büromarkt Hansen GmbH" |
 
-Bewusst unverändert:
-
-- **Fly-App-Name** in `fly.toml`: Ein Umbenennen heißt neue App, neues Volume und neue Daten. Nur nötig, falls das Repository öffentlich werden soll.
-- **Migrationsdateien:** Ein Kommentar in `20261113120000_editorial_footer` nennt ein Finanzamt. Änderungen an angewendeten Migrationen ändern deren Prüfsumme, deshalb bleibt er stehen.
-- **Git-Historie:** enthält die alten Werte weiter (Autor-E-Mail, früher eingecheckte Testdaten). Solange das Repository privat ist, ist das unkritisch. Soll es öffentlich werden, die Historie neu aufsetzen (frisches Repository mit einem Initial-Commit, oder `git filter-repo` mit Ersetzungsliste und anschließendem Force-Push) und alle Klone neu anlegen.
-- `playwright.config.ts` enthält nur ein reines Test-Passwort, kein Produktivgeheimnis.
+`playwright.config.ts` enthält nur ein reines Test-Passwort, kein Produktivgeheimnis.
 
 ## 10. Bekannte Grenzen
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Läuft AUF DEM NAS (bzw. im Testmodus lokal) – aufgerufen von scripts/deploy-nas.sh.
-# Aufbau im Zielordner (NAS_DIR, Standard /volume1/meine-buchhaltung):
+# Aufbau im Zielordner (NAS_DIR, Standard /volume1/quittiert):
 #   storage/        Live-Daten (Datenbank, Belege, Archiv) – wird nie überschrieben
 #   releases/<ts>/  ausgelieferte Versionen, current → aktive Version (Symlink)
 #   runtime/        Prisma-CLI und better-sqlite3 für Linux (nur bei Versionswechsel neu installiert)

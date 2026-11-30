@@ -2,6 +2,15 @@
 
 Alle Änderungen an belegt (bis 0.62 „Meine Buchhaltung“), neueste zuerst. Jede Version listet, was neu ist, was sich geändert hat, was behoben wurde und was du dazu wissen solltest. Den Funktionsumfang im Überblick findest du in [`FEATURES.md`](./FEATURES.md).
 
+## 0.80.1 · 30.11.2026 · Alter Name aufgeräumt
+
+**Geändert**
+- Letzte Stellen mit dem alten Namen „Meine Buchhaltung“ ersetzt: Paketname, Docker- und Fly-Kommentare, Vorgaben der NAS-Skripte (`/volume1/quittiert` für neue Einrichtungen; bestehende behalten ihren Ordner aus `.env.nas`), Beispiel-Befehle in `docs/betrieb.md`, die Anweisung für KI-Assistenten im YAML-Format.
+- `ARCHITECTURE.md` auf den aktuellen Stand gebracht: neue Datenmodelle (Anlagen, Fahrten, Voranmeldungen, Textbausteine, Änderungsprotokoll, KI-Zugang) und ihre Trigger, Einrichtungs-Assistent, Sicherung nach Zeitplan, Releases, Platzhalter-Konvention mit `npm run check:private`.
+
+**Zum Wissen**
+- Unverändert bleiben der Name des Fly-Volumes (`buchhaltung_daten`) und die Dateinamen der GitHub-Sicherung, damit bestehende Installationen weiterlaufen.
+
 ## 0.80.0 · 30.11.2026 · Sicherung nach Zeitplan
 
 **Neu**
