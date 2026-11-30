@@ -13,7 +13,7 @@ Wünsche und Fehler gern als [Issue](https://github.com/dirkschmid/quittiert/iss
 
 ## In Arbeit
 
-- **Sicherung ohne GitHub.** Die App sichert nach eigenem Zeitplan in einen Ordner, per SFTP, WebDAV oder in einen S3-Speicher, verschlüsselt und mit Meldung, wenn eine Sicherung ausbleibt. [Details](./docs/planung.md#backup-ohne-github-zeitplan-und-ziele-in-der-app)
+- **Sicherung ohne GitHub.** Seit 0.80 sichert die App nach eigenem Zeitplan verschlüsselt in einen Ordner. Als Nächstes Ziele im Netz (SFTP, WebDAV, S3-Speicher) und eine Meldung per E-Mail, wenn eine Sicherung ausbleibt. [Details](./docs/planung.md#backup-ohne-github-zeitplan-und-ziele-in-der-app)
 
 ## Als Nächstes
 
@@ -49,6 +49,7 @@ Wünsche und Fehler gern als [Issue](https://github.com/dirkschmid/quittiert/iss
 
 | Version | Meilenstein |
 |---|---|
+| 0.80 | Sicherung nach Zeitplan in einen Ordner, verschlüsselt |
 | 0.79 | Öffentliches Repository, erstes Release mit Docker-Image, Landingpage. Vorlagen-Farben überarbeitet |
 | 0.78 | Englische Dokumente durchgehend, Leistungskatalog auf Englisch |
 | 0.77 | Dauerfristverlängerung, Zahlungen ans Finanzamt vollständig |
