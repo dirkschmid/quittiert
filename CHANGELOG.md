@@ -1,6 +1,13 @@
 # Changelog
 
-Alle Änderungen an belegt (bis 0.62 „Meine Buchhaltung“), neueste zuerst. Jede Version listet, was neu ist, was sich geändert hat, was behoben wurde und was du dazu wissen solltest. Den Funktionsumfang im Überblick findest du in [`FEATURES.md`](./FEATURES.md).
+Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist, was sich geändert hat, was behoben wurde und was du dazu wissen solltest. Den Funktionsumfang im Überblick findest du in [`FEATURES.md`](./FEATURES.md).
+
+## 0.82.0 · 30.11.2026 · Rücklage: Einzahlungen statt Summe
+
+**Geändert**
+- **Steuer-Rücklage eintragen** (*Rücklage ansehen*): Statt eines dauerhaft offenen Felds für die Jahressumme gibt es den Knopf „Betrag zurückgelegt“. Du tippst nur die neue Überweisung ein, die App zählt sie zum Stand hinzu und meldet die neue Summe. Vorgeschlagen ist der Betrag, der noch fehlt.
+- **„Stand korrigieren“** setzt die Summe direkt, etwa nach einem Tippfehler oder nachdem du Steuern aus der Rücklage bezahlt hast.
+- Im Monatsabschluss heißt der Knopf beim Punkt „Rücklage zurückgelegt“ jetzt „Zurücklegen“.
 
 ## 0.81.1 · 30.11.2026 · Steuer-Rücklage sauber im Kasten
 
@@ -27,7 +34,7 @@ Alle Änderungen an belegt (bis 0.62 „Meine Buchhaltung“), neueste zuerst. J
 ## 0.80.1 · 30.11.2026 · Alter Name aufgeräumt
 
 **Geändert**
-- Letzte Stellen mit dem alten Namen „Meine Buchhaltung“ ersetzt: Paketname, Docker- und Fly-Kommentare, Vorgaben der NAS-Skripte (`/volume1/quittiert` für neue Einrichtungen; bestehende behalten ihren Ordner aus `.env.nas`), Beispiel-Befehle in `docs/betrieb.md`, die Anweisung für KI-Assistenten im YAML-Format.
+- Letzte Stellen mit dem früheren Arbeitsnamen ersetzt: Paketname, Docker- und Fly-Kommentare, Vorgaben der NAS-Skripte (`/volume1/quittiert` für neue Einrichtungen; bestehende behalten ihren Ordner aus `.env.nas`), Beispiel-Befehle in `docs/betrieb.md`, die Anweisung für KI-Assistenten im YAML-Format.
 - `ARCHITECTURE.md` auf den aktuellen Stand gebracht: neue Datenmodelle (Anlagen, Fahrten, Voranmeldungen, Textbausteine, Änderungsprotokoll, KI-Zugang) und ihre Trigger, Einrichtungs-Assistent, Sicherung nach Zeitplan, Releases, Platzhalter-Konvention mit `npm run check:private`.
 
 **Zum Wissen**
@@ -197,7 +204,6 @@ Alle Änderungen an belegt (bis 0.62 „Meine Buchhaltung“), neueste zuerst. J
 - **Aufbewahrungsfristen im Steuer-Paket:** Das LIESMICH nennt, wie lange was aufzuheben ist (Stand 2025, § 147 AO und § 14b UStG): Rechnungen, Belege und Kontoauszüge 8 Jahre, EÜR, Buchungsjournal und Anlagenverzeichnis 10 Jahre, Geschäftsbriefe 6 Jahre. Dazu, wann die Frist beginnt, und der einfache Rat, das ganze Paket 10 Jahre aufzuheben.
 - **README:** für wen quittiert gedacht ist (und für wen nicht), „Von einem Agenten aufsetzen lassen“ und häufige Fragen: Woher weiß ich, dass die Zahlen stimmen? Ist das GoBD-konform? Was kostet es? Wo liegen meine Daten? Ersetzt es die Steuerberatung?
 
-
 ## 0.73.1 · 27.11.2026 · Die ersten zehn Minuten
 
 **Behoben**
@@ -212,7 +218,6 @@ Alle Änderungen an belegt (bis 0.62 „Meine Buchhaltung“), neueste zuerst. J
 **Intern**
 - Neuer Browser-Test „Erste zehn Minuten“ gegen einen zweiten Server mit frischer Installation (ohne Passwort, ohne Daten): Einrichtung mit Code, Dashboard, Rechnung vor und nach den Firmendaten, Nummer, XRechnung-Check.
 
-
 ## 0.73.0 · 27.11.2026 · Abgang, Steuer-Paket und DATEV für Anlagen
 
 **Neu**
@@ -223,7 +228,6 @@ Alle Änderungen an belegt (bis 0.62 „Meine Buchhaltung“), neueste zuerst. J
   - Ein Abgang lässt sich zurücknehmen; beides steht im Änderungsprotokoll.
 - **Anlagenverzeichnis im Steuer-Paket** als CSV (wie die Anlage AVEÜR): Wert am Anfang des Zeitraums, Zugang, AfA, Abgang und Wert am Ende, mit Summenzeile.
 - **DATEV-Export mit Anlagen:** Der Beleg einer Anlage geht auf das Anlagekonto statt auf ein Aufwandskonto (0490, Pkw 0320). Dazu kommen die AfA (4830), die Einlage aus dem Privatvermögen (1890), der Abgang mit Restbuchwert (2310) und bei Entnahme der Zeitwert (1800 an 8920).
-
 
 ## 0.72.0 · 27.11.2026 · Anlagen und Abschreibungen
 
@@ -243,7 +247,6 @@ Alle Änderungen an belegt (bis 0.62 „Meine Buchhaltung“), neueste zuerst. J
 **Was du wissen solltest**
 - Anlegen und Entfernen stehen im Änderungsprotokoll. Der Beleg einer Anlage lässt sich nicht löschen, solange die Anlage besteht.
 
-
 ## 0.71.0 · 27.11.2026 · Konditionen als Liste
 
 **Neu**
@@ -254,7 +257,6 @@ Alle Änderungen an belegt (bis 0.62 „Meine Buchhaltung“), neueste zuerst. J
 **Verbessert**
 - **Textbausteine in der Wir-Form bei Firmen:** Mit einer Rechtsform wie GmbH oder UG stehen die Bausteine des Grundbestands in der Wir-Form („Wir haften …“, „rechnen wir … ab“), bei Einzelunternehmen und Freiberuflern in der Ich-Form. Die App stellt das beim Speichern der Firmendaten um; selbst geschriebene oder angepasste Bausteine bleiben unverändert.
 
-
 ## 0.70.1 · 27.11.2026 · Einfacher für alle
 
 **Verbessert**
@@ -263,7 +265,6 @@ Alle Änderungen an belegt (bis 0.62 „Meine Buchhaltung“), neueste zuerst. J
 
 **Intern**
 - Die Browser-Durchläufe (Kunde bis Storno, YAML-Angebot, Smartphone) waren veraltet und liefen nicht mehr durch; sie sind wieder grün. Der Test der vergrößerten Vorschau wartet jetzt auf das Ende der Öffnungsanimation.
-
 
 ## 0.70.0 · 27.11.2026 · KI-Assistenten anbinden
 
@@ -282,12 +283,10 @@ Alle Änderungen an belegt (bis 0.62 „Meine Buchhaltung“), neueste zuerst. J
 **Was du wissen solltest**
 - claude.ai und die Claude-App verbinden sich über die Server von Anthropic. Das klappt nur, wenn die App aus dem Internet erreichbar ist (zum Beispiel auf Fly.io). Claude Code auf deinem Rechner erreicht auch eine lokale App.
 
-
 ## 0.69.2 · 27.11.2026 · Vorschau in Originalgröße
 
 **Behoben**
 - **„Vergrößern“ schnitt die Seite rechts ab:** Bei Fensterbreiten unter etwa 1.620 px (zum Beispiel 1.470 px) bekam der Vorschau-Dialog nur die halbe Fensterbreite und zeigte einen seitlichen Scrollbalken. Die A4-Seite steht jetzt vollständig im Dialog, in Originalgröße, sobald das Fenster breit genug ist. Auf schmalen Bildschirmen wird sie auf die Breite verkleinert, die Unterzeile nennt dann den Maßstab.
-
 
 ## 0.69.1 · 25.11.2026 · Lange Leistungsbeschreibungen
 
@@ -298,7 +297,6 @@ Alle Änderungen an belegt (bis 0.62 „Meine Buchhaltung“), neueste zuerst. J
 **Verbessert**
 - **Verständliche Meldung, wenn etwas zu lang ist:** Schon die Vorschau im Import-Dialog nennt die betroffene Position, ihre Länge und den Ausweg („auf zwei Abschnitte aufteilen“). Das gilt auch für Betreff, Einleitung, Schlusstext und Titel.
 - **Formatbeschreibung für Claude** nennt die Grenze von 5.000 Zeichen je Abschnitt.
-
 
 ## 0.69.0 · 24.11.2026 · Kalender-Abo und Prüfsummen
 
@@ -315,7 +313,6 @@ Alle Änderungen an belegt (bis 0.62 „Meine Buchhaltung“), neueste zuerst. J
 - **Der Kalender-Link ist der Zugang:** Kalender-Apps können sich nicht anmelden, deshalb enthält der Link einen langen geheimen Schlüssel. Er öffnet nur die Termine, nichts anderes. „Neuen Link erzeugen“ macht den alten sofort ungültig.
 - **Datenschutz:** Kalender-Dienste sehen Titel und Beschreibung der Termine. Deshalb stehen dort keine Beträge, nur Nummern und Kundennamen.
 - **Google Kalender** holt Termine von seinen eigenen Servern ab; das geht nur, wenn die App aus dem Internet erreichbar ist. Apple Kalender auf Mac und iPhone funktioniert auch im Heimnetz.
-
 
 ## 0.68.0 · 24.11.2026 · Barrierefreiheit geprüft
 
@@ -334,25 +331,19 @@ Alle Änderungen an belegt (bis 0.62 „Meine Buchhaltung“), neueste zuerst. J
 - Die Dokumentvorschau ist von der Prüfung ausgenommen: Sie zeigt das Dokument in den Farben deiner Vorlage, so wie es als PDF erscheint.
 - Ergebnis vor dem Merge: 0 Befunde in 76 Seitenaufrufen mit Demo-Daten und in allen vier Varianten der CI-Prüfung.
 
-
-## 0.67.0 · 23.11.2026 · Neuer Name: quittiert.
+## 0.67.0 · 23.11.2026 · Name quittiert. überall
 
 **Geändert**
-- **Die App heißt jetzt „quittiert.“** statt „belegt.“. Grund: Unter „belegt“ gibt es bereits ein älteres, aktiv entwickeltes Projekt in derselben Nische (selbst gehostetes GoBD-Archiv mit XRechnung, ebenfalls AGPL-3.0) und eine gleichnamige Software für Einsatzprotokolle. „quittiert.“ behält das Wortspiel (Quittung, bestätigt), Logo, Farben und Claim bleiben.
+- **Die App heißt „quittiert.“**, mit dem Wortspiel aus Quittung und bestätigt. Logo, Farben und Claim bleiben.
 - Umgestellt: Seitenleiste, Anmeldung, Einrichtung, Fenstertitel, App-Name beim Installieren, PDF-Metadaten, Landingpage, README, Anleitungen, Quellcode-Link (`github.com/dirkschmid/quittiert`), Update-Prüfung.
 - **Docker:** Dienst, Container und Image heißen `quittiert` (`ghcr.io/dirkschmid/quittiert`), das Volume `quittiert-daten`. Da noch kein Image veröffentlicht war, betrifft das keine bestehende Installation.
-
-**Hinweise**
-- Die Einträge 0.63.0 bis 0.66.0 nennen noch „belegt“; so hieß die App in diesen Versionen.
-- Technische Namen bleiben: Paket und Repository `meine-buchhaltung`, Datenordner `storage/`.
-
 
 ## 0.66.0 · 22.11.2026 · Selbst betreiben ohne Fachwissen
 
 **Neu**
-- **Einrichtung im Browser:** Eine neue Installation braucht keine `.env` mehr. Beim ersten Aufruf führt die App zu „Willkommen“: Einrichtungs-Code eingeben und ein Passwort festlegen (mindestens 12 Zeichen). Der Code steht beim Start im Protokoll des Servers (`docker compose logs belegt`, `fly logs`) und schützt eine frische Installation davor, dass jemand anderes sie zuerst einrichtet. Danach ist die Einrichtung gesperrt.
+- **Einrichtung im Browser:** Eine neue Installation braucht keine `.env` mehr. Beim ersten Aufruf führt die App zu „Willkommen“: Einrichtungs-Code eingeben und ein Passwort festlegen (mindestens 12 Zeichen). Der Code steht beim Start im Protokoll des Servers (`docker compose logs quittiert`, `fly logs`) und schützt eine frische Installation davor, dass jemand anderes sie zuerst einrichtet. Danach ist die Einrichtung gesperrt.
 - **Erste Schritte** im Dashboard: Firmendaten, Steuern, Bankverbindung, Rechnungsvorlage und Sicherung, jeweils mit Direktweg. Erledigtes hakt sich aus den Daten selbst ab; „Ausblenden“ blendet die Liste aus.
-- **`docker-compose.yml`:** `docker compose up -d`, Daten im Volume `belegt-daten`, Neustart von selbst, Gesundheitsprüfung.
+- **`docker-compose.yml`:** `docker compose up -d`, Daten im Volume `quittiert-daten`, Neustart von selbst, Gesundheitsprüfung.
 - **Fertiges Image** für Intel/AMD und ARM in der GitHub Container Registry, gebaut bei jedem Versions-Tag (`v0.66.0`), mit GitHub-Release aus dem passenden Changelog-Abschnitt.
 - **Hinweis auf neue Versionen** unten in der Seitenleiste und unter *Einstellungen › Datensicherung & System* mit der passenden Anleitung (Docker, Fly.io, NAS). Die App fragt dafür einmal am Tag bei GitHub nach der neuesten Versionsnummer; `UPDATE_CHECK=off` schaltet das ab.
 - **Anleitung `docs/selbst-hosten.md`:** Starten, Einrichten, Sichern, Aktualisieren, Passwort vergessen, ohne Fachjargon.
@@ -367,13 +358,12 @@ Alle Änderungen an belegt (bis 0.62 „Meine Buchhaltung“), neueste zuerst. J
 - Passwort-Hash und Sitzungsschlüssel aus der Einrichtung liegen in `storage/config/zugang.json` (nur für den App-Nutzer lesbar) und gehören bewusst nicht zur Datensicherung.
 - Passwort vergessen: die Datei löschen und neu starten, dann fragt die App wieder nach dem Einrichtungs-Code; die Daten bleiben.
 
-
 ## 0.65.0 · 22.11.2026 · Lizenz und Vorbereitung der Veröffentlichung
 
 **Neu**
 - **Lizenz AGPL-3.0** (`LICENSE`, Angabe in `package.json`). In der Seitenleiste steht neben der Version ein Link „Quellcode“, unter *Einstellungen › Datensicherung & System* die Lizenz. Wer eine veränderte Fassung betreibt, setzt `NEXT_PUBLIC_SOURCE_URL` auf das eigene Repository.
 - **`CONTRIBUTING.md`:** Fehler melden, Ideen, Pull Requests; Herkunft per DCO (`git commit -s`) statt Rechteabtretung.
-- **Offen zur Entstehung:** README und Landingpage sagen, dass belegt mit KI-Unterstützung entsteht, jede Änderung getestet und beschrieben ist und im eigenen Betrieb läuft.
+- **Offen zur Entstehung:** README und Landingpage sagen, dass quittiert mit KI-Unterstützung entsteht, jede Änderung getestet und beschrieben ist und im eigenen Betrieb läuft.
 
 **Geändert**
 - **Der Name der Fly-App steht nicht mehr im Repository.** `fly.toml` enthält ihn nicht mehr; `npm run deploy:fly` liest ihn aus `.env.fly` (`FLY_APP`), das Ausrollen über GitHub aus der Repository-Variable `FLY_APP`. Fehlt die Variable, bricht das Ausrollen mit einem klaren Hinweis ab.
@@ -382,7 +372,6 @@ Alle Änderungen an belegt (bis 0.62 „Meine Buchhaltung“), neueste zuerst. J
 **Hinweise**
 - **Vor dem Mergen:** `FLY_APP` mit dem Namen deiner Fly-App anlegen, als Variable (`gh variable set FLY_APP --body <name>`) oder als Secret; sonst rollt die CI nicht aus. (Anfangs las die CI nur die Variable; ein Secret führte zum Abbruch „FLY_APP fehlt“. Behoben, beides geht.)
 - Die Git-Historie dieses Repositorys enthält noch frühere persönliche Daten. Veröffentlicht wird deshalb nicht dieses Repository, sondern ein neues mit bereinigtem Stand (siehe ROADMAP.md).
-
 
 ## 0.64.0 · 22.11.2026 · Eigene Vorlagen-Designs, neutrale Demo-Daten
 
@@ -401,19 +390,17 @@ Vorbereitung auf die Veröffentlichung: Drei Designs, die sich bisher eng an Vor
 - Neue Landingpage-Screenshots mit den neutralen Demo-Daten.
 - Tests: Die Datenbank-Tests (`*.db.test.ts`) laufen jetzt nacheinander, die übrigen weiter parallel. Vorher brach unter Last gelegentlich eine Transaktion ab, weil mehrere Testprozesse gleichzeitig in dieselbe SQLite-Datei schrieben.
 
-
-## 0.63.0 · 22.11.2026 · Neuer Name: belegt.
+## 0.63.0 · 22.11.2026 · Name und Logo
 
 **Geändert**
-- **Name und Logo:** Die App heißt jetzt **belegt.** Das Zeichen ist ein Kassenbon mit Haken auf Indigo, der Schriftzug „belegt.“ steht in Space Grotesk mit Indigo-Punkt.
-- **Überall eingebaut:** Sidebar, Kopfzeile auf dem Smartphone, Anmeldeseite, Browser-Tab (SVG-Favicon und `favicon.ico`), Symbol auf dem Home-Bildschirm (iPhone, Android, auch als „maskable“ Icon), App-Name beim Installieren, Fenstertitel („Dashboard · belegt“).
-- **PDFs und Exporte** nennen belegt als Ersteller (Rechnungen, Mahnungen, Berichte, Eigenbelege, Steuer-Paket, Datensicherung). Bereits archivierte Dokumente bleiben unverändert.
+- **Name und Logo:** Die App bekommt einen eigenen Namen und ein Logo. Das Zeichen ist ein Kassenbon mit Haken auf Indigo, der Schriftzug steht in Space Grotesk mit Indigo-Punkt.
+- **Überall eingebaut:** Sidebar, Kopfzeile auf dem Smartphone, Anmeldeseite, Browser-Tab (SVG-Favicon und `favicon.ico`), Symbol auf dem Home-Bildschirm (iPhone, Android, auch als „maskable“ Icon), App-Name beim Installieren, Fenstertitel.
+- **PDFs und Exporte** nennen die App als Ersteller (Rechnungen, Mahnungen, Berichte, Eigenbelege, Steuer-Paket, Datensicherung). Bereits archivierte Dokumente bleiben unverändert.
 - **Landingpage** mit neuem Logo und Namen.
 - **README auf das Wesentliche gekürzt:** Was die App ist, Funktionen in Kürze, Schnellstart, Links. Betrieb (Server, Docker, Fly.io, NAS, Updates, Datenablage) steht jetzt in `docs/betrieb.md`, Arbeitsweise und technische Notizen in `docs/entwicklung.md`. Die Arbeitsweise beschreibt jetzt den tatsächlichen Ablauf (Branch je Änderung, Pull Request nach `main`).
 
 **Hinweise**
 - Nach dem Update zeigt ein auf dem Home-Bildschirm installiertes Symbol eventuell noch das alte Icon. Entfernen und neu hinzufügen hilft.
-- Technische Namen bleiben: Paket, Repository, Docker-Image und Datenordner heißen weiter `meine-buchhaltung` bzw. `storage/`.
 
 ## 0.62.0 · 22.11.2026 · Angebote nachfassen
 

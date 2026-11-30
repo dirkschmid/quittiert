@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { PiggyBank } from "lucide-react";
+import { PiggyBank, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -10,19 +10,28 @@ import { Input } from "@/components/ui/input";
 import { Meter } from "@/components/ui/meter";
 import { formatCurrency } from "@/lib/format";
 import type { TaxReserveSummary } from "@/lib/tax-reserve";
-import { saveTaxReserveSaved } from "./actions";
+import { addTaxReserveSaved, saveTaxReserveSaved } from "./actions";
 
 /** Dashboard: Was aus bezahlten Rechnungen für Steuern beiseitegelegt werden soll und was davon schon liegt. */
 export function TaxReserveCard({ summary, year, monthLabel }: { summary: TaxReserveSummary; year: number; monthLabel: string }) {
   const { year: y, month, expected, percent } = summary;
-  const [value, setValue] = useState(y.saved ? String(y.saved).replace(".", ",") : "");
+  // Eingabe nur auf Knopfdruck: „Betrag zurückgelegt“ zählt eine neue Einzahlung hinzu, „Stand korrigieren“ setzt die Summe
+  const [mode, setMode] = useState<"add" | "set" | null>(null);
+  const [value, setValue] = useState("");
   const [pending, start] = useTransition();
 
-  const save = () =>
+  const open = (next: "add" | "set") => {
+    const preset = next === "add" ? Math.max(y.missing, 0) : y.saved;
+    setValue(preset > 0 ? amountText(preset) : "");
+    setMode(next);
+  };
+
+  const submit = () =>
     start(async () => {
-      const r = await saveTaxReserveSaved(year, value || "0");
-      if (r.ok) toast.success(r.message);
-      else toast.error(r.message);
+      const r = mode === "add" ? await addTaxReserveSaved(year, value) : await saveTaxReserveSaved(year, value || "0");
+      if (!r.ok) return void toast.error(r.message);
+      toast.success(r.message);
+      setMode(null);
     });
 
   return (
@@ -67,29 +76,52 @@ export function TaxReserveCard({ summary, year, monthLabel }: { summary: TaxRese
             <dd className="num font-medium whitespace-nowrap">{formatCurrency(expected.reserve)}</dd>
           </div>
         </dl>
-        <form
-          className="flex flex-wrap items-center gap-2"
-          onSubmit={(e) => {
-            e.preventDefault();
-            save();
-          }}
-        >
-          <label htmlFor="reserve-saved" className="text-sm text-muted-foreground">
-            Bisher zurückgelegt
-          </label>
-          <Input
-            id="reserve-saved"
-            value={value}
-            onChange={(e) => setValue(e.target.value)}
-            inputMode="decimal"
-            placeholder="0,00"
-            className="num w-32"
-          />
-          <Button type="submit" variant="outline" size="sm" disabled={pending}>
-            Speichern
-          </Button>
-        </form>
+        {mode ? (
+          <form
+            className="flex flex-wrap items-end gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              submit();
+            }}
+          >
+            <div className="space-y-1">
+              <label htmlFor="reserve-amount" className="block text-sm text-muted-foreground">
+                {mode === "add" ? "Neu zurückgelegt" : "Zurückgelegt insgesamt"}
+              </label>
+              <Input
+                id="reserve-amount"
+                value={value}
+                onChange={(e) => setValue(e.target.value)}
+                onFocus={(e) => e.target.select()}
+                autoFocus
+                inputMode="decimal"
+                placeholder="0,00"
+                className="num w-36"
+              />
+            </div>
+            <div className="flex gap-2">
+              <Button type="submit" size="sm" disabled={pending}>
+                {mode === "add" ? "Hinzufügen" : "Speichern"}
+              </Button>
+              <Button type="button" variant="ghost" size="sm" onClick={() => setMode(null)} disabled={pending}>
+                Abbrechen
+              </Button>
+            </div>
+          </form>
+        ) : (
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <Button variant="outline" size="sm" onClick={() => open("add")}>
+              <Plus /> Betrag zurückgelegt
+            </Button>
+            <Button variant="link" size="sm" className="px-0 text-muted-foreground" onClick={() => open("set")}>
+              Stand korrigieren
+            </Button>
+          </div>
+        )}
       </CardContent>
     </Card>
   );
 }
+
+/** Betrag fürs Eingabefeld, ohne Währungszeichen: 1234.5 → „1.234,50“ */
+const amountText = (v: number) => v.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });

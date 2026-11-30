@@ -5,6 +5,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { type ActionResult, validationFailed } from "@/lib/action-result";
 import { parseDecimal } from "@/lib/calc";
+import { formatCurrency } from "@/lib/format";
 
 const schema = z.object({
   year: z.number().int().min(2000).max(2200),
@@ -27,5 +28,20 @@ export async function saveTaxReserveSaved(year: number, amount: string): Promise
     create: { year: parsed.data.year, savedAmount: parsed.data.amount },
   });
   refresh();
-  return { ok: true, message: "Zurückgelegter Betrag gespeichert" };
+  return { ok: true, message: `Stand korrigiert: ${formatCurrency(parsed.data.amount)} zurückgelegt` };
+}
+
+const addSchema = schema.extend({ amount: schema.shape.amount.refine((v) => v > 0, "Betrag muss größer als 0 sein") });
+
+/** Zählt eine neue Einzahlung auf die Rücklage zur Summe des Jahres hinzu. */
+export async function addTaxReserveSaved(year: number, amount: string): Promise<ActionResult> {
+  const parsed = addSchema.safeParse({ year, amount });
+  if (!parsed.success) return validationFailed(parsed.error);
+  const row = await db.taxReserveYear.upsert({
+    where: { year: parsed.data.year },
+    update: { savedAmount: { increment: parsed.data.amount } },
+    create: { year: parsed.data.year, savedAmount: parsed.data.amount },
+  });
+  refresh();
+  return { ok: true, message: `${formatCurrency(parsed.data.amount)} zurückgelegt, insgesamt ${formatCurrency(row.savedAmount.toNumber())}` };
 }

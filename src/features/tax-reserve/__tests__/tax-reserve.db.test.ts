@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { assertTestDatabase } from "@/test/test-db";
 import { recordPayment } from "@/features/payments/actions";
 import { createLegacyDocument } from "@/features/documents/legacy-core";
-import { saveTaxReserveSaved } from "../actions";
+import { addTaxReserveSaved, saveTaxReserveSaved } from "../actions";
 
 vi.mock("next/cache", () => ({ refresh: () => {}, revalidatePath: () => {}, revalidateTag: () => {} }));
 vi.mock("@/features/settings/queries", async (orig) => ({
@@ -83,5 +83,21 @@ describe("Zurückgelegt eintragen", () => {
     expect((await saveTaxReserveSaved(2100, "-5")).ok).toBe(false);
     expect((await saveTaxReserveSaved(2100, "abc")).ok).toBe(false);
     expect((await saveTaxReserveSaved(1900, "5")).ok).toBe(false);
+  });
+
+  it("zählt neue Einzahlungen zur Summe hinzu, auch ohne bisherigen Eintrag", async () => {
+    const year = 2100 + ((RUN + 45) % 90);
+    await db.taxReserveYear.deleteMany({ where: { year } });
+    const first = await addTaxReserveSaved(year, "1.000,00");
+    expect(first.ok).toBe(true);
+    expect((await db.taxReserveYear.findUniqueOrThrow({ where: { year } })).savedAmount.toNumber()).toBe(1000);
+    const second = await addTaxReserveSaved(year, "250,50");
+    expect(second.message).toMatch(/250,50\s*€ zurückgelegt, insgesamt 1\.250,50\s*€/);
+    expect((await db.taxReserveYear.findUniqueOrThrow({ where: { year } })).savedAmount.toNumber()).toBe(1250.5);
+  });
+
+  it("lehnt beim Hinzufügen 0 und negative Beträge ab", async () => {
+    expect((await addTaxReserveSaved(2100, "0")).ok).toBe(false);
+    expect((await addTaxReserveSaved(2100, "-5")).ok).toBe(false);
   });
 });
