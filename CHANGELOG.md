@@ -2,6 +2,11 @@
 
 Alle Änderungen an belegt (bis 0.62 „Meine Buchhaltung“), neueste zuerst. Jede Version listet, was neu ist, was sich geändert hat, was behoben wurde und was du dazu wissen solltest. Den Funktionsumfang im Überblick findest du in [`FEATURES.md`](./FEATURES.md).
 
+## 0.81.1 · 30.11.2026 · Steuer-Rücklage sauber im Kasten
+
+**Behoben**
+- **Steuer-Rücklage** (*Rücklage ansehen* auf der Startseite): Bei langen Bezeichnungen wie „Aus bezahlten Rechnungen im November“ ragten die Beträge aus ihren Kästen. Die Bezeichnung steht jetzt über dem Betrag und bricht bei Bedarf um. Auf schmalen Bildschirmen trennen sich außerdem Beträge und Prozentsatz nicht mehr mitten im Wert.
+
 ## 0.81.0 · 30.11.2026 · Sicherung ins Netz: SFTP, WebDAV, S3
 
 **Neu**
