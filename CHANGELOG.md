@@ -2,6 +2,13 @@
 
 Alle Änderungen an belegt (bis 0.62 „Meine Buchhaltung“), neueste zuerst. Jede Version listet, was neu ist, was sich geändert hat, was behoben wurde und was du dazu wissen solltest. Den Funktionsumfang im Überblick findest du in [`FEATURES.md`](./FEATURES.md).
 
+## 0.82.0 · 30.11.2026 · Rücklage: Einzahlungen statt Summe
+
+**Geändert**
+- **Steuer-Rücklage eintragen** (*Rücklage ansehen*): Statt eines dauerhaft offenen Felds für die Jahressumme gibt es den Knopf „Betrag zurückgelegt“. Du tippst nur die neue Überweisung ein, die App zählt sie zum Stand hinzu und meldet die neue Summe. Vorgeschlagen ist der Betrag, der noch fehlt.
+- **„Stand korrigieren“** setzt die Summe direkt, etwa nach einem Tippfehler oder nachdem du Steuern aus der Rücklage bezahlt hast.
+- Im Monatsabschluss heißt der Knopf beim Punkt „Rücklage zurückgelegt“ jetzt „Zurücklegen“.
+
 ## 0.81.1 · 30.11.2026 · Steuer-Rücklage sauber im Kasten
 
 **Behoben**

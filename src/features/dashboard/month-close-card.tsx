@@ -51,7 +51,7 @@ export function MonthCloseCard({ close }: { close: NonNullable<DashboardData["mo
                 ) : (
                   <div className="-mx-2 flex items-start gap-2.5 px-2 py-1">
                     {body}
-                    {!c.done && c.id === "reserve" && close.reserveSheet && <ReserveSheet taxReserve={close.reserveSheet} label="Eintragen" className="-my-1 h-7 px-2 text-xs" />}
+                    {!c.done && c.id === "reserve" && close.reserveSheet && <ReserveSheet taxReserve={close.reserveSheet} label="Zurücklegen" className="-my-1 h-7 px-2 text-xs" />}
                   </div>
                 )}
               </li>
