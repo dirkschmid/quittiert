@@ -10,7 +10,8 @@ Was quittiert heute kann, nach Bereichen. Wann etwas dazukam und was dabei zu be
 - **Globale Suche** mit ⌘K bzw. Strg+K über Rechnungen, Angebote, Kunden, Projekte, Belege und Beträge, dazu Schnellaktionen.
 - **Wochenlimit für abgerechnete Stunden** (Nebentätigkeit): Einstellung, Karte in der Zeiterfassung, Hinweis im Rechnungseditor und im Dashboard. Stunden einer Rechnung verteilen sich über ihren Leistungszeitraum. Nur Hinweis, keine Sperre.
 - **Zähler am Menü:** überfällige Rechnungen, Belege zu prüfen, offene Bankumsätze; eingeklappt als kleine Zahl an der Icon-Ecke.
-- **Sicherung außerhalb des Servers**: nächtlicher, verschlüsselter Abruf über GitHub, Alarm auf dem Dashboard nach 3 Tagen ohne Sicherung, Status unter Einstellungen, System (`docs/backup.md`).
+- **Sicherung nach Zeitplan** (Einstellungen, System): täglich, wöchentlich oder monatlich in einen Ordner deiner Wahl, etwa eine NAS-Freigabe; verschlüsselt im Format von `scripts/backup-crypt.sh`, mit Aufbewahrung (ältere Sicherungen löscht die App), „Jetzt sichern“, Prüfung des Ordners und Nachholen verpasster Termine.
+- **Sicherung außerhalb des Servers**: zusätzlich nächtlicher, verschlüsselter Abruf über GitHub aus einem privaten Repository, Alarm auf dem Dashboard nach 3 Tagen ohne Sicherung, Status unter Einstellungen, System (`docs/backup.md`).
 - **Hilfe & Nachvollziehbarkeit** (`/hilfe`): Steuerbegriffe von A bis Z in einfachem Deutsch und „Wie die App rechnet“ (alle Regeln mit Begründung, früher `/regeln`). Dieselben Erklärungen öffnet das ⓘ neben Feldnamen in der App.
 - **Erweiterte Funktionen** (Einstellungen): YAML-Angebote, Altbeleg-Import und Wochenlimit nur bei Bedarf eingeblendet.
 - **„Neu“-Menü** in der Kopfzeile für Rechnung, Angebot, Beleg und Kunde.

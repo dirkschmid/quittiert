@@ -1,17 +1,34 @@
 # Datensicherung
 
-Die App sichert Datenbank, Belege, Logos und das GoBD-Archiv in einer ZIP-Datei. Es gibt drei Ebenen:
+Die App sichert Datenbank, Belege, Logos und das GoBD-Archiv in einer ZIP-Datei. Es gibt diese Ebenen:
 
 1. **Auto-Backup vor jeder Migration** (die letzten 10) liegt auf dem Server-Volume. Es schützt vor einer misslungenen Migration, nicht vor einem Ausfall des Servers.
-2. **Kopie vor jedem Ausrollen** über GitHub: Bevor die CI eine neue Version auf Fly.io bringt, holt sie eine frische Sicherung und legt sie verschlüsselt als Artefakt `vor-deploy-<commit>` ab, 30 Tage lang. Klappt das nicht, wird nicht ausgerollt.
-3. **Nächtliche Kopie über GitHub** (dieses Dokument). Sie liegt außerhalb des Servers, verschlüsselt, 30 Tage lang.
-4. **Download von Hand** unter Einstellungen, System, Backup herunterladen.
+2. **Sicherung nach Zeitplan** in einen Ordner deiner Wahl, eingestellt in der App (siehe unten). Der einfachste Weg für Docker und NAS.
+3. **Kopie vor jedem Ausrollen** über GitHub: Bevor die CI eine neue Version auf Fly.io bringt, holt sie eine frische Sicherung und legt sie verschlüsselt als Artefakt `vor-deploy-<commit>` ab, 30 Tage lang. Klappt das nicht, wird nicht ausgerollt.
+4. **Nächtliche Kopie über GitHub**. Sie liegt außerhalb des Servers, verschlüsselt, 30 Tage lang.
+5. **Download von Hand** unter Einstellungen, System, Backup herunterladen.
 
 > **Nur in einem privaten Repository.** GitHub legt beide Kopien als Artefakt ab, und Artefakte eines öffentlichen Repositorys kann jeder angemeldete GitHub-Nutzer herunterladen. Deshalb laufen die Kopie vor dem Ausrollen und die nächtliche Kopie nur in einem privaten Repository. Wer quittiert selbst betreibt, nutzt dafür ein eigenes privates Repository (etwa einen privaten Klon) mit den Secrets unten.
 
-Die App merkt sich, wann die Daten zuletzt abgeholt wurden (Ebene 2 oder 3). Ist das länger als 3 Tage her, steht auf dem Dashboard ein roter Hinweis.
+Die App merkt sich, wann die Daten zuletzt gesichert wurden (Ebene 2, 4 oder 5). Ist das länger als 3 Tage her, steht auf dem Dashboard ein roter Hinweis.
 
-## Einrichten (einmalig, 5 Minuten)
+## Sicherung nach Zeitplan (in der App)
+
+Unter **Einstellungen, System, Sicherung nach Zeitplan**:
+
+- **Ordner:** ein vollständiger Pfad auf dem Server, am besten auf einem anderen Gerät, etwa eine eingebundene NAS-Freigabe. „Prüfen“ testet, ob die App dort schreiben darf, und warnt, wenn der Ordner auf demselben Datenträger wie die App-Daten liegt (das schützt nicht vor dessen Ausfall). Ordner innerhalb der App-Daten lehnt sie ab.
+- **Rhythmus und Uhrzeit:** täglich, wöchentlich (montags) oder monatlich (am 1.), zu einer Stunde in deutscher Zeit. Lief der Server zu dieser Zeit nicht, holt die App die Sicherung beim nächsten Start nach. Schlägt sie fehl, versucht sie es nach einer Stunde erneut.
+- **Sicherungen behalten:** so viele bleiben im Ordner, ältere löscht die App. Sie löscht nur Dateien namens `quittiert-backup-JJJJ-MM-TT_HHMM.zip` bzw. `.zip.enc`, andere Dateien im Ordner bleiben.
+- **Verschlüsseln:** im selben Format wie die GitHub-Sicherung (AES-256, PBKDF2), entschlüsseln mit `bash scripts/backup-crypt.sh decrypt <Datei>.zip.enc sicherung.zip` oder openssl. Das Passwort liegt nur auf dem Server in `storage/config/sicherung.json` (nur für die App lesbar) und nicht in der Sicherung selbst. **Lege es zusätzlich in deinem Passwortmanager ab.**
+- **Jetzt sichern** sichert sofort mit den gespeicherten Einstellungen.
+
+Unter **Docker** muss der Ordner als Volume eingebunden sein, sonst landet die Sicherung im Container. In der `docker-compose.yml` steht dafür eine auskommentierte Zeile, etwa `- /volume1/sicherungen/quittiert:/sicherungen`; in der App trägst du dann `/sicherungen` ein.
+
+Auf **Fly.io** liegt jeder Ordner auf demselben Volume wie die Daten; dort bleibt bis auf Weiteres die nächtliche Kopie über GitHub der Weg nach außen. Ziele im Netz (SFTP, WebDAV, S3) folgen.
+
+Die Einstellungen gehören wie der Zugang nicht in die Sicherung. Nach einer Wiederherstellung auf einem neuen Server richtest du die Sicherung nach Zeitplan neu ein.
+
+## Nächtliche Kopie über GitHub einrichten (einmalig, 5 Minuten)
 
 Im Repository unter **Settings, Secrets and variables, Actions, New repository secret** drei Secrets anlegen:
 

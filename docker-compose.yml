@@ -18,6 +18,8 @@ services:
       - "3000:3000"
     volumes:
       - quittiert-daten:/app/storage
+      # Ziel für die Sicherung nach Zeitplan (Einstellungen, System), z. B. ein Ordner auf dem NAS. In der App dann /sicherungen eintragen.
+      # - /volume1/sicherungen/quittiert:/sicherungen
     environment:
       # Passwort legst du beim ersten Aufruf im Browser fest. Wer es lieber vorgibt: Hash mit `npm run passwort`.
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}

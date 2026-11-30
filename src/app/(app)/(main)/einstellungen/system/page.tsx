@@ -8,6 +8,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { authMode } from "@/lib/auth/session";
 import { backupAlarm, STALE_DAYS } from "@/features/system/backup-alarm";
 import { readBackupStatus } from "@/features/system/backup-status";
+import { BackupScheduleForm } from "@/features/system/scheduled-backup/backup-schedule-form";
+import { readBackupSchedule, scheduleView } from "@/features/system/scheduled-backup/config";
+import { nextSlot } from "@/features/system/scheduled-backup/schedule";
 import { runHealthChecks } from "@/features/system/health";
 import { APP_BUILT_AT, APP_COMMIT, APP_VERSION } from "@/lib/version";
 import { LICENSE_NAME, SOURCE_URL } from "@/lib/brand";
@@ -84,6 +87,30 @@ async function Health() {
 const when = (iso: string | null) =>
   iso ? new Date(iso).toLocaleString("de-DE", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Berlin" }) : "noch nie";
 
+async function ScheduledBackup() {
+  await connection();
+  const [schedule, status] = [readBackupSchedule(), await readBackupStatus()];
+  return (
+    <Card className="shadow-none">
+      <CardHeader>
+        <CardTitle>Sicherung nach Zeitplan</CardTitle>
+        <CardDescription>Datenbank, Belege, Logos und Archiv regelmäßig in einen eigenen Ordner, ohne dass du daran denken musst.</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <BackupScheduleForm
+          initial={scheduleView(schedule)}
+          status={{
+            lastOkAt: status.lastScheduledAt,
+            lastAttemptAt: status.lastScheduledAttemptAt,
+            lastError: status.lastScheduledError,
+            nextAt: schedule.enabled ? nextSlot(schedule.frequency, schedule.hour, new Date()).toISOString() : null,
+          }}
+        />
+      </CardContent>
+    </Card>
+  );
+}
+
 async function ExternalBackup() {
   await connection();
   const status = await readBackupStatus();
@@ -94,7 +121,7 @@ async function ExternalBackup() {
       <CardHeader>
         <CardTitle>Kopie außerhalb des Servers</CardTitle>
         <CardDescription>
-          Fällt der Server aus, brauchst du eine Sicherung an einem zweiten Ort. Sie zählt, sobald sie abgeholt wurde.
+          Fällt der Server aus, brauchst du eine Sicherung an einem zweiten Ort. Sie zählt, sobald sie nach Zeitplan abgelegt, abgeholt oder heruntergeladen wurde.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -113,7 +140,9 @@ async function ExternalBackup() {
           </p>
         </div>
         <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1.5 text-sm">
-          <dt className="text-muted-foreground">Automatische Sicherung</dt>
+          <dt className="text-muted-foreground">Nach Zeitplan</dt>
+          <dd className="num">{when(status.lastScheduledAt)}</dd>
+          <dt className="text-muted-foreground">Abruf von außen</dt>
           <dd className="num">{when(status.lastPullAt)}</dd>
           <dt className="text-muted-foreground">Download von Hand</dt>
           <dd className="num">{when(status.lastDownloadAt)}</dd>
@@ -150,6 +179,9 @@ export default function Page() {
       </Card>
       <Reveal fallback={<Skeleton className="h-48 rounded-xl" />}>
         <ExternalBackup />
+      </Reveal>
+      <Reveal fallback={<Skeleton className="h-64 rounded-xl" />}>
+        <ScheduledBackup />
       </Reveal>
       <Reveal fallback={<Skeleton className="h-80 rounded-xl" />}>
         <Health />

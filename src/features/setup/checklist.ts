@@ -34,6 +34,6 @@ export async function setupSteps(): Promise<SetupStep[]> {
     { id: "tax", title: "Steuern", detail: "Kleinunternehmer oder Regelbesteuerung, Steuernummer, Finanzamt.", href: "/einstellungen", done: !!(c?.taxNumber || c?.vatId) },
     { id: "bank", title: "Bankverbindung", detail: "IBAN für Rechnungen, Zahlungsziel und Stundensatz.", href: "/einstellungen", done: !!c?.iban },
     { id: "template", title: "Rechnungsvorlage", detail: "Logo, Farben und Design deiner Rechnungen und Angebote.", href: "/vorlagen", done: templateTouched },
-    { id: "backup", title: "Sicherung", detail: "Einmal eine Sicherung herunterladen oder den automatischen Abruf einrichten.", href: "/einstellungen/system", done: !!(backup.lastDownloadAt || backup.lastPullAt) },
+    { id: "backup", title: "Sicherung", detail: "Einmal eine Sicherung herunterladen oder die Sicherung nach Zeitplan einrichten.", href: "/einstellungen/system", done: !!(backup.lastDownloadAt || backup.lastPullAt || backup.lastScheduledAt) },
   ];
 }
