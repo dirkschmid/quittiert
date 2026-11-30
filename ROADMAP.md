@@ -11,10 +11,6 @@ Wünsche und Fehler gern als [Issue](https://github.com/dirkschmid/quittiert/iss
 - **Einfacher Weg zuerst:** Die üblichen Fälle funktionieren ohne Einstellungen. Spezialfunktionen erscheinen erst, wenn man sie nutzt.
 - **Nachvollziehbar statt automatisch:** Die App rechnet und schlägt vor, festgeschrieben und abgegeben wird von dir.
 
-## In Arbeit
-
-- **Sicherung ohne GitHub.** Seit 0.81 sichert die App nach eigenem Zeitplan verschlüsselt in einen Ordner, per SFTP, WebDAV oder in einen S3-Speicher. Als Letztes fehlt eine Meldung per E-Mail, wenn eine Sicherung ausbleibt. [Details](./docs/planung.md#backup-ohne-github-zeitplan-und-ziele-in-der-app)
-
 ## Als Nächstes
 
 - **Ausprobieren ohne Installation.** Eine Online-Demo mit Beispieldaten, die sich jede Nacht zurücksetzt, und Demo-Daten für die eigene Installation, die sich mit einem Klick wieder entfernen lassen. [Details](./docs/planung.md#ausprobieren-ohne-installation)
@@ -31,7 +27,7 @@ Wünsche und Fehler gern als [Issue](https://github.com/dirkschmid/quittiert/iss
 - **Wiederkehrende Ausgaben** wie Miete, Hosting und Abos als Vorlage, die jeden Monat einen Beleg erwartet, danach eine **Liquiditätsvorschau**.
 - **Effektiver Stundensatz** je Projekt: abgerechnete Beträge gegen erfasste Zeiten.
 - **Berichte verfeinern:** Vorjahr je EÜR-Zeile, Monatsbalken im Dashboard bis zu den einzelnen Buchungen. [Details](./docs/planung.md#feinschliff-an-den-berichten)
-- **Benachrichtigungen** zu überfälligen Rechnungen, Voranmeldung und auslaufenden Angeboten per E-Mail oder Push. [Details](./docs/planung.md#benachrichtigungen)
+- **Benachrichtigungen** per E-Mail oder Push: zuerst, wenn eine Sicherung fehlschlägt oder ausbleibt, danach zu überfälligen Rechnungen, Voranmeldung und auslaufenden Angeboten. [Details](./docs/planung.md#benachrichtigungen)
 - **Belege per „Teilen“** vom iPhone oder Mac direkt in die App, Upload ganzer Ordner.
 - **E-Mail-Versand aus der App** statt Paket und Text für das eigene Postfach.
 - **AfA-Wahlrechte:** Sammelposten und degressive Abschreibung.
@@ -49,7 +45,7 @@ Wünsche und Fehler gern als [Issue](https://github.com/dirkschmid/quittiert/iss
 
 | Version | Meilenstein |
 |---|---|
-| 0.81 | Sicherung ins Netz: SFTP, WebDAV, S3-Speicher |
+| 0.81 | Sicherung ohne GitHub: nach Zeitplan auch per SFTP, WebDAV und in S3-Speicher |
 | 0.80 | Sicherung nach Zeitplan in einen Ordner, verschlüsselt |
 | 0.79 | Öffentliches Repository, erstes Release mit Docker-Image, Landingpage. Vorlagen-Farben überarbeitet |
 | 0.78 | Englische Dokumente durchgehend, Leistungskatalog auf Englisch |
