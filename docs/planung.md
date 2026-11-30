@@ -13,9 +13,9 @@ Warum: Artefakte in öffentlichen Repositorys kann jeder mit GitHub-Konto herunt
 - **Meldung bei Fehlern:** „Sicherung gelungen“ oder „seit 3 Tagen nicht gelungen“ per E-Mail über den eigenen SMTP-Zugang (Postfach des Nutzers, kein Fremddienst), zusätzlich wie heute der rote Hinweis im Dashboard. Auf Fly.io besser einen Relay-Dienst (Brevo gratis, 300 pro Tag), weil geteilte IPs bei SMTP oft abgewiesen werden. Ohne Beträge und Kundennamen in der Nachricht.
 - **GitHub bleibt Zusatz** im privaten Betriebs-Repository. Selbsthoster legen ein privates Repository an, statt zu forken (gehört in `docs/backup.md`), dazu eine kurze Anleitung für den Abruf per Cron mit `scripts/backup-fetch.sh`.
 
-**Stand:** Zeitplan, Ordner als Ziel, Verschlüsselung, Aufbewahrung, „Prüfen“ und „Jetzt sichern“ sind seit 0.80.0 fertig (`src/features/system/scheduled-backup`). Einstellungen und Passwort liegen in `storage/config/sicherung.json`, nicht in der Datenbank. Offen: Ziele im Netz, Meldung per E-Mail, Weckzeitplan auf Fly.io.
+**Stand:** Zeitplan, Ordner als Ziel, Verschlüsselung, Aufbewahrung, „Prüfen“ und „Jetzt sichern“ sind seit 0.80.0 fertig (`src/features/system/scheduled-backup`). Einstellungen und Passwort liegen in `storage/config/sicherung.json`, nicht in der Datenbank. Seit 0.81.0 auch SFTP (mit gemerktem Server-Schlüssel), WebDAV und S3 (`targets/`), getestet gegen kleine Gegenstellen in `src/test/fake-backup-servers.ts`. Offen: Meldung per E-Mail, Weckzeitplan auf Fly.io (bis dahin weckt der nächtliche GitHub-Abruf oder jeder Aufruf die App, die verpasste Termine nachholt), Test gegen echte Anbieter.
 
-Aufwand für den Rest: SFTP und S3 je 0,5 bis 1 Tag, WebDAV 0,5 Tag, Fehlermeldung per SMTP 0,5 Tag. *Prüfen:* Sicherung landet im Ziel, Wiederherstellung aus dem Ziel auf frischer Installation, Aufbewahrung löscht nur eigene Dateien, falsche Zugangsdaten melden sich im Dashboard, Zugangsdaten nicht im Klartext in der Datenbank, Test auf Fly mit angehaltener App.
+Aufwand für den Rest: Fehlermeldung per SMTP 0,5 Tag. *Prüfen:* Sicherung landet im Ziel, Wiederherstellung aus dem Ziel auf frischer Installation, Aufbewahrung löscht nur eigene Dateien, falsche Zugangsdaten melden sich im Dashboard, Zugangsdaten nicht im Klartext in der Datenbank, Test auf Fly mit angehaltener App.
 
 ## Benachrichtigungen
 
