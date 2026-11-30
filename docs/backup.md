@@ -3,7 +3,7 @@
 Die App sichert Datenbank, Belege, Logos und das GoBD-Archiv in einer ZIP-Datei. Es gibt diese Ebenen:
 
 1. **Auto-Backup vor jeder Migration** (die letzten 10) liegt auf dem Server-Volume. Es schützt vor einer misslungenen Migration, nicht vor einem Ausfall des Servers.
-2. **Sicherung nach Zeitplan** in einen Ordner deiner Wahl, eingestellt in der App (siehe unten). Der einfachste Weg für Docker und NAS.
+2. **Sicherung nach Zeitplan**, eingestellt in der App (siehe unten): in einen Ordner, per SFTP, WebDAV oder in einen S3-Speicher.
 3. **Kopie vor jedem Ausrollen** über GitHub: Bevor die CI eine neue Version auf Fly.io bringt, holt sie eine frische Sicherung und legt sie verschlüsselt als Artefakt `vor-deploy-<commit>` ab, 30 Tage lang. Klappt das nicht, wird nicht ausgerollt.
 4. **Nächtliche Kopie über GitHub**. Sie liegt außerhalb des Servers, verschlüsselt, 30 Tage lang.
 5. **Download von Hand** unter Einstellungen, System, Backup herunterladen.
@@ -16,15 +16,21 @@ Die App merkt sich, wann die Daten zuletzt gesichert wurden (Ebene 2, 4 oder 5).
 
 Unter **Einstellungen, System, Sicherung nach Zeitplan**:
 
-- **Ordner:** ein vollständiger Pfad auf dem Server, am besten auf einem anderen Gerät, etwa eine eingebundene NAS-Freigabe. „Prüfen“ testet, ob die App dort schreiben darf, und warnt, wenn der Ordner auf demselben Datenträger wie die App-Daten liegt (das schützt nicht vor dessen Ausfall). Ordner innerhalb der App-Daten lehnt sie ab.
+- **Ziel**, „Verbindung prüfen“ testet Anmeldung und Schreibrecht und legt den Zielordner bei Bedarf an:
+  - **Ordner auf dem Server:** ein vollständiger Pfad, am besten auf einem anderen Gerät, etwa eine eingebundene NAS-Freigabe. Die App warnt, wenn der Ordner auf demselben Datenträger wie die App-Daten liegt (das schützt nicht vor dessen Ausfall), und lehnt Ordner innerhalb der App-Daten ab.
+  - **SFTP**, etwa eine Hetzner Storage Box (Port 23) oder ein NAS mit SSH: Server, Port, Benutzer, Passwort oder privater Schlüssel (OpenSSH, ohne Passphrase), Ordner. Beim ersten Speichern merkt sich die App den Schlüssel des Servers und prüft ihn bei jeder Verbindung; meldet sich ein anderer Server, bricht die Sicherung ab.
+  - **WebDAV**, etwa Nextcloud (`https://…/remote.php/dav/files/<name>/quittiert`, am besten mit App-Passwort), ownCloud oder die Storage Box (`https://<benutzer>.your-storagebox.de/quittiert`).
+  - **S3-Speicher**: Endpunkt (leer für AWS), Region, Bucket, Ordner im Bucket, Zugriffsschlüssel und geheimer Schlüssel. Für MinIO und manche NAS „Pfad-Adressierung“ einschalten. Der Schlüssel braucht Lese-, Schreib- und Löschrechte für den Bucket.
 - **Rhythmus und Uhrzeit:** täglich, wöchentlich (montags) oder monatlich (am 1.), zu einer Stunde in deutscher Zeit. Lief der Server zu dieser Zeit nicht, holt die App die Sicherung beim nächsten Start nach. Schlägt sie fehl, versucht sie es nach einer Stunde erneut.
-- **Sicherungen behalten:** so viele bleiben im Ordner, ältere löscht die App. Sie löscht nur Dateien namens `quittiert-backup-JJJJ-MM-TT_HHMM.zip` bzw. `.zip.enc`, andere Dateien im Ordner bleiben.
-- **Verschlüsseln:** im selben Format wie die GitHub-Sicherung (AES-256, PBKDF2), entschlüsseln mit `bash scripts/backup-crypt.sh decrypt <Datei>.zip.enc sicherung.zip` oder openssl. Das Passwort liegt nur auf dem Server in `storage/config/sicherung.json` (nur für die App lesbar) und nicht in der Sicherung selbst. **Lege es zusätzlich in deinem Passwortmanager ab.**
+- **Sicherungen behalten:** so viele bleiben im Ziel, ältere löscht die App. Sie löscht nur Dateien namens `quittiert-backup-JJJJ-MM-TT_HHMM.zip` bzw. `.zip.enc`, andere Dateien bleiben.
+- **Verschlüsseln:** im selben Format wie die GitHub-Sicherung (AES-256, PBKDF2), entschlüsseln mit `bash scripts/backup-crypt.sh decrypt <Datei>.zip.enc sicherung.zip` oder openssl. Passwort und Zugangsdaten des Ziels liegen nur auf dem Server in `storage/config/sicherung.json` (nur für die App lesbar), nicht in der Datenbank und nicht in der Sicherung selbst. **Lege es zusätzlich in deinem Passwortmanager ab.**
 - **Jetzt sichern** sichert sofort mit den gespeicherten Einstellungen.
+
+Jede Sicherung entsteht erst vollständig (und verschlüsselt) im Temp-Ordner des Servers und wird dann ins Ziel geladen; erst danach räumt die App auf. Ein Abbruch beim Hochladen hinterlässt im Ziel keine halbe Sicherung.
 
 Unter **Docker** muss der Ordner als Volume eingebunden sein, sonst landet die Sicherung im Container. In der `docker-compose.yml` steht dafür eine auskommentierte Zeile, etwa `- /volume1/sicherungen/quittiert:/sicherungen`; in der App trägst du dann `/sicherungen` ein.
 
-Auf **Fly.io** liegt jeder Ordner auf demselben Volume wie die Daten; dort bleibt bis auf Weiteres die nächtliche Kopie über GitHub der Weg nach außen. Ziele im Netz (SFTP, WebDAV, S3) folgen.
+Auf **Fly.io** liegt jeder Ordner auf demselben Volume wie die Daten; nimm dort ein Ziel im Netz. Weil Fly die App im Leerlauf anhält, läuft die Sicherung, sobald die App wieder wach ist: Spätestens eine Minute nach dem nächsten Aufruf holt sie einen verpassten Termin nach. Der nächtliche Abruf über GitHub (falls eingerichtet) weckt die App jede Nacht.
 
 Die Einstellungen gehören wie der Zugang nicht in die Sicherung. Nach einer Wiederherstellung auf einem neuen Server richtest du die Sicherung nach Zeitplan neu ein.
 

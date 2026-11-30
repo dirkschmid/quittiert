@@ -40,8 +40,9 @@ const nextConfig: NextConfig = {
   },
   cacheComponents: true,
   partialPrefetching: true,
-  // Native/Worker-basierte Pakete nicht bündeln (Tesseract startet eigene Worker-Threads, pdf.js lädt seinen Worker dynamisch)
-  serverExternalPackages: ["tesseract.js", "pdfjs-dist"],
+  // Native/Worker-basierte Pakete nicht bündeln (Tesseract startet eigene Worker-Threads, pdf.js lädt seinen Worker
+  // dynamisch, ssh2 lädt optional eine native Krypto-Erweiterung)
+  serverExternalPackages: ["tesseract.js", "pdfjs-dist", "ssh2"],
   experimental: {
     // Vorlagen enthalten Logos als Data-URL (max. 500 KB → ~700 KB Base64)
     serverActions: { bodySizeLimit: "2mb" },

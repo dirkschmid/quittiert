@@ -8,7 +8,7 @@ import { unzip } from "@/test/unzip";
 import { readBackupStatus } from "../backup-status";
 import { readBackupSchedule, scheduleView, writeBackupSchedule } from "../scheduled-backup/config";
 import { runScheduledBackup } from "../scheduled-backup/run";
-import { checkFolder } from "../scheduled-backup/target";
+import { checkFolder } from "../scheduled-backup/targets/folder";
 
 /** Sicherung nach Zeitplan gegen die Testdatenbank in einen Wegwerf-Ordner */
 const target = mkdtempSync(path.join(tmpdir(), "mb-ziel-"));
@@ -23,7 +23,7 @@ describe("Sicherung nach Zeitplan", () => {
   });
 
   it("legt eine verschlüsselte, vollständige Sicherung ab und merkt sich das", async () => {
-    writeBackupSchedule({ enabled: true, frequency: "daily", hour: 3, keep: 2, folder: target, passphrase: PASS });
+    writeBackupSchedule({ enabled: true, frequency: "daily", hour: 3, keep: 2, target: { type: "folder", folder: target }, passphrase: PASS });
     expect(scheduleView(readBackupSchedule())).not.toHaveProperty("passphrase");
     const r = await runScheduledBackup(new Date("2026-11-19T02:00:00Z"));
     expect(r).toMatchObject({ ok: true, file: "quittiert-backup-2026-11-19_0300.zip.enc" });
@@ -44,12 +44,12 @@ describe("Sicherung nach Zeitplan", () => {
   });
 
   it("ohne Passwort als ZIP, Fehler landen im Status", async () => {
-    writeBackupSchedule({ enabled: true, frequency: "daily", hour: 3, keep: 5, folder: target, passphrase: null });
+    writeBackupSchedule({ enabled: true, frequency: "daily", hour: 3, keep: 5, target: { type: "folder", folder: target }, passphrase: null });
     const r = await runScheduledBackup(new Date("2026-11-22T02:00:00Z"));
     expect(r).toMatchObject({ ok: true, file: "quittiert-backup-2026-11-22_0300.zip" });
     expect(readFileSync(path.join(target, "quittiert-backup-2026-11-22_0300.zip")).subarray(0, 2).toString()).toBe("PK");
 
-    writeBackupSchedule({ enabled: true, frequency: "daily", hour: 3, keep: 5, folder: "nicht/absolut", passphrase: null });
+    writeBackupSchedule({ enabled: true, frequency: "daily", hour: 3, keep: 5, target: { type: "folder", folder: "nicht/absolut" }, passphrase: null });
     const bad = await runScheduledBackup(new Date("2026-11-23T02:00:00Z"));
     expect(bad.ok).toBe(false);
     const s = await readBackupStatus();
@@ -57,6 +57,6 @@ describe("Sicherung nach Zeitplan", () => {
     expect(s.lastScheduledError).toMatch(/vollständigen Pfad/);
     expect(s.lastScheduledAt).toBe("2026-11-22T02:00:00.000Z");
     expect(existsSync(path.join(target, "nicht"))).toBe(false);
-    writeBackupSchedule({ enabled: false, frequency: "daily", hour: 3, keep: 14, folder: "", passphrase: null });
+    writeBackupSchedule({ enabled: false, frequency: "daily", hour: 3, keep: 14, target: { type: "folder", folder: "" }, passphrase: null });
   });
 });
