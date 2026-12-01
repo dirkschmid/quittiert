@@ -2,6 +2,18 @@
 
 Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist, was sich geändert hat, was behoben wurde und was du dazu wissen solltest. Den Funktionsumfang im Überblick findest du in [`FEATURES.md`](./FEATURES.md).
 
+## 0.84.0 · 01.12.2026 · Fotos von Kassenzetteln besser erkennen
+
+**Verbessert**
+- **Fotografierte Belege** (Kamera oder Bild hochladen): Vor der Texterkennung bereitet der Browser das Foto auf. Er findet den Zettel, schneidet ihn aus, macht den Tisch an schräg liegenden Kanten weiß, gleicht Schatten und ungleichmäßiges Licht aus und bringt lange Kassenzettel auf eine gut lesbare Größe. Gespeichert wird weiter das unveränderte Original (GoBD).
+- Gemessen an künstlichen Handyfotos langer Kassenzettel (dunkler, grauer und heller Tisch, Schatten, 16 und 48 Positionen): Bisher wurde höchstens das Datum erkannt, jetzt Betrag, Datum, Netto und Steuer in allen Fällen und jede Position. Saubere Scans und Bilder werden genau wie vorher erkannt.
+- **Vorschaubild** in der Belegliste zeigt bei Fotos nur den Zettel, ohne Tisch drumherum.
+- **„Neu analysieren“** bereitet jetzt auch JPEG- und PNG-Fotos auf, nicht nur PDFs und WebP.
+
+**Zum Wissen**
+- Liegt der Zettel auf einem fast gleich hellen Untergrund, findet die App das Papier nicht immer. Dann bleibt das ganze Foto, nur Licht und Größe werden angepasst; die Erkennung war im Test trotzdem vollständig.
+- Zum Nachmessen: `npx tsx scripts/ocr-fotos.mts`.
+
 ## 0.83.0 · 01.12.2026 · Demo-Modus
 
 **Neu**
