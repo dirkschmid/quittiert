@@ -127,11 +127,13 @@ Angebote mit Gliederung erscheinen als Leistungsangebot: Modell `src/features/te
 | Upload | `src/app/api/belege/route.ts` | Magic-Byte-Prüfung, SHA-256, Duplikaterkennung, max. 15 MB |
 | Ablage | `src/lib/server/receipt-storage.ts` | `storage/uploads/receipts/JJJJ/MM/<uuid>` – **nicht** in `/public` (vertraulich; Next liefert Laufzeit-Uploads aus `/public` nicht aus) |
 | Text | `src/lib/pdf-text-core.ts` | Digitale PDFs: Textebene via pdf.js (exakt, ohne OCR) |
+| Fotos | `src/lib/receipt-image.ts` | Im Browser: Zettel im Foto finden, ausschneiden, Tisch daneben weiß, Schatten ausgleichen, auf ~1200 px Breite (Kassenzettel) bzw. 2000 px skalieren |
 | OCR | `src/lib/server/ocr.ts` | tesseract.js (Deutsch + Englisch), offline aus `@tesseract.js-data/*` |
 | Parser | `src/lib/receipt-parser.ts` | Lieferant, Datum, Belegnummer, Brutto/Netto/USt inkl. mehrerer Steuersätze, SKR03-Vorschlag |
 | Viewer | `src/features/receipts/document-viewer.tsx` | pdf.js-Canvas bzw. Bild, Zoom, Einpassen, 90°-Drehung |
 
-Gescannte PDFs und WebP werden im Browser zu PNG gerendert und dann serverseitig erkannt.
+Gescannte PDFs werden im Browser zu PNG gerendert, Fotos (JPEG, PNG, WebP) aufbereitet, beides dann serverseitig erkannt. Gespeichert wird immer das unveränderte Original.
+Erkennung an Fotos nachmessen: `npx tsx scripts/ocr-fotos.mts` erzeugt künstliche Handyfotos langer Kassenzettel (dunkler, grauer, heller Tisch, Schatten) und vergleicht Foto direkt mit Aufbereitung.
 Beispielbelege zum Ausprobieren: `docs/beispielbelege/`.
 
 ## DATEV-Export

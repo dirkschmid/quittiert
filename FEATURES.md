@@ -57,7 +57,7 @@ Was quittiert heute kann, nach Bereichen. Wann etwas dazukam und was dabei zu be
 - Fünf Design-Varianten als kompakter Mini-Seiten-Picker: **Studio Clean**, **Editorial Mono**, **Leiste** (Angaben in einer getönten Leiste, SEPA-GiroCode neben der Summe), **Kopfband** (Farbband mit Logo, Gesamtbetrag farbig hinterlegt), **Akzent** (großer Titel mit Strich in der Akzentfarbe). Farben bleiben beim Wechsel erhalten. Tabellenabstände luftig oder kompakt.
 
 ## Belege
-- Upload von PDF und Bildern, Texterkennung offline, Vorschläge für Lieferant, Datum, Beträge und Kategorie, mit Begründung („weil der Lieferant ‚Adobe‘ enthält“).
+- Upload von PDF und Bildern, Texterkennung offline; Fotos werden vorher aufbereitet (Zettel ausschneiden, Tisch daneben weg, Schatten ausgleichen, lange Kassenzettel in lesbarer Größe), das Vorschaubild zeigt nur den Zettel; Vorschläge für Lieferant, Datum, Beträge und Kategorie, mit Begründung („weil der Lieferant ‚Adobe‘ enthält“).
 - **Lieferanten-Gedächtnis:** Kategorie (und Steuersatz, wenn der Beleg keinen hat) wie bei den letzten Belegen desselben Lieferanten, Namen tolerant verglichen; bei Geschäftsessen der letzte Anlass per Klick.
 - **Kategorien in Alltagssprache** mit Beispielsatz: 12 häufige zuerst, der Rest unter „Weitere“; SKR03-Konten bleiben im Hintergrund.
 - **Hinweise zu Stolpersteinen:** Reverse Charge auf ausländischen Rechnungen, Geräte über 800 € (Abschreibung), Tanken neben der Kilometerpauschale, private Versicherungen, Privatanteil bei Telefon und Internet, Geschäftsessen mit Pflichtangaben Anlass und Gäste.

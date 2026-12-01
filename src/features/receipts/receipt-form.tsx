@@ -188,7 +188,8 @@ export function ReceiptForm({
     setReanalysing(true);
     try {
       let body: FormData | undefined;
-      if (receipt.file.mime === "application/pdf" || receipt.file.mime === "image/webp") {
+      // PDFs und Fotos im Browser aufbereiten (Zettel ausschneiden, Licht ausgleichen); XML braucht keine Texterkennung
+      if (receipt.file.mime === "application/pdf" || receipt.file.mime.startsWith("image/")) {
         const { makeOcrImage } = await import("@/lib/client/pdf");
         const blob = await fetch(`/api/belege/${receipt.id}/datei`).then((r) => r.blob());
         const image = await makeOcrImage(new File([blob], receipt.file.name, { type: receipt.file.mime }));
