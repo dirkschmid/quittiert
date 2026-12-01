@@ -239,10 +239,10 @@ export function ReceiptForm({
   const exactSource = receipt.ocr.source === "einvoice";
 
   return (
-    <div className="flex h-full min-h-0 flex-col bg-card">
+    <div className="flex h-full min-h-0 flex-col bg-card max-md:h-auto">
       {/* Kopf */}
       <div className="flex h-12 shrink-0 items-center gap-2 border-b px-4">
-        <Button variant="ghost" size="icon" className="size-8" asChild>
+        <Button variant="ghost" size="icon" className="size-8 max-md:size-11" asChild>
           <Link href="/belege" aria-label="Zurück">
             <ArrowLeft />
           </Link>
@@ -262,7 +262,7 @@ export function ReceiptForm({
         <span className="ml-auto text-xs text-muted-foreground">{pending ? "Speichert …" : dirty ? "Noch nicht gespeichert" : ""}</span>
       </div>
 
-      <div className="min-h-0 flex-1 space-y-6 overflow-y-auto p-6">
+      <div className="min-h-0 flex-1 space-y-6 overflow-y-auto p-6 max-md:flex-none max-md:overflow-visible max-md:p-4 max-md:pb-24">
         {isClarify && receipt.clarifyNote && (
           <div className="flex items-start gap-2.5 rounded-lg border border-status-open/30 bg-status-open-bg p-3 text-sm">
             <MessageCircleQuestion className="mt-0.5 size-4 shrink-0 text-status-open" aria-hidden />
@@ -570,12 +570,13 @@ export function ReceiptForm({
         )}
       </div>
 
-      {/* Aktionen: eine Hauptaktion (Verbuchen bzw. Speichern), Klärungsbedarf leiser daneben */}
-      <div className="flex shrink-0 flex-wrap items-center gap-2 border-t bg-card px-6 py-3.5">
+      {/* Aktionen: eine Hauptaktion (Verbuchen bzw. Speichern), Klärungsbedarf leiser daneben.
+          Handy: fest über der Tab-Leiste, eine Zeile, Knöpfe mindestens 44 px hoch */}
+      <div className="flex shrink-0 flex-wrap items-center gap-2 border-t bg-card px-6 py-3.5 max-md:fixed max-md:inset-x-0 max-md:bottom-[calc(4.75rem+env(safe-area-inset-bottom))] max-md:z-20 max-md:flex-nowrap max-md:px-4 max-md:py-2.5">
         {isOpen && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="size-9" aria-label="Weitere Aktionen" disabled={pending}>
+              <Button variant="ghost" size="icon" className="size-9 max-md:size-11" aria-label="Weitere Aktionen" disabled={pending}>
                 <MoreHorizontal />
               </Button>
             </DropdownMenuTrigger>
@@ -590,12 +591,12 @@ export function ReceiptForm({
             </DropdownMenuContent>
           </DropdownMenu>
         )}
-        <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2">
+        <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2 max-md:flex-nowrap">
           {isOpen && (
             <Popover open={clarifyOpen} onOpenChange={setClarifyOpen}>
               <PopoverTrigger asChild>
-                <Button variant="outline" disabled={pending}>
-                  <MessageCircleQuestion /> {isClarify ? "Notiz ändern" : "Klärungsbedarf"}
+                <Button variant="outline" className="max-md:h-11" aria-label={isClarify ? "Notiz ändern" : "Klärungsbedarf"} disabled={pending}>
+                  <MessageCircleQuestion /> <span className="max-[400px]:sr-only">{isClarify ? "Notiz ändern" : "Klärungsbedarf"}</span>
                 </Button>
               </PopoverTrigger>
               <PopoverContent align="end" className="w-80 space-y-3">
@@ -625,11 +626,11 @@ export function ReceiptForm({
             </Popover>
           )}
           {isOpen ? (
-            <Button onClick={() => submit(true)} disabled={pending}>
+            <Button onClick={() => submit(true)} className="max-md:h-11" disabled={pending}>
               {pending ? <Spinner /> : <Check />} Verbuchen{nextInboxId ? " & weiter" : ""}
             </Button>
           ) : (
-            <Button onClick={() => submit(false)} disabled={pending || !dirty}>
+            <Button onClick={() => submit(false)} className="max-md:h-11" disabled={pending || !dirty}>
               {pending && <Spinner />} Speichern
             </Button>
           )}
