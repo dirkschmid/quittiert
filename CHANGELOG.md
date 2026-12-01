@@ -2,6 +2,15 @@
 
 Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist, was sich geändert hat, was behoben wurde und was du dazu wissen solltest. Den Funktionsumfang im Überblick findest du in [`FEATURES.md`](./FEATURES.md).
 
+## 0.84.1 · 01.12.2026 · Belege auf dem Handy bedienbar
+
+**Behoben**
+- **Beleg auf dem Handy prüfen** (nach dem Fotografieren): Die Leiste mit „…“, „Klärungsbedarf“ und „Verbuchen“ lag je nach Gerät unter der Tab-Leiste. Fingertipps landeten dann in der Tab-Leiste, und Löschen über „…“ ging scheinbar nicht. Betroffen waren kleine iPhones und alle, bei denen Safari-Leisten Platz brauchen. Die Seite scrollt jetzt normal (Beleg oben, Formular darunter), die Leiste steht fest über der Tab-Leiste und bleibt auf einer Zeile; auf sehr schmalen Bildschirmen zeigt „Klärungsbedarf“ nur das Symbol.
+
+**Verbessert**
+- **Größere Knöpfe auf dem Handy:** Aktionen im Beleg und „Zurück“ sind mindestens 44 px hoch, Einträge in Menüs auf Touch-Bildschirmen ebenfalls größer.
+- Neuer Browser-Test auf iPhone-SE-Größe: Foto hochladen, Knöpfe erreichbar und groß genug, Beleg gleich wieder löschen.
+
 ## 0.84.0 · 01.12.2026 · Fotos von Kassenzetteln besser erkennen
 
 **Verbessert**

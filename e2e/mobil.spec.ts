@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { E2E_PASSWORD } from "../playwright.config";
 
@@ -63,4 +64,46 @@ test("Smartphone: Drawer, Layout, Kamera-Upload, Entwurf löschen", async ({ pag
   await expect(page.getByRole("listitem").filter({ hasText: "Mobil-Test GmbH" })).toHaveCount(0);
 
   expect(problems).toEqual([]);
+});
+
+/**
+ * Kleinstes übliches iPhone (SE, 320 × 568): Nach dem Fotografieren liegen die Aktionen des Belegs über der Tab-Leiste,
+ * sind mindestens 44 px hoch und lassen sich bedienen; ein falsch fotografierter Beleg lässt sich gleich wieder löschen.
+ * Früher schob die feste Seitenhöhe die Leiste unter die Tab-Leiste, „…“ und „Verbuchen“ waren nicht zu treffen.
+ */
+test("Smartphone: Beleg fotografieren, Aktionen erreichbar, gleich wieder löschen", async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 320, height: 568 } });
+  await page.goto("/login");
+  await page.getByLabel("Passwort").fill(E2E_PASSWORD);
+  await page.getByRole("button", { name: "Anmelden" }).click();
+  await expect(page).not.toHaveURL(/login/);
+
+  await page.goto("/belege/neu");
+  // Eigene Datei je Lauf, sonst erkennt die App ein Duplikat
+  const photo = Buffer.concat([readFileSync("docs/beispielbelege/bewirtung-foto.png"), Buffer.from(`e2e-${Date.now()}`)]);
+  await page.locator('input[type=file][capture="environment"]').setInputFiles({ name: "foto.png", mimeType: "image/png", buffer: photo });
+  await expect(page).toHaveURL(/\/belege\/[a-z0-9]{20,}/, { timeout: 60_000 });
+  await page.waitForLoadState("networkidle");
+  await expect(page.getByText(/Felder automatisch erkannt/)).toBeVisible();
+
+  const reachable = async (name: string) => {
+    const button = page.getByRole("button", { name }).first();
+    const box = (await button.boundingBox())!;
+    expect(box.height, `${name}: mindestens 44 px`).toBeGreaterThanOrEqual(44);
+    const onTop = await button.evaluate((el, [x, y]) => el.contains(document.elementFromPoint(x, y)), [box.x + box.width / 2, box.y + box.height / 2]);
+    expect(onTop, `${name}: nicht verdeckt`).toBe(true);
+  };
+  await expect(async () => {
+    for (const name of ["Weitere Aktionen", "Klärungsbedarf", "Verbuchen"]) await reachable(name);
+  }).toPass({ timeout: 5_000 });
+  // Auch ganz unten im Formular bleibt die Leiste bedienbar
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await reachable("Verbuchen");
+
+  await page.getByRole("button", { name: "Weitere Aktionen" }).click();
+  await page.getByRole("menuitem", { name: "Löschen" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Löschen" }).click();
+  await expect(page).toHaveURL(/\/belege$/);
+  await expect(page.getByText("Beleg gelöscht")).toBeVisible();
+  await page.close();
 });
