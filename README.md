@@ -70,6 +70,7 @@ Docker, Fly.io (unter 5 $ im Monat), Synology NAS, Updates und Sicherungen: [`do
 | [`docs/selbst-hosten.md`](./docs/selbst-hosten.md) | Selbst betreiben mit Docker, Schritt für Schritt |
 | [`docs/betrieb.md`](./docs/betrieb.md) | Server, Docker, Fly.io, NAS, Updates, Datenablage |
 | [`docs/backup.md`](./docs/backup.md) | Sicherung einrichten, entschlüsseln, wiederherstellen |
+| [`docs/demo.md`](./docs/demo.md) | Öffentliche Demo mit Beispieldaten betreiben, auch kostenlos |
 | [`docs/angebot-yaml.md`](./docs/angebot-yaml.md) | YAML-Format für Angebote und Rechnungen |
 | [`docs/entwicklung.md`](./docs/entwicklung.md) | Arbeitsweise, Stack, Aufbau, technische Notizen |
 | [`DESIGN_PRINCIPLES.md`](./DESIGN_PRINCIPLES.md) | Regeln für die Oberfläche |

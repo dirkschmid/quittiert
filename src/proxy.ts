@@ -15,11 +15,16 @@ export async function proxy(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
   // Einrichtung nur, solange es kein Passwort gibt; danach zur Startseite (bzw. zur Anmeldung)
   if (pathname === "/einrichtung") {
-    if (mode !== "on") return NextResponse.next();
+    if (mode !== "on" && mode !== "demo") return NextResponse.next();
     const url = req.nextUrl.clone();
     url.pathname = "/";
     url.search = "";
     return NextResponse.redirect(url);
+  }
+  if (mode === "demo") {
+    // Demo: ohne Anmeldung, aber ohne Zugang für KI-Assistenten (MCP)
+    if (pathname === MCP_PATH || pathname.startsWith(`${MCP_PATH}/`)) return NextResponse.json({ error: "In der Demo nicht verfügbar" }, { status: 404 });
+    return NextResponse.next();
   }
   if (mode === "off-dev") return NextResponse.next();
   // Kalender-Abo: Kalender-Apps können sich nicht anmelden; die Route prüft den geheimen Schlüssel im Pfad selbst

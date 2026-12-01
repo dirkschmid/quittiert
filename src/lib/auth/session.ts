@@ -1,3 +1,4 @@
+import { isDemo } from "@/lib/demo";
 import { readStoredAuth } from "./local-auth";
 import { EncryptJWT, jwtDecrypt } from "jose";
 
@@ -11,8 +12,8 @@ import { EncryptJWT, jwtDecrypt } from "jose";
 export const SESSION_COOKIE = "mb_session";
 export const SESSION_DAYS = 7;
 
-/** on = Passwort gesetzt · setup = noch keins, Einrichtung im Browser (/einrichtung) · off-dev = Entwicklung ohne Passwort */
-export type AuthMode = "on" | "off-dev" | "setup";
+/** on = Passwort gesetzt · setup = noch keins, Einrichtung im Browser (/einrichtung) · off-dev = Entwicklung ohne Passwort · demo = öffentliche Demo ohne Anmeldung (DEMO=1) */
+export type AuthMode = "on" | "off-dev" | "setup" | "demo";
 
 /** Passwort-Hash: ADMIN_PASSWORD aus der Umgebung hat Vorrang, sonst der aus dem Einrichtungs-Assistenten. */
 export function passwordHash(env: NodeJS.ProcessEnv = process.env): string | null {
@@ -21,6 +22,7 @@ export function passwordHash(env: NodeJS.ProcessEnv = process.env): string | nul
 
 /** Login aktiv, sobald ein Passwort existiert. Ohne Passwort: in der Entwicklung offen, im Produktivbetrieb Einrichtung. */
 export function authMode(env: NodeJS.ProcessEnv = process.env): AuthMode {
+  if (isDemo(env)) return "demo";
   if (passwordHash(env)) return "on";
   return env.NODE_ENV === "production" ? "setup" : "off-dev";
 }

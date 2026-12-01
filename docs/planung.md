@@ -46,6 +46,8 @@ Offene Forderungen (mit Teilzahlungen) und unbezahlte Belege zu einem wählbaren
 - **Online-Demo** mit Beispieldaten (fiktive Firma, wie auf den Screenshots), die sich jede Nacht zurücksetzt. Das stärkste Argument, um es auszuprobieren.
 - **In der eigenen Installation mit Demo-Daten starten** und sie später mit einem Klick wieder entfernen.
 
+**Stand:** Der Demo-Modus (`DEMO=1`) ist seit 0.83.0 fertig: Beispieldaten beim Start, Zurücksetzen jede Nacht um 3 Uhr, ohne Anmeldung, Sicherung nach Zeitplan und KI-Zugang abgeschaltet, Schutz gegen echte Daten (`src/lib/demo.ts`, `src/lib/server/demo-reset.ts`). Anleitung für Koyeb und Render in [`docs/demo.md`](./demo.md). Offen: die Demo tatsächlich betreiben und auf Website und README verlinken, danach Demo-Daten für die eigene Installation.
+
 ## Abschlagsrechnungen und Zahlungsplan im Angebot
 
 Im Angebot festlegen, wann welcher Anteil fällig wird (z. B. 30 % bei Auftrag, 40 % nach Konzept, Rest bei Abnahme), daraus mit einem Klick die Abschlags- und die Schlussrechnung, die bereits gezahlte Abschläge abzieht. Passt zu den mehrteiligen Angeboten und zur Teilabrechnung.

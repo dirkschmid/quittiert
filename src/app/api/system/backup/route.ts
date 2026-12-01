@@ -14,6 +14,7 @@ export async function GET(req: NextRequest) {
   await connection();
   const allowed =
     authMode() === "off-dev" ||
+    authMode() === "demo" ||
     isValidBackupToken(req.headers.get("authorization")) ||
     (authMode() === "on" && (await verifySessionToken((await cookies()).get(SESSION_COOKIE)?.value)));
   if (!allowed) return Response.json({ error: "Nicht angemeldet" }, { status: 401 });

@@ -2,11 +2,14 @@
 
 import { refresh } from "next/cache";
 import type { ActionResult } from "@/lib/action-result";
+import { demoBlocked } from "@/lib/demo";
 import { dbFailure } from "@/lib/server/db-errors";
 import { createAiAccess, revokeAiAccess } from "./keys";
 
 /** Neuer KI-Zugang; der Schlüssel kommt nur in dieser Antwort vor und wird danach nie wieder angezeigt */
 export async function createAiAccessAction(name: string): Promise<ActionResult<{ key: string; name: string }>> {
+  const blocked = demoBlocked();
+  if (blocked) return blocked;
   const clean = name.trim();
   if (!clean) return { ok: false, message: "Gib dem Zugang einen Namen, zum Beispiel „Claude“." };
   if (clean.length > 60) return { ok: false, message: "Der Name darf höchstens 60 Zeichen haben." };

@@ -20,6 +20,7 @@ export type SetupState = { error?: string; field?: "code" | "password" | "repeat
  */
 export async function completeSetup(_: SetupState | undefined, form: FormData): Promise<SetupState> {
   if (authMode() === "on") redirect("/login");
+  if (authMode() === "demo") redirect("/");
   const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || "lokal";
   const now = Date.now();
   const recent = (attempts.get(ip) ?? []).filter((t) => now - t < WINDOW);

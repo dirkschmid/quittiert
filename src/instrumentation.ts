@@ -3,6 +3,13 @@ export async function register() {
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
   const { ensureStorage } = await import("@/lib/server/ensure-storage");
   ensureStorage();
+  // Öffentliche Demo: Beispieldaten frisch anlegen, nächtlich zurücksetzen; keine Sicherung, kein Einrichtungs-Code
+  const { isDemo } = await import("@/lib/demo");
+  if (isDemo()) {
+    const { startDemo } = await import("@/lib/server/demo-reset");
+    await startDemo();
+    return;
+  }
   // Sicherung nach Zeitplan (Einstellungen › System): schaut regelmäßig, ob eine fällig ist, und holt Verpasstes nach
   const { startBackupScheduler } = await import("@/features/system/scheduled-backup/scheduler");
   startBackupScheduler();
