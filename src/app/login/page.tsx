@@ -35,6 +35,7 @@ async function LoginBody({ searchParams }: { searchParams: Promise<{ weiter?: st
   await connection();
   const mode = authMode();
   if (mode === "setup") redirect("/einrichtung");
+  if (mode === "demo") redirect("/");
   if (mode === "on") return <LoginForm searchParams={searchParams} />;
   return (
     <div className="space-y-2 text-sm">

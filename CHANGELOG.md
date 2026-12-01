@@ -2,6 +2,19 @@
 
 Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist, was sich geändert hat, was behoben wurde und was du dazu wissen solltest. Den Funktionsumfang im Überblick findest du in [`FEATURES.md`](./FEATURES.md).
 
+## 0.83.0 · 01.12.2026 · Demo-Modus
+
+**Neu**
+- **Demo-Modus** für eine öffentliche Demo: `DEMO=1` macht aus dem normalen Docker-Image eine Vorführung mit den Beispieldaten der Muster Digital GmbH, ohne Anmeldung. Anleitung für kostenlose Anbieter (Koyeb, Render) in [`docs/demo.md`](./docs/demo.md).
+  - Beim Start und jede Nacht um 3 Uhr wird alles zurückgesetzt: Tabellen leeren, Uploads, Archiv und Einstellungsdateien löschen, Beispieldaten relativ zum heutigen Datum neu anlegen.
+  - Ein Hinweisband oben sagt, dass alle Besucher dieselbe Demo sehen, und verlinkt Beispielbelege, Beispiel-Kontoauszüge und den Quellcode.
+  - Abgeschaltet sind Sicherung nach Zeitplan (keine Verbindungen zu fremden Zielen), KI-Zugang (MCP), Hinweis auf neue Versionen, Einrichtung und Passwort. Alles andere lässt sich ausprobieren, auch Belege mit Texterkennung und Bankimport.
+
+**Zum Wissen**
+- **Schutz für echte Daten:** Der Demo-Modus leert nur eine leere Datenbank oder eine, die schon eine Demo war (Datei `DEMO` im Speicherordner). Findet er Daten ohne diese Datei, bricht der Start ab und löscht nichts.
+- Gemessen mit Produktions-Build: rund 400 MB Arbeitsspeicher beim Durchklicken aller Seiten und einem Beleg mit Texterkennung. Die Gratis-Instanzen mit 512 MB reichen.
+- Die Beispieldaten für `npm run db:seed` und den Demo-Modus kommen aus einer gemeinsamen Funktion (`prisma/seed-data.ts`).
+
 ## 0.82.0 · 30.11.2026 · Rücklage: Einzahlungen statt Summe
 
 **Geändert**

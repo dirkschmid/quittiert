@@ -34,7 +34,7 @@ async function latestRelease(now: number): Promise<AvailableUpdate | null> {
 
 /** Neuere Version als die laufende, sonst null. Aus in der Entwicklung und mit UPDATE_CHECK=off. */
 export async function availableUpdate(env: NodeJS.ProcessEnv = process.env, now = Date.now()): Promise<AvailableUpdate | null> {
-  if (env.UPDATE_CHECK === "off" || env.NODE_ENV !== "production") return null;
+  if (env.UPDATE_CHECK === "off" || env.NODE_ENV !== "production" || env.DEMO === "1") return null;
   const latest = await latestRelease(now);
   return latest && compareVersions(latest.version, APP_VERSION) > 0 ? latest : null;
 }

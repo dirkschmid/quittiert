@@ -49,5 +49,6 @@ export default function SetupPage() {
 async function SetupBody() {
   await connection();
   if (authMode() === "on") redirect("/login");
+  if (authMode() === "demo") redirect("/");
   return <SetupForm minLength={MIN_PASSWORD_LENGTH} />;
 }

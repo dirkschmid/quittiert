@@ -16,6 +16,7 @@ const safeTarget = (v: FormDataEntryValue | null) => {
 };
 
 export async function login(_: { error?: string } | undefined, form: FormData): Promise<{ error?: string }> {
+  if (authMode() === "demo") redirect("/");
   if (authMode() !== "on") redirect("/einrichtung");
   const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || "lokal";
   const now = Date.now();

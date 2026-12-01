@@ -8,6 +8,7 @@ import { APP_VERSION } from "@/lib/version";
 import { CompanyBrand, CompanyBrandFallback, TaxProfile } from "@/components/layout/company-brand";
 import { TopBar } from "@/components/layout/top-bar";
 import { LogoutSlot } from "@/components/layout/logout-slot";
+import { DemoBanner } from "@/components/layout/demo-banner";
 import { UpdateSlot } from "@/components/layout/update-slot";
 import { TimerSlot } from "@/features/time/timer-slot";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
@@ -47,6 +48,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </Suspense>
         {/* Handy: Platz für die untere Tab-Leiste */}
         <SidebarInset className="min-w-0 bg-background max-md:pb-[calc(4.75rem+env(safe-area-inset-bottom))]">
+          <Suspense fallback={null}>
+            <DemoBanner />
+          </Suspense>
           <TopBar
             timer={
               <Suspense fallback={<div className="h-8 w-32 rounded-lg border bg-card" />}>

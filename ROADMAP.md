@@ -11,9 +11,12 @@ Wünsche und Fehler gern als [Issue](https://github.com/dirkschmid/quittiert/iss
 - **Einfacher Weg zuerst:** Die üblichen Fälle funktionieren ohne Einstellungen. Spezialfunktionen erscheinen erst, wenn man sie nutzt.
 - **Nachvollziehbar statt automatisch:** Die App rechnet und schlägt vor, festgeschrieben und abgegeben wird von dir.
 
+## In Arbeit
+
+- **Ausprobieren ohne Installation.** Seit 0.83 gibt es den Demo-Modus, als Nächstes geht die Online-Demo ans Netz und wird auf der Website verlinkt. Danach Demo-Daten für die eigene Installation, die sich mit einem Klick wieder entfernen lassen. [Details](./docs/planung.md#ausprobieren-ohne-installation)
+
 ## Als Nächstes
 
-- **Ausprobieren ohne Installation.** Eine Online-Demo mit Beispieldaten, die sich jede Nacht zurücksetzt, und Demo-Daten für die eigene Installation, die sich mit einem Klick wieder entfernen lassen. [Details](./docs/planung.md#ausprobieren-ohne-installation)
 - **Auswertungen nach Kunden und Projekten.** Umsatz je Kunde, Projekt und Angebot im gewählten Zeitraum, mit Vorjahr und Hinweis, wenn ein Kunde einen großen Teil ausmacht. [Details](./docs/planung.md#auswertungen-kunden-und-projekte)
 - **Bankimport für jede Bank.** Unbekannte CSV-Formate selbst zuordnen und als Bankprofil merken, dazu weitere Banken fest eingebaut. [Details](./docs/planung.md#bankimport-spalten-selbst-zuordnen-und-weitere-banken)
 - **Abschlagsrechnungen nach Zahlungsplan.** Im Angebot festlegen, wann welcher Anteil fällig wird, daraus Abschlags- und Schlussrechnung mit einem Klick. [Details](./docs/planung.md#abschlagsrechnungen-und-zahlungsplan-im-angebot)

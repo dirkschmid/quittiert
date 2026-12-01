@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Skeleton } from "@/components/ui/skeleton";
 import { AiAccessManager } from "@/features/ai-access/ai-access-manager";
 import { listAiAccesses } from "@/features/ai-access/keys";
+import { isDemo } from "@/lib/demo";
 
 export const metadata: Metadata = { title: "KI-Assistenten" };
 
@@ -31,7 +32,11 @@ async function AiAccessContent() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <AiAccessManager accesses={accesses} mcpUrl={mcpUrl} />
+          {isDemo() ? (
+            <p className="rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">In der Demo abgeschaltet. In deiner eigenen Installation legst du hier einen Zugang an und verbindest Claude oder einen anderen Assistenten mit deiner Buchhaltung.</p>
+          ) : (
+            <AiAccessManager accesses={accesses} mcpUrl={mcpUrl} />
+          )}
         </CardContent>
       </Card>
 

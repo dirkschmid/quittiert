@@ -57,6 +57,11 @@ describe("Anmeldemodus", () => {
   it("ohne Passwort im Serverbetrieb: Einrichtung, nicht offen", () => expect(authMode(env({ ADMIN_PASSWORD: "" }))).toBe("setup"));
   it("ohne Passwort in der Entwicklung: offen", () =>
     expect(authMode(env({ ADMIN_PASSWORD: "", NODE_ENV: "development" }))).toBe("off-dev"));
+  it("Demo geht vor, auch mit Passwort: ohne Anmeldung", () => {
+    expect(authMode(env({ DEMO: "1" }))).toBe("demo");
+    expect(authMode(env({ ADMIN_PASSWORD: "", DEMO: "1" }))).toBe("demo");
+    expect(authMode(env({ DEMO: "0" }))).toBe("on");
+  });
 });
 
 describe("Cookie", () => {

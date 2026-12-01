@@ -7,6 +7,7 @@ import { hasTarget, readBackupSchedule, writeBackupSchedule, type TargetConfig }
 import { runScheduledBackup } from "./run";
 import { MIN_BACKUP_PASSPHRASE } from "./schedule";
 import { createTarget } from "./targets";
+import { demoBlocked } from "@/lib/demo";
 
 const text = (max = 500) => z.string().trim().max(max).optional().default("");
 const secretText = (max = 20_000) => z.string().max(max).optional().default("");
@@ -90,6 +91,8 @@ const targetField: Record<TargetConfig["type"], string> = { folder: "folder", sf
 
 /** Zeitplan, Ziel und Verschlüsselung speichern. Das Ziel wird dabei geprüft, bei SFTP der Server-Schlüssel gemerkt. */
 export async function saveBackupSchedule(input: Record<string, string>): Promise<ActionResult<{ sameDisk: boolean; note?: string }>> {
+  const blocked = demoBlocked();
+  if (blocked) return blocked;
   const parsed = schema.safeParse(input);
   if (!parsed.success) return validationFailed(parsed.error);
   const v = parsed.data;
@@ -114,6 +117,8 @@ export async function saveBackupSchedule(input: Record<string, string>): Promise
 
 /** Ziel prüfen, ohne zu speichern */
 export async function testBackupTarget(input: Record<string, string>): Promise<ActionResult<{ sameDisk: boolean }>> {
+  const blocked = demoBlocked();
+  if (blocked) return blocked;
   const parsed = targetSchema.safeParse(input);
   if (!parsed.success) return validationFailed(parsed.error);
   const target = buildTarget(parsed.data, readBackupSchedule().target);
@@ -125,6 +130,8 @@ export async function testBackupTarget(input: Record<string, string>): Promise<A
 
 /** Sofort sichern, mit den gespeicherten Einstellungen */
 export async function runBackupNow(): Promise<ActionResult> {
+  const blocked = demoBlocked();
+  if (blocked) return blocked;
   if (!hasTarget(readBackupSchedule().target)) return { ok: false, message: "Lege zuerst ein Ziel fest und speichere." };
   const r = await runScheduledBackup();
   refresh();

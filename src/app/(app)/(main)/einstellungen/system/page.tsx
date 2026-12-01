@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { authMode } from "@/lib/auth/session";
 import { backupAlarm, STALE_DAYS } from "@/features/system/backup-alarm";
 import { readBackupStatus } from "@/features/system/backup-status";
+import { isDemo } from "@/lib/demo";
 import { BackupScheduleForm } from "@/features/system/scheduled-backup/backup-schedule-form";
 import { readBackupSchedule, scheduleView } from "@/features/system/scheduled-backup/config";
 import { nextSlot } from "@/features/system/scheduled-backup/schedule";
@@ -59,7 +60,7 @@ async function Health() {
   await connection();
   const checks = await runHealthChecks();
   const auth = authMode();
-  const all = [...checks, { id: "auth", label: "Anmeldung", ok: auth === "on", detail: auth === "on" ? "Passwortschutz aktiv" : "Noch kein Passwort: Die App ist ohne Anmeldung erreichbar. Passwort festlegen unter /einrichtung" }];
+  const all = [...checks, { id: "auth", label: "Anmeldung", ok: auth === "on" || auth === "demo", detail: auth === "on" ? "Passwortschutz aktiv" : auth === "demo" ? "Demo: ohne Anmeldung, jede Nacht zurückgesetzt" : "Noch kein Passwort: Die App ist ohne Anmeldung erreichbar. Passwort festlegen unter /einrichtung" }];
   const okCount = all.filter((c) => c.ok).length;
   return (
     <Card className="gap-0 py-0 shadow-none">
@@ -97,15 +98,21 @@ async function ScheduledBackup() {
         <CardDescription>Datenbank, Belege, Logos und Archiv regelmäßig in einen eigenen Ordner, ohne dass du daran denken musst.</CardDescription>
       </CardHeader>
       <CardContent>
-        <BackupScheduleForm
-          initial={scheduleView(schedule)}
-          status={{
-            lastOkAt: status.lastScheduledAt,
-            lastAttemptAt: status.lastScheduledAttemptAt,
-            lastError: status.lastScheduledError,
-            nextAt: schedule.enabled ? nextSlot(schedule.frequency, schedule.hour, new Date()).toISOString() : null,
-          }}
-        />
+        {isDemo() ? (
+          <p className="rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">
+            In der Demo abgeschaltet, damit der Server keine Verbindungen zu fremden Zielen aufbaut. In deiner eigenen Installation sicherst du hier in einen Ordner, per SFTP, WebDAV oder in einen S3-Speicher.
+          </p>
+        ) : (
+          <BackupScheduleForm
+            initial={scheduleView(schedule)}
+            status={{
+              lastOkAt: status.lastScheduledAt,
+              lastAttemptAt: status.lastScheduledAttemptAt,
+              lastError: status.lastScheduledError,
+              nextAt: schedule.enabled ? nextSlot(schedule.frequency, schedule.hour, new Date()).toISOString() : null,
+            }}
+          />
+        )}
       </CardContent>
     </Card>
   );

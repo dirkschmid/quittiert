@@ -15,7 +15,7 @@ export type Channel = "Beleg-Formular" | "Belegliste" | "Bankabgleich" | "Zahlun
 
 type Tx = Prisma.TransactionClient | typeof db;
 
-const actor = () => (authMode() === "on" ? "angemeldet" : "ohne Anmeldung");
+const actor = () => ({ on: "angemeldet", demo: "Demo" } as Record<string, string>)[authMode()] ?? "ohne Anmeldung";
 
 export async function logChange(
   tx: Tx,
