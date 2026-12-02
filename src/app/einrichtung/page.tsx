@@ -43,11 +43,11 @@ export default function SetupPage() {
 /** Wo der Code steht, je nach Betriebsart; zur Laufzeit geprüft, nicht beim Build */
 async function CodeHelp() {
   await connection();
-  if (hosting() === "render")
+  if (hosting() === "sliplane")
     return (
       <p>
-        Render: Öffne im Render-Dashboard deinen Dienst <span className="font-medium text-foreground">quittiert</span>, dann{" "}
-        <span className="font-medium text-foreground">Logs</span>. Dort steht eine Zeile mit „Einrichtungs-Code“.
+        Sliplane: Öffne in deinem Projekt den Dienst <span className="font-medium text-foreground">quittiert</span> und dort die Logs. Dort steht eine Zeile mit
+        „Einrichtungs-Code“.
       </p>
     );
   return (

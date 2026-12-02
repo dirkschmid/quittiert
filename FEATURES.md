@@ -117,7 +117,7 @@ Was quittiert heute kann, nach Bereichen. Wann etwas dazukam und was dabei zu be
 - `npm install && npm run setup && npm run dev` reicht für eine neue Installation.
 - **Sichere Updates:** Vor jedem Produktionsstart wird die Datenbank automatisch gesichert, dann migriert; Docker-Image für Server und NAS.
 - **Betrieb auf Fly.io** (Frankfurt, unter 5 $/Monat) mit einem Befehl (`npm run deploy:fly`), nächtliche Sicherung auf das eigene NAS.
-- **Ohne Technik einrichten:** Knopf „Deploy to Render“ mit `render.yaml` (Frankfurt, 1 GB Speicher, tägliche Sicherung bei Render) und Anleitung nur im Browser (`docs/einrichten-render.md`). Läuft quittiert bei Render, zeigen Einrichtung und Update-Hinweis die passenden Schritte dort statt Docker-Befehlen.
+- **Ohne Technik einrichten:** Anleitung nur im Browser bei Sliplane (Berlin, Server in Deutschland, tägliche Sicherung des Speichers), mit den nötigen Werten für andere Anbieter wie Nodion (`docs/einrichten-ohne-technik.md`). Läuft quittiert bei Sliplane, zeigen Einrichtung und Update-Hinweis die passenden Schritte dort statt Docker-Befehlen.
 - **Demo-Modus** (`DEMO=1`): öffentliche Vorführung mit Beispieldaten, ohne Anmeldung, beim Start und jede Nacht zurückgesetzt, Sicherung nach Zeitplan und KI-Zugang abgeschaltet, Schutz gegen versehentliches Löschen echter Daten. Anleitung für Fly.io und Render in `docs/demo.md`, öffentliche Demo unter https://quittiert-latest.onrender.com. Optional anonyme Nutzungsstatistik (Umami, ohne Cookies, nur mit `DEMO_ANALYTICS_ID`) und „Rückmeldung geben“ als GitHub-Formular.
 - **Deployment auf eigene Linux-Server** (`npm run deploy:nas`), ohne Test- oder Beispieldaten.
 

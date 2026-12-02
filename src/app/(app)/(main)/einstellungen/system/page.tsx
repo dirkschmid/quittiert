@@ -40,10 +40,10 @@ async function UpdateCard() {
       </CardHeader>
       <CardContent className="space-y-2 text-sm">
         <p>Vor dem Start der neuen Version sichert die App ihre Datenbank selbst. So aktualisierst du:</p>
-        {hosting() === "render" ? (
+        {hosting() === "sliplane" ? (
           <p>
-            <span className="font-medium">Render:</span> im Render-Dashboard deinen Dienst öffnen, dann <span className="font-medium">Manual Deploy</span> und{" "}
-            <span className="font-medium">Deploy latest reference</span>. Nach etwa zwei Minuten läuft die neue Version.
+            <span className="font-medium">Sliplane:</span> in deinem Projekt den Dienst <span className="font-medium">quittiert</span> öffnen und{" "}
+            <span className="font-medium">Redeploy</span> wählen. Nach etwa einer Minute läuft die neue Version.
           </p>
         ) : (
         <ul className="list-disc space-y-1 pl-5">

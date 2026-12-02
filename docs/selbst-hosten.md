@@ -2,7 +2,7 @@
 
 Diese Anleitung ist für alle, die quittiert nutzen möchten, ohne selbst zu programmieren. Du brauchst etwa 15 Minuten.
 
-Kein Rechner mit Docker zur Hand und keine Lust auf ein Terminal? Dann geht es auch ganz im Browser: [quittiert einrichten, ohne Technik](./einrichten-render.md).
+Kein Rechner mit Docker zur Hand und keine Lust auf ein Terminal? Dann geht es auch ganz im Browser: [quittiert einrichten, ohne Technik](./einrichten-ohne-technik.md).
 
 ## Was du brauchst
 
