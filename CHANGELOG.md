@@ -2,6 +2,16 @@
 
 Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist, was sich geändert hat, was behoben wurde und was du dazu wissen solltest. Den Funktionsumfang im Überblick findest du in [`FEATURES.md`](./FEATURES.md).
 
+## 0.87.0 · 02.12.2026 · Ohne Technik einrichten
+
+**Neu**
+- **Anleitung für Nicht-Techniker** (`docs/einrichten-ohne-technik.md`): quittiert nur im Browser bei Sliplane einrichten, einer Firma aus Berlin mit Servern in Deutschland. Rund 11 € im Monat mit Speicher und täglicher Sicherung, 48 Stunden kostenlos zum Ausprobieren. Mit Kosten, Konto, Server, den genauen Feldern, Einrichtungs-Code, Sicherung, Updates und Kündigen ohne Datenverlust.
+- **Andere Anbieter:** Die Anleitung nennt die Werte, die jeder Anbieter braucht (Image, Port, Speicherort, Arbeitsspeicher, Health Check), und Nodion aus Stuttgart als günstigere Alternative.
+- **Hinweise passend zu Sliplane:** Die Einrichtungsseite sagt, wo der Einrichtungs-Code steht, der Hinweis auf eine neue Version nennt „Redeploy“ statt Docker-Befehlen. Erkannt an `SLIPLANE_SERVICE_ID`.
+
+**Geändert**
+- README und Website verweisen auf den Weg ohne Terminal.
+
 ## 0.86.0 · 02.12.2026 · Mit Beispieldaten ausprobieren
 
 **Neu**

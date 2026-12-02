@@ -13,7 +13,7 @@ Wünsche und Fehler gern als [Issue](https://github.com/dirkschmid/quittiert/iss
 
 ## In Arbeit
 
-- **Installieren ohne Technikwissen.** Eine Schritt-für-Schritt-Einrichtung bei einem günstigen Anbieter, nur im Browser, mit dauerhaftem Speicher und Sicherung, für Selbstständige, die sich mit Servern nicht beschäftigen wollen. [Details](./docs/planung.md#installieren-ohne-technikwissen)
+- **Installieren ohne Technikwissen.** Seit 0.87 gibt es eine Anleitung nur im Browser bei einem europäischen Anbieter, mit dauerhaftem Speicher und Sicherung. Als Nächstes mit Selbstständigen ohne Technikhintergrund ausprobieren und die Stolperstellen glätten. [Details](./docs/planung.md#installieren-ohne-technikwissen)
 
 ## Als Nächstes
 

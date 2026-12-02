@@ -31,6 +31,10 @@ Alles im Detail: [`FEATURES.md`](./FEATURES.md)
 
 **Ausprobieren ohne Installation:** [Online-Demo](https://quittiert-latest.onrender.com) mit einer ausgedachten Firma, ohne Anmeldung. Alle sehen dieselben Daten, jede Nacht beginnt sie neu. Nach längerer Pause braucht der erste Aufruf etwa eine Minute.
 
+## Ohne Technik einrichten
+
+Nur mit dem Browser, in etwa 20 Minuten: quittiert läuft dann bei Sliplane aus Berlin in deinem eigenen Konto, auf einem Server in Deutschland, mit täglicher Sicherung, für rund 11 € im Monat. 48 Stunden lang kostenlos ausprobieren. Schritt für Schritt: [`docs/einrichten-ohne-technik.md`](./docs/einrichten-ohne-technik.md)
+
 ## Selbst betreiben mit Docker
 
 ```bash
@@ -69,6 +73,7 @@ Docker, Fly.io (unter 5 $ im Monat), Synology NAS, Updates und Sicherungen: [`do
 | [`FEATURES.md`](./FEATURES.md) | Was die App kann |
 | [`CHANGELOG.md`](./CHANGELOG.md) | Was sich wann geändert hat |
 | [`ROADMAP.md`](./ROADMAP.md) | Was als Nächstes kommt |
+| [`docs/einrichten-ohne-technik.md`](./docs/einrichten-ohne-technik.md) | Ohne Technik einrichten, nur im Browser (Sliplane, Deutschland) |
 | [`docs/selbst-hosten.md`](./docs/selbst-hosten.md) | Selbst betreiben mit Docker, Schritt für Schritt |
 | [`docs/betrieb.md`](./docs/betrieb.md) | Server, Docker, Fly.io, NAS, Updates, Datenablage |
 | [`docs/backup.md`](./docs/backup.md) | Sicherung einrichten, entschlüsseln, wiederherstellen |

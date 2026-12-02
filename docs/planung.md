@@ -57,6 +57,8 @@ Die Zielgruppe sind Selbstständige, die mit Servern nichts zu tun haben wollen.
 - Sicherung von Anfang an: Sicherung nach Zeitplan in einen Cloud-Speicher, damit die Daten nicht nur beim Anbieter liegen.
 - Updates: wie eine neue Version ankommt, ohne Befehle.
 
+**Stand:** Seit 0.87.0 Anleitung `docs/einrichten-ohne-technik.md` für Sliplane (Sliplane GmbH, Berlin; Server in Deutschland; Starter 9 € netto mit 1 GB RAM, Volume mit täglicher Sicherung 7 Tage; Anmeldung per GitHub; Demo-Server 48 Stunden ohne Zahlungsdaten). Nur europäische Anbieter: Render (USA) bewusst nicht. Sliplane setzt `SLIPLANE_SERVICE_ID`; daran erkennt die App die Betriebsart (`src/lib/hosting.ts`) für die Hinweise zu Einrichtungs-Code und Update. Verglichen: Nodion (Stuttgart, günstiger, keine Anbieter-Sicherung beschrieben), PikaPods (Malta, Hetzner; nimmt Apps auf Anfrage in den Katalog, 20 % Umsatzbeteiligung), Koyeb (zu teuer), Clever Cloud und Scalingo (kein fester Speicher für Docker-Apps). Offen: Durchlauf mit echten Nutzern auf dem Demo-Server, Anfrage bei PikaPods für eine Ein-Klick-Installation.
+
 ## quittiert als Mac-App
 
 Für Freundinnen und Freunde ohne Server: eine App für den Mac, die den Server im Hintergrund startet und die Daten im eigenen App-Ordner hält.
