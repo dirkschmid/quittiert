@@ -13,7 +13,7 @@ Wünsche und Fehler gern als [Issue](https://github.com/dirkschmid/quittiert/iss
 
 ## In Arbeit
 
-- **Ausprobieren ohne Installation.** Seit 0.83 gibt es den Demo-Modus, als Nächstes geht die Online-Demo ans Netz und wird auf der Website verlinkt. Danach Demo-Daten für die eigene Installation, die sich mit einem Klick wieder entfernen lassen. [Details](./docs/planung.md#ausprobieren-ohne-installation)
+- **Ausprobieren ohne Installation.** Die [Online-Demo](https://quittiert-latest.onrender.com) läuft seit 0.84.2 und ist auf Website und README verlinkt. Als Nächstes Demo-Daten für die eigene Installation, die sich mit einem Klick wieder entfernen lassen. [Details](./docs/planung.md#ausprobieren-ohne-installation)
 
 ## Als Nächstes
 

@@ -107,6 +107,7 @@ a { color: inherit; }
 .hero-lead { margin: 1.75rem 0 0; max-width: var(--measure); font-size: clamp(1.0625rem, 1.6vw, 1.25rem); color: var(--graphite); text-wrap: pretty; }
 
 .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2.25rem; }
+.hero-note { margin: 0.875rem 0 0; max-width: var(--measure); font-size: 0.875rem; color: var(--graphite); }
 .button {
   display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1.15rem;
   border: 1px solid var(--rule); border-radius: 10px; background: var(--surface);

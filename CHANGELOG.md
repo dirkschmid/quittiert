@@ -2,6 +2,18 @@
 
 Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist, was sich geändert hat, was behoben wurde und was du dazu wissen solltest. Den Funktionsumfang im Überblick findest du in [`FEATURES.md`](./FEATURES.md).
 
+## 0.84.2 · 02.12.2026 · Online-Demo
+
+**Neu**
+- **Online-Demo zum Ausprobieren:** https://quittiert-latest.onrender.com zeigt die ausgedachte Muster Digital GmbH, ohne Anmeldung und jede Nacht frisch. Verlinkt auf der Website (als erster Knopf) und in der README.
+
+**Behoben**
+- **Dashboard, Karte „Verfügbares Netto“:** „Steuer-Rücklage 35 %“ brach um, und das Minuszeichen stand in einer anderen Zeile als der Betrag. Prozentangabe und Beträge bleiben jetzt zusammen.
+
+**Geändert**
+- Website: Der veraltete Hinweis, der Quellcode erscheine erst noch, ist ersetzt durch Links zu GitHub und zur Anleitung fürs Selbst-Hosten.
+- Demo-Anleitung: Fly.io mit `fly.demo.toml` als Weg mit schnellem Start, Render kostenlos mit langsamem Aufwachen; Koyeb ist für neue Konten nicht mehr kostenlos.
+
 ## 0.84.1 · 01.12.2026 · Belege auf dem Handy bedienbar
 
 **Behoben**
