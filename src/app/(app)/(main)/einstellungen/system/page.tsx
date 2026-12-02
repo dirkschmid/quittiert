@@ -16,6 +16,7 @@ import { runHealthChecks } from "@/features/system/health";
 import { APP_BUILT_AT, APP_COMMIT, APP_VERSION } from "@/lib/version";
 import { LICENSE_NAME, SOURCE_URL } from "@/lib/brand";
 import { availableUpdate } from "@/lib/server/update-check-server";
+import { hosting } from "@/lib/hosting";
 
 export const metadata: Metadata = { title: "Datensicherung & System" };
 
@@ -39,6 +40,12 @@ async function UpdateCard() {
       </CardHeader>
       <CardContent className="space-y-2 text-sm">
         <p>Vor dem Start der neuen Version sichert die App ihre Datenbank selbst. So aktualisierst du:</p>
+        {hosting() === "render" ? (
+          <p>
+            <span className="font-medium">Render:</span> im Render-Dashboard deinen Dienst öffnen, dann <span className="font-medium">Manual Deploy</span> und{" "}
+            <span className="font-medium">Deploy latest reference</span>. Nach etwa zwei Minuten läuft die neue Version.
+          </p>
+        ) : (
         <ul className="list-disc space-y-1 pl-5">
           <li>
             <span className="font-medium">Docker:</span> im Ordner mit der <code className="text-xs">docker-compose.yml</code>{" "}
@@ -51,6 +58,7 @@ async function UpdateCard() {
             <span className="font-medium">NAS-Skript:</span> <code className="rounded bg-background px-1 py-0.5 text-xs">npm run deploy:nas</code>
           </li>
         </ul>
+        )}
       </CardContent>
     </Card>
   );

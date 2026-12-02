@@ -57,6 +57,8 @@ Die Zielgruppe sind Selbstständige, die mit Servern nichts zu tun haben wollen.
 - Sicherung von Anfang an: Sicherung nach Zeitplan in einen Cloud-Speicher, damit die Daten nicht nur beim Anbieter liegen.
 - Updates: wie eine neue Version ankommt, ohne Befehle.
 
+**Stand:** Seit 0.87.0 Render mit `render.yaml` und Knopf „Deploy to Render“ (Instanz `0.5c-512mb` für 7 $, 1 GB Disk unter `/app/storage` für 0,25 $, Frankfurt, tägliche Snapshots 7 Tage, `autoDeployTrigger: off`), Anleitung `docs/einrichten-render.md`. Render setzt `RENDER=true`; daran erkennt die App die Betriebsart (`src/lib/hosting.ts`) für die Hinweise zu Einrichtungs-Code und Update. Offen: mit echten Nutzern durchspielen, Screenshots der Render-Schritte, und ob ein anderer Anbieter günstiger und genauso einfach ist.
+
 ## quittiert als Mac-App
 
 Für Freundinnen und Freunde ohne Server: eine App für den Mac, die den Server im Hintergrund startet und die Daten im eigenen App-Ordner hält.

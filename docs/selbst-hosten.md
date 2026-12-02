@@ -2,6 +2,8 @@
 
 Diese Anleitung ist für alle, die quittiert nutzen möchten, ohne selbst zu programmieren. Du brauchst etwa 15 Minuten.
 
+Kein Rechner mit Docker zur Hand und keine Lust auf ein Terminal? Dann geht es auch ganz im Browser: [quittiert einrichten, ohne Technik](./einrichten-render.md).
+
 ## Was du brauchst
 
 - Einen Rechner, Server oder ein NAS, auf dem **Docker** läuft. Auf Mac und Windows ist das [Docker Desktop](https://www.docker.com/products/docker-desktop/), auf einem Synology-NAS der „Container Manager“ aus dem Paket-Zentrum.

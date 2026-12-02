@@ -2,6 +2,16 @@
 
 Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist, was sich geändert hat, was behoben wurde und was du dazu wissen solltest. Den Funktionsumfang im Überblick findest du in [`FEATURES.md`](./FEATURES.md).
 
+## 0.87.0 · 02.12.2026 · Ohne Technik einrichten
+
+**Neu**
+- **Einrichten nur im Browser:** Knopf „Deploy to Render“ in README und Anleitung. Er legt quittiert im eigenen Render-Konto an: Region Frankfurt, 1 GB Speicher für die Daten, den Render täglich sichert, rund 7,25 $ im Monat. Neue Versionen kommen nur, wenn du sie startest.
+- **Anleitung für Nicht-Techniker** (`docs/einrichten-render.md`): Kosten, Konto, Knopf, Einrichtungs-Code, Sicherung, Updates und Kündigen ohne Datenverlust.
+- **Hinweise passend zu Render:** Die Einrichtungsseite sagt, wo der Einrichtungs-Code im Render-Dashboard steht, der Hinweis auf eine neue Version nennt „Manual Deploy“ statt Docker-Befehlen.
+
+**Geändert**
+- README und Website verweisen auf den Weg ohne Terminal.
+
 ## 0.86.0 · 02.12.2026 · Mit Beispieldaten ausprobieren
 
 **Neu**
