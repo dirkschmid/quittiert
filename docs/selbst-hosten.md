@@ -30,6 +30,8 @@ Beim ersten Mal lädt Docker die App herunter, das dauert ein paar Minuten. Dana
 3. Lege ein **Passwort** fest (mindestens 12 Zeichen; ein Satz aus mehreren Wörtern ist leicht zu merken und sicher).
 4. Danach zeigt die Übersicht **Erste Schritte**: Firmendaten, Steuern, Bankverbindung, Rechnungsvorlage und Sicherung. Jeder Punkt führt direkt an die richtige Stelle und hakt sich selbst ab, sobald er erledigt ist.
 
+   Erst ausprobieren? Unter den ersten Schritten lädt **Mit Beispieldaten starten** eine ausgedachte Firma. Ein Hinweisband erinnert daran, und **Beispieldaten entfernen** macht die App wieder leer, damit du mit deinen eigenen Daten beginnst. Dein Passwort bleibt dabei erhalten.
+
 ## 3. Sichern
 
 Alle Daten liegen im Docker-Volume `quittiert-daten`: die Datenbank, deine Belege und das Archiv der festgeschriebenen Rechnungen.

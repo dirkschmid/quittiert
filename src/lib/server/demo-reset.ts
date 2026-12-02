@@ -1,9 +1,10 @@
 import "server-only";
-import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { db } from "@/lib/db";
 import { CONFIG_DIR } from "@/lib/auth/local-auth";
-import { STORAGE_PATHS, STORAGE_ROOT } from "@/lib/server/storage-root";
+import { STORAGE_ROOT } from "@/lib/server/storage-root";
+import { clearFiles, wipeDatabase } from "@/lib/server/wipe-data";
 import { seedAll } from "../../../prisma/seed-data";
 import { berlinDay, berlinHour, DEMO_RESET_HOUR, demoResetDue } from "@/lib/demo";
 
@@ -23,27 +24,9 @@ export async function resetDemo() {
         `DEMO=1 ist gesetzt, aber die Datenbank enthält schon Daten und ${DEMO_MARKER()} fehlt. Abbruch, nichts gelöscht. Den Demo-Modus nur mit einer leeren Datenbank starten.`,
       );
   }
-  const tables = await db.$queryRawUnsafe<{ name: string }[]>(
-    "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name <> '_prisma_migrations'",
-  );
-  // Die GoBD-Trigger verbieten das Löschen festgeschriebener Dokumente. In einer Transaktion kurz entfernen und mit
-  // derselben Definition wieder anlegen; schlägt etwas fehl, rollt SQLite alles zurück, auch die Trigger.
-  const triggers = await db.$queryRawUnsafe<{ name: string; sql: string }[]>("SELECT name, sql FROM sqlite_master WHERE type = 'trigger' AND sql IS NOT NULL");
-  const quote = (name: string) => `"${name.replaceAll('"', '""')}"`;
-  await db.$executeRawUnsafe("PRAGMA foreign_keys = OFF");
-  try {
-    await db.$transaction(async (tx) => {
-      for (const t of triggers) await tx.$executeRawUnsafe(`DROP TRIGGER ${quote(t.name)}`);
-      for (const { name } of tables) await tx.$executeRawUnsafe(`DELETE FROM ${quote(name)}`);
-      for (const t of triggers) await tx.$executeRawUnsafe(t.sql);
-    });
-  } finally {
-    await db.$executeRawUnsafe("PRAGMA foreign_keys = ON");
-  }
-  for (const dir of [STORAGE_PATHS.uploads, STORAGE_PATHS.archive, CONFIG_DIR]) {
-    rmSync(dir, { recursive: true, force: true });
-  }
-  for (const dir of [STORAGE_PATHS.receipts, STORAGE_PATHS.logos, STORAGE_PATHS.archive]) mkdirSync(dir, { recursive: true });
+  await wipeDatabase();
+  rmSync(CONFIG_DIR, { recursive: true, force: true });
+  clearFiles();
   await seedAll(db);
   writeFileSync(DEMO_MARKER(), "Dieser Speicherordner gehört zu einer Demo und wird jede Nacht geleert.\n");
 }

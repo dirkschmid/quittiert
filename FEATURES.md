@@ -104,6 +104,7 @@ Was quittiert heute kann, nach Bereichen. Wann etwas dazukam und was dabei zu be
 
 ## Betrieb
 - **Einrichtung im Browser:** Eine neue Installation braucht keine `.env`. Beim ersten Aufruf Passwort festlegen, abgesichert mit einem Einrichtungs-Code aus dem Server-Protokoll; danach „Erste Schritte“ im Dashboard (Firmendaten, Steuern, Bankverbindung, Rechnungsvorlage, Sicherung), die sich selbst abhaken.
+- **Mit Beispieldaten ausprobieren:** In einer leeren Installation lädt ein Klick die ausgedachte Muster Digital GmbH mit Rechnungen, Belegen und Zeiten. Ein Hinweisband bleibt sichtbar, „Beispieldaten entfernen“ löscht danach alles und startet leer; Passwort und Sicherungseinstellungen bleiben. Laden geht nur, solange nichts eingetragen ist, Entfernen nur mit der Markierung vom Laden.
 - **Selbst betreiben mit Docker:** `docker-compose.yml`, fertiges Image für Intel und ARM (GitHub Container Registry) mit Release je Version, Anleitung ohne Fachjargon (`docs/selbst-hosten.md`).
 - **Hinweis auf neue Versionen** in der Seitenleiste und unter *Einstellungen → Datensicherung & System*, mit Anleitung zum Aktualisieren; einmal am Tag, abschaltbar.
 - **Anmeldung** mit Passwort (Einzelbenutzer), Schutz aller Seiten und Schnittstellen, Abmelden in der Sidebar.

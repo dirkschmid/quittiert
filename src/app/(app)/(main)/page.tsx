@@ -15,11 +15,13 @@ import { getDashboardData } from "@/features/dashboard/queries";
 import { getCompanySettings } from "@/features/settings/queries";
 import { checklistHidden, setupSteps } from "@/features/setup/checklist";
 import { SetupChecklist } from "@/features/setup/setup-checklist";
+import { canLoadSampleData, hasSampleData } from "@/features/sample-data/sample-data";
 
 async function DashboardContent({ searchParams }: { searchParams: Promise<{ willkommen?: string }> }) {
   await connection();
-  const [data, company, steps, hidden, params] = await Promise.all([getDashboardData(), getCompanySettings(), setupSteps(), checklistHidden(), searchParams]);
-  const showSetup = !hidden && steps.some((s) => !s.done);
+  const [data, company, steps, hidden, params, sampleOffer] = await Promise.all([getDashboardData(), getCompanySettings(), setupSteps(), checklistHidden(), searchParams, canLoadSampleData()]);
+  // Mit Beispieldaten gehören die Schritte zur ausgedachten Firma, nicht zu dir
+  const showSetup = !hidden && !hasSampleData() && steps.some((s) => !s.done);
   const today = new Intl.DateTimeFormat("de-DE", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Berlin" }).format(new Date());
   return (
     <>
@@ -42,7 +44,7 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<{ will
         }
       />
       <div className="space-y-8">
-        {showSetup && <SetupChecklist steps={steps} welcome={params.willkommen === "1"} />}
+        {showSetup && <SetupChecklist steps={steps} welcome={params.willkommen === "1"} sampleOffer={sampleOffer} />}
         <KpiBar data={data} />
         {data.smallBusinessLimits && <SmallBusinessLimits limits={data.smallBusinessLimits} />}
         {data.monthClose && <MonthCloseCard close={data.monthClose} />}

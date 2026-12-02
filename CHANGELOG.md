@@ -2,6 +2,17 @@
 
 Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist, was sich geändert hat, was behoben wurde und was du dazu wissen solltest. Den Funktionsumfang im Überblick findest du in [`FEATURES.md`](./FEATURES.md).
 
+## 0.86.0 · 02.12.2026 · Mit Beispieldaten ausprobieren
+
+**Neu**
+- **Beispieldaten in der eigenen Installation:** In einer leeren Installation bietet die Willkommenskarte „Mit Beispieldaten starten“ an. Ein Klick lädt die ausgedachte Muster Digital GmbH mit Rechnungen, Angeboten, Belegen, Kunden und Zeiten, wie in der Online-Demo.
+- **Beispieldaten entfernen:** Solange sie geladen sind, steht oben ein Hinweisband. „Beispieldaten entfernen“ löscht nach einer Rückfrage alles, auch Festgeschriebenes und was du selbst dazu eingetragen hast, und startet mit einer leeren Buchhaltung und den „Ersten Schritten“. Passwort und Einstellungen der Sicherung bleiben.
+
+**Zum Wissen**
+- Laden geht nur, solange keine Firmendaten, Kunden, Dokumente, Belege, Zeiten, Umsätze, Projekte, Fahrten oder Anlagen da sind. Entfernen geht nur mit der Markierung, die beim Laden entsteht (`storage/config/beispieldaten.json`). Echte Buchhaltung kann so nicht versehentlich gelöscht werden.
+- Während der Beispieldaten sind die „Ersten Schritte“ ausgeblendet, sie gehören zur ausgedachten Firma.
+- Das Leeren der Datenbank teilt sich der Demo-Modus jetzt mit den Beispieldaten (`src/lib/server/wipe-data.ts`).
+
 ## 0.85.1 · 02.12.2026 · Demo: Datenschutz verlinkt
 
 **Behoben**

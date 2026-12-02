@@ -13,10 +13,11 @@ Wünsche und Fehler gern als [Issue](https://github.com/dirkschmid/quittiert/iss
 
 ## In Arbeit
 
-- **Ausprobieren ohne Installation.** Die [Online-Demo](https://quittiert-latest.onrender.com) läuft seit 0.84.2 und ist auf Website und README verlinkt. Als Nächstes Demo-Daten für die eigene Installation, die sich mit einem Klick wieder entfernen lassen. [Details](./docs/planung.md#ausprobieren-ohne-installation)
+- **Installieren ohne Technikwissen.** Eine Schritt-für-Schritt-Einrichtung bei einem günstigen Anbieter, nur im Browser, mit dauerhaftem Speicher und Sicherung, für Selbstständige, die sich mit Servern nicht beschäftigen wollen. [Details](./docs/planung.md#installieren-ohne-technikwissen)
 
 ## Als Nächstes
 
+- **quittiert als Mac-App.** Herunterladen, öffnen, loslegen: die Daten liegen auf dem eigenen Mac, gesichert in einen Ordner wie iCloud Drive. Zuerst ein Prototyp zum Testen, danach signiert und mit automatischen Updates. Windows später. [Details](./docs/planung.md#quittiert-als-mac-app)
 - **Auswertungen nach Kunden und Projekten.** Umsatz je Kunde, Projekt und Angebot im gewählten Zeitraum, mit Vorjahr und Hinweis, wenn ein Kunde einen großen Teil ausmacht. [Details](./docs/planung.md#auswertungen-kunden-und-projekte)
 - **Bankimport für jede Bank.** Unbekannte CSV-Formate selbst zuordnen und als Bankprofil merken, dazu weitere Banken fest eingebaut. [Details](./docs/planung.md#bankimport-spalten-selbst-zuordnen-und-weitere-banken)
 - **Abschlagsrechnungen nach Zahlungsplan.** Im Angebot festlegen, wann welcher Anteil fällig wird, daraus Abschlags- und Schlussrechnung mit einem Klick. [Details](./docs/planung.md#abschlagsrechnungen-und-zahlungsplan-im-angebot)
@@ -48,6 +49,11 @@ Wünsche und Fehler gern als [Issue](https://github.com/dirkschmid/quittiert/iss
 
 | Version | Meilenstein |
 |---|---|
+| 0.86 | Mit Beispieldaten ausprobieren und mit einem Klick leer starten |
+| 0.85 | Online-Demo mit Rückmeldung und anonymer Nutzungsstatistik |
+| 0.84 | Online-Demo verlinkt, Fotos von Kassenzetteln besser erkennen, Belege auf dem Handy bedienbar |
+| 0.83 | Demo-Modus für eine öffentliche Demo, jede Nacht frisch |
+| 0.82 | Steuer-Rücklage: Einzahlungen eintragen statt Summe |
 | 0.81 | Sicherung ohne GitHub: nach Zeitplan auch per SFTP, WebDAV und in S3-Speicher |
 | 0.80 | Sicherung nach Zeitplan in einen Ordner, verschlüsselt |
 | 0.79 | Öffentliches Repository, erstes Release mit Docker-Image, Landingpage. Vorlagen-Farben überarbeitet |

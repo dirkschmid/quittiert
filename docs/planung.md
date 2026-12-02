@@ -46,7 +46,27 @@ Offene Forderungen (mit Teilzahlungen) und unbezahlte Belege zu einem wählbaren
 - **Online-Demo** mit Beispieldaten (fiktive Firma, wie auf den Screenshots), die sich jede Nacht zurücksetzt. Das stärkste Argument, um es auszuprobieren.
 - **In der eigenen Installation mit Demo-Daten starten** und sie später mit einem Klick wieder entfernen.
 
-**Stand:** Der Demo-Modus (`DEMO=1`) ist seit 0.83.0 fertig: Beispieldaten beim Start, Zurücksetzen jede Nacht um 3 Uhr, ohne Anmeldung, Sicherung nach Zeitplan und KI-Zugang abgeschaltet, Schutz gegen echte Daten (`src/lib/demo.ts`, `src/lib/server/demo-reset.ts`). Anleitung für Fly.io (mit `fly.demo.toml`) und Render in [`docs/demo.md`](./demo.md); Koyeb ist für neue Konten nicht mehr kostenlos. Die Online-Demo läuft seit 0.84.2 unter https://quittiert-latest.onrender.com (Render, kostenlos) und ist auf Website und README verlinkt. Offen: Demo-Daten für die eigene Installation.
+**Stand:** Der Demo-Modus (`DEMO=1`) ist seit 0.83.0 fertig: Beispieldaten beim Start, Zurücksetzen jede Nacht um 3 Uhr, ohne Anmeldung, Sicherung nach Zeitplan und KI-Zugang abgeschaltet, Schutz gegen echte Daten (`src/lib/demo.ts`, `src/lib/server/demo-reset.ts`). Anleitung für Fly.io (mit `fly.demo.toml`) und Render in [`docs/demo.md`](./demo.md); Koyeb ist für neue Konten nicht mehr kostenlos. Die Online-Demo läuft seit 0.84.2 unter https://quittiert-latest.onrender.com (Render, kostenlos) und ist auf Website und README verlinkt. Seit 0.86.0 lassen sich die Beispieldaten auch in der eigenen Installation laden und mit einem Klick wieder entfernen (`src/features/sample-data/`). Damit ist das Vorhaben erledigt.
+
+## Installieren ohne Technikwissen
+
+Die Zielgruppe sind Selbstständige, die mit Servern nichts zu tun haben wollen. Die Leitlinie „Selbst betrieben“ bleibt: Die App läuft im eigenen Konto bei einem Anbieter, nicht bei quittiert.
+
+- **Schritt für Schritt bei einem günstigen Anbieter,** nur im Browser, ohne Terminal: Konto anlegen, quittiert mit einem Knopf oder wenigen Feldern starten, dauerhaften Speicher anhängen, Einrichtungs-Code finden, Passwort festlegen.
+- Kosten offen nennen (einige Euro im Monat) und wie man kündigt, ohne Daten zu verlieren.
+- Sicherung von Anfang an: Sicherung nach Zeitplan in einen Cloud-Speicher, damit die Daten nicht nur beim Anbieter liegen.
+- Updates: wie eine neue Version ankommt, ohne Befehle.
+
+## quittiert als Mac-App
+
+Für Freundinnen und Freunde ohne Server: eine App für den Mac, die den Server im Hintergrund startet und die Daten im eigenen App-Ordner hält.
+
+1. **Prototyp ohne Signatur** zum Testen (Fenster, Server im Hintergrund, Datenablage, Migrationen, kein Passwort, weil nur lokal). Erster Start über „Rechtsklick, Öffnen“ mit kurzer Anleitung.
+2. **Bauen bei jedem Release** für Apple Silicon und Intel, Dateien am Release.
+3. **Signieren und automatische Updates:** Apple-Entwicklerkonto (99 $ im Jahr), Notarisierung, Updates über die Releases.
+4. **Sicherung** gleich beim Einrichten in einen Ordner wie iCloud Drive vorschlagen, weil die Daten nur auf einem Gerät liegen.
+
+Grenzen: kein direkter Zugriff vom Handy (Belegfotos unterwegs), nur ein Rechner. Windows später, wenn der Mac-Weg trägt.
 
 ## Abschlagsrechnungen und Zahlungsplan im Angebot
 
