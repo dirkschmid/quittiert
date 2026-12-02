@@ -23,6 +23,8 @@ services:
     environment:
       # Passwort legst du beim ersten Aufruf im Browser fest. Wer es lieber vorgibt: Hash mit `npm run passwort`.
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      # Optional: eigener Einrichtungs-Code (mind. 8 Buchstaben oder Ziffern), dann musst du ihn nicht im Protokoll suchen.
+      SETUP_CODE: ${SETUP_CODE:-}
       # Im Heimnetz ohne HTTPS nötig, damit die Anmeldung funktioniert. Hinter einem HTTPS-Proxy auf 0 setzen.
       SESSION_INSECURE: ${SESSION_INSECURE:-1}
       # Fragt einmal am Tag bei GitHub nach, ob es eine neuere Version gibt (nur die Versionsnummer). Aus: off

@@ -4,7 +4,7 @@ import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { LogoMark, Wordmark } from "@/components/brand/logo";
 import { authMode } from "@/lib/auth/session";
-import { MIN_PASSWORD_LENGTH } from "@/lib/auth/local-auth";
+import { configuredSetupCode, MIN_PASSWORD_LENGTH } from "@/lib/auth/local-auth";
 import { SetupForm } from "./setup-form";
 import { hosting } from "@/lib/hosting";
 
@@ -30,7 +30,7 @@ export default function SetupPage() {
         </div>
         <section className="space-y-2 px-1 text-sm text-muted-foreground">
           <h2 className="font-medium text-foreground">Wo finde ich den Einrichtungs-Code?</h2>
-          <p>Die App schreibt ihn beim Start in ihr Protokoll. So schützt er eine neue Installation davor, dass jemand anderes sie zuerst einrichtet.</p>
+          <p>Er schützt eine neue Installation davor, dass jemand anderes sie zuerst einrichtet.</p>
           <Suspense fallback={null}>
             <CodeHelp />
           </Suspense>
@@ -43,6 +43,13 @@ export default function SetupPage() {
 /** Wo der Code steht, je nach Betriebsart; zur Laufzeit geprüft, nicht beim Build */
 async function CodeHelp() {
   await connection();
+  if (configuredSetupCode())
+    return (
+      <p>
+        Hier ist er selbst gewählt: Es ist der Wert, den du beim Einrichten als <code className="rounded bg-muted px-1 py-0.5 text-xs">SETUP_CODE</code> eingetragen hast. Groß- und
+        Kleinschreibung und Bindestriche spielen keine Rolle.
+      </p>
+    );
   if (hosting() === "sliplane")
     return (
       <p>
@@ -51,15 +58,22 @@ async function CodeHelp() {
       </p>
     );
   return (
-    <ul className="list-disc space-y-1 pl-5">
-      <li>
-        Docker: <code className="rounded bg-muted px-1 py-0.5 text-xs">docker compose logs quittiert</code>
-      </li>
-      <li>
-        Fly.io: <code className="rounded bg-muted px-1 py-0.5 text-xs">fly logs</code>
-      </li>
-      <li>Auf dem eigenen Rechner: im Terminal, in dem die App läuft</li>
-    </ul>
+    <>
+      <p>Die App schreibt ihn beim Start in ihr Protokoll:</p>
+      <ul className="list-disc space-y-1 pl-5">
+        <li>
+          Docker: <code className="rounded bg-muted px-1 py-0.5 text-xs">docker compose logs quittiert</code>
+        </li>
+        <li>
+          Fly.io: <code className="rounded bg-muted px-1 py-0.5 text-xs">fly logs</code>
+        </li>
+        <li>Auf dem eigenen Rechner: im Terminal, in dem die App läuft</li>
+      </ul>
+      <p>
+        Einfacher beim Hosting-Anbieter: eine Umgebungsvariable <code className="rounded bg-muted px-1 py-0.5 text-xs">SETUP_CODE</code> mit einem selbst gewählten Code (mindestens
+        8 Buchstaben oder Ziffern) eintragen und die App neu starten.
+      </p>
+    </>
   );
 }
 

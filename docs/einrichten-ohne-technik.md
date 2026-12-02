@@ -38,12 +38,13 @@ Speicher für deine Daten und eine tägliche Sicherung sind darin enthalten. Die
    | **Expose Service** | eingeschaltet, Protokoll **HTTP** |
    | **Health check route** | `/login` |
    | **Environment Variables** | Name `PORT`, Wert `3000` |
+   | | Name `SETUP_CODE`, Wert: ein Einrichtungs-Code, den du dir ausdenkst, mindestens 8 Buchstaben oder Ziffern, etwa `SOMMER-RABE-42` |
    | **Service Name** | `quittiert` |
 
 4. **Speicher anhängen, das ist wichtig:** Bei **Volumes** auf **Attach a Volume** klicken, **Create new Volume** wählen, als Name `quittiert-daten` und als Mount path `/app/storage` eintragen. Ohne diesen Speicher sind deine Daten beim nächsten Neustart weg.
 5. **Add service** und **Deploy** klicken. Nach ein bis drei Minuten steht beim Dienst **Deploy successful**.
 
-Abkürzung: Im Formular **Add service** gibt es ein Terminal-Symbol. Dort kannst du diesen Befehl einfügen, dann sind Image, Port und Speicher eingetragen. Prüf die Felder danach trotzdem mit der Tabelle oben.
+Abkürzung: Im Formular **Add service** gibt es ein Terminal-Symbol. Dort kannst du diesen Befehl einfügen, dann sind Image, Port und Speicher eingetragen. Den Einrichtungs-Code bei `SETUP_CODE` trägst du danach noch selbst ein. Prüf die Felder trotzdem mit der Tabelle oben.
 
 ```
 docker run -p 3000:3000 -e PORT=3000 -v quittiert-daten:/app/storage ghcr.io/dirkschmid/quittiert:latest
@@ -52,7 +53,7 @@ docker run -p 3000:3000 -e PORT=3000 -v quittiert-daten:/app/storage ghcr.io/dir
 ## 4. quittiert einrichten
 
 1. Beim Dienst **quittiert** steht deine Adresse, etwa `https://quittiert-ab12.sliplane.app`. Sie öffnen.
-2. quittiert fragt nach einem **Einrichtungs-Code**. Er schützt deine neue Installation davor, dass jemand anderes sie zuerst einrichtet. Du findest ihn im Dienst bei den **Logs**, in einer Zeile mit „Einrichtungs-Code“, etwa `K7QM-4XPA`.
+2. quittiert fragt nach einem **Einrichtungs-Code**. Er schützt deine neue Installation davor, dass jemand anderes sie zuerst einrichtet. Gib den Code ein, den du dir bei `SETUP_CODE` ausgedacht hast. Groß- und Kleinschreibung und Bindestriche spielen keine Rolle. Hast du keinen eingetragen, steht ein erzeugter Code im Dienst bei den **Logs**, in einer Zeile mit „Einrichtungs-Code“.
 3. Ein **Passwort** festlegen, mindestens 12 Zeichen. Ein Satz aus mehreren Wörtern ist leicht zu merken und sicher.
 4. Fertig. Die Übersicht zeigt **Erste Schritte**: Firmendaten, Steuern, Bankverbindung, Rechnungsvorlage, Sicherung. Willst du dich erst umsehen, lädt **Mit Beispieldaten starten** eine ausgedachte Firma, die du später mit einem Klick wieder entfernst.
 

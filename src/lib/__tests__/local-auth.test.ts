@@ -33,6 +33,18 @@ describe("Einrichtung im Browser", () => {
     expect(auth.setupCode()).not.toBe(code);
   });
 
+  it("SETUP_CODE: selbst gewählt, ohne Rücksicht auf Schreibweise, zu kurz zählt nicht", () => {
+    const env = (v: string) => ({ SETUP_CODE: v }) as unknown as NodeJS.ProcessEnv;
+    expect(auth.configuredSetupCode(env("Sommer-Rabe 42"))).toBe("SOMMERRABE42");
+    expect(auth.setupCode(env("sommer-rabe-42"))).toBe("SOMMERRABE42");
+    expect(auth.configuredSetupCode(env("kurz-1"))).toBeNull();
+    expect(auth.configuredSetupCode(env(""))).toBeNull();
+    // Zu kurz: der erzeugte Code gilt weiter
+    const generated = auth.setupCode(env("kurz-1"));
+    expect(generated).toMatch(/^[23456789A-HJKMNP-Z]{8}$/);
+    expect(auth.setupCode({} as NodeJS.ProcessEnv)).toBe(generated);
+  });
+
   it("gespeichertes Passwort schaltet die Anmeldung ein, nur für den App-Nutzer lesbar", async () => {
     const hash = await password.hashPassword("ein langes Testpasswort");
     auth.writeStoredAuth(hash);

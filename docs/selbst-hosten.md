@@ -28,7 +28,7 @@ Beim ersten Mal lädt Docker die App herunter, das dauert ein paar Minuten. Dana
    ```bash
    docker compose logs quittiert
    ```
-   Dort steht eine Zeile wie „Einrichtungs-Code: K7QM-4XPA“. Der Code schützt eine neue Installation davor, dass jemand anderes sie zuerst einrichtet.
+   Dort steht eine Zeile wie „Einrichtungs-Code: K7QM-4XPA“. Der Code schützt eine neue Installation davor, dass jemand anderes sie zuerst einrichtet. Lieber einen eigenen Code? Dann in der `docker-compose.yml` bei `SETUP_CODE` einen mit mindestens 8 Buchstaben oder Ziffern eintragen und neu starten.
 3. Lege ein **Passwort** fest (mindestens 12 Zeichen; ein Satz aus mehreren Wörtern ist leicht zu merken und sicher).
 4. Danach zeigt die Übersicht **Erste Schritte**: Firmendaten, Steuern, Bankverbindung, Rechnungsvorlage und Sicherung. Jeder Punkt führt direkt an die richtige Stelle und hakt sich selbst ab, sobald er erledigt ist.
 
