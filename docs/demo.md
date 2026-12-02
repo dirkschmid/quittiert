@@ -24,24 +24,24 @@ docker run --rm -p 3000:3000 -e DEMO=1 ghcr.io/dirkschmid/quittiert:latest
 
 Danach http://localhost:3000 öffnen. Ohne Volume ist nach dem Beenden alles weg, wie gewünscht.
 
-## Kostenlos im Netz betreiben
+## Im Netz betreiben
 
-Die App braucht in der Demo rund 400 MB Arbeitsspeicher, auch mit Texterkennung. Die kostenlosen Angebote mit 512 MB reichen also. Mit 0,1 CPU sind Seiten aber spürbar langsamer als auf dem eigenen Rechner. Beide Anbieter halten die App im Leerlauf an, kein Volume anhängen.
+Die App braucht in der Demo rund 400 MB Arbeitsspeicher, auch mit Texterkennung; 512 MB reichen. Kein Datenträger anhängen: Die Demo soll beim Neustart frisch beginnen.
 
-Die Gratis-Angebote ändern sich häufig. Vor dem Einrichten auf der Seite des Anbieters prüfen, ob es sie noch gibt.
+Die Angebote der Anbieter ändern sich häufig. Vor dem Einrichten auf deren Seite prüfen, was gerade gilt.
 
-### Koyeb (wacht in Sekunden auf)
+### Fly.io (empfohlen, ein paar Cent im Monat)
 
-1. Konto anlegen, **Create Service**, **Web Service**, Quelle **Docker**.
-2. Image: `ghcr.io/dirkschmid/quittiert:latest` (öffentlich, keine Zugangsdaten).
-3. Instanz **Free**, Region Frankfurt.
-4. Umgebungsvariable `DEMO` mit Wert `1`.
-5. Port `3000` (HTTP), Health Check auf den Pfad `/login`.
-6. Anlegen. Die Adresse steht danach in der Übersicht, etwa `https://quittiert-demo-….koyeb.app`.
+Die Maschine läuft nur, solange jemand die Demo benutzt, und hält danach an. Beim nächsten Aufruf startet sie in wenigen Sekunden mit frischen Beispieldaten. Kosten fallen fast nur für die Laufzeit an, bei gelegentlichen Besuchern meist unter 1 € im Monat.
 
-Die Gratis-Instanz schläft nach einer Stunde ohne Besucher und ist beim nächsten Aufruf nach wenigen Sekunden wieder da.
+```bash
+fly apps create quittiert-demo
+fly deploy -c fly.demo.toml -a quittiert-demo
+```
 
-### Render (Ausweichmöglichkeit)
+Die Konfiguration steht in [`fly.demo.toml`](../fly.demo.toml): Image `ghcr.io/dirkschmid/quittiert:latest`, `DEMO=1`, 512 MB, Frankfurt, anhalten im Leerlauf. Die Demo ist danach unter `https://quittiert-demo.fly.dev` erreichbar.
+
+### Render (kostenlos, aber langsamer Start)
 
 1. Konto anlegen, **New**, **Web Service**, **Existing Image**.
 2. Image: `ghcr.io/dirkschmid/quittiert:latest`.
@@ -49,11 +49,13 @@ Die Gratis-Instanz schläft nach einer Stunde ohne Besucher und ist beim nächst
 4. Environment: `DEMO` = `1`.
 5. Health Check Path: `/login`.
 
-Render hält die App nach 15 Minuten ohne Besucher an. Das Aufwachen dauert etwa eine Minute, so lange sieht der erste Besucher eine Ladeseite von Render.
+Render hält die App nach 15 Minuten ohne Besucher an. Das Aufwachen dauert etwa eine Minute, so lange sieht der erste Besucher eine Ladeseite von Render. Mit 0,1 CPU sind Seiten spürbar langsamer.
+
+**Koyeb** bietet neuen Konten seit Februar 2026 keine kostenlose Instanz mehr an (Stand Dezember 2026).
 
 ### Neue Versionen
 
-Beide Anbieter holen `latest` nicht von selbst neu. Nach einem Release in der Oberfläche des Anbieters neu ausrollen (Koyeb: **Redeploy**, Render: **Manual Deploy**), oder statt `latest` eine feste Version wie `0.83.0` eintragen und sie beim Update ändern.
+`latest` wird nicht von selbst neu geholt. Nach einem Release neu ausrollen: bei Fly `fly deploy -c fly.demo.toml -a quittiert-demo`, bei Render **Manual Deploy**.
 
 ## Selbst bauen
 
