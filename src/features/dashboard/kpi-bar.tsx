@@ -65,14 +65,16 @@ export function KpiBar({ data }: { data: DashboardData }) {
             <AnimatedCurrency value={available.amount} />
           </Value>
           {showBreakdown ? (
-            <dl className="num space-y-0.5 text-sm text-muted-foreground">
+            <dl className="num space-y-0.5 text-sm text-muted-foreground [&_dd]:whitespace-nowrap">
               <div className="flex justify-between gap-4">
                 <dt>Überschuss (EÜR)</dt>
                 <dd>{formatCurrency(available.profit)}</dd>
               </div>
               {available.reservePercent > 0 && (
                 <div className="flex justify-between gap-4">
-                  <dt>Steuer-Rücklage {available.reservePercent} %</dt>
+                  <dt>
+                    Steuer-Rücklage <span className="whitespace-nowrap">{available.reservePercent} %</span>
+                  </dt>
                   <dd>{signed(available.reserve)}</dd>
                 </div>
               )}

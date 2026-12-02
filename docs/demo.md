@@ -1,5 +1,7 @@
 # Öffentliche Demo
 
+Die öffentliche Demo von quittiert: https://quittiert-latest.onrender.com
+
 Mit `DEMO=1` wird aus dem normalen Docker-Image eine Demo zum Ausprobieren: Beispieldaten der fiktiven Muster Digital GmbH, keine Anmeldung, jede Nacht frisch. Ein eigenes Image braucht es nicht (ab Version 0.83.0).
 
 ## Was der Demo-Modus macht
