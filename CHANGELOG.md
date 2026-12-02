@@ -2,6 +2,12 @@
 
 Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist, was sich geändert hat, was behoben wurde und was du dazu wissen solltest. Den Funktionsumfang im Überblick findest du in [`FEATURES.md`](./FEATURES.md).
 
+## 0.85.1 · 02.12.2026 · Demo: Datenschutz verlinkt
+
+**Behoben**
+- **Hinweisband der Demo verlinkt die Datenschutzerklärung,** sobald die Nutzungsstatistik an ist („mehr dazu“). Standard ist die Erklärung der quittiert-Website, für eine eigene Demo `DEMO_PRIVACY_URL` setzen (nur https, sonst bleibt die Statistik aus).
+- **Klicks im Hinweisband zählen nicht mehr doppelt:** Sie erscheinen nur noch mit ihrem eigenen Ereignis, nicht zusätzlich als `ausstieg-link`.
+
 ## 0.85.0 · 02.12.2026 · Demo: Nutzungsstatistik und Rückmeldung
 
 **Neu**

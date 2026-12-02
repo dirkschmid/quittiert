@@ -19,7 +19,9 @@ export type DemoEvent =
 
 declare global {
   interface Window {
-    umami?: { track: (name: string, data?: Record<string, string | number>) => void };
+    umami?: {
+      track: (name: string, data?: Record<string, string | number>) => void;
+    };
   }
 }
 
