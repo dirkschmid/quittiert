@@ -16,7 +16,16 @@ export async function DemoBanner() {
     <div role="note" className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b bg-info-bg px-4 py-2 text-sm text-info md:px-6">
       <p>
         <strong className="font-semibold">Demo mit ausgedachten Daten.</strong> Alle sehen dieselbe Demo, nachts wird sie zurückgesetzt. Bitte keine echten Belege hochladen.
-        {stats && " Anonyme Nutzungsstatistik, ohne Cookies."}
+        {stats && (
+          <>
+            {" "}
+            Anonyme Nutzungsstatistik, ohne Cookies,{" "}
+            <a href={stats.privacyUrl} className="underline underline-offset-2" data-umami-event="demo-datenschutz">
+              mehr dazu
+            </a>
+            .
+          </>
+        )}
       </p>
       <p className="flex flex-wrap gap-x-4">
         <a href={`${SOURCE_URL}/tree/main/docs/beispielbelege`} className={link} data-umami-event="demo-beispielbelege">

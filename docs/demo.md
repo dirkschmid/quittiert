@@ -67,7 +67,9 @@ Wer die Demo betreibt, sieht damit, was Besucher ausprobieren. Die Statistik ist
 2. Die Website-ID (UUID) kopieren und beim Anbieter als Umgebungsvariable `DEMO_ANALYTICS_ID` eintragen, neu ausrollen.
 3. Fertig. Das Hinweisband nennt die Statistik. Gezählt werden Seitenaufrufe (Pfad, Land, Gerät, Quelle) und die Klicks auf „Rückmeldung geben“, „Selbst installieren“, „Beispielbelege“ und „Beispiel-Kontoauszüge“. Keine Cookies, keine Inhalte, keine IP-Adressen im Klartext, „Do Not Track“ wird beachtet.
 
-Eine eigene Umami-Instanz: zusätzlich `DEMO_ANALYTICS_SRC` auf deren Skript-Adresse (https) setzen. In der Datenschutzerklärung der Website sollte ein Absatz zur Demo-Statistik stehen (Anbieter, Zweck, keine Cookies, Widerspruch über „Do Not Track“).
+Eine eigene Umami-Instanz: zusätzlich `DEMO_ANALYTICS_SRC` auf deren Skript-Adresse (https) setzen.
+
+Das Hinweisband verlinkt bei aktiver Statistik die Datenschutzerklärung („mehr dazu“), Standard ist die der quittiert-Website. Wer eine eigene Demo betreibt, setzt `DEMO_PRIVACY_URL` (https) auf die eigene Erklärung; darin gehört ein Absatz zur Demo-Statistik (Anbieter, Zweck, keine Cookies, Widerspruch über „Do Not Track“). Bei Umami Cloud beim Anlegen des Kontos die Datenregion Europa wählen.
 
 **Ereignisse im Überblick** (Namen in Umami unter *Events*):
 
@@ -81,8 +83,8 @@ Eine eigene Umami-Instanz: zusätzlich `DEMO_ANALYTICS_SRC` auf deren Skript-Adr
 | `rechnung-festgeschrieben`, `angebot-festgeschrieben` | Dokument erfolgreich festgeschrieben |
 | `angebot-zu-rechnung` | Angebot in Rechnung umgewandelt |
 | `texte-sprache-en` | Auf die englische Fassung der Texte umgeschaltet |
-| `ausstieg-link` | Link aus der Demo heraus angeklickt, mit `ziel` (nur der Host, etwa `github.com`) |
-| `demo-rueckmeldung`, `demo-selbst-installieren`, `demo-beispielbelege`, `demo-beispiel-kontoauszuege` | Klicks im Hinweisband |
+| `ausstieg-link` | Link aus der Demo heraus angeklickt, mit `ziel` (nur der Host, etwa `github.com`); Links im Hinweisband zählen nur mit ihrem eigenen Ereignis |
+| `demo-rueckmeldung`, `demo-selbst-installieren`, `demo-beispielbelege`, `demo-beispiel-kontoauszuege`, `demo-datenschutz` | Klicks im Hinweisband |
 
 Weitere Auswertungen ohne eigene Ereignisse: **Journeys** zeigt Wege durch die Seiten und wo Besucher aufhören (Ausstiegsseite), **Funnels** machen aus Ereignissen einen Trichter, etwa Suche geöffnet, Beleg hochgeladen, Rechnung festgeschrieben. Ereignisse feuern bei Erfolg (nicht beim bloßen Klick) und enthalten nie Inhalte; neue Ereignisse stehen in `src/lib/demo-track.ts`.
 

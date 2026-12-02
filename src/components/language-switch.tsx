@@ -11,11 +11,19 @@ import { trackDemo } from "@/lib/demo-track";
  */
 export function LanguageSwitch({ value, onChange, missingEn, className }: { value: DocLang; onChange: (v: DocLang) => void; missingEn?: boolean; className?: string }) {
   return (
-    <ToggleGroup type="single" variant="outline" size="sm" value={value} onValueChange={(v) => {
+    <ToggleGroup
+      type="single"
+      variant="outline"
+      size="sm"
+      value={value}
+      onValueChange={(v) => {
         if (!v) return;
         if (v === "EN") trackDemo("texte-sprache-en");
         onChange(v as DocLang);
-      }} aria-label="Sprache der Texte" className={className}>
+      }}
+      aria-label="Sprache der Texte"
+      className={className}
+    >
       <ToggleGroupItem value="DE" className="px-3">
         DE
       </ToggleGroupItem>
