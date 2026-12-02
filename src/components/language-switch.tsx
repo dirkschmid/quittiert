@@ -3,6 +3,7 @@
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import type { DocLang } from "@/lib/doc-i18n";
 import { cn } from "@/lib/utils";
+import { trackDemo } from "@/lib/demo-track";
 
 /**
  * Umschalter DE | EN für Texte, die es in beiden Sprachen gibt (Textbausteine, Leistungen, Vorlagen-Texte).
@@ -10,7 +11,11 @@ import { cn } from "@/lib/utils";
  */
 export function LanguageSwitch({ value, onChange, missingEn, className }: { value: DocLang; onChange: (v: DocLang) => void; missingEn?: boolean; className?: string }) {
   return (
-    <ToggleGroup type="single" variant="outline" size="sm" value={value} onValueChange={(v) => v && onChange(v as DocLang)} aria-label="Sprache der Texte" className={className}>
+    <ToggleGroup type="single" variant="outline" size="sm" value={value} onValueChange={(v) => {
+        if (!v) return;
+        if (v === "EN") trackDemo("texte-sprache-en");
+        onChange(v as DocLang);
+      }} aria-label="Sprache der Texte" className={className}>
       <ToggleGroupItem value="DE" className="px-3">
         DE
       </ToggleGroupItem>

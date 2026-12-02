@@ -1,0 +1,29 @@
+name: Rückmeldung zur Demo
+description: Was hat gefehlt, was war unklar, was hat gefallen?
+title: "Demo: "
+labels: ["demo-feedback"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke fürs Ausprobieren. Dieses Formular ist öffentlich: bitte keine echten Namen, Adressen oder Belege eintragen.
+  - type: textarea
+    id: erlebnis
+    attributes:
+      label: Was wolltest du tun, und was ist passiert?
+    validations:
+      required: true
+  - type: textarea
+    id: wunsch
+    attributes:
+      label: Was hat gefehlt oder wäre besser?
+  - type: dropdown
+    id: wer
+    attributes:
+      label: Wer bist du?
+      options:
+        - Selbstständig oder freiberuflich
+        - Kleines Unternehmen
+        - Steuerberatung oder Buchhaltung
+        - Entwicklung, nur neugierig
+        - Anderes

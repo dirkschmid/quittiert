@@ -59,6 +59,35 @@ Render hält die App nach 15 Minuten ohne Besucher an. Das Aufwachen dauert etwa
 
 `latest` wird nicht von selbst neu geholt. Nach einem Release neu ausrollen: bei Fly `fly deploy -c fly.demo.toml -a quittiert-demo`, bei Render **Manual Deploy**.
 
+## Nutzungsstatistik und Rückmeldung (optional)
+
+Wer die Demo betreibt, sieht damit, was Besucher ausprobieren. Die Statistik ist nur in der Demo möglich, nie in normalen Installationen.
+
+1. Bei [Umami Cloud](https://umami.is) ein Konto anlegen (kostenlos, 100.000 Ereignisse im Monat, Stand Dezember 2026) und eine Website eintragen, Adresse der Demo.
+2. Die Website-ID (UUID) kopieren und beim Anbieter als Umgebungsvariable `DEMO_ANALYTICS_ID` eintragen, neu ausrollen.
+3. Fertig. Das Hinweisband nennt die Statistik. Gezählt werden Seitenaufrufe (Pfad, Land, Gerät, Quelle) und die Klicks auf „Rückmeldung geben“, „Selbst installieren“, „Beispielbelege“ und „Beispiel-Kontoauszüge“. Keine Cookies, keine Inhalte, keine IP-Adressen im Klartext, „Do Not Track“ wird beachtet.
+
+Eine eigene Umami-Instanz: zusätzlich `DEMO_ANALYTICS_SRC` auf deren Skript-Adresse (https) setzen. In der Datenschutzerklärung der Website sollte ein Absatz zur Demo-Statistik stehen (Anbieter, Zweck, keine Cookies, Widerspruch über „Do Not Track“).
+
+**Ereignisse im Überblick** (Namen in Umami unter *Events*):
+
+| Ereignis | Wann |
+|---|---|
+| `suche-geoeffnet` | Suche geöffnet (Knopf oder Strg/⌘ K) |
+| `kuerzel-liste-geoeffnet` | Liste der Tastenkürzel geöffnet |
+| `stoppuhr-gestartet` | Stoppuhr in der Kopfzeile gestartet |
+| `beleg-hochgeladen` | Beleg hochgeladen und analysiert |
+| `bankimport` | Kontoauszug importiert |
+| `rechnung-festgeschrieben`, `angebot-festgeschrieben` | Dokument erfolgreich festgeschrieben |
+| `angebot-zu-rechnung` | Angebot in Rechnung umgewandelt |
+| `texte-sprache-en` | Auf die englische Fassung der Texte umgeschaltet |
+| `ausstieg-link` | Link aus der Demo heraus angeklickt, mit `ziel` (nur der Host, etwa `github.com`) |
+| `demo-rueckmeldung`, `demo-selbst-installieren`, `demo-beispielbelege`, `demo-beispiel-kontoauszuege` | Klicks im Hinweisband |
+
+Weitere Auswertungen ohne eigene Ereignisse: **Journeys** zeigt Wege durch die Seiten und wo Besucher aufhören (Ausstiegsseite), **Funnels** machen aus Ereignissen einen Trichter, etwa Suche geöffnet, Beleg hochgeladen, Rechnung festgeschrieben. Ereignisse feuern bei Erfolg (nicht beim bloßen Klick) und enthalten nie Inhalte; neue Ereignisse stehen in `src/lib/demo-track.ts`.
+
+„Rückmeldung geben“ öffnet das Formular `.github/ISSUE_TEMPLATE/demo-feedback.yml` als öffentliches GitHub-Issue. Besucher brauchen ein GitHub-Konto. Wer die Demo mit einer eigenen Fassung betreibt, ändert `NEXT_PUBLIC_SOURCE_URL`.
+
 ## Selbst bauen
 
 Wer den Demo-Modus mit einer eigenen Fassung betreibt, setzt zusätzlich `NEXT_PUBLIC_SOURCE_URL` beim Build auf das eigene Repository. Der Link „Selbst installieren“ im Hinweisband und der Quellcode-Link (AGPL-3.0) zeigen dann dorthin.

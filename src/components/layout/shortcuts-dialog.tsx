@@ -4,6 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Kbd, KbdGroup } from "@/components/ui/kbd";
 import { SHORTCUTS_EVENT, shortcutGroups } from "@/config/shortcuts";
+import { trackDemo } from "@/lib/demo-track";
 
 const noop = () => () => {};
 const isMac = () => /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent);
@@ -15,6 +16,10 @@ export const openShortcuts = () => window.dispatchEvent(new Event(SHORTCUTS_EVEN
 export function ShortcutsDialog() {
   const [open, setOpen] = useState(false);
   const mac = useSyncExternalStore(noop, isMac, () => true);
+
+  useEffect(() => {
+    if (open) trackDemo("kuerzel-liste-geoeffnet");
+  }, [open]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

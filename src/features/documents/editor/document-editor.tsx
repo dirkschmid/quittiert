@@ -69,6 +69,7 @@ import { useLimitExceedance, WeeklyLimitNotice } from "@/features/limits/weekly-
 import { formatLimitHours, isoWeek } from "@/features/limits/weekly-hours";
 import { localizeCatalog, swapCatalogLanguage } from "@/features/services/catalog-language";
 import { templateText } from "@/features/templates/default-texts";
+import { trackDemo } from "@/lib/demo-track";
 
 type Props = {
   id: string | null;
@@ -279,6 +280,7 @@ export function DocumentEditor({ id, initial, context, source, createdVia }: Pro
         if (!id) router.replace(`${base}/${docId}`);
         return;
       }
+      trackDemo(isInvoice ? "rechnung-festgeschrieben" : "angebot-festgeschrieben");
       toast.success(res.message);
       setConfirmFinalize(false);
       if (!id) router.replace(`${base}/${docId}`);
@@ -291,6 +293,7 @@ export function DocumentEditor({ id, initial, context, source, createdVia }: Pro
       if (!docId) return;
       const res = await convertQuoteToInvoice(docId);
       if (res.ok && res.data) {
+        trackDemo("angebot-zu-rechnung");
         toast.success(res.message);
         router.push(`/rechnungen/${res.data.id}`);
       } else toast.error(res.message);

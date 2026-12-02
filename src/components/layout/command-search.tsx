@@ -15,6 +15,7 @@ import { useTimer } from "@/features/time/top-bar-timer";
 import { formatCurrency } from "@/lib/format";
 import { matchesWords, normalizeQuery, type SearchHit, type SearchHitKind, type SearchResponse } from "@/lib/search";
 import { cn } from "@/lib/utils";
+import { trackDemo } from "@/lib/demo-track";
 
 /**
  * Globale Befehlspalette (⌘K / Strg+K): Echtzeitsuche über Rechnungen, Angebote, Kunden,
@@ -47,6 +48,10 @@ export function CommandSearch() {
   const router = useRouter();
   const mac = useSyncExternalStore(noop, isMac, () => true);
   const [timer, updateTimer] = useTimer();
+
+  useEffect(() => {
+    if (open) trackDemo("suche-geoeffnet");
+  }, [open]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
