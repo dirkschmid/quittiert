@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
+import { trackDemo } from "@/lib/demo-track";
 
 const ACCEPT = ["application/pdf", "image/jpeg", "image/png", "image/webp", "application/xml", "text/xml"];
 /** XRechnung kommt oft ohne oder mit wechselndem MIME-Typ – die Endung zählt. Der Server prüft den Inhalt. */
@@ -65,6 +66,7 @@ export function ReceiptUploader() {
       if (!an.ok) {
         update(job.key, { step: "done", message: `Analyse nicht möglich: ${anJson.error}` });
       } else {
+        trackDemo("beleg-hochgeladen");
         update(job.key, { step: "done", detected: anJson.detectedCount, source: anJson.source, format: anJson.format, consistent: anJson.consistent });
       }
       if (single) router.push(`/belege/${upJson.id}`);

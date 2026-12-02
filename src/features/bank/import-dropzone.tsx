@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Spinner } from "@/components/ui/spinner";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { trackDemo } from "@/lib/demo-track";
 
 type Result = { name: string; ok: boolean; text: string };
 
@@ -34,6 +35,7 @@ export function ImportDropzone({ compact }: { compact?: boolean }) {
           ok: true,
           text: `${json.format}${period} · ${json.imported} neu${json.duplicates ? `, ${json.duplicates} bereits vorhanden` : ""}${json.skipped ? `, ${json.skipped} übersprungen` : ""}${json.warnings?.length ? ` · ${json.warnings.join(" · ")}` : ""}`,
         });
+        trackDemo("bankimport");
         toast.success(`${json.imported} Umsätze importiert`, { description: `${file.name} · ${json.format}` });
       } catch (e) {
         out.push({ name: file.name, ok: false, text: e instanceof Error ? e.message : "Import fehlgeschlagen" });

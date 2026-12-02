@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils";
 import { createTimeEntry } from "./actions";
 import { CustomerProjectPicker } from "./customer-project-picker";
 import type { TrackerContext } from "./queries";
+import { trackDemo } from "@/lib/demo-track";
 
 /**
  * Globale Stoppuhr in der Top-Bar. Zustand in localStorage → läuft bei Seitenwechseln,
@@ -100,6 +101,7 @@ export function TopBarTimer({ ctx }: { ctx: TrackerContext }) {
   const elapsed = running ? (now - new Date(state.startedAt!).getTime()) / 1000 : 0;
 
   const start = () => {
+    trackDemo("stoppuhr-gestartet");
     const at = Date.now();
     setNow(at);
     update({ startedAt: new Date(at).toISOString() });

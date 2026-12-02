@@ -6,6 +6,8 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 **Neu**
 - **Anonyme Nutzungsstatistik, nur in der Demo:** Mit `DEMO_ANALYTICS_ID` (Website-ID aus Umami) lädt die Demo das Umami-Skript. Es zählt Seitenaufrufe und die Klicks auf „Rückmeldung geben“, „Selbst installieren“ und die Beispieldateien, ohne Cookies, ohne Inhalte, ohne Beträge und Namen, und beachtet „Do Not Track“. Das Hinweisband sagt es offen. Ohne die Variable bleibt alles aus.
+- **Ereignisse für Funktionen und Ausstiege:** Suche geöffnet, Tastenkürzel-Liste, Stoppuhr gestartet, Beleg hochgeladen, Kontoauszug importiert, Rechnung oder Angebot festgeschrieben, Angebot in Rechnung umgewandelt, Texte auf Englisch umgeschaltet, dazu jeder Link aus der Demo heraus (nur der Zielhost). Die Ereignisse feuern bei Erfolg und tragen nie Inhalte. Die Liste steht in `docs/demo.md`.
+- **Datenschutzerklärung der Website** um Online-Demo, Nutzungsstatistik und Rückmeldung ergänzt.
 - **„Rückmeldung geben“ im Hinweisband:** öffnet ein vorbereitetes GitHub-Formular (`demo-feedback`). Das Band bittet außerdem, keine echten Belege hochzuladen.
 
 **Zum Wissen**

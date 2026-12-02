@@ -3,6 +3,7 @@ import Script from "next/script";
 import { SOURCE_URL } from "@/lib/brand";
 import { isDemo } from "@/lib/demo";
 import { demoAnalytics } from "@/lib/demo-analytics";
+import { DemoExits } from "./demo-exits";
 
 const link = "font-medium whitespace-nowrap underline underline-offset-2";
 
@@ -31,6 +32,7 @@ export async function DemoBanner() {
           Selbst installieren
         </a>
       </p>
+      {stats && <DemoExits />}
       {stats && <Script src={stats.src} data-website-id={stats.websiteId} data-do-not-track="true" strategy="afterInteractive" />}
     </div>
   );

@@ -69,6 +69,23 @@ Wer die Demo betreibt, sieht damit, was Besucher ausprobieren. Die Statistik ist
 
 Eine eigene Umami-Instanz: zusätzlich `DEMO_ANALYTICS_SRC` auf deren Skript-Adresse (https) setzen. In der Datenschutzerklärung der Website sollte ein Absatz zur Demo-Statistik stehen (Anbieter, Zweck, keine Cookies, Widerspruch über „Do Not Track“).
 
+**Ereignisse im Überblick** (Namen in Umami unter *Events*):
+
+| Ereignis | Wann |
+|---|---|
+| `suche-geoeffnet` | Suche geöffnet (Knopf oder Strg/⌘ K) |
+| `kuerzel-liste-geoeffnet` | Liste der Tastenkürzel geöffnet |
+| `stoppuhr-gestartet` | Stoppuhr in der Kopfzeile gestartet |
+| `beleg-hochgeladen` | Beleg hochgeladen und analysiert |
+| `bankimport` | Kontoauszug importiert |
+| `rechnung-festgeschrieben`, `angebot-festgeschrieben` | Dokument erfolgreich festgeschrieben |
+| `angebot-zu-rechnung` | Angebot in Rechnung umgewandelt |
+| `texte-sprache-en` | Auf die englische Fassung der Texte umgeschaltet |
+| `ausstieg-link` | Link aus der Demo heraus angeklickt, mit `ziel` (nur der Host, etwa `github.com`) |
+| `demo-rueckmeldung`, `demo-selbst-installieren`, `demo-beispielbelege`, `demo-beispiel-kontoauszuege` | Klicks im Hinweisband |
+
+Weitere Auswertungen ohne eigene Ereignisse: **Journeys** zeigt Wege durch die Seiten und wo Besucher aufhören (Ausstiegsseite), **Funnels** machen aus Ereignissen einen Trichter, etwa Suche geöffnet, Beleg hochgeladen, Rechnung festgeschrieben. Ereignisse feuern bei Erfolg (nicht beim bloßen Klick) und enthalten nie Inhalte; neue Ereignisse stehen in `src/lib/demo-track.ts`.
+
 „Rückmeldung geben“ öffnet das Formular `.github/ISSUE_TEMPLATE/demo-feedback.yml` als öffentliches GitHub-Issue. Besucher brauchen ein GitHub-Konto. Wer die Demo mit einer eigenen Fassung betreibt, ändert `NEXT_PUBLIC_SOURCE_URL`.
 
 ## Selbst bauen
