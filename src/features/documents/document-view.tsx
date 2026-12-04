@@ -102,12 +102,14 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
         validUntil: d.validUntil || null,
         iban: doc.snapshot.sellerIban ?? company?.iban ?? null,
         sourceNumber: doc.source?.number ?? null,
-        withXml: invoiceLike && !xmlBlocked,
+        // ZUGFeRD-PDF ist schon die E-Rechnung; die XRechnung zusätzlich nur für Behörden (Leitweg-ID), sonst droht doppelte Erfassung
+        withXml: invoiceLike && !xmlBlocked && (!doc.archive.zugferd || xrechnungRequired),
+        zugferd: doc.archive.zugferd,
         senderName: company?.ownerName || company?.companyName || "",
         companyName: company?.companyName ?? "",
         language: d.language,
       }),
-    [doc, d, model.salutation, company, invoiceLike, xmlBlocked],
+    [doc, d, model.salutation, company, invoiceLike, xmlBlocked, xrechnungRequired],
   );
 
   const followUpEmail = useMemo(
@@ -205,7 +207,7 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
 
   const timeline = [
     doc.finalizedAt && { at: doc.finalizedAt, label: invoiceLike ? "Festgeschrieben & versendet" : "Abgeschlossen & gesendet", icon: Lock },
-    doc.archive.at && { at: doc.archive.at, label: `Archiviert (PDF${doc.archive.xmlSha256 ? " + XRechnung" : ""})`, icon: ShieldCheck },
+    doc.archive.at && { at: doc.archive.at, label: `Archiviert (${doc.archive.zugferd ? "PDF mit E-Rechnung" : "PDF"}${doc.archive.xmlSha256 ? " + XRechnung" : ""})`, icon: ShieldCheck },
     doc.followUp.at && { at: doc.followUp.at, label: `Nachgefasst${doc.followUp.count > 1 ? ` (${doc.followUp.count}×)` : ""}`, icon: MessageSquareReply },
     doc.acceptedAt && {
       at: doc.acceptedAt,
@@ -317,7 +319,7 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
           number={doc.number ?? "Dokument"}
           recipient={d.buyer.email}
           email={email}
-          xml={invoiceLike ? { ready: !xmlBlocked, errors: report?.errors ?? 0 } : null}
+          xml={invoiceLike ? { ready: !xmlBlocked, errors: report?.errors ?? 0, zugferd: doc.archive.zugferd, inPackage: !doc.archive.zugferd || xrechnungRequired } : null}
           trigger={
             <Button variant="outline">
               <Mail /> Versenden
@@ -385,7 +387,7 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
             <DropdownMenuContent align="end" className="w-64">
               <DropdownMenuItem asChild>
                 <a href={`/api/dokumente/${doc.id}/pdf`}>
-                  <FileDown /> PDF herunterladen
+                  <FileDown /> {doc.archive.zugferd ? "PDF herunterladen (ZUGFeRD)" : "PDF herunterladen"}
                 </a>
               </DropdownMenuItem>
               {xmlBlocked ? (
@@ -399,7 +401,7 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
                   </a>
                 </DropdownMenuItem>
               )}
-              {xmlBlocked && <p className="px-2 pb-1.5 text-xs text-muted-foreground">Im XRechnung-Check rechts steht, was noch fehlt.</p>}
+              {xmlBlocked && <p className="px-2 pb-1.5 text-xs text-muted-foreground">Im E-Rechnung-Check rechts steht, was noch fehlt.</p>}
               {isInvoice && !isCancelled && (
                 <>
                   <DropdownMenuSeparator />
@@ -685,12 +687,12 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
 
           {isInvoice && (
             <Disclosure
-              title="XRechnung-Check"
+              title="E-Rechnung-Check"
               icon={FileCode2}
               forceOpen={xmlBlocked && xrechnungRequired}
               summary={
                 !xrechnungRequired && checkOpen > 0 ? (
-                  <span className="text-muted-foreground">nur für Behörden nötig</span>
+                  <span className="text-muted-foreground">{xmlBlocked ? "sonst normale PDF" : `${checkOpen} ${checkOpen === 1 ? "Hinweis" : "Hinweise"}`}</span>
                 ) : checkOpen > 0 ? (
                   <span className="text-status-open">{checkOpen} {checkOpen === 1 ? "Hinweis" : "Hinweise"}</span>
                 ) : (

@@ -98,6 +98,26 @@ const EXEMPTION: Partial<Record<TaxCategory, { code?: string; text: string }>> =
 /** BT-120 im Kleinunternehmer-Fall (Kategorie E). Auf dem PDF steht der kürzere Pflichthinweis aus render-model.ts. */
 export const SMALL_BUSINESS_TEXT = "Kein Ausweis von Umsatzsteuer, da Kleinunternehmer gemäß § 19 UStG";
 
+/**
+ * Befreiungsgrund je Steuerkategorie (BT-121 Code, BT-120 Text), gemeinsam für XRechnung (UBL) und ZUGFeRD (CII).
+ * S und Z haben keinen. Kleinunternehmer: § 19 nur für steuerbefreite Positionen, Reverse Charge (AE) behält seinen Hinweis.
+ */
+export function taxExemption(category: TaxCategory, input: Pick<XRechnungInput, "language" | "taxExemptionReason" | "seller">): { code?: string; text?: string } {
+  if (category === "S" || category === "Z") return {};
+  const ex = EXEMPTION[category];
+  const text =
+    category === "AE"
+      ? input.language === "EN"
+        ? "Reverse Charge – VAT payable by the recipient (Art. 196 Council Directive 2006/112/EC)."
+        : "Steuerschuldnerschaft des Leistungsempfängers (Reverse Charge gemäß § 13b UStG)."
+      : input.seller.isSmallBusiness
+        ? SMALL_BUSINESS_TEXT
+        : category === "E"
+          ? input.taxExemptionReason || ex?.text
+          : ex?.text;
+  return { code: ex?.code, text: text || undefined };
+}
+
 /** Effektive BT-10: Leitweg-ID vor freier Käuferreferenz. */
 export type BuyerReferenceSource = "leitweg" | "manual" | "order" | "customer" | "number";
 
@@ -219,22 +239,9 @@ export function generateXRechnung(input: XRechnungInput): string {
     const cat = cac(st, "TaxCategory");
     cbc(cat, "ID", t.category); // BT-118
     cbc(cat, "Percent", xmlQuantity(t.rate)); // BT-119
-    if (t.category !== "S" && t.category !== "Z") {
-      const ex = EXEMPTION[t.category];
-      if (ex?.code) cbc(cat, "TaxExemptionReasonCode", ex.code); // BT-121
-      // Kleinunternehmer: § 19 nur für steuerbefreite Positionen – Reverse Charge (AE) behält seinen Hinweis
-      const text =
-        t.category === "AE"
-          ? input.language === "EN"
-            ? "Reverse Charge – VAT payable by the recipient (Art. 196 Council Directive 2006/112/EC)."
-            : "Steuerschuldnerschaft des Leistungsempfängers (Reverse Charge gemäß § 13b UStG)."
-          : s.isSmallBusiness
-            ? SMALL_BUSINESS_TEXT
-            : t.category === "E"
-              ? input.taxExemptionReason || ex?.text
-              : ex?.text;
-      if (text) cbc(cat, "TaxExemptionReason", text); // BT-120
-    }
+    const ex = taxExemption(t.category, input);
+    if (ex.code) cbc(cat, "TaxExemptionReasonCode", ex.code); // BT-121
+    if (ex.text) cbc(cat, "TaxExemptionReason", ex.text); // BT-120
     cbc(cac(cat, "TaxScheme"), "ID", "VAT");
   }
 

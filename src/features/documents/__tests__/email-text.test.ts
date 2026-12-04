@@ -25,4 +25,11 @@ describe("E-Mail-Text", () => {
     assert.equal(m.subject, "Stornorechnung ST-ABC-261112-001 zu Rechnung RE-ABC-261112-001");
     assert.doesNotMatch(m.body, /IBAN/);
   });
+  it("ZUGFeRD: die PDF ist die E-Rechnung, XRechnung nur zusätzlich für Behörden", () => {
+    const zf = buildEmail({ ...base, withXml: false, zugferd: true }).body;
+    assert.match(zf, /Die Rechnung liegt als PDF bei\. Sie ist zugleich eine elektronische Rechnung \(ZUGFeRD\)/);
+    assert.doesNotMatch(zf, /XRechnung/);
+    assert.match(buildEmail({ ...base, withXml: true, zugferd: true }).body, /PDF mit eingebetteter elektronischer Rechnung \(ZUGFeRD\) und zusätzlich als XRechnung \(XML\)/);
+    assert.match(buildEmail({ ...base, withXml: false, zugferd: true, language: "EN" }).body, /electronic invoice \(ZUGFeRD\/Factur-X\)/);
+  });
 });

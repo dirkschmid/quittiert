@@ -873,7 +873,7 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
           <TotalsCard calc={calc} smallBusiness={smallBusiness} estimate={model.estimate} />
           {isInvoice && (
             <Disclosure
-              title="XRechnung-Check"
+              title="E-Rechnung-Check"
               icon={FileCode2}
               defaultOpen={false}
               summary={
@@ -883,7 +883,7 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
                       {checksOpen} {checksOpen === 1 ? "Punkt" : "Punkte"} offen
                     </span>
                   ) : (
-                    <span className="text-muted-foreground">nur für Behörden nötig</span>
+                    <span className="text-muted-foreground">{checksBlocked ? "sonst normale PDF" : `${checksOpen} ${checksOpen === 1 ? "Hinweis" : "Hinweise"}`}</span>
                   )
                 ) : (
                   <span className="inline-flex items-center gap-1 text-status-paid">
@@ -974,7 +974,7 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
                 )}
                 {isInvoice && xrechnungRequired && checks.some((c) => !c.ok && c.level === "error") && (
                   <p className={cn("rounded-md bg-status-open-bg p-2 text-status-open")}>
-                    Der XRechnung-Check hat noch offene Punkte. Das PDF ist trotzdem gültig, nur die XML-Datei gibt es erst, wenn alles passt.
+                    Der E-Rechnung-Check hat noch offene Punkte. Das PDF ist trotzdem gültig, als E-Rechnung (ZUGFeRD und XRechnung) gibt es die Rechnung erst, wenn alles passt.
                   </p>
                 )}
               </div>

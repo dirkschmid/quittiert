@@ -6,10 +6,10 @@ import { CheckCircle2, CircleAlert, TriangleAlert } from "lucide-react";
 import type { CheckResult } from "@/lib/xrechnung-check";
 import { cn } from "@/lib/utils";
 
-/** Visueller XRechnung-Check: grün = erfüllt, rot = blockiert den Export, gelb = Hinweis. */
 /**
- * `optional`: Der Kunde braucht keine XRechnung (keine Leitweg-ID). Dann bleibt der Kopf ruhig und grau statt rot;
- * die Punkte sind ein Ausblick, kein Fehler.
+ * Visueller E-Rechnung-Check (gilt für ZUGFeRD-PDF und XRechnung): grün = erfüllt, rot = blockiert, gelb = Hinweis.
+ * `optional`: Der Kunde ist keine Behörde (keine Leitweg-ID). Dann bleibt der Kopf ruhig und grau statt rot; ohne die
+ * offenen Punkte bekommt er eine normale PDF statt einer E-Rechnung.
  */
 export function XRechnungCheckList({ results, compact, optional }: { results: CheckResult[]; compact?: boolean; optional?: boolean }) {
   const errors = results.filter((r) => !r.ok && r.level === "error").length;
@@ -37,12 +37,12 @@ export function XRechnungCheckList({ results, compact, optional }: { results: Ch
         {errors ? <CircleAlert className="size-4" /> : warnings ? <TriangleAlert className="size-4" /> : <CheckCircle2 className="size-4" />}
         <span className="flex-1">
           {optional && errors
-            ? `Für eine XRechnung fehlen noch ${errors} ${errors === 1 ? "Punkt" : "Punkte"}; für diesen Kunden nicht nötig`
+            ? `Für die E-Rechnung fehlen noch ${errors} ${errors === 1 ? "Punkt" : "Punkte"}, sonst bekommt dein Kunde eine normale PDF`
             : errors
-              ? `Noch ${errors} ${errors === 1 ? "Punkt" : "Punkte"} bis zur XRechnung`
+              ? `Noch ${errors} ${errors === 1 ? "Punkt" : "Punkte"} bis zur E-Rechnung`
               : warnings
                 ? "Bereit, mit Hinweisen"
-                : "Bereit für die XRechnung"}
+                : "Bereit für die E-Rechnung"}
         </span>
         <span className="num text-xs opacity-80">
           {passed}/{results.length}

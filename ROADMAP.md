@@ -48,6 +48,7 @@ Wünsche und Fehler gern als [Issue](https://github.com/dirkschmid/quittiert/iss
 
 | Version | Meilenstein |
 |---|---|
+| 0.91 | Rechnungen als ZUGFeRD: die PDF ist zugleich die E-Rechnung |
 | 0.90 | Voranmeldung als Datei für Mein ELSTER: einlesen statt abtippen, auch als Berichtigung |
 | 0.89 | Angebote in neuen Fassungen, auch nachträglich verknüpft; die Annahmequote zählt nur die letzte Fassung |
 | 0.86 | Mit Beispieldaten ausprobieren und mit einem Klick leer starten |
