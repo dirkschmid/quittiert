@@ -36,7 +36,7 @@ export function NumberingFields({
   const changed = (Object.keys(templates) as NumberedType[]).some((t) => templates[t] !== DEFAULT_NUMBER_TEMPLATES[t]);
 
   return (
-    <div className="grid gap-4 sm:col-span-6 sm:grid-cols-6">
+    <div className="grid grid-cols-1 gap-4 sm:col-span-6 sm:grid-cols-6">
       <Field className="sm:col-span-2" data-invalid={!!errors("companyShortCode") || undefined}>
         <FieldLabel htmlFor="f-companyShortCode">Firmenkürzel</FieldLabel>
         <div className="flex gap-2">
@@ -89,7 +89,7 @@ export function NumberingFields({
         forceOpen={(Object.values(LABELS) as { name: string }[]).some((l) => !!errors(l.name))}
         className="sm:col-span-6"
       >
-        <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,12rem)]">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,12rem)]">
           {(Object.keys(LABELS) as NumberedType[]).map((t) => {
             const problem = validateNumberTemplate(templates[t]);
             const err = errors(LABELS[t].name)?.[0] ?? (problem && templates[t] !== initial.templates[t] ? problem : null);

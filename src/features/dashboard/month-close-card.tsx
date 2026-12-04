@@ -30,7 +30,7 @@ export function MonthCloseCard({ close }: { close: NonNullable<DashboardData["mo
             </p>
           </div>
         </div>
-        <ul className="grid flex-1 gap-x-8 gap-y-2 sm:grid-cols-2">
+        <ul className="grid grid-cols-1 flex-1 gap-x-8 gap-y-2 sm:grid-cols-2">
           {close.checks.map((c) => {
             const body = (
               <>
@@ -51,7 +51,7 @@ export function MonthCloseCard({ close }: { close: NonNullable<DashboardData["mo
                 ) : (
                   <div className="-mx-2 flex items-start gap-2.5 px-2 py-1">
                     {body}
-                    {!c.done && c.id === "reserve" && close.reserveSheet && <ReserveSheet taxReserve={close.reserveSheet} label="Zurücklegen" className="-my-1 h-7 px-2 text-xs" />}
+                    {!c.done && c.id === "reserve" && close.reserveSheet && <ReserveSheet taxReserve={close.reserveSheet} label="Zurücklegen" className="tap-target -my-1 h-7 px-2 text-xs" />}
                   </div>
                 )}
               </li>

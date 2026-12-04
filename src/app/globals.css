@@ -309,3 +309,58 @@
     animation-delay: 0s !important;
   }
 }
+
+/*
+ * Tippflächen auf Touch-Geräten: Knöpfe sind 24 bis 32 px hoch, Apple empfiehlt 44 px. Eine unsichtbare Fläche um
+ * den Knopf vergrößert die Trefferzone, ohne das Layout zu verschieben. Seitlich nur 4 px, damit sich Nachbarn mit
+ * gap-2 nicht überlappen. Checkbox, Radio und Schalter bringen das schon mit (after:-inset-*).
+ */
+@media (pointer: coarse) {
+  [data-slot="button"],
+  [data-slot="help-hint"] {
+    position: relative;
+  }
+  [data-slot="button"]::after {
+    content: "";
+    position: absolute;
+    inset: -6px -4px;
+  }
+  [data-slot="button"][data-size="xs"]::after,
+  [data-slot="button"][data-size="icon-xs"]::after {
+    inset: -10px -4px;
+  }
+  /* Textknöpfe und kleine Symbole: dieselbe unsichtbare Trefferfläche */
+  .tap-target {
+    position: relative;
+  }
+  .tap-target::after {
+    content: "";
+    position: absolute;
+    inset: -10px -6px;
+  }
+  /* Reiter und Umschalter (Filter, Zeitraum): auf Touch mindestens 36 px hoch */
+  [data-slot="tabs-trigger"],
+  [data-slot="toggle-group-item"] {
+    min-height: 2.25rem;
+  }
+  [data-slot="tabs-list"] {
+    height: auto;
+  }
+  [data-slot="help-hint"]::after {
+    content: "";
+    position: absolute;
+    inset: -12px;
+    border-radius: 9999px;
+  }
+}
+
+/*
+ * Lesbarkeit auf dem Handy: Kleintext (text-xs) 13 statt 12 px. Gilt für Hinweise, Unterzeilen und Beschriftungen;
+ * die A4-Vorschau setzt eigene Größen und bleibt unberührt.
+ */
+@media (max-width: 767px) {
+  :root {
+    --text-xs: 0.8125rem;
+    --text-xs--line-height: calc(1.125 / 0.8125);
+  }
+}

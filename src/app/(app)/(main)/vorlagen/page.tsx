@@ -26,7 +26,7 @@ export default function Page() {
       />
       <Reveal
         fallback={
-          <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
             {[0, 1].map((i) => (
               <Skeleton key={i} className="h-80 rounded-xl" />
             ))}

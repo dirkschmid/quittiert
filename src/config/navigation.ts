@@ -84,11 +84,14 @@ export const navGroups: NavGroupConfig[] = [
 
 export const allNav: NavItem[] = navGroups.flatMap((g) => g.items);
 
-/** Handy: diese drei liegen als Tabs in der unteren Leiste, alles andere unter „Mehr“. */
+/**
+ * Handy: diese drei liegen als Tabs in der unteren Leiste, alles andere unter „Mehr“. Belege entstehen unterwegs meist
+ * über „+“ › „Beleg hochladen“; die Liste liegt unter „Mehr“, das einen Punkt zeigt, sobald dort etwas wartet.
+ */
 export const mobileTabs: { item: NavItem; label: string }[] = [
-  { item: dashboard, label: "Heute" },
+  { item: dashboard, label: "Übersicht" },
+  { item: quotes, label: "Angebote" },
   { item: invoices, label: "Rechnungen" },
-  { item: receipts, label: "Belege" },
 ];
 const tabHrefs = new Set(mobileTabs.map((t) => t.item.href));
 export const moreNavGroups: NavGroupConfig[] = navGroups

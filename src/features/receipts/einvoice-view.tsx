@@ -99,7 +99,7 @@ function InvoiceSheet({ e }: { e: EInvoice }) {
         </div>
       </header>
 
-      <div className="mt-8 grid gap-6 sm:grid-cols-2">
+      <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2">
         <Party label="Rechnungsempfänger" p={e.buyer} />
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 self-start text-xs">
           {meta.map(([k, v]) => (
@@ -166,7 +166,7 @@ function InvoiceSheet({ e }: { e: EInvoice }) {
       )}
       {e.notes.length > 0 && <p className="mt-4 text-xs whitespace-pre-line text-slate-600">{e.notes.join("\n")}</p>}
 
-      <footer className="mt-8 grid gap-4 border-t border-slate-300 pt-4 text-xs sm:grid-cols-2">
+      <footer className="mt-8 grid grid-cols-1 gap-4 border-t border-slate-300 pt-4 text-xs sm:grid-cols-2">
         <div>
           <p className="mb-1 font-semibold text-slate-900">Zahlung</p>
           {e.payment.iban ? (

@@ -96,7 +96,7 @@ export function VatPaymentSection({ data }: { data: ReportsData }) {
       )}
       {open ? (
         <div className="space-y-3 rounded-lg border bg-background p-3">
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="vp-amount">Betrag</Label>
               <Input id="vp-amount" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} className="num" />

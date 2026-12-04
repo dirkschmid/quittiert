@@ -134,7 +134,7 @@ export function CompanySettingsForm({ settings }: { settings: CompanySettingsDat
           forceOpen={!!(err("registerCourt") || err("registerNumber"))}
           className="sm:col-span-6"
         >
-          <div className="grid gap-4 sm:grid-cols-6">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-6">
             <TextField name="registerCourt" label="Registergericht" placeholder="Amtsgericht Berlin-Charlottenburg" defaultValue={s?.registerCourt ?? ""} errors={err("registerCourt")} fieldClassName="sm:col-span-4" />
             <TextField name="registerNumber" label="Registernummer" numeric placeholder="HRB 123456 B" defaultValue={s?.registerNumber ?? ""} errors={err("registerNumber")} fieldClassName="sm:col-span-2" />
           </div>
@@ -211,7 +211,7 @@ export function CompanySettingsForm({ settings }: { settings: CompanySettingsDat
           forceOpen={!!(err("dunningFeeLevel2") || err("dunningFeeLevel3") || err("dunningDays"))}
           className="sm:col-span-6"
         >
-          <div className="grid gap-4 sm:grid-cols-6">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-6">
             <TextField name="dunningFeeLevel2" label="Gebühr 1. Mahnung (€)" numeric inputMode="decimal" defaultValue={(s?.dunningFeeLevel2 ?? 5).toLocaleString("de-DE", { minimumFractionDigits: 2 })} errors={err("dunningFeeLevel2")} fieldClassName="sm:col-span-2" />
             <TextField name="dunningFeeLevel3" label="Gebühr 2. Mahnung (€)" numeric inputMode="decimal" defaultValue={(s?.dunningFeeLevel3 ?? 5).toLocaleString("de-DE", { minimumFractionDigits: 2 })} errors={err("dunningFeeLevel3")} fieldClassName="sm:col-span-2" />
             <TextField name="dunningDays" type="number" min={3} max={60} label="Neue Frist (Tage)" numeric defaultValue={s?.dunningDays ?? 7} errors={err("dunningDays")} fieldClassName="sm:col-span-2" />
@@ -240,7 +240,7 @@ export function CompanySettingsForm({ settings }: { settings: CompanySettingsDat
           />
         </div>
         {/* Felder bleiben im Formular (auch ausgeblendet), damit Speichern nichts löscht */}
-        <div hidden={!advanced} className="grid gap-4 sm:col-span-6 sm:grid-cols-6">
+        <div hidden={!advanced} className="grid grid-cols-1 gap-4 sm:col-span-6 sm:grid-cols-6">
         <TextField
           name="weeklyHourLimit"
           label="Stundenlimit pro Woche (optional)"
@@ -263,7 +263,7 @@ export function CompanySettingsForm({ settings }: { settings: CompanySettingsDat
           forceOpen={!!(err("rateEventHourly") || err("rateConsultingHourly") || err("rateDaily"))}
           className="sm:col-span-6"
         >
-          <div className="grid gap-4 sm:grid-cols-6">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-6">
             <TextField name="rateEventHourly" label="Stundensatz Veranstaltungen (€)" numeric inputMode="decimal" placeholder={rateInput(s?.defaultHourlyRate ?? 95)} defaultValue={s?.rateEventHourly != null ? rateInput(s.rateEventHourly) : ""} errors={err("rateEventHourly")} fieldClassName="sm:col-span-2" />
             <TextField name="rateConsultingHourly" label="Stundensatz Beratung (€)" numeric inputMode="decimal" placeholder={rateInput(s?.defaultHourlyRate ?? 95)} defaultValue={s?.rateConsultingHourly != null ? rateInput(s.rateConsultingHourly) : ""} errors={err("rateConsultingHourly")} fieldClassName="sm:col-span-2" />
             <TextField name="rateDaily" label="Tagessatz (€)" numeric inputMode="decimal" placeholder={rateInput((s?.defaultHourlyRate ?? 95) * 8)} defaultValue={s?.rateDaily != null ? rateInput(s.rateDaily) : ""} errors={err("rateDaily")} fieldClassName="sm:col-span-2" />
@@ -283,7 +283,7 @@ export function CompanySettingsForm({ settings }: { settings: CompanySettingsDat
           forceOpen={!!(err("datevConsultantNumber") || err("datevClientNumber"))}
           className="border-t-0 sm:col-span-6"
         >
-          <div className="grid gap-4 sm:grid-cols-6">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-6">
             <TextField name="datevConsultantNumber" label="DATEV-Beraternummer" numeric inputMode="numeric" placeholder="z. B. 1234567" defaultValue={s?.datevConsultantNumber ?? ""} errors={err("datevConsultantNumber")} description="Bekommst du von deiner Steuerkanzlei." fieldClassName="sm:col-span-3" />
             <TextField name="datevClientNumber" label="DATEV-Mandantennummer" numeric inputMode="numeric" placeholder="z. B. 10001" defaultValue={s?.datevClientNumber ?? ""} errors={err("datevClientNumber")} fieldClassName="sm:col-span-3" />
           </div>

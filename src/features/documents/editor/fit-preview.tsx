@@ -31,7 +31,13 @@ export function FitPreview({
   highlight,
   onPick,
   className,
+  mobileButton,
+  inlineHidden,
 }: {
+  /** Handy: statt der eingebetteten Vorschau (A4 in Daumengröße) nur ein Knopf, der die große Ansicht öffnet */
+  mobileButton?: string;
+  /** Eingebettete Vorschau ausgeblendet (Einstellung „Ausblenden“); der Knopf fürs Handy bleibt */
+  inlineHidden?: boolean;
   template: TemplateConfig;
   model: RenderModel;
   label: string;
@@ -84,7 +90,14 @@ export function FitPreview({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <div className="group relative">
+      {mobileButton && (
+        <DialogTrigger asChild>
+          <Button type="button" variant="outline" className="w-full md:hidden">
+            <Maximize2 /> {mobileButton}
+          </Button>
+        </DialogTrigger>
+      )}
+      <div className={cn("group relative", inlineHidden && "hidden", mobileButton && "max-md:hidden")}>
         <div ref={scroller} className={cn("rounded-md", className)} data-fit-preview>
           {css && <style>{css}</style>}
           {/* Klick auf einen Bereich springt zum Feld im Editor (Tastatur: die Felder selbst) */}

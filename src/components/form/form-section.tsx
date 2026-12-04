@@ -17,7 +17,7 @@ export function FormSection({
         {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
       </div>
       <Card className="py-0 shadow-none">
-        <CardContent className="grid gap-5 p-6 sm:grid-cols-6">{children}</CardContent>
+        <CardContent className="grid grid-cols-1 gap-5 p-6 sm:grid-cols-6">{children}</CardContent>
       </Card>
     </section>
   );

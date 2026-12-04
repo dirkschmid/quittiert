@@ -118,7 +118,7 @@ function CustomerForm({ customer, projects, onDone }: { customer: CustomerRow | 
           </ToggleGroupItem>
         </ToggleGroup>
 
-        <div className="grid gap-4 sm:grid-cols-6">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-6">
           {type === "COMPANY" && (
             <TextField name="companyName" label="Firmenname" required defaultValue={c?.companyName ?? ""} errors={err("companyName")} fieldClassName="sm:col-span-6" autoFocus={!c} />
           )}
@@ -149,7 +149,7 @@ function CustomerForm({ customer, projects, onDone }: { customer: CustomerRow | 
 
         <FieldSet>
           <FieldLegend variant="label">Rechnungsanschrift</FieldLegend>
-          <div className="grid gap-4 sm:grid-cols-6">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-6">
             <TextField name="street" label="Straße & Hausnummer" defaultValue={c?.street ?? ""} errors={err("street")} fieldClassName="sm:col-span-6" />
             <TextField name="zip" label="PLZ" numeric defaultValue={c?.zip ?? ""} errors={err("zip")} fieldClassName="sm:col-span-2" />
             <TextField name="city" label="Ort" defaultValue={c?.city ?? ""} errors={err("city")} fieldClassName="sm:col-span-3" />
@@ -173,7 +173,7 @@ function CustomerForm({ customer, projects, onDone }: { customer: CustomerRow | 
           }
           forceOpen={!!(err("vatId") || err("leitwegId") || err("paymentTermDays") || err("reverseCharge"))}
         >
-          <div className="grid gap-4 sm:grid-cols-6">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-6">
             <Field className="sm:col-span-3">
               <FieldLabel htmlFor="f-language">Dokumentsprache</FieldLabel>
               <Select name="language" defaultValue={c?.language ?? "DE"}>
@@ -231,7 +231,7 @@ function CustomerForm({ customer, projects, onDone }: { customer: CustomerRow | 
               <p className="mb-3 text-xs text-muted-foreground">
                 Behörden und andere öffentliche Auftraggeber verlangen eine <span className="font-medium text-foreground">XRechnung</span> mit Leitweg-ID. Trag sie hier einmal ein, dann landet sie automatisch auf jeder Rechnung.
               </p>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field data-invalid={!!err("leitwegId") || undefined}>
                   <div className="flex items-center justify-between gap-2">
                     <FieldLabel htmlFor="f-leitwegId">Standard-Leitweg-ID</FieldLabel>

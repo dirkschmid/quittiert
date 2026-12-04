@@ -184,7 +184,7 @@ export function BackupScheduleForm({ initial, status }: { initial: BackupSchedul
       )}
 
       {enabled && (
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Row id="b-target" label="Ziel" className="sm:col-span-2" hint={TARGETS.find((x) => x.value === targetType)?.hint}>
             <Select value={targetType} onValueChange={(v) => setTargetType(v as TargetType)}>
               <SelectTrigger id="b-target" className="w-full">

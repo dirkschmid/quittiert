@@ -47,7 +47,7 @@ export function LegacyImportForm({ customers, initialType }: { customers: Custom
           <CardTitle>Beleg</CardTitle>
           <CardDescription>Die Nummer bleibt, wie sie auf dem Original steht. Sie muss nur eindeutig sein.</CardDescription>
         </CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-2">
+        <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field>
             <FieldLabel htmlFor="type">Art</FieldLabel>
             <select

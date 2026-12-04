@@ -221,7 +221,7 @@ function TripForm({ state, places, onClose }: { state: { id: string | null; data
           <option key={p} value={p} />
         ))}
       </datalist>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Field data-invalid={!!err("startLocation") || undefined}>
           <FieldLabel htmlFor="trip-start">Start</FieldLabel>
           <Input id="trip-start" value={d.startLocation} onChange={(e) => set("startLocation", e.target.value)} list="trip-places" placeholder="z. B. Büro Musterstadt" autoFocus />

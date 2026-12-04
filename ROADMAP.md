@@ -58,6 +58,7 @@ Wünsche und Fehler gern als [Issue](https://github.com/dirkschmid/quittiert/iss
 
 | Version | Meilenstein |
 |---|---|
+| 0.93 | Besser lesbar auf dem Handy: Aktionsleiste unten, PDF statt Mini-Vorschau, kompakte Listen, größere Schrift und Tippflächen |
 | 0.92 | Bankimport für jede Bank: Spalten selbst zuordnen, Bankprofile, neun weitere Banken fest eingebaut |
 | 0.91 | Rechnungen als ZUGFeRD: die PDF ist zugleich die E-Rechnung |
 | 0.90 | Voranmeldung als Datei für Mein ELSTER: einlesen statt abtippen, auch als Berichtigung |

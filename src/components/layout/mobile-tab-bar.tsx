@@ -52,6 +52,8 @@ function TabBarView({ footer, pathname }: Props & { pathname: string }) {
   const counts = useNavCounts();
   const [moreOpen, setMoreOpen] = useState(false);
   const moreActive = moreNavGroups.some((g) => g.items.some((i) => isActive(pathname, i.href)));
+  // Wartet unter „Mehr“ etwas (Belege zu prüfen, offene Bankumsätze), zeigt der Tab einen Punkt
+  const moreWaiting = moreNavGroups.some((g) => g.items.some((i) => i.badge && counts[i.badge] > 0));
   const [first, second, third] = mobileTabs;
 
   const tab = ({ item, label }: { item: NavItem; label: string }) => {
@@ -115,9 +117,10 @@ function TabBarView({ footer, pathname }: Props & { pathname: string }) {
           >
             <TabIcon active={moreActive}>
               <Ellipsis className="size-[22px]" />
-              {counts.bank > 0 && <span className="absolute top-1 right-3 size-2 rounded-full bg-muted-foreground" aria-hidden />}
+              {moreWaiting && <span className="absolute top-1 right-3 size-2 rounded-full bg-status-open" aria-hidden />}
             </TabIcon>
             Mehr
+            {moreWaiting && <span className="sr-only"> (es wartet etwas)</span>}
           </button>
         </li>
       </ul>
@@ -133,7 +136,7 @@ function TabBarView({ footer, pathname }: Props & { pathname: string }) {
           </SheetHeader>
           {moreNavGroups.map((g) => (
             <section key={g.label} aria-label={g.label}>
-              <h3 className="mb-2 text-[11px] font-bold tracking-wider text-muted-foreground uppercase">{g.label}</h3>
+              <h3 className="mb-2 text-xs font-bold tracking-wider text-muted-foreground uppercase">{g.label}</h3>
               <ul className="grid grid-cols-2 gap-2">
                 {g.items.map((item) => {
                   const active = isActive(pathname, item.href);

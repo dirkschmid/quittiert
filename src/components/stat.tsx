@@ -14,7 +14,7 @@ export function Stat({ label, value, sub, tone, href }: { label: string; value: 
       <CardContent className="p-3 sm:p-6">
         <p className="truncate text-[0.6875rem] font-semibold tracking-[0.09em] text-muted-foreground uppercase">{label}</p>
         <p className={cn("num font-heading mt-1.5 text-lg font-bold tracking-[-0.03em] sm:mt-2 sm:text-[1.65rem]", tone && TONES[tone])}>{value}</p>
-        {sub && <p className="num mt-1 truncate text-[11px] text-muted-foreground sm:text-xs">{sub}</p>}
+        {sub && <p className="num mt-1 truncate text-xs text-muted-foreground">{sub}</p>}
       </CardContent>
     </Card>
   );

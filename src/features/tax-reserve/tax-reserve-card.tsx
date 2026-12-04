@@ -66,7 +66,7 @@ export function TaxReserveCard({ summary, year, monthLabel }: { summary: TaxRese
           </div>
         )}
         {/* Bezeichnung über dem Betrag: lange Texte brechen um, der Betrag bleibt im Kasten */}
-        <dl className="grid gap-2 text-sm sm:grid-cols-2">
+        <dl className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
           <div className="min-w-0 space-y-0.5 rounded-md border px-3 py-2">
             <dt className="text-xs text-muted-foreground">Aus bezahlten Rechnungen im {monthLabel}</dt>
             <dd className="num font-medium whitespace-nowrap">{formatCurrency(month.reserve)}</dd>

@@ -81,12 +81,21 @@ Das Ziel: Buchhaltung, die sich ruhig anfühlt. Wenig auf dem Bildschirm, eine k
 - Jedes interaktive Element hat einen sichtbaren Fokusring (`focus-visible:ring-2`, global in `globals.css` abgesichert).
 - Icon-Buttons haben ein `aria-label` und einen Tooltip.
 - Die Kopfzeile bricht nie um: Unter `xl` schrumpft die Stoppuhr auf Zeit + Start, unter `md` die Suche auf ein Symbol. Geprüft bei 1024, 1280 und 390 px.
-- Keine Seite scrollt horizontal. Breite Tabellen scrollen in ihrer eigenen Karte.
+- Keine Seite scrollt horizontal, und nichts ragt aus seiner Karte. Breite Tabellen scrollen in ihrer eigenen Karte. Raster mit Spalten erst ab einem Breakpoint (`sm:grid-cols-2`) bekommen `grid-cols-1` als Grundlage, sonst drückt ein langer Inhalt die eine Spalte über den Rand.
 - Hell und dunkel sind gleichwertig. Text erreicht mindestens 4,5 : 1 Kontrast, auch auf getönten Flächen (`muted-foreground` ist darauf abgestimmt; eigene Grautöne vermeiden).
-- Klickziele mindestens 24 × 24 px (WCAG 2.2), auch kleine Pfeil- oder Löschknöpfe (`size-6`).
+- Klickziele mindestens 24 × 24 px (WCAG 2.2), auch kleine Pfeil- oder Löschknöpfe (`size-6`). Auf Touch-Geräten vergrößert `globals.css` die Trefferfläche von Knöpfen und Hilfe-Symbolen unsichtbar Richtung 44 px; Textknöpfe außerhalb von `Button` bekommen dafür `tap-target`.
 - Der Name eines Bedienelements enthält seinen sichtbaren Text (kein abweichendes `aria-label`). Auswahlfelder mit `role="combobox"` brauchen ein eigenes `aria-label`, ihr Inhalt zählt nicht als Name.
 - Tabs, die nur eine Liste filtern, bekommen `<Tabs filter>`. `ListGroup` liefert die Liste selbst: Zeilen direkt hinein, kein zusätzliches `<ul>`.
 - `npm run test:a11y` prüft alle Hauptseiten automatisch nach WCAG 2.2 AA (axe), auch in der CI.
+
+## 7a. Handy
+
+- **Lesbar zuerst:** Kleintext (`text-xs`) ist auf dem Handy 13 px. Keine festen Pixelgrößen unter 12 px für Text in der Oberfläche.
+- **Hauptaktion unten:** Detail- und Editorseiten legen ihre Aktionen auf dem Handy in eine feste Leiste über der Tab-Leiste (`max-md:fixed … bottom-[calc(4.75rem+env(safe-area-inset-bottom))]`), die Hauptaktion breit (`flex-1`), Nebenaktionen als Symbol mit `aria-label`. Die Seite lässt unten Platz (`max-md:pb-16`).
+- **Kein A4 in Daumengröße:** Dokumentvorschauen sind auf dem Handy ein Knopf („PDF ansehen“, „Vorschau ansehen“), keine eingebettete Seite.
+- **Nichts Wichtiges abschneiden:** Nummern und Unterzeilen dürfen auf dem Handy umbrechen (`md:truncate` statt `truncate`).
+- **Listen kompakt:** `ListRow` legt auf dem Handy Datum/Frist und Aktion in eine gemeinsame zweite Zeile.
+- **Kopfzeile ruhig:** Auf dem Handy nur Marke, Stoppuhr (ruhend nur der Start-Knopf) und Suche; Hell/Dunkel liegt unter „Mehr“.
 
 ## Checkliste vor jedem Merge
 
@@ -99,10 +108,11 @@ Das Ziel: Buchhaltung, die sich ruhig anfühlt. Wenig auf dem Bildschirm, eine k
 - [ ] Titel und Zahlen mit `font-heading`, Listen mit `ListGroup`/`ListRow`?
 - [ ] Mit Tastatur allein bedienbar, Fokus sichtbar?
 - [ ] `npm run test:a11y` grün (neue Seite in `e2e/barrierefreiheit.spec.ts` eingetragen)?
-- [ ] Bei 1024 px und 390 px Breite geprüft, kein horizontales Scrollen?
+- [ ] Bei 1024 px und 390 px Breite geprüft, kein horizontales Scrollen, nichts ragt aus seiner Karte (`e2e/mobil.spec.ts`)?
+- [ ] Auf dem Handy: Hauptaktion in der Leiste unten, nichts Wichtiges abgeschnitten, keine eingebettete A4-Seite?
 
 ## Navigation
 
 - Das Menü folgt dem Arbeitsablauf: Tagesgeschäft, Geld, Stammdaten, Konfiguration. Neue Seiten kommen in `navGroups` (`src/config/navigation.ts`), nicht in die Sidebar-Komponente.
 - Ein Zähler am Menüpunkt (`badge`) steht nur, wenn etwas zu tun ist, und nur für Aufgaben, nie für Gesamtmengen. Farbe folgt dem Status (überfällig rose, zu prüfen amber, Hinweis grau). Eingeklappt erscheinen nur die dringenden Zähler, der Tooltip nennt immer den Klartext.
-- Handy: Die drei Tabs sind `mobileTabs`, alles andere liegt unter „Mehr“. Die Tab-Leiste ist 44 px und höher, Seiten lassen unten Platz (SidebarInset). Fixierte Leisten auf Seiten gehören über die Tab-Leiste (`max-md:bottom-[calc(5rem+env(safe-area-inset-bottom))]`).
+- Handy: Die drei Tabs sind `mobileTabs` (Übersicht, Angebote, Rechnungen), alles andere liegt unter „Mehr“; wartet dort etwas (Belege zu prüfen, Bankumsätze), zeigt „Mehr“ einen Punkt. Die Tab-Leiste ist 44 px und höher, Seiten lassen unten Platz (SidebarInset). Fixierte Leisten auf Seiten gehören über die Tab-Leiste (`max-md:bottom-[calc(4.75rem+env(safe-area-inset-bottom))]`).
