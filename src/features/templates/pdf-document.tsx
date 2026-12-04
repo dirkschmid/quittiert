@@ -75,7 +75,11 @@ const s = StyleSheet.create({
 /** Nur PNG/JPEG werden von react-pdf eingebettet. Gespeicherte Logos löst withEmbeddedLogo() vorher in eine Data-URL auf. */
 const embeddableLogo = (url: string | null) => (url && /^data:image\/(png|jpeg);/.test(url) ? url : null);
 
-export function PdfDocument({ template: t, model: m, title }: { template: TemplateConfig; model: RenderModel; title: string }) {
+/**
+ * `pdfa`: als PDF/A-3b (Archivformat mit eingebetteten Schriften und Farbprofil). Grundlage für ZUGFeRD, die
+ * Rechnungsdaten hängt embedFacturX() danach an.
+ */
+export function PdfDocument({ template: t, model: m, title, pdfa }: { template: TemplateConfig; model: RenderModel; title: string; pdfa?: boolean }) {
   registerFonts();
   const sp = tableSpacing(t.tableDensity);
   const look = TABLE_LOOK[m.layout];
@@ -90,7 +94,8 @@ export function PdfDocument({ template: t, model: m, title }: { template: Templa
         : { left: `${105 - t.logoWidth / 2}mm` };
 
   return (
-    <Document title={title} author={m.senderLine.split(" · ")[0]} creator={APP_NAME} producer={APP_NAME} language="de-DE">
+    // PDF/A: pdfkit schreibt den Autor unmaskiert in die XMP-Metadaten, ein „&“ im Firmennamen machte sie ungültig
+    <Document title={title} author={pdfa ? undefined : m.senderLine.split(" · ")[0]} creator={APP_NAME} producer={APP_NAME} language="de-DE" conformance={pdfa ? "PDF/A-3b" : undefined}>
       <Page size="A4" style={[s.page, { fontFamily: t.fontFamily, paddingBottom: `${m.footerReserveMm}mm` }]}>
         {/* ── Seite 1: Briefkopf ── */}
         {t.showFoldMarks && (

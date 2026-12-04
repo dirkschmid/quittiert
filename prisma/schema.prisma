@@ -406,6 +406,8 @@ model Document {
   archivedPdfSha256 String?
   archivedXmlPath   String?
   archivedXmlSha256 String?
+  /// Archivierte PDF ist eine ZUGFeRD-Rechnung (PDF/A-3 mit eingebetteter factur-x.xml)
+  archivedPdfZugferd Boolean @default(false)
   archivedAt        DateTime?
   sentAt            DateTime?
   acceptedAt        DateTime? // Angebot angenommen / abgelehnt (Statuswechsel)

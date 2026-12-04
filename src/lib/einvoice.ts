@@ -24,6 +24,8 @@ export type EInvoiceParty = {
   email: string;
   /** Elektronische Adresse (BT-34 / BT-49) */
   endpoint: string;
+  /** Kennung oder Registernummer (BT-29/BT-30, beim Käufer BT-46/BT-47) */
+  legalId: string;
 };
 
 export type EInvoiceLine = {
@@ -132,6 +134,7 @@ function ublParty(p: unknown): EInvoiceParty {
     phone: txt(at(party, "Contact", "Telephone")),
     email: txt(at(party, "Contact", "ElectronicMail")),
     endpoint: txt(at(party, "EndpointID")),
+    legalId: txt(at(party, "PartyIdentification", "ID")) || txt(at(party, "PartyLegalEntity", "CompanyID")),
   };
 }
 
@@ -223,6 +226,7 @@ function ciiParty(p: unknown): EInvoiceParty {
     phone: txt(at(contact, "TelephoneUniversalCommunication", "CompleteNumber")),
     email: txt(at(contact, "EmailURIUniversalCommunication", "URIID")),
     endpoint: txt(at(p, "URIUniversalCommunication", "URIID")),
+    legalId: txt(at(p, "ID")) || txt(at(p, "GlobalID")) || txt(at(p, "SpecifiedLegalOrganization", "ID")),
   };
 }
 

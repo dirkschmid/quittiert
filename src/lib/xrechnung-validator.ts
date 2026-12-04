@@ -75,7 +75,8 @@ export function validateXRechnungXml(xml: string, opts: { smallBusiness?: boolea
   check(!!s.phone, { rule: "BR-DE-6", bt: "BT-42", field: "Telefon des Verkäufers", message: "Telefonnummer fehlt (in XRechnung Pflicht).", level: "error", fix: "settings" });
   check(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s.email), { rule: "BR-DE-7", bt: "BT-43", field: "E-Mail des Verkäufers", message: "Gültige E-Mail-Adresse fehlt.", level: "error", fix: "settings" });
   check(!!s.endpoint, { rule: "BR-DE-30", bt: "BT-34", field: "Elektronische Adresse des Verkäufers", message: "Fehlt. In XRechnung 3.0 Pflicht, üblich ist die E-Mail-Adresse.", level: "error", fix: "settings" });
-  check(!!s.vatId || !!s.taxNumber, { rule: "BR-CO-26", bt: "BT-31 / BT-32", field: "USt-IdNr. oder Steuernummer", message: "Mindestens eine von beiden muss in der Rechnung stehen.", level: "error", fix: "settings" });
+  check(!!s.vatId || !!s.legalId, { rule: "BR-CO-26", bt: "BT-29 / BT-30 / BT-31", field: "Kennung des Verkäufers", message: "Ohne USt-IdNr. braucht die E-Rechnung eine Verkäuferkennung oder Registernummer. quittiert setzt dafür die Steuernummer ein, wenn beides fehlt.", level: "error", fix: "settings" });
+  check(!!s.vatId || !!s.taxNumber, { rule: "§ 14 UStG", bt: "BT-31 / BT-32", field: "USt-IdNr. oder Steuernummer", message: "Mindestens eine von beiden muss in der Rechnung stehen.", level: "error", fix: "settings" });
   if (s.vatId) check(isValidVatId(s.vatId), { rule: "BT-31", bt: "BT-31", field: "USt-IdNr. des Verkäufers", message: `${s.vatId} hat kein gültiges Format.`, level: "error", fix: "settings" });
 
   // ── Käufer ──

@@ -64,6 +64,7 @@ SQLite über `better-sqlite3` ist synchron und würde sonst beim Prerendern ausg
 | Render-Modell | `src/features/templates/render-model.ts` | Formatierter Blattinhalt für HTML-Vorschau **und** PDF |
 | PDF | `src/features/templates/pdf-document.tsx` | `@react-pdf/renderer`, DIN 5008, Folgeseiten, eingebettete Fonts |
 | XRechnung | `src/lib/xrechnung.ts` | UBL 2.1 Invoice, CIUS XRechnung 3.0 |
+| ZUGFeRD | `src/lib/zugferd.ts`, `src/lib/zugferd-pdf.ts` | CII D16B, Profil EN 16931; react-pdf schreibt PDF/A-3b, pdf-lib bettet `factur-x.xml` (AFRelationship Alternative) und die fx-XMP-Angaben ein. XSD-Test mit `CII_XSD=…/FACTUR-X_EN16931.xsd`; `ZF_DUMP=<Ordner>` schreibt Varianten als PDF und XRechnung für den Mustang-Validator (`java -jar Mustang-CLI.jar --action validate --source …`) |
 | Prüfung | `src/lib/xrechnung-check.ts` | Live-Check (EN 16931 + BR-DE) vor dem Export |
 | Nummernkreis | `src/lib/numbering.ts` | Lückenlos je Art & Jahr, Vergabe erst beim Festschreiben |
 
@@ -181,7 +182,7 @@ Nummern auch ohne Trennzeichen (`ABC R 20261112 0001`, `abcr202611120001`).
 - **Unveränderbarkeit auf Datenbankebene:** Trigger (Migration `gobd_immutability`) verhindern Änderungen an Inhalt,
   Beträgen, Positionen, Nummer und Steuerstatus festgeschriebener Dokumente sowie deren Löschung. Änderbar bleiben
   Status, Zahlungsfelder und die *einmalige* Archivierung.
-- **Revisionssicheres Archiv:** Beim Festschreiben werden PDF und XRechnung unter `storage/archive/JJJJ/` abgelegt
+- **Revisionssicheres Archiv:** Beim Festschreiben werden PDF (bei gültiger E-Rechnung als ZUGFeRD, `archivedPdfZugferd`) und XRechnung unter `storage/archive/JJJJ/` abgelegt
   (SHA-256 am Dokument). Downloads liefern ausschließlich das Archiv; bei abweichender Prüfsumme → Fehler 500.
 - **Steuerstatus-Snapshot:** `Document.smallBusiness` hält fest, ob als Kleinunternehmer ausgestellt wurde.
   Darstellung, XRechnung und DATEV richten sich danach – nicht nach der heutigen Einstellung.

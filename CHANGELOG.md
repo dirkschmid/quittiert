@@ -2,6 +2,29 @@
 
 Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist, was sich geändert hat, was behoben wurde und was du dazu wissen solltest. Den Funktionsumfang im Überblick findest du in [`FEATURES.md`](./FEATURES.md).
 
+## 0.91.0 · 04.12.2026 · Rechnungen als ZUGFeRD
+
+**Neu**
+- **Die Rechnungs-PDF ist die E-Rechnung:** Beim Festschreiben entsteht die PDF als PDF/A-3 mit eingebetteter Rechnung nach ZUGFeRD 2.3 / Factur-X, Profil EN 16931. Dein Kunde bekommt eine einzige Datei: lesbar wie bisher, und seine Buchhaltung übernimmt die Daten direkt. Das gilt in Deutschland als E-Rechnung.
+- **Versand-Paket und E-Mail-Text** passen sich an: Ist die PDF eine ZUGFeRD-Rechnung, liegt keine zweite XML-Datei bei, damit der Kunde die Rechnung nicht doppelt erfasst. Für Behörden (Leitweg-ID) kommt die XRechnung wie bisher dazu, ihre Portale verlangen reines XML.
+- Im Menü einer Rechnung heißt der Download dann „PDF herunterladen (ZUGFeRD)“, in der Zeitleiste „Archiviert (PDF mit E-Rechnung + XRechnung)“.
+- **Systemcheck:** Die Systemseite prüft auch die ZUGFeRD-Erzeugung mit einer Testrechnung.
+
+**Behoben**
+- **Kleinunternehmer ohne USt-IdNr.:** Ohne USt-IdNr. und ohne Handelsregister fehlte der E-Rechnung eine Kennung des Verkäufers (Regel BR-CO-26), auch in der XRechnung. Jetzt steht die Steuernummer zusätzlich als Verkäuferkennung (BT-29) darin, und der E-Rechnung-Check kennt die Regel.
+- Ohne Leistungsdatum bleibt kein leeres Lieferelement mehr in der ZUGFeRD-Datei; es gilt das Rechnungsdatum.
+
+**Geändert**
+- Die XRechnung enthält die Kundennummer als Käuferkennung (BT-46), wie die ZUGFeRD-Datei.
+- Der **XRechnung-Check** heißt jetzt **E-Rechnung-Check**, denn er gilt für ZUGFeRD und XRechnung. Ohne Leitweg-ID bleibt er ruhig; fehlt noch etwas, sagt er „sonst normale PDF“.
+
+**Gut zu wissen**
+- ZUGFeRD und XRechnung entstehen aus denselben Daten mit denselben Beträgen. Die eingebettete Datei heißt `factur-x.xml`.
+- **Geprüft mit dem Mustang-Validator** (veraPDF für PDF/A-3b, Schematron für EN 16931 und XRechnung): alle fünf Vorlagen mit und ohne Logo, Kleinunternehmer, Storno, Reverse Charge, ohne Leistungsdatum und mit Sonderzeichen im Firmennamen, jeweils als ZUGFeRD-PDF und als XRechnung. Alle gültig, ohne Warnungen.
+- Schon festgeschriebene Rechnungen bleiben, wie sie sind: Ihre archivierte PDF ändert sich nie (GoBD). ZUGFeRD gibt es für alles, was ab jetzt festgeschrieben wird.
+- Fehlt der Rechnung etwas für die E-Rechnung (etwa die IBAN), entsteht wie bisher eine normale PDF.
+- Die Datenbank bekommt beim Start eine neue Spalte (Migration `zugferd`), vorher sichert quittiert sie wie immer.
+
 ## 0.90.0 · 04.12.2026 · Voranmeldung als Datei für Mein ELSTER
 
 **Neu**

@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 /**
  * Versand vorbereiten, wenn Rechnungen von Hand verschickt werden (Proton Mail o. Ä.):
  * 1. Paket mit PDF + XRechnung herunterladen, 2. Betreff und Text kopieren, einfügen, Dateien anhängen.
+ * Ist die PDF eine ZUGFeRD-Rechnung, reicht sie allein; die XRechnung kommt nur für Behörden ins Paket.
  */
 export function SendDialog({
   documentId,
@@ -24,13 +25,14 @@ export function SendDialog({
   number: string;
   recipient: string;
   email: { subject: string; body: string };
-  /** null = Angebot (nur PDF) */
-  xml: { ready: boolean; errors: number } | null;
+  /** null = Angebot (nur PDF). `zugferd`: PDF enthält die E-Rechnung; `inPackage`: XRechnung liegt im Paket */
+  xml: { ready: boolean; errors: number; zugferd?: boolean; inPackage?: boolean } | null;
   trigger: React.ReactNode;
 }) {
   const [body, setBody] = useState(email.body);
   const [copied, setCopied] = useState<string | null>(null);
-  const files = [`${number}.pdf`, ...(xml?.ready ? [`${number}.xml`] : [])];
+  const withXml = !!xml?.ready && xml.inPackage !== false;
+  const files = [`${number}.pdf`, ...(withXml ? [`${number}.xml`] : [])];
 
   const copy = async (key: string, label: string, value: string) => {
     try {
@@ -59,14 +61,16 @@ export function SendDialog({
               <li key={f} className="flex items-center gap-2">
                 {f.endsWith(".xml") ? <FileCode2 className="size-4 text-muted-foreground" /> : <FileDown className="size-4 text-muted-foreground" />}
                 <span className="num">{f}</span>
+                {f.endsWith(".pdf") && xml?.zugferd && <span className="text-xs text-muted-foreground">mit E-Rechnung (ZUGFeRD)</span>}
               </li>
             ))}
+            {xml?.zugferd && !withXml && <li className="text-xs text-muted-foreground">Die PDF ist zugleich die E-Rechnung. Eine eigene XML-Datei braucht dein Kunde nicht.</li>}
             {xml && !xml.ready && (
               <li className="flex items-start gap-2 text-xs text-status-open">
-                <TriangleAlert className="mt-0.5 size-3.5 shrink-0" /> Die XRechnung ist noch nicht bereit. Im XRechnung-Check steht, was fehlt. Das Paket enthält nur das PDF.
+                <TriangleAlert className="mt-0.5 size-3.5 shrink-0" /> Die E-Rechnung ist noch nicht bereit. Im E-Rechnung-Check steht, was fehlt. Das Paket enthält nur das PDF.
               </li>
             )}
-            {xml?.ready && xml.errors > 0 && (
+            {withXml && xml.errors > 0 && (
               <li className="flex items-start gap-2 text-xs text-status-open">
                 <TriangleAlert className="mt-0.5 size-3.5 shrink-0" /> Die Strukturprüfung meldet {xml.errors} {xml.errors === 1 ? "Fehler" : "Fehler"}. Behörden-Portale lehnen die XML dann ab.
               </li>

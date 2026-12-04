@@ -135,6 +135,8 @@ export async function getDocument(id: string) {
       at: d.archivedAt?.toISOString() ?? null,
       pdfSha256: d.archivedPdfSha256,
       xmlSha256: d.archivedXmlSha256,
+      /** Archivierte PDF ist eine ZUGFeRD-Rechnung (E-Rechnung eingebettet) */
+      zugferd: d.archivedPdfZugferd,
     },
     derived: d.derivedDocuments.map(({ items, ...x }) => ({
       ...x,

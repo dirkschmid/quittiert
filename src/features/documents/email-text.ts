@@ -19,6 +19,8 @@ export type EmailInput = {
   iban: string | null;
   sourceNumber: string | null;
   withXml: boolean;
+  /** PDF ist zugleich E-Rechnung (ZUGFeRD) */
+  zugferd?: boolean;
   senderName: string;
   companyName: string;
   /** Dokumentsprache – Englisch für Kunden im Ausland */
@@ -56,7 +58,15 @@ export function buildEmail(i: EmailInput): { subject: string; body: string } {
 
   lines.push("");
   if (i.type !== "QUOTE")
-    lines.push(i.withXml ? "Die Rechnung liegt als PDF und zusätzlich als elektronische Rechnung (XRechnung, XML) bei." : "Die Rechnung liegt als PDF bei.");
+    lines.push(
+      i.zugferd
+        ? i.withXml
+          ? "Die Rechnung liegt als PDF mit eingebetteter elektronischer Rechnung (ZUGFeRD) und zusätzlich als XRechnung (XML) bei."
+          : "Die Rechnung liegt als PDF bei. Sie ist zugleich eine elektronische Rechnung (ZUGFeRD) und lässt sich direkt in Ihre Buchhaltung übernehmen."
+        : i.withXml
+          ? "Die Rechnung liegt als PDF und zusätzlich als elektronische Rechnung (XRechnung, XML) bei."
+          : "Die Rechnung liegt als PDF bei.",
+    );
   lines.push(`Bei Fragen stehe ich Ihnen gerne zur Verfügung.${i.type === "QUOTE" ? " Ich freue mich auf Ihre Rückmeldung." : ""}`, "", "Mit freundlichen Grüßen", i.senderName);
   if (i.companyName && i.companyName !== i.senderName) lines.push(i.companyName);
   return { subject, body: lines.join("\n") };
@@ -96,7 +106,15 @@ function buildEmailEn(i: EmailInput): { subject: string; body: string } {
 
   lines.push("");
   if (i.type !== "QUOTE")
-    lines.push(i.withXml ? "The invoice is attached as a PDF and additionally as an electronic invoice (XRechnung, XML)." : "The invoice is attached as a PDF.");
+    lines.push(
+      i.zugferd
+        ? i.withXml
+          ? "The invoice is attached as a PDF with an embedded electronic invoice (ZUGFeRD/Factur-X) and additionally as an XRechnung (XML)."
+          : "The invoice is attached as a PDF. It is also an electronic invoice (ZUGFeRD/Factur-X) that your accounting software can import directly."
+        : i.withXml
+          ? "The invoice is attached as a PDF and additionally as an electronic invoice (XRechnung, XML)."
+          : "The invoice is attached as a PDF.",
+    );
   lines.push(`If you have any questions, please do not hesitate to contact me.${i.type === "QUOTE" ? " I look forward to hearing from you." : ""}`, "", "Kind regards", i.senderName);
   if (i.companyName && i.companyName !== i.senderName) lines.push(i.companyName);
   return { subject, body: lines.join("\n") };

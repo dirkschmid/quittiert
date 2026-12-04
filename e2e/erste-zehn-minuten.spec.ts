@@ -6,7 +6,7 @@ import { E2E_FRESH_STORAGE_DIR } from "../src/test/test-db";
 /**
  * Erste zehn Minuten mit einer wirklich frischen Installation (eigener Server ohne Passwort und ohne Daten, siehe
  * playwright.config.ts): Einrichtung mit Code, Dashboard ohne falsche Annahmen, erste Rechnung vor und nach den
- * Firmendaten, Nummer mit dem Kürzel aus dem Firmennamen, ruhiger XRechnung-Check für normale Kunden.
+ * Firmendaten, Nummer mit dem Kürzel aus dem Firmennamen, ruhiger E-Rechnung-Check für normale Kunden.
  * Mit SHOT_DIR entstehen Bildschirmfotos jeder Station.
  */
 let n = 0;
@@ -72,7 +72,7 @@ test("Erste zehn Minuten: Einrichtung bis zur ersten Rechnung", async ({ page })
   await expect(page.getByText(/USt-Voranmeldung/)).toHaveCount(0);
   await shot(page, "dashboard-mit-firmendaten");
 
-  // ── Erste Rechnung: ohne USt, Nummer mit SLB, XRechnung-Check ruhig ──
+  // ── Erste Rechnung: ohne USt, Nummer mit SLB, E-Rechnung-Check ruhig ──
   await page.goto("/rechnungen/neu");
   await expect(page.getByText("Erst noch deine Firmendaten.")).toHaveCount(0);
   await expect(page.getByText(/voraussichtlich SLB-R-/)).toBeVisible();
@@ -87,8 +87,9 @@ test("Erste zehn Minuten: Einrichtung bis zur ersten Rechnung", async ({ page })
   await page.getByRole("alertdialog").getByRole("button", { name: "Festschreiben", exact: true }).click();
   await expect(page.getByRole("heading", { name: /Rechnung SLB-R-\d{8}-0001/ })).toBeVisible();
   await expect(page.getByText("450,00 € brutto")).toBeVisible();
-  await expect(page.getByText("nur für Behörden nötig").first()).toBeVisible();
-  await expect(page.getByText(/Punkte? bis zur XRechnung/)).toBeHidden();
+  // Ohne Leitweg-ID bleibt der E-Rechnung-Check ruhig: kein roter Hinweis
+  await expect(page.getByText(/sonst normale PDF|^\d+ Hinweise?$/).first()).toBeVisible();
+  await expect(page.getByText(/Punkte? bis zur E-Rechnung/)).toBeHidden();
   await shot(page, "erste-rechnung");
 
   expect(problems).toEqual([]);

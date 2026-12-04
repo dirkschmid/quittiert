@@ -18,7 +18,7 @@ Nicht gedacht ist quittiert für GmbHs mit Bilanz, für Lohnabrechnung oder für
 
 ## Was quittiert kann
 
-- **Angebote und Rechnungen** mit Live-Vorschau, Pflichtangaben nach § 14 UStG, XRechnung 3.0 und Versand-Paket
+- **Angebote und Rechnungen** mit Live-Vorschau, Pflichtangaben nach § 14 UStG, ZUGFeRD-PDF und XRechnung 3.0, Versand-Paket
 - **Festschreiben nach den GoBD:** lückenlose Nummern, Sperre in der Datenbank, Archiv mit Prüfsumme, Storno statt Ändern
 - **Belege** mit Texterkennung und Lieferanten-Gedächtnis, E-Rechnungen (XRechnung, ZUGFeRD) exakt gelesen
 - **Bankabgleich** per CAMT.053 oder CSV, Zahlungen finden ihre Rechnung
