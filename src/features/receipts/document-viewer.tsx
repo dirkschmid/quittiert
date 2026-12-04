@@ -12,7 +12,7 @@ import { openPdf, startPageRender } from "@/lib/client/pdf";
 const ZOOM_STEPS = [0.25, 0.33, 0.5, 0.67, 0.75, 0.9, 1, 1.25, 1.5, 2, 3];
 
 /** Beleg-Viewer: PDF (pdf.js, seitenweise) oder Bild, mit Zoom, Einpassen und 90°-Drehung. */
-export function DocumentViewer({ src, mime, available, emptyNote }: { src: string; mime: string; available: boolean; emptyNote?: { title: string; text: string } }) {
+export function DocumentViewer({ src, mime, available, emptyNote, hideDownload }: { src: string; mime: string; available: boolean; emptyNote?: { title: string; text: string }; /** eigener Teilen-Knopf außen (Datei-Ansicht vom Homescreen) */ hideDownload?: boolean }) {
   const isPdf = mime === "application/pdf";
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -145,7 +145,7 @@ export function DocumentViewer({ src, mime, available, emptyNote }: { src: strin
             </ToolButton>
           </div>
         )}
-        {available && (
+        {available && !hideDownload && (
           <Button variant="ghost" size="sm" className="ml-auto" asChild>
             <a href={`${src}?download`}>
               <Download /> Original
