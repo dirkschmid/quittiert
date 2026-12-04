@@ -185,6 +185,8 @@ a { color: inherit; }
 .steps code { font: 500 0.9375rem/1.5 var(--mono); color: var(--ink); }
 .steps span { display: block; font-size: 0.875rem; }
 .aside { margin: 1rem 0 0; font-size: 0.9375rem; color: var(--graphite); }
+/* .hosting-grid > div > p setzt Absätze auf margin 0; Hinweise behalten ihren Abstand */
+.hosting-grid > div > .aside { margin-top: 0.75rem; }
 
 /* Fuß */
 .foot { padding-block: 3rem 4rem; border-top: 1px solid var(--rule); font-size: 0.9375rem; color: var(--graphite); }

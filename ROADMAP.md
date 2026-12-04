@@ -11,6 +11,17 @@ Wünsche und Fehler gern als [Issue](https://github.com/dirkschmid/quittiert/iss
 - **Einfacher Weg zuerst:** Die üblichen Fälle funktionieren ohne Einstellungen. Spezialfunktionen erscheinen erst, wenn man sie nutzt.
 - **Nachvollziehbar statt automatisch:** Die App rechnet und schlägt vor, festgeschrieben und abgegeben wird von dir.
 
+## Weg zu 1.0
+
+1.0 ist ein Versprechen: Updates übernehmen deine Daten verlustfrei aus jeder früheren 1.x-Version, und Datenformat, Exporte und Abläufe ändern sich nicht ohne Vorwarnung. Bis dahin zählt die Version einfach weiter (0.92, 0.93 …, auch über 0.99 hinaus). 1.0 kommt, wenn diese Punkte erfüllt sind:
+
+- [ ] **Ein ganzes Steuerjahr mit quittiert:** alle Voranmeldungen, Jahresabschluss und die EÜR, die so beim Finanzamt landet. Als Erstes das Jahr 2026.
+- [ ] **Andere nutzen es:** mindestens eine Handvoll Selbstständige, die quittiert ohne Hilfe eingerichtet haben und dabeibleiben.
+- [ ] **Updates aus alten Versionen erprobt:** von einer deutlich älteren Version direkt auf die aktuelle, und eine Sicherung tatsächlich zurückgespielt.
+- [ ] **Die Wege zum Finanzamt und zum Kunden in echt bestätigt:** Voranmeldung per Datei in Mein ELSTER, ZUGFeRD-Rechnungen von Kunden problemlos verbucht.
+- [ ] **Ein Blick von außen:** Eine Steuerberaterin oder ein Steuerberater hat Steuer-Paket und EÜR angesehen, ohne grundsätzliche Einwände.
+- [ ] **Ruhe im Fundament:** einige Monate ohne grundsätzliche Änderungen an Datenmodell und Exporten.
+
 ## In Arbeit
 
 - **Installieren ohne Technikwissen.** Seit 0.87 gibt es eine Anleitung nur im Browser bei einem europäischen Anbieter, mit dauerhaftem Speicher und Sicherung. Als Nächstes mit Selbstständigen ohne Technikhintergrund ausprobieren und die Stolperstellen glätten. [Details](./docs/planung.md#installieren-ohne-technikwissen)
