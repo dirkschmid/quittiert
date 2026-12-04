@@ -76,14 +76,10 @@ Im Angebot festlegen, wann welcher Anteil fällig wird (z. B. 30 % bei Auftrag, 
 
 ## Bankimport: Spalten selbst zuordnen und weitere Banken
 
-Heute erkennt der CSV-Import feste Spaltennamen (Sparkasse, Volksbank, N26, Kontist, Qonto, DKB, Vivid) und bricht bei unbekannten Formaten mit „Spalten nicht erkannt“ ab.
+Seit 0.92 erledigt: „Spalten zuordnen“ mit Vorschau, Bankprofile, „Zuordnung prüfen“, Import zurücknehmen und neun weitere Banken. Offen:
 
-- **Zweiter Schritt „Spalten zuordnen“:** Erkennt die App ein Format nicht sicher, zeigt sie die ersten Zeilen der Datei und lässt dich jeder benötigten Angabe eine Spalte zuweisen: Buchungsdatum, Betrag (oder getrennt Soll und Haben), Verwendungszweck, Name der Gegenseite, IBAN, optional Valutadatum und Saldo.
-- **Format-Einstellungen in derselben Ansicht:** Trennzeichen, Dezimalzeichen, Datumsformat, Zeichensatz, Anzahl der Kopfzeilen; Vorschau der ersten Umsätze, bevor importiert wird.
-- **Als Bankprofil merken:** Die Zuordnung wird unter einem Namen gespeichert und beim nächsten Import mit denselben Spalten automatisch verwendet. Profile lassen sich unter Einstellungen ansehen, umbenennen und löschen.
-- **Auch für erkannte Banken:** „Zuordnung prüfen“ öffnet denselben Schritt, falls eine Bank ihr Format ändert.
-- **Weitere Banken fest eingebaut:** z. B. ING, Commerzbank, Deutsche Bank, Postbank, comdirect, Fyrst, Holvi, Revolut Business, Wise und PayPal; je mit Beispieldatei in den Tests.
-- Duplikaterkennung und automatische Zuordnung bleiben wie heute.
+- **Echte Exporte sammeln:** Die neuen Banken sind nach öffentlich beschriebenen Formaten nachgebaut. Kopfzeilen echter Exporte (ohne Umsätze) aus Rückmeldungen in die Tests übernehmen.
+- **Saldo prüfen:** Wo die Datei einen Saldo hat, könnte quittiert nach dem Import vergleichen, ob die Summe der Umsätze dazu passt, und Lücken zwischen zwei Auszügen melden.
 
 ## Bankumsätze automatisch abrufen
 

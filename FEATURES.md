@@ -80,7 +80,8 @@ Was quittiert heute kann, nach Bereichen. Wann etwas dazukam und was dabei zu be
 - Eigenbeleg als PDF mit fortlaufender Nummer `EB-JJJJ-0001`, archiviert mit SHA-256 und verbucht auf SKR03 4673 ohne Vorsteuer, damit direkt in der EÜR. Danach festgeschrieben (Trigger).
 
 ## Bankabgleich
-- Import von CAMT.053 und Bank-CSV (Sparkasse, Volksbank, N26, Kontist, Qonto, DKB).
+- Import von CAMT.053 und Bank-CSV, fest eingebaut für Sparkasse, Volksbank/VR, ING, DKB, Commerzbank, Deutsche Bank, Fyrst, Postbank, comdirect, N26, Kontist, Qonto, Vivid, Holvi, Revolut Business, Wise und PayPal.
+- **Jede andere Bank:** unbekannte CSV-Formate in „Spalten zuordnen“ selbst zuordnen, mit Vorschau vor dem Import und Einstellungen für Kopfzeile, Trennzeichen, Zeichensatz, Datum und Dezimalzeichen; als **Bankprofil** gemerkt und beim nächsten Import an der Kopfzeile erkannt (*Einstellungen › Bankprofile*). „Zuordnung prüfen“ ersetzt einen falsch gelesenen Import, „Zurücknehmen“ entfernt einen Import, solange nichts daraus zugeordnet ist.
 - Automatische Zuordnung zu Rechnungen und Belegen mit Trefferstufen, Sammelbestätigung, Teilzahlungen.
 
 - **Beleg direkt aus dem Bankabgleich:** an offenen Abbuchungen hochladen (Betrag und „bezahlt am“ aus dem Umsatz, sofort zugeordnet) oder „Kontoauszug genügt“ für Gebühren ohne eigenen Beleg; Dashboard zeigt Abbuchungen ohne Beleg.

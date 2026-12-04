@@ -21,7 +21,7 @@ Nicht gedacht ist quittiert für GmbHs mit Bilanz, für Lohnabrechnung oder für
 - **Angebote und Rechnungen** mit Live-Vorschau, Pflichtangaben nach § 14 UStG, ZUGFeRD-PDF und XRechnung 3.0, Versand-Paket
 - **Festschreiben nach den GoBD:** lückenlose Nummern, Sperre in der Datenbank, Archiv mit Prüfsumme, Storno statt Ändern
 - **Belege** mit Texterkennung und Lieferanten-Gedächtnis, E-Rechnungen (XRechnung, ZUGFeRD) exakt gelesen
-- **Bankabgleich** per CAMT.053 oder CSV, Zahlungen finden ihre Rechnung
+- **Bankabgleich** per CAMT.053 oder CSV von jeder Bank (unbekannte Formate einmal zuordnen), Zahlungen finden ihre Rechnung
 - **Umsatzsteuer-Voranmeldung, EÜR, Steuer-Paket, DATEV-Export**, Kleinunternehmer-Monitor
 - **Anlagen und Abschreibungen (AfA)** monatsgenau, auch für Geräte aus Privatbesitz
 - **Monatsabschluss, Zeiterfassung, Abrechnungs-Wächter, Angebote nachfassen, Kalender-Abo für Steuertermine**

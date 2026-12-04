@@ -1,14 +1,32 @@
 import { createHash } from "node:crypto";
 import { parseCamt053 } from "./camt";
-import { parseBankCsv } from "./csv";
-import { decodeText } from "./normalize";
+import { headerSignature, parseBankCsv, parseCsv, parseCsvWithMapping, type CsvMapping, type CsvSettings } from "./csv";
+import { decodeText, type TextEncodingChoice } from "./normalize";
 import type { ParsedTransaction, ParseResult } from "./types";
 
 export type { ParsedTransaction, ParseResult } from "./types";
+export type { CsvMapping, CsvSettings } from "./csv";
+
+/** Gemerkte Zuordnung für ein CSV-Format (Bankprofil). */
+export type BankCsvLayout = { settings: CsvSettings & { encoding: TextEncodingChoice }; mapping: CsvMapping };
+export type BankProfileLike = BankCsvLayout & { name: string; signature: string };
+
+/** Passt ein Profil zur Datei? Gleiche Kopfzeile an derselben Stelle, mit Trennzeichen und Zeichensatz des Profils. */
+export function profileMatches(buf: Uint8Array, p: BankProfileLike): boolean {
+  const rows = parseCsv(decodeText(buf, p.settings.encoding).replace(/^\uFEFF/, "").slice(0, 20_000), p.settings.delimiter);
+  const header = rows[p.settings.headerRow];
+  return !!header && headerSignature(header) === p.signature;
+}
+
+/** CSV nach einer festen Zuordnung lesen (Bankprofil oder Ansicht „Spalten zuordnen“). */
+export function parseBankCsvWith(buf: Uint8Array, layout: BankCsvLayout, opts: { fileName?: string; format?: string } = {}): ParseResult {
+  const text = decodeText(buf, layout.settings.encoding).replace(/^\uFEFF/, "");
+  return parseCsvWithMapping(text, layout.settings, layout.mapping, opts);
+}
 
 /** Format automatisch erkennen (CAMT.053-XML oder Bank-CSV) und einlesen. */
 export function parseBankFile(buf: Uint8Array, fileName = ""): ParseResult {
-  const text = decodeText(buf).replace(/^﻿/, "");
+  const text = decodeText(buf).replace(/^\uFEFF/, "");
   const head = text.slice(0, 2000);
   if (/^\s*</.test(text) || /\.xml$/i.test(fileName)) {
     if (!/BkToCstmrStmt/.test(text)) {
