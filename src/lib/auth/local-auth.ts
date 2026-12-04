@@ -70,11 +70,26 @@ export function writeStoredAuth(passwordHash: string, now = new Date()): StoredA
 const ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
 
 /** „k7qm 4xpa“, „K7QM-4XPA“ → „K7QM4XPA“ */
-export const normalizeSetupCode = (v: string) => v.toUpperCase().replace(/[^0-9A-Z]/g, "");
+export const normalizeSetupCode = (v: string) => v.toUpperCase().replace(/[^0-9A-Z]/g, "").slice(0, 64);
 export const formatSetupCode = (v: string) => `${v.slice(0, 4)}-${v.slice(4, 8)}`;
 
-/** Einrichtungs-Code: einmal erzeugt, bis zur Einrichtung gleich (auch über Neustarts), danach gelöscht. */
-export function setupCode(): string {
+/** Mindestlänge für einen selbst gewählten Einrichtungs-Code (nach dem Vereinheitlichen) */
+export const MIN_SETUP_CODE_LENGTH = 8;
+
+/**
+ * Selbst gewählter Einrichtungs-Code aus `SETUP_CODE`, etwa beim Hosting-Anbieter als Umgebungsvariable eingetragen.
+ * So muss niemand das Server-Protokoll lesen. Groß- und Kleinschreibung, Leer- und Bindestriche zählen nicht.
+ * Zu kurz (unter 8 Buchstaben oder Ziffern): null, dann gilt der erzeugte Code.
+ */
+export function configuredSetupCode(env: NodeJS.ProcessEnv = process.env): string | null {
+  const code = normalizeSetupCode(env.SETUP_CODE ?? "");
+  return code.length >= MIN_SETUP_CODE_LENGTH ? code : null;
+}
+
+/** Einrichtungs-Code: `SETUP_CODE`, sonst einmal erzeugt, bis zur Einrichtung gleich (auch über Neustarts), danach gelöscht. */
+export function setupCode(env: NodeJS.ProcessEnv = process.env): string {
+  const configured = configuredSetupCode(env);
+  if (configured) return configured;
   try {
     const existing = normalizeSetupCode(readFileSync(CODE_FILE, "utf8"));
     if (existing.length === 8) return existing;

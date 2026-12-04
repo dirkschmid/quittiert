@@ -2,6 +2,17 @@
 
 Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist, was sich geändert hat, was behoben wurde und was du dazu wissen solltest. Den Funktionsumfang im Überblick findest du in [`FEATURES.md`](./FEATURES.md).
 
+## 0.88.0 · 03.12.2026 · Einrichtungs-Code selbst wählen
+
+**Neu**
+- **Einrichtungs-Code per Umgebungsvariable:** Wer `SETUP_CODE` setzt (mindestens 8 Buchstaben oder Ziffern), richtet quittiert mit diesem Code ein und muss nicht im Server-Protokoll suchen. Groß- und Kleinschreibung, Leer- und Bindestriche spielen keine Rolle. Der Code erscheint dann nicht im Protokoll. Ist er zu kurz, gilt weiter der erzeugte Code, und das Protokoll weist darauf hin.
+- Die Einrichtungsseite erklärt jeweils den passenden Weg: selbst gewählter Code, Logs bei Sliplane oder Protokoll bei Docker, mit Hinweis auf `SETUP_CODE`.
+
+**Geändert**
+- Die Anleitung ohne Technik trägt `SETUP_CODE` bei Sliplane gleich mit ein; die Suche in den Logs ist nur noch der Weg ohne eigenen Code.
+- `docker-compose.yml`, `.env.example`, `docs/betrieb.md` und `docs/selbst-hosten.md` nennen die neue Variable.
+- Anleitung und README verlinken Sliplane mit einem Empfehlungslink und sagen das dazu.
+
 ## 0.87.0 · 02.12.2026 · Ohne Technik einrichten
 
 **Neu**

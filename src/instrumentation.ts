@@ -16,8 +16,14 @@ export async function register() {
   // Neue Installation ohne Passwort: Einrichtungs-Code ins Protokoll, damit nur, wer den Server sieht, sie einrichtet
   const { passwordHash } = await import("@/lib/auth/session");
   if (!passwordHash()) {
-    const { formatSetupCode, setupCode } = await import("@/lib/auth/local-auth");
-    const code = formatSetupCode(setupCode());
-    console.log(`\n  quittiert ist noch nicht eingerichtet.\n  Öffne die App im Browser und gib diesen Einrichtungs-Code ein:  ${code}\n`);
+    const { configuredSetupCode, formatSetupCode, MIN_SETUP_CODE_LENGTH, setupCode } = await import("@/lib/auth/local-auth");
+    if (configuredSetupCode()) {
+      // Selbst gewählt: nicht ins Protokoll schreiben, wer ihn eingetragen hat, kennt ihn
+      console.log("\n  quittiert ist noch nicht eingerichtet.\n  Öffne die App im Browser und gib als Einrichtungs-Code den Wert von SETUP_CODE ein.\n");
+    } else {
+      if (process.env.SETUP_CODE?.trim()) console.warn(`  SETUP_CODE ist zu kurz (mindestens ${MIN_SETUP_CODE_LENGTH} Buchstaben oder Ziffern) und wird nicht verwendet.`);
+      const code = formatSetupCode(setupCode());
+      console.log(`\n  quittiert ist noch nicht eingerichtet.\n  Öffne die App im Browser und gib diesen Einrichtungs-Code ein:  ${code}\n`);
+    }
   }
 }
