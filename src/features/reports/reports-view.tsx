@@ -34,6 +34,7 @@ import { periodCode } from "@/lib/reports";
 import type { LimitState, ReportEntry, ReportLine, VatReturnLine } from "@/lib/reports";
 import { cn } from "@/lib/utils";
 import { HelpHint } from "@/components/help/help-hint";
+import { ElsterCard } from "./elster-card";
 import { FilingCard } from "./filing-card";
 import { VatPaymentsCard } from "./vat-payments-card";
 import type { ReportsData } from "./queries";
@@ -344,6 +345,7 @@ function VatReturnCard({ data, onOpen, year, code }: { data: ReportsData; onOpen
             <CopyButton label="Kz 83" value={v.payableLine.copyValue} variant="outline" />
           </CardContent>
         </Card>
+        {isVatPeriod && <ElsterCard data={data} year={year} code={code} />}
         {data.period.kind !== "year" && <FilingCard data={data} year={year} code={code} />}
         <Card size="sm" className="shadow-none">
           <CardContent className="space-y-2 text-xs text-muted-foreground">

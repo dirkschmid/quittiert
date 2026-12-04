@@ -119,6 +119,7 @@ model CompanySettings {
   vatId           String? // USt-IdNr. (BT-31)
   taxNumber       String? // Steuernummer (BT-32)
   taxOffice       String? // Finanzamt, z. B. „Musterstadt“ (Fußzeile „FA Musterstadt“)
+  taxState        String? // Bundesland des Finanzamts (BW, BY …), für die Steuernummer im ELSTER-Format
   isSmallBusiness Boolean @default(false) // Kleinunternehmer § 19 UStG
   defaultTaxRate  Decimal @default(19)
 

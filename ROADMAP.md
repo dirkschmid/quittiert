@@ -25,7 +25,6 @@ Wünsche und Fehler gern als [Issue](https://github.com/dirkschmid/quittiert/iss
 
 ## Später
 
-- **Voranmeldung an ELSTER übergeben:** zuerst leichteres Übertragen der Kennziffern, danach eine Datei für Mein ELSTER. [Details](./docs/planung.md#voranmeldung-an-elster-übergeben)
 - **Bankumsätze automatisch abrufen**, zuerst über die Schnittstelle einzelner Banken, FinTS nur bei großer Nachfrage. [Details](./docs/planung.md#bankumsätze-automatisch-abrufen)
 - **Jahresabschluss als Ritual** wie der Monatsabschluss: alle Monate erledigt, Anlagen, Privatanteile und Einlagen, Steuer-Paket fürs Jahr.
 - **Wiederkehrende Ausgaben** wie Miete, Hosting und Abos als Vorlage, die jeden Monat einen Beleg erwartet, danach eine **Liquiditätsvorschau**.
@@ -49,6 +48,7 @@ Wünsche und Fehler gern als [Issue](https://github.com/dirkschmid/quittiert/iss
 
 | Version | Meilenstein |
 |---|---|
+| 0.90 | Voranmeldung als Datei für Mein ELSTER: einlesen statt abtippen, auch als Berichtigung |
 | 0.89 | Angebote in neuen Fassungen, auch nachträglich verknüpft; die Annahmequote zählt nur die letzte Fassung |
 | 0.86 | Mit Beispieldaten ausprobieren und mit einem Klick leer starten |
 | 0.85 | Online-Demo mit Rückmeldung und anonymer Nutzungsstatistik |

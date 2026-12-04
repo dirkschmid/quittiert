@@ -92,10 +92,10 @@ Heute erkennt der CSV-Import feste Spaltennamen (Sparkasse, Volksbank, N26, Kont
 
 ## Voranmeldung an ELSTER übergeben
 
-Heute: Kennziffern mit Kopier-Knopf, danach „Als abgegeben markieren“. Drei mögliche Wege, in dieser Reihenfolge:
+Seit 0.90 schreibt quittiert die Voranmeldung als Datei für den XML-Import von Mein ELSTER (Formular „Umsatzsteuer-Voranmeldung“ › Datenübernahme). Die Kopier-Knöpfe für einzelne Kennziffern bleiben. Offen:
 
-1. **Abtippen leichter machen** (ein paar Stunden): Kennziffern in Reihenfolge und mit den Feldnamen des ELSTER-Formulars, Hinweis für einen KI-Assistenten im Browser, der die Felder ausfüllt, während du zuschaust, danach Abgleich mit der festgehaltenen Meldung.
-2. **Datei für Mein ELSTER erzeugen** (etwa 2 bis 3 Tage, erst prüfen): die Voranmeldung als Datei, die du in Mein ELSTER einliest und dort mit deinem Zertifikat prüfst und abschickst. Vorher verlässlich klären, welches Format Mein ELSTER für die Voranmeldung annimmt.
+1. **Einmal mit einem echten Konto prüfen:** Datei hochladen, Werte und Kz 10 bei Berichtigungen vergleichen, Rückmeldungen von Mein ELSTER zu Format oder Feldern einarbeiten.
+2. **Jahreserklärungen:** Mein ELSTER bietet den XML-Import nur für die Voranmeldung an. Für die Umsatzsteuer-Jahreserklärung und die Anlage EÜR bleibt es beim Übertragen der Werte.
 3. **Nicht geplant: direkte Übermittlung über ERiC.** Braucht eine Hersteller-ID bei ELSTER, eine native Bibliothek je Plattform (Lizenz für ein öffentliches Projekt unklar), das Zertifikat des Nutzers in der App und jedes Jahr ein Pflicht-Update. Mehrere Wochen Aufwand plus dauerhafte Pflege, zu viel für vier bis zwölf Meldungen im Jahr.
 
 ## Technik

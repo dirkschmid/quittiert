@@ -189,8 +189,16 @@ export const HELP = {
     short: "Die regelmäßige Meldung an das Finanzamt, wie viel Umsatzsteuer du einnimmst und abziehst.",
     what: "Du meldest die Umsatzsteuer aus deinen Rechnungen und ziehst die Umsatzsteuer aus deinen Ausgaben ab. Den Rest zahlst du, ein Minus bekommst du zurück.",
     when: "Bei Regelbesteuerung monatlich oder vierteljährlich, bis zum 10. des Folgemonats, online über ELSTER.",
-    app: "Die App rechnet die Werte aus und zeigt sie mit den Kennziffern des ELSTER-Formulars. Mit dem Kopier-Knopf überträgst du jeden Wert im richtigen Format. Nicht enthalten sind Reverse-Charge-Einkäufe und Barverkäufe ohne Rechnung.",
+    app: "Die App rechnet die Werte aus und zeigt sie mit den Kennziffern des ELSTER-Formulars. Als Datei liest Mein ELSTER alle Werte auf einmal ein, mit dem Kopier-Knopf überträgst du einzelne Werte im richtigen Format. Nicht enthalten sind Reverse-Charge-Einkäufe und Barverkäufe ohne Rechnung.",
     law: "§ 18 UStG.",
+  },
+  "mein-elster-datei": {
+    title: "Datei für Mein ELSTER",
+    short: "Mein ELSTER liest die Voranmeldung aus dieser Datei ein, statt dass du jede Kennziffer abtippst.",
+    what: "Eine XML-Datei mit Zeitraum, Steuernummer und allen Kennziffern der Voranmeldung, im Format, das Mein ELSTER beim Formular „Umsatzsteuer-Voranmeldung“ unter Datenübernahme als XML-Import annimmt.",
+    when: "Wenn die Voranmeldung fertig ist: Datei laden, in Mein ELSTER einlesen, dort prüfen und absenden.",
+    app: "quittiert schreibt nur die Datei und sendet selbst nichts. Anmelden, Prüfen und Absenden machst du in Mein ELSTER mit deinem eigenen Zugang. Gibt es für den Zeitraum schon eine Abgabe, ist die Datei als Berichtigung gekennzeichnet. Für die Steuernummer im ELSTER-Format braucht quittiert das Bundesland deines Finanzamts.",
+    law: "§ 18 UStG; Kz 10 kennzeichnet eine berichtigte Anmeldung.",
   },
   "voranmeldung-abgegeben": {
     title: "Abgegebene Voranmeldung",

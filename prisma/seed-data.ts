@@ -23,6 +23,7 @@ export async function seedAll(db: PrismaClient, { withDemo = true }: { withDemo?
       website: "muster-digital.example",
       vatId: "DE123456789",
       taxNumber: "30/123/45678",
+      taxState: "BE",
       registerCourt: "Amtsgericht Charlottenburg",
       registerNumber: "HRB 123456 B",
       bankName: "Berliner Sparkasse",

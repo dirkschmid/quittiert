@@ -3,6 +3,7 @@ import { formBoolean, optionalText, requiredText } from "@/lib/action-result";
 import { parseDecimal } from "@/lib/calc";
 import { compact, isValidBic, isValidIban, isValidVatId } from "@/lib/validation";
 import { isCompanyCode, numberStem, validateNumberTemplate } from "@/lib/number-format";
+import { TAX_STATE_CODES, toElsterTaxNumber } from "@/lib/elster/tax-number";
 
 const numberTemplate = z
   .string({ error: "Vorlage fehlt" })
@@ -37,6 +38,8 @@ export const companySettingsSchema = z.object({
 
   taxNumber: optionalText(30),
   taxOffice: optionalText(80),
+  // Bundesland des Finanzamts; leer = nicht angegeben (nur für die Datei für Mein ELSTER nötig)
+  taxState: z.preprocess((v) => (v === "" || v === "none" || v === undefined ? null : v), z.enum(TAX_STATE_CODES, { error: "Bundesland auswählen" }).nullable()),
   vatId: normalizedOptional(isValidVatId, "Ungültige USt-IdNr. (z. B. DE123456789)"),
   isSmallBusiness: formBoolean,
   advancedFeatures: formBoolean,
@@ -99,6 +102,11 @@ export const companySettingsSchema = z.object({
     const stem = numberStem(d[key], sample);
     if (stems.has(stem)) ctx.addIssue({ code: "custom", path: [key], message: "Muss sich von den anderen Vorlagen unterscheiden (z. B. -R-, -A-, -S-)" });
     stems.set(stem, key);
+  }
+  // Mit Bundesland muss die Steuernummer ins ELSTER-Format passen, sonst scheitert später die Datei für Mein ELSTER
+  if (d.taxState && d.taxNumber) {
+    const r = toElsterTaxNumber(d.taxNumber, d.taxState);
+    if (!r.ok) ctx.addIssue({ code: "custom", path: ["taxNumber"], message: r.message });
   }
 });
 
