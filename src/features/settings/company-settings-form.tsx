@@ -17,6 +17,9 @@ import { Switch } from "@/components/ui/switch";
 import { NumberingFields } from "./numbering-fields";
 import { DEFAULT_NUMBER_TEMPLATES } from "@/lib/number-format";
 import type { CompanySettingsData } from "./queries";
+import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { TAX_STATES } from "@/lib/elster/tax-number";
 
 const rateInput = (v: number) => v.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const rate = (v: number) => `${rateInput(v)} €`;
@@ -106,6 +109,24 @@ export function CompanySettingsForm({ settings }: { settings: CompanySettingsDat
         <TextField name="taxNumber" label="Steuernummer" numeric placeholder="30/123/45678" defaultValue={s?.taxNumber ?? ""} errors={err("taxNumber")} fieldClassName="sm:col-span-3" />
         <TextField name="vatId" label="USt-IdNr." numeric placeholder="DE123456789" defaultValue={s?.vatId ?? ""} errors={err("vatId")} className="uppercase" fieldClassName="sm:col-span-3" />
         <TextField name="taxOffice" label="Finanzamt" placeholder="Musterstadt" defaultValue={s?.taxOffice ?? ""} errors={err("taxOffice")} description="Erscheint in der Fußzeile „Editorial“ als „FA Musterstadt“." fieldClassName="sm:col-span-3" />
+        <Field className="sm:col-span-3" data-invalid={!!err("taxState") || undefined}>
+          <FieldLabel htmlFor="f-taxState">Bundesland des Finanzamts</FieldLabel>
+          <Select name="taxState" defaultValue={s?.taxState ?? undefined} onValueChange={() => setDirty(true)}>
+            <SelectTrigger id="f-taxState" className="w-full" aria-invalid={!!err("taxState") || undefined}>
+              <SelectValue placeholder="Auswählen" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="none">Keine Angabe</SelectItem>
+              {TAX_STATES.map((t) => (
+                <SelectItem key={t.code} value={t.code}>
+                  {t.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <FieldDescription>Damit quittiert die Voranmeldung als Datei für Mein ELSTER schreiben kann.</FieldDescription>
+          {err("taxState") && <FieldError id="f-taxState-error">{err("taxState")?.[0]}</FieldError>}
+        </Field>
         <Disclosure
           variant="plain"
           title="Handelsregister"

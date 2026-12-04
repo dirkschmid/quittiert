@@ -2,6 +2,20 @@
 
 Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist, was sich geändert hat, was behoben wurde und was du dazu wissen solltest. Den Funktionsumfang im Überblick findest du in [`FEATURES.md`](./FEATURES.md).
 
+## 0.90.0 · 04.12.2026 · Voranmeldung als Datei für Mein ELSTER
+
+**Neu**
+- **Datei für Mein ELSTER:** In *Berichte › Umsatzsteuer* gibt es zu jedem Monat oder Quartal deines Voranmeldungszeitraums die Karte „Mit Mein ELSTER abgeben“. Die Datei enthält Zeitraum, Steuernummer und alle Kennziffern. Mein ELSTER liest sie im Formular „Umsatzsteuer-Voranmeldung“ unter *Datenübernahme › XML-Import* ein, du prüfst und sendest dort. Kein Abtippen mehr, keine Tippfehler.
+- **Berichtigung:** Hast du den Zeitraum schon als abgegeben markiert, ist die Datei als berichtigte Anmeldung gekennzeichnet (Kz 10) und heißt `UStVA_<Zeitraum>_Berichtigung.xml`.
+- **„So geht’s“:** Eine kurze Anleitung in fünf Schritten, mit dem Betrag aus Kz 83 zum Vergleichen.
+- **Bundesland des Finanzamts** in den Einstellungen bei der Steuernummer. Daraus rechnet quittiert die Steuernummer ins 13-stellige ELSTER-Format um, für alle 16 Länder. Passt die Nummer nicht zum Land, sagt das Formular es gleich beim Speichern. Die 13 Ziffern aus Mein ELSTER gehen auch.
+
+**Gut zu wissen**
+- quittiert sendet selbst nichts und braucht weder ELSTER-Zugang noch Zertifikat. Anmelden, Prüfen und Absenden passieren in Mein ELSTER mit deinem eigenen Zugang. Danach wie bisher „Als abgegeben markieren“.
+- Die Datei folgt der Anleitung zum Hochladen von Formulardaten in Mein ELSTER: nur die Nutzdaten, Zeichensatz ISO-8859-15. Die Hersteller-ID (Kz 09) übernimmt Mein ELSTER beim Import nicht, eine eigene ist für diesen Weg nicht nötig.
+- Fehlen Steuernummer oder Bundesland, zeigt die Karte, was fehlt, und führt zu den Einstellungen. Die Kopier-Knöpfe für einzelne Kennziffern bleiben.
+- Die Datenbank bekommt beim Start eine neue Spalte (Migration `tax_state`), vorher sichert quittiert sie wie immer.
+
 ## 0.89.0 · 04.12.2026 · Angebote in neuen Fassungen
 
 **Neu**

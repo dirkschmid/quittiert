@@ -116,6 +116,7 @@ export const groupOf = (code: string | null) => {
 
 export type ReportsData = Awaited<ReturnType<typeof loadReports>>;
 import { filingStateFor } from "./filings";
+import { elsterReadiness } from "@/lib/elster/readiness";
 
 /** Alles für /berichte und den Export eines Zeitraums. */
 export async function loadReports(year: number, periodCode: string | undefined) {
@@ -160,5 +161,7 @@ export async function loadReports(year: number, periodCode: string | undefined) 
     vatPaymentsCounted: profile.smallBusiness ? [] : vatPayments.filter((v) => inPeriod(vatPaymentEffectiveDate(v), period)),
     /** Abgegebene Voranmeldung dieses Zeitraums und Vergleich mit heute (nur Monat/Quartal, nicht Kleinunternehmer) */
     filing: period.kind !== "year" && !profile.smallBusiness ? await filingStateFor(period, docs, receipts) : null,
+    /** Was für die Datei für Mein ELSTER fehlt (Steuernummer, Bundesland); null = Datei möglich */
+    elsterProblem: elsterReadiness(company),
   };
 }
