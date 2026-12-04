@@ -193,11 +193,15 @@
           </div>
           <div>
             <dt>Angebote nachfassen</dt>
-            <dd>Erinnerung kurz vor Ablauf, ein fertiger Text per Sie, Absage mit Grund und die Annahmequote des Jahres.</dd>
+            <dd>Erinnerung kurz vor Ablauf, ein fertiger Text per Sie, Absage mit Grund. Überarbeitest du ein Angebot, entsteht eine neue Fassung, und die Annahmequote zählt nur die letzte.</dd>
           </div>
           <div>
             <dt>Anlagen und Abschreibung</dt>
             <dd>Belege über 800 € (netto) erfasst du als Anlage: Der Kaufpreis läuft monatsgenau über die Nutzungsdauer in die AfA, auch bei Geräten aus Privatbesitz. Die Beträge landen in der EÜR.</dd>
+          </div>
+          <div>
+            <dt>Sicherung nach Zeitplan</dt>
+            <dd>Verschlüsselt in einen Ordner, per SFTP, WebDAV oder in S3-Speicher. Ist die letzte Sicherung zu lange her, erinnert dich das Dashboard.</dd>
           </div>
           <div>
             <dt>Zeiterfassung und KI-Anbindung</dt>
@@ -225,9 +229,9 @@
           <ol class="steps">
             <li><code>npm install</code></li>
             <li><code>npm run setup</code><span>legt den Datenordner an und erzeugt die Datenbank</span></li>
-            <li><code>npx prisma db seed</code><span>optional: eine Musterfirma mit Demo-Daten</span></li>
             <li><code>npm run dev</code><span>öffnet die App unter localhost:3000</span></li>
           </ol>
+          <p class="aside"><strong>Erst ausprobieren?</strong> Eine frische Installation bietet „Mit Beispieldaten starten“ an. Ein Klick entfernt sie wieder, dann beginnst du leer.</p>
           <p class="aside"><strong>Ohne Terminal?</strong> Bei Sliplane aus Berlin im eigenen Konto starten, nur im Browser, Server in Deutschland, rund 11 € im Monat: <a href="https://github.com/dirkschmid/quittiert/blob/main/docs/einrichten-ohne-technik.md">Schritt-für-Schritt-Anleitung</a>.</p>
           <p class="aside">Der Quellcode steht unter der AGPL-3.0 auf <a href="https://github.com/dirkschmid/quittiert">GitHub</a>. Mit Docker geht es noch schneller: <a href="https://github.com/dirkschmid/quittiert/blob/main/docs/selbst-hosten.md">Anleitung zum Selbst-Hosten</a>.</p>
         </div>
