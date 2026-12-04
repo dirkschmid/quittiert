@@ -30,7 +30,6 @@ Wünsche und Fehler gern als [Issue](https://github.com/dirkschmid/quittiert/iss
 
 - **quittiert als Mac-App.** Herunterladen, öffnen, loslegen: die Daten liegen auf dem eigenen Mac, gesichert in einen Ordner wie iCloud Drive. Zuerst ein Prototyp zum Testen, danach signiert und mit automatischen Updates. Windows später. [Details](./docs/planung.md#quittiert-als-mac-app)
 - **Auswertungen nach Kunden und Projekten.** Umsatz je Kunde, Projekt und Angebot im gewählten Zeitraum, mit Vorjahr und Hinweis, wenn ein Kunde einen großen Teil ausmacht. [Details](./docs/planung.md#auswertungen-kunden-und-projekte)
-- **Bankimport für jede Bank.** Unbekannte CSV-Formate selbst zuordnen und als Bankprofil merken, dazu weitere Banken fest eingebaut. [Details](./docs/planung.md#bankimport-spalten-selbst-zuordnen-und-weitere-banken)
 - **Abschlagsrechnungen nach Zahlungsplan.** Im Angebot festlegen, wann welcher Anteil fällig wird, daraus Abschlags- und Schlussrechnung mit einem Klick. [Details](./docs/planung.md#abschlagsrechnungen-und-zahlungsplan-im-angebot)
 - **Offene Posten zum Stichtag.** Offene Forderungen und unbezahlte Belege zu einem wählbaren Datum, etwa zum Jahreswechsel, als CSV. [Details](./docs/planung.md#offene-posten-zum-stichtag-csv)
 
@@ -59,6 +58,7 @@ Wünsche und Fehler gern als [Issue](https://github.com/dirkschmid/quittiert/iss
 
 | Version | Meilenstein |
 |---|---|
+| 0.92 | Bankimport für jede Bank: Spalten selbst zuordnen, Bankprofile, neun weitere Banken fest eingebaut |
 | 0.91 | Rechnungen als ZUGFeRD: die PDF ist zugleich die E-Rechnung |
 | 0.90 | Voranmeldung als Datei für Mein ELSTER: einlesen statt abtippen, auch als Berichtigung |
 | 0.89 | Angebote in neuen Fassungen, auch nachträglich verknüpft; die Annahmequote zählt nur die letzte Fassung |

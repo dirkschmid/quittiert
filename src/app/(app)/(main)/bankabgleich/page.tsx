@@ -5,6 +5,7 @@ import { History } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PageHeader } from "@/components/page-header";
 import { ImportDropzone } from "@/features/bank/import-dropzone";
+import { UndoImportButton } from "@/features/bank/undo-import-button";
 import { getReconciliationData } from "@/features/bank/queries";
 import { ReconciliationView } from "@/features/bank/reconciliation-view";
 import { formatDate, formatDateTimeShort } from "@/lib/format";
@@ -38,6 +39,7 @@ async function Content() {
                   {i.imported} neu{i.duplicates ? ` · ${i.duplicates} Duplikate` : ""}
                 </span>
                 <span className="num ml-auto text-muted-foreground">{formatDateTimeShort(i.createdAt)}</span>
+                {i.imported > 0 && <UndoImportButton importId={i.id} fileName={i.fileName} count={i.imported} />}
               </li>
             ))}
           </ul>

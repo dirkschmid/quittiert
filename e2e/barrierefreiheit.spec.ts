@@ -28,6 +28,7 @@ const PAGES = [
   "/einstellungen/leistungen",
   "/einstellungen/textbausteine",
   "/einstellungen/kalender",
+  "/einstellungen/bankprofile",
   "/einstellungen/ki-assistenten",
   "/einstellungen/system",
   "/hilfe",

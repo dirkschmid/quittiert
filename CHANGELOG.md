@@ -2,6 +2,24 @@
 
 Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist, was sich geändert hat, was behoben wurde und was du dazu wissen solltest. Den Funktionsumfang im Überblick findest du in [`FEATURES.md`](./FEATURES.md).
 
+## 0.92.0 · 04.12.2026 · Bankimport für jede Bank
+
+**Neu**
+- **Spalten selbst zuordnen:** Kennt quittiert das CSV-Format einer Bank nicht, öffnet sich „Spalten zuordnen“. Du sagst einmal, welche Spalte Datum, Betrag (oder Soll und Haben), Name, Verwendungszweck, IBAN, Valutadatum und Referenz enthält. Eine Vorschau zeigt die ersten Umsätze, bevor etwas importiert wird. Kopfzeile, Trennzeichen, Zeichensatz, Datumsformat und Dezimalzeichen lassen sich einstellen.
+- **Bankprofile:** „Als Bankprofil merken“ speichert die Zuordnung. Beim nächsten Import erkennt quittiert das Format an der Kopfzeile und liest es ohne Nachfrage. Unter *Einstellungen › Bankprofile* lassen sich Profile umbenennen und löschen.
+- **Zuordnung prüfen:** Nach jedem CSV-Import öffnet „Zuordnung prüfen“ denselben Schritt mit der verwendeten Zuordnung. Änderst du etwas, ersetzt quittiert den Import.
+- **Import zurücknehmen** unter „Bisherige Importe“, solange kein Umsatz daraus zugeordnet oder ignoriert ist.
+- **Weitere Banken fest eingebaut:** ING, Commerzbank, Deutsche Bank und Fyrst, Postbank, comdirect, Revolut Business, Wise, PayPal und Holvi, zusätzlich zu Sparkasse, Volksbank, DKB, N26, Kontist, Qonto und Vivid. „Spalten selbst zuordnen“ unter der Upload-Fläche geht für jede Datei.
+
+**Behoben**
+- **Glatte Beträge mit Tausenderpunkt** wie „1.190“ (so exportiert die DKB) wurden als 1,19 € gelesen. quittiert erkennt das Dezimalzeichen jetzt aus allen Beträgen der Datei.
+- Bei getrennten Spalten für Zahler und Empfänger (DKB, Wise) steht bei Eingängen der Zahler und bei Ausgängen der Empfänger als Gegenseite, nicht mehr der eigene Name.
+
+**Gut zu wissen**
+- Ohne Namensspalte (Commerzbank, comdirect) liest quittiert den Namen aus „Auftraggeber:“ oder „Empfänger:“ im Buchungstext.
+- Die fest eingebauten Formate sind nach den öffentlich beschriebenen Exporten der Banken nachgebaut und getestet. Weicht eine Bank davon ab, hilft „Spalten selbst zuordnen“, und eine Rückmeldung mit der Kopfzeile verbessert die Erkennung für alle.
+- Die Datenbank bekommt beim Start eine neue Tabelle (Migration `bank_profiles`), vorher sichert quittiert sie wie immer.
+
 ## 0.91.0 · 04.12.2026 · Rechnungen als ZUGFeRD
 
 **Neu**

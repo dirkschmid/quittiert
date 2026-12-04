@@ -656,6 +656,21 @@ model BankImport {
   transactions BankTransaction[]
 }
 
+/// Gemerkte Spaltenzuordnung für ein CSV-Format, erkannt an der Kopfzeile (signature)
+model BankProfile {
+  id         String    @id @default(cuid())
+  name       String
+  /// Normalisierte Kopfzeile, an der das Format wiedererkannt wird
+  signature  String    @unique
+  /// JSON: Trennzeichen, Kopfzeile, Zeichensatz
+  settings   String
+  /// JSON: Spalte je Feld, Datumsreihenfolge, Dezimalzeichen
+  mapping    String
+  lastUsedAt DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+}
+
 model BankTransaction {
   id   String @id @default(cuid())
   /// Eindeutiger Fingerabdruck – verhindert Duplikate beim erneuten Import
