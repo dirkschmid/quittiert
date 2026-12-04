@@ -1,3 +1,4 @@
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { renderToBuffer } from "@react-pdf/renderer";
 import { PDFArray, PDFDict, PDFDocument, PDFName, PDFNumber, PDFRawStream, PDFRef, decodePDFRawStream } from "pdf-lib";
 import { createElement } from "react";
@@ -9,7 +10,7 @@ import { buildRenderModel, type RenderInput } from "@/features/templates/render-
 import { TEMPLATE_DEFAULTS, TEMPLATE_PRESETS, type TemplateConfig } from "@/features/templates/types";
 import { extractEInvoice } from "@/lib/server/einvoice-extract";
 import { parseEInvoice } from "../einvoice";
-import type { XRechnungInput } from "../xrechnung";
+import { generateXRechnung, type XRechnungInput } from "../xrechnung";
 import { generateFacturX } from "../zugferd";
 import { embedFacturX } from "../zugferd-pdf";
 
@@ -125,4 +126,44 @@ describe("ZUGFeRD-PDF", () => {
   it("ohne PDF/A gibt es keine ZUGFeRD-Datei", async () => {
     await expect(embedFacturX(await render("studio", false), generateFacturX(invoice))).rejects.toThrow(/PDF\/A/);
   }, 30_000);
+
+  /**
+   * Varianten für einen externen Validator (veraPDF / Mustang): ZF_DUMP=<Ordner> schreibt die PDFs dorthin.
+   * Alle Vorlagen, mit Logo (PNG mit Transparenz), Kleinunternehmer, Storno, Reverse Charge, ohne Leistungsdatum.
+   */
+  it.skipIf(!process.env.ZF_DUMP)("schreibt Varianten für den Validator", async () => {
+    const dir = process.env.ZF_DUMP!;
+    mkdirSync(dir, { recursive: true });
+    const logo = `data:image/png;base64,${readFileSync("public/icon-192.png").toString("base64")}`;
+    const ku = { ...company, isSmallBusiness: true, vatId: null } as unknown as CompanySettingsData;
+    const variants: { name: string; key: keyof typeof TEMPLATE_PRESETS; logo?: boolean; co?: CompanySettingsData; d?: Partial<RenderInput>; inv?: Partial<XRechnungInput> }[] = [
+      ...(Object.keys(TEMPLATE_PRESETS) as (keyof typeof TEMPLATE_PRESETS)[]).map((key) => ({ name: `vorlage-${key}`, key })),
+      ...(Object.keys(TEMPLATE_PRESETS) as (keyof typeof TEMPLATE_PRESETS)[]).map((key) => ({ name: `logo-${key}`, key, logo: true })),
+      {
+        name: "kleinunternehmer", key: "studio", co: { ...ku, registerNumber: null, registerCourt: null, legalForm: null } as unknown as CompanySettingsData,
+        d: { items: doc.items.map((i) => ({ ...i, taxRate: 0, taxCategory: "E" as const })) },
+        inv: { seller: { ...invoice.seller, isSmallBusiness: true, vatId: null, registerNumber: null }, items: invoice.items.map((i) => ({ ...i, taxRate: 0, taxCategory: "E" as const })) },
+      },
+      {
+        name: "storno", key: "editorial",
+        d: { kind: "CANCELLATION", items: doc.items.map((i) => ({ ...i, quantity: -i.quantity })) },
+        inv: { typeCode: "384", precedingInvoice: { number: "MD-R-2026-0041", issueDate: "2026-11-20" }, dueDate: null, items: invoice.items.map((i) => ({ ...i, quantity: -i.quantity })) },
+      },
+      {
+        name: "reverse-charge", key: "horizon",
+        d: { buyer: { ...doc.buyer, countryCode: "AT", vatId: "ATU12345678", city: "Wien", zip: "1010" }, items: [{ ...doc.items[0], taxRate: 0, taxCategory: "AE" }] },
+        inv: { buyer: { ...invoice.buyer, countryCode: "AT", vatId: "ATU12345678", city: "Wien", zip: "1010" }, items: [{ ...invoice.items[0], taxRate: 0, taxCategory: "AE" }] },
+      },
+      { name: "ohne-leistungsdatum", key: "studio", d: { serviceDateStart: "", serviceDateEnd: "" }, inv: { serviceDateStart: null, serviceDateEnd: null } },
+      { name: "sonderzeichen", key: "accentBanner", co: { ...company, companyName: "Schmidt & Söhne „Design“ <GmbH>" } as CompanySettingsData, inv: { seller: { ...invoice.seller, name: "Schmidt & Söhne „Design“ <GmbH>" } } },
+    ];
+    for (const v of variants) {
+      const t = { ...tpl(v.key), ...(v.logo ? { logoUrl: logo } : {}) };
+      const model = buildRenderModel(t, v.co ?? company, { ...doc, ...v.d });
+      const el = createElement(PdfDocument, { template: t, model, title: `Rechnung ${doc.number}`, pdfa: true }) as Parameters<typeof renderToBuffer>[0];
+      const out = await embedFacturX(new Uint8Array(await renderToBuffer(el)), generateFacturX({ ...invoice, ...v.inv }));
+      writeFileSync(`${dir}/${v.name}.pdf`, out);
+      writeFileSync(`${dir}/${v.name}.xrechnung.xml`, generateXRechnung({ ...invoice, ...v.inv }));
+    }
+  }, 120_000);
 });

@@ -143,6 +143,16 @@ export function buyerReferenceOf(i: BuyerReferenceInput): { value: string; sourc
 
 export const resolveBuyerReference = (i: BuyerReferenceInput) => buyerReferenceOf(i).value;
 
+/**
+ * Verkäuferkennung BT-29: Der Verkäufer muss erkennbar sein über BT-29, BT-30 (Register) oder BT-31 (USt-IdNr.)
+ * (BR-CO-26). Kleinunternehmer ohne USt-IdNr. und ohne Handelsregister haben nur die Steuernummer (BT-32), die
+ * dafür nicht zählt; dann steht sie zusätzlich als Verkäuferkennung da.
+ */
+export function sellerIdentifier(s: Pick<XRechnungSeller, "vatId" | "registerNumber" | "taxNumber">): string | null {
+  if (s.vatId?.trim() || s.registerNumber?.trim()) return null;
+  return s.taxNumber?.replace(/\s+/g, "") || null;
+}
+
 export function generateXRechnung(input: XRechnungInput): string {
   const currency = input.currency ?? "EUR";
   const calc = calculate(input.items, { smallBusiness: input.seller.isSmallBusiness });
@@ -187,6 +197,8 @@ export function generateXRechnung(input: XRechnungInput): string {
   const s = input.seller;
   const sp = cac(cac(inv, "AccountingSupplierParty"), "Party");
   if (s.email) cbc(sp, "EndpointID", s.email, { schemeID: "EM" }); // BT-34
+  const sellerId = sellerIdentifier(s);
+  if (sellerId) cbc(cac(sp, "PartyIdentification"), "ID", sellerId); // BT-29 (BR-CO-26)
   address(sp, s);
   if (s.vatId) taxScheme(sp, s.vatId, "VAT"); // BT-31
   if (s.taxNumber) taxScheme(sp, s.taxNumber, "FC"); // BT-32
@@ -205,6 +217,7 @@ export function generateXRechnung(input: XRechnungInput): string {
   const bp = cac(cac(inv, "AccountingCustomerParty"), "Party");
   if (b.leitwegId) cbc(bp, "EndpointID", b.leitwegId, { schemeID: "0204" }); // BT-49 (Leitweg-ID)
   else if (b.email) cbc(bp, "EndpointID", b.email, { schemeID: "EM" });
+  if (b.customerNumber?.trim()) cbc(cac(bp, "PartyIdentification"), "ID", b.customerNumber.trim()); // BT-46
   address(bp, b);
   if (b.vatId) taxScheme(bp, b.vatId, "VAT"); // BT-48
   cbc(cac(bp, "PartyLegalEntity"), "RegistrationName", b.name); // BT-44

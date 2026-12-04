@@ -10,11 +10,17 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 - Im Menü einer Rechnung heißt der Download dann „PDF herunterladen (ZUGFeRD)“, in der Zeitleiste „Archiviert (PDF mit E-Rechnung + XRechnung)“.
 - **Systemcheck:** Die Systemseite prüft auch die ZUGFeRD-Erzeugung mit einer Testrechnung.
 
+**Behoben**
+- **Kleinunternehmer ohne USt-IdNr.:** Ohne USt-IdNr. und ohne Handelsregister fehlte der E-Rechnung eine Kennung des Verkäufers (Regel BR-CO-26), auch in der XRechnung. Jetzt steht die Steuernummer zusätzlich als Verkäuferkennung (BT-29) darin, und der E-Rechnung-Check kennt die Regel.
+- Ohne Leistungsdatum bleibt kein leeres Lieferelement mehr in der ZUGFeRD-Datei; es gilt das Rechnungsdatum.
+
 **Geändert**
+- Die XRechnung enthält die Kundennummer als Käuferkennung (BT-46), wie die ZUGFeRD-Datei.
 - Der **XRechnung-Check** heißt jetzt **E-Rechnung-Check**, denn er gilt für ZUGFeRD und XRechnung. Ohne Leitweg-ID bleibt er ruhig; fehlt noch etwas, sagt er „sonst normale PDF“.
 
 **Gut zu wissen**
-- ZUGFeRD und XRechnung entstehen aus denselben Daten mit denselben Beträgen. Die eingebettete Datei heißt `factur-x.xml` und ist gegen das offizielle Factur-X-Schema EN 16931 geprüft.
+- ZUGFeRD und XRechnung entstehen aus denselben Daten mit denselben Beträgen. Die eingebettete Datei heißt `factur-x.xml`.
+- **Geprüft mit dem Mustang-Validator** (veraPDF für PDF/A-3b, Schematron für EN 16931 und XRechnung): alle fünf Vorlagen mit und ohne Logo, Kleinunternehmer, Storno, Reverse Charge, ohne Leistungsdatum und mit Sonderzeichen im Firmennamen, jeweils als ZUGFeRD-PDF und als XRechnung. Alle gültig, ohne Warnungen.
 - Schon festgeschriebene Rechnungen bleiben, wie sie sind: Ihre archivierte PDF ändert sich nie (GoBD). ZUGFeRD gibt es für alles, was ab jetzt festgeschrieben wird.
 - Fehlt der Rechnung etwas für die E-Rechnung (etwa die IBAN), entsteht wie bisher eine normale PDF.
 - Die Datenbank bekommt beim Start eine neue Spalte (Migration `zugferd`), vorher sichert quittiert sie wie immer.

@@ -72,6 +72,18 @@ describe("ZUGFeRD (CII, Profil EN 16931)", () => {
     expect(parseEInvoice(storno).totals.payable).toBe(-e.totals.payable);
   });
 
+  it("BR-CO-26: ohne USt-IdNr. und Register steht die Steuernummer als Verkäuferkennung (BT-29), in ZUGFeRD und XRechnung", () => {
+    const ku = { ...input, seller: { ...seller, isSmallBusiness: true, vatId: null, registerNumber: null, registerCourt: null, legalForm: null } };
+    const cii = generateFacturX(ku);
+    expect(cii).toMatch(/<ram:SellerTradeParty>\s*<ram:ID>30\/123\/45678<\/ram:ID>/);
+    expect(errors(cii, { smallBusiness: true })).toEqual([]);
+    const ubl = generateXRechnung(ku);
+    expect(ubl).toMatch(/<cac:AccountingSupplierParty>\s*<cac:Party>[\s\S]*?<cac:PartyIdentification>\s*<cbc:ID>30\/123\/45678<\/cbc:ID>/);
+    expect(validateXRechnungXml(ubl, { smallBusiness: true }).issues.filter((i) => i.rule === "BR-CO-26")).toEqual([]);
+    // Mit USt-IdNr. bleibt die Kennung weg
+    expect(generateFacturX(input)).not.toMatch(/<ram:SellerTradeParty>\s*<ram:ID>/);
+  });
+
   it("Leistungsdatum statt Zeitraum, wenn Beginn und Ende gleich sind", () => {
     const day = generateFacturX({ ...input, serviceDateEnd: input.serviceDateStart });
     expect(day).toContain("<ram:ActualDeliverySupplyChainEvent>");
@@ -81,6 +93,7 @@ describe("ZUGFeRD (CII, Profil EN 16931)", () => {
   it.skipIf(!xsd)("validiert gegen das Factur-X-XSD EN 16931 (wenn CII_XSD gesetzt)", () => {
     validateXsd(xml);
     validateXsd(generateFacturX({ ...input, seller: { ...seller, isSmallBusiness: true } }));
+    validateXsd(generateFacturX({ ...input, seller: { ...seller, isSmallBusiness: true, vatId: null, registerNumber: null } }));
     validateXsd(generateFacturX({ ...input, typeCode: "384", precedingInvoice: { number: "RE-2026-0001", issueDate: "2026-11-11" }, dueDate: null, serviceDateEnd: input.serviceDateStart }));
   });
 });

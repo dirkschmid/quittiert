@@ -1,7 +1,7 @@
 import { create } from "xmlbuilder2";
 import type { XMLBuilder } from "xmlbuilder2/lib/interfaces";
 import { calculate, xmlAmount, xmlQuantity } from "./calc";
-import { resolveBuyerReference, taxExemption, type XRechnungInput, type XRechnungParty } from "./xrechnung";
+import { resolveBuyerReference, sellerIdentifier, taxExemption, type XRechnungInput, type XRechnungParty } from "./xrechnung";
 
 /**
  * ZUGFeRD 2.3 / Factur-X 1.0, Profil EN 16931 (COMFORT): die Rechnung als UN/CEFACT Cross Industry Invoice (CII D16B),
@@ -84,6 +84,8 @@ export function generateFacturX(input: XRechnungInput): string {
   txt(ram(agreement, "BuyerReference"), resolveBuyerReference(input)); // BT-10
 
   const seller = ram(agreement, "SellerTradeParty"); // BG-4
+  const sellerId = sellerIdentifier(s);
+  if (sellerId) txt(ram(seller, "ID"), sellerId); // BT-29 (BR-CO-26)
   txt(ram(seller, "Name"), s.name); // BT-27
   const legalInfo = [s.legalForm, s.registerCourt, s.registerNumber].filter(Boolean).join(", ");
   if (legalInfo) txt(ram(seller, "Description"), legalInfo); // BT-33
@@ -114,10 +116,13 @@ export function generateFacturX(input: XRechnungInput): string {
   if (input.purchaseOrderReference) txt(ram(ram(agreement, "BuyerOrderReferencedDocument"), "IssuerAssignedID"), input.purchaseOrderReference); // BT-13
   if (input.contractReference) txt(ram(ram(agreement, "ContractReferencedDocument"), "IssuerAssignedID"), input.contractReference); // BT-12
 
-  // ── Lieferung: Leistungsdatum (BT-72), sonst Leistungszeitraum unten (BG-14) ──
+  // ── Lieferung: Leistungsdatum (BT-72); bei einem Leistungszeitraum (BG-14, unten) dessen Ende. Nie leer lassen,
+  // ein leeres Element meldet der Validator als Warnung (PEPPOL-EN16931-R008) ──
   const delivery = ram(tx, "ApplicableHeaderTradeDelivery");
   const hasPeriod = !!(input.serviceDateStart && input.serviceDateEnd && input.serviceDateEnd !== input.serviceDateStart);
-  if (!hasPeriod && input.serviceDateStart) date(ram(ram(delivery, "ActualDeliverySupplyChainEvent"), "OccurrenceDateTime"), input.serviceDateStart);
+  // Ohne Angabe gilt das Rechnungsdatum als Leistungsdatum
+  const deliveryDate = (hasPeriod ? input.serviceDateEnd : input.serviceDateStart) || input.issueDate;
+  date(ram(ram(delivery, "ActualDeliverySupplyChainEvent"), "OccurrenceDateTime"), deliveryDate);
 
   // ── Abrechnung ──
   const settlement = ram(tx, "ApplicableHeaderTradeSettlement");
