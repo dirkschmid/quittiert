@@ -58,7 +58,7 @@ export default defineConfig({
   // Nacheinander gestartet: der zweite Server nutzt den Build des ersten
   webServer: [
     {
-      command: `tsx e2e/prepare.mts && next build && next start -p ${PORT}`,
+      command: `tsx e2e/prepare.mts && next build && node scripts/serve-standalone.mjs ${PORT}`,
       url: `http://localhost:${PORT}/login`,
       env,
       timeout: 240_000,
@@ -67,7 +67,7 @@ export default defineConfig({
       stderr: "pipe",
     },
     {
-      command: `tsx e2e/prepare-frisch.mts && next start -p ${FRESH_PORT}`,
+      command: `tsx e2e/prepare-frisch.mts && node scripts/serve-standalone.mjs ${FRESH_PORT}`,
       url: `http://localhost:${FRESH_PORT}/login`,
       env: { DATABASE_URL: E2E_FRESH_DB_URL, STORAGE_DIR: E2E_FRESH_STORAGE_DIR, SESSION_INSECURE: "1", BACKUP_ALARM: "off" },
       timeout: 120_000,
