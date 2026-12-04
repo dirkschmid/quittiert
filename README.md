@@ -35,6 +35,8 @@ Alles im Detail: [`FEATURES.md`](./FEATURES.md)
 
 Nur mit dem Browser, in etwa 20 Minuten: quittiert läuft dann bei [Sliplane](https://sliplane.io?utm_source=ref_ucqh9g0g1ipi) (Empfehlungslink) aus Berlin in deinem eigenen Konto, auf einem Server in Deutschland, mit täglicher Sicherung, für rund 11 € im Monat. 48 Stunden lang kostenlos ausprobieren. Schritt für Schritt: [`docs/einrichten-ohne-technik.md`](./docs/einrichten-ohne-technik.md)
 
+Noch einfacher wäre ein Klick bei PikaPods (EU, wenige Euro im Monat). Aufgenommen wird nach Nachfrage: [Stimm dort für quittiert ab](https://feedback.pikapods.com/posts/1306/quittiert-self-hosted-bookkeeping-for-freelancers-in-germany).
+
 ## Selbst betreiben mit Docker
 
 ```bash
