@@ -90,6 +90,7 @@ quittiert läuft bei jedem Anbieter, der ein fertiges Docker-Image mit festem Sp
 | Health Check | `/login` |
 
 - **[Nodion](https://www.nodion.com)** aus Stuttgart, Rechenzentrum Frankfurt: günstiger, etwa 4 bis 5 € im Monat für 1 GB Arbeitsspeicher und Speicher. Eine Sicherung beim Anbieter ist nicht beschrieben, die Sicherung nach Zeitplan in quittiert ist dort Pflicht.
+- **Bald vielleicht noch einfacher: [PikaPods](https://www.pikapods.com)** startet Open-Source-Apps mit einem Klick, mit Rechenzentrum in der EU, für wenige Euro im Monat. quittiert passt laut PikaPods zur Plattform, aufgenommen wird nach Nachfrage. [Stimm dort für quittiert ab](https://feedback.pikapods.com/posts/1306/quittiert-self-hosted-bookkeeping-for-freelancers-in-germany), wenn du es so nutzen möchtest.
 - **Eigener Rechner, Server oder NAS:** [`selbst-hosten.md`](./selbst-hosten.md).
 
 ## Gut zu wissen
