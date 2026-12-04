@@ -1,8 +1,8 @@
 # quittiert einrichten, ohne Technik
 
-Diese Anleitung ist für alle, die mit Servern nichts zu tun haben wollen. Du brauchst nur einen Browser und etwa 20 Minuten. quittiert läuft danach bei [Sliplane](https://sliplane.io), einer Firma aus Berlin, in **deinem eigenen Konto** auf einem Server in Deutschland. Niemand sonst hat Zugriff, auch nicht die Leute hinter quittiert.
+Diese Anleitung ist für alle, die mit Servern nichts zu tun haben wollen. Du brauchst nur einen Browser und etwa 20 Minuten. quittiert läuft danach bei [Sliplane](https://sliplane.io?utm_source=ref_ucqh9g0g1ipi), einer Firma aus Berlin, in **deinem eigenen Konto** auf einem Server in Deutschland. Niemand sonst hat Zugriff, auch nicht die Leute hinter quittiert.
 
-Die Oberfläche von Sliplane ist englisch. Die Namen der Knöpfe stehen hier deshalb so, wie du sie dort siehst. Stand der Anleitung: Dezember 2026.
+Die Oberfläche von Sliplane ist englisch. Die Namen der Knöpfe stehen hier deshalb so, wie du sie dort siehst. Stand der Anleitung: Dezember 2026. Die Anmelde-Links zu Sliplane sind Empfehlungslinks: Meldest du dich darüber an, unterstützt das die Entwicklung von quittiert.
 
 ## Was es kostet
 
@@ -16,7 +16,7 @@ Speicher für deine Daten und eine tägliche Sicherung sind darin enthalten. Die
 
 ## 1. Konto anlegen
 
-1. Auf [sliplane.io](https://sliplane.io) anmelden. Sliplane nutzt dafür ein GitHub-Konto. Hast du keins, legst du es vorher auf [github.com](https://github.com) kostenlos an.
+1. Auf [sliplane.io](https://sliplane.io?utm_source=ref_ucqh9g0g1ipi) anmelden. Sliplane nutzt dafür ein GitHub-Konto. Hast du keins, legst du es vorher auf [github.com](https://github.com) kostenlos an.
 2. Für einen dauerhaften Server unter *Team › Billing* ein Zahlungsmittel hinterlegen. Für den Demo-Server ist das nicht nötig.
 
 ## 2. Server anlegen

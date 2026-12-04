@@ -11,6 +11,7 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 **Geändert**
 - Die Anleitung ohne Technik trägt `SETUP_CODE` bei Sliplane gleich mit ein; die Suche in den Logs ist nur noch der Weg ohne eigenen Code.
 - `docker-compose.yml`, `.env.example`, `docs/betrieb.md` und `docs/selbst-hosten.md` nennen die neue Variable.
+- Anleitung und README verlinken Sliplane mit einem Empfehlungslink und sagen das dazu.
 
 ## 0.87.0 · 02.12.2026 · Ohne Technik einrichten
 
