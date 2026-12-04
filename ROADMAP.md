@@ -49,6 +49,7 @@ Wünsche und Fehler gern als [Issue](https://github.com/dirkschmid/quittiert/iss
 
 | Version | Meilenstein |
 |---|---|
+| 0.89 | Angebote in neuen Fassungen, auch nachträglich verknüpft; die Annahmequote zählt nur die letzte Fassung |
 | 0.86 | Mit Beispieldaten ausprobieren und mit einem Klick leer starten |
 | 0.85 | Online-Demo mit Rückmeldung und anonymer Nutzungsstatistik |
 | 0.84 | Online-Demo verlinkt, Fotos von Kassenzetteln besser erkennen, Belege auf dem Handy bedienbar |

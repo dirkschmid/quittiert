@@ -27,6 +27,7 @@ export function QuoteStatsCard({ stats }: { stats: QuoteStats }) {
               ? "Noch keine Antwort auf deine Angebote dieses Jahres."
               : `${stats.accepted} von ${stats.decided} entschiedenen Angeboten angenommen${stats.acceptedVolume > 0 ? `, ${formatCurrency(stats.acceptedVolume)}` : ""}.`}
             {stats.open > 0 && ` ${stats.open} noch offen (${formatCurrency(stats.openVolume)}).`}
+            {stats.superseded > 0 && ` ${stats.superseded} ${stats.superseded === 1 ? "ersetzte Fassung zählt" : "ersetzte Fassungen zählen"} nicht mit.`}
           </p>
           {stats.reasons.length > 0 && (
             <ul className="flex flex-wrap gap-1.5" aria-label="Absagegründe">

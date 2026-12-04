@@ -1,7 +1,7 @@
 import type { DocumentListRow } from "./queries";
 import type { DocumentKind } from "./types";
 
-export type GroupId = "overdue" | "open" | "draft" | "paid" | "cancelled" | "accepted" | "rejected";
+export type GroupId = "overdue" | "open" | "draft" | "paid" | "cancelled" | "accepted" | "rejected" | "superseded";
 
 export type RowGroup = {
   id: GroupId;
@@ -12,7 +12,7 @@ export type RowGroup = {
 
 const ORDER: Record<DocumentKind, GroupId[]> = {
   INVOICE: ["overdue", "open", "draft", "paid", "cancelled"],
-  QUOTE: ["open", "draft", "accepted", "rejected"],
+  QUOTE: ["open", "draft", "accepted", "rejected", "superseded"],
 };
 
 function groupOf(kind: DocumentKind, r: DocumentListRow): GroupId {
@@ -25,6 +25,7 @@ function groupOf(kind: DocumentKind, r: DocumentListRow): GroupId {
   if (r.status === "DRAFT") return "draft";
   if (r.status === "ACCEPTED") return "accepted";
   if (r.status === "REJECTED") return "rejected";
+  if (r.status === "SUPERSEDED") return "superseded";
   return "open";
 }
 
@@ -49,7 +50,7 @@ export function groupRows(kind: DocumentKind, rows: DocumentListRow[]): RowGroup
       const sum =
         kind === "INVOICE" && (id === "overdue" || id === "open")
           ? round(list.reduce((s, r) => s + r.open, 0))
-          : id === "cancelled" || id === "rejected"
+          : id === "cancelled" || id === "rejected" || id === "superseded"
             ? null
             : round(list.reduce((s, r) => s + r.gross, 0));
       return { id, rows: list, sum };

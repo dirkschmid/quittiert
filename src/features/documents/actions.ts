@@ -12,8 +12,10 @@ import { syncPaymentStatus } from "@/features/payments/sync";
 import { deriveShortCode } from "@/lib/short-code";
 import { getCompanySettings } from "@/features/settings/queries";
 import { formatCurrency, formatDate } from "@/lib/format";
+import { logChange } from "@/lib/server/change-log";
 import { archiveDocument } from "./archive";
 import { isRejectionReason, rejectionLabel } from "./follow-up";
+import { REPLACEABLE_STATUSES } from "./revision";
 import { rowToDraft, type DocumentRow } from "./mappers";
 import { allSections, parseStructure, pickSections, serializeStructure } from "./structure";
 import { finalizeRequirements, requirementsToFieldErrors } from "./requirements";
@@ -99,6 +101,24 @@ export async function finalizeDocument(id: string): Promise<ActionResult<{ numbe
           paymentReference: doc.paymentReference ?? number,
         },
       });
+      // Neue Fassung eines Angebots: Das alte gilt ab jetzt als ersetzt und zählt nicht mehr in die Annahmequote
+      if (doc.type === "QUOTE" && doc.supersedesId) {
+        const old = await tx.document.findUnique({ where: { id: doc.supersedesId }, select: { id: true, status: true, number: true } });
+        if (old && (REPLACEABLE_STATUSES as readonly string[]).includes(old.status)) {
+          await tx.document.update({ where: { id: old.id }, data: { status: "SUPERSEDED" } });
+          await logChange(tx, {
+            entity: "document",
+            entityId: old.id,
+            refId: old.id,
+            action: "update",
+            channel: "Angebot",
+            changes: [
+              { field: "status", label: "Status", from: old.status === "REJECTED" ? "Abgelehnt" : "Gesendet", to: "Ersetzt" },
+              { field: "supersededBy", label: "Ersetzt durch", from: null, to: number },
+            ],
+          });
+        }
+      }
       return number;
     });
     // Versandfassung revisionssicher ablegen (PDF + XRechnung). Fehler hier blockieren das Festschreiben nicht –
@@ -129,6 +149,7 @@ export async function setDocumentStatus(id: string, status: DocumentStatusValue)
   });
   if (!doc) return { ok: false, message: "Dokument nicht gefunden" };
   if (doc.status === "DRAFT") return { ok: false, message: "Entwürfe zuerst festschreiben" };
+  if (doc.status === "SUPERSEDED") return { ok: false, message: "Das Angebot ist durch eine neue Fassung ersetzt. Löse erst die Verknüpfung." };
   if (!ALLOWED[doc.type]?.includes(status)) return { ok: false, message: "Statuswechsel nicht erlaubt" };
 
   if (doc.type === "INVOICE") {
@@ -169,6 +190,7 @@ export async function rejectQuote(id: string, reason: string, note?: string): Pr
   const doc = await db.document.findUnique({ where: { id }, select: { type: true, status: true } });
   if (!doc || doc.type !== "QUOTE") return { ok: false, message: "Angebot nicht gefunden" };
   if (doc.status === "DRAFT") return { ok: false, message: "Entwürfe zuerst abschließen" };
+  if (doc.status === "SUPERSEDED") return { ok: false, message: "Das Angebot ist durch eine neue Fassung ersetzt. Löse erst die Verknüpfung." };
   await db.document.update({
     where: { id },
     data: { status: "REJECTED", acceptedAt: new Date(), rejectionReason: reason, rejectionNote: note?.trim().slice(0, 500) || null },
@@ -212,6 +234,7 @@ export async function convertQuoteToInvoice(quoteId: string, sections?: string[]
     include: { items: { orderBy: { position: "asc" } }, customer: { select: { paymentTermDays: true } } },
   });
   if (!quote || quote.type !== "QUOTE") return { ok: false, message: "Angebot nicht gefunden" };
+  if (quote.status === "SUPERSEDED") return { ok: false, message: "Das Angebot ist durch eine neue Fassung ersetzt. Wandle die neue Fassung in eine Rechnung um." };
   const company = await getCompanySettings();
   const today = todayInput();
   const termDays = quote.customer?.paymentTermDays ?? company?.paymentTermDays ?? 14;

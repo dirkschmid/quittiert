@@ -1,4 +1,4 @@
-import { CheckCircle2, CircleDashed, Clock, AlertTriangle, XCircle, ThumbsUp, Send, Undo2, Ban } from "lucide-react";
+import { CheckCircle2, CircleDashed, Clock, AlertTriangle, XCircle, ThumbsUp, Send, Undo2, Ban, Replace } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export type DocumentStatusKey =
@@ -9,7 +9,8 @@ export type DocumentStatusKey =
   | "PARTIALLY_PAID"
   | "PAID"
   | "OVERDUE"
-  | "CANCELLED";
+  | "CANCELLED"
+  | "SUPERSEDED";
 
 const config: Record<DocumentStatusKey, { label: string; className: string; icon: React.ElementType }> = {
   PAID: { label: "Bezahlt", icon: CheckCircle2, className: "bg-status-paid-bg text-status-paid" },
@@ -20,6 +21,7 @@ const config: Record<DocumentStatusKey, { label: string; className: string; icon
   ACCEPTED: { label: "Angenommen", icon: ThumbsUp, className: "bg-status-paid-bg text-status-paid" },
   REJECTED: { label: "Abgelehnt", icon: XCircle, className: "bg-status-draft-bg text-status-draft" },
   CANCELLED: { label: "Storniert", icon: Ban, className: "bg-status-draft-bg text-status-draft" },
+  SUPERSEDED: { label: "Ersetzt", icon: Replace, className: "bg-status-draft-bg text-status-draft" },
 };
 
 export function statusLabel(status: DocumentStatusKey, kind?: "QUOTE" | "INVOICE" | string) {

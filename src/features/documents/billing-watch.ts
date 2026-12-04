@@ -27,7 +27,7 @@ export async function getBillingWatch(limit = 6): Promise<ProjectWatch[]> {
       type: "QUOTE",
       structure: { not: null },
       OR: [{ status: "ACCEPTED" }, { derivedDocuments: { some: { type: "INVOICE", status: { not: "CANCELLED" } } } }],
-      NOT: { status: { in: ["DRAFT", "REJECTED", "CANCELLED"] } },
+      NOT: { status: { in: ["DRAFT", "REJECTED", "CANCELLED", "SUPERSEDED"] } },
     },
     include: {
       items: { orderBy: { position: "asc" } },

@@ -3,7 +3,7 @@
 import { useDeferredValue, useMemo, useOptimistic, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, CheckCircle2, ChevronDown, CircleDashed, Clock, FileDown, FileText, Landmark, MoreHorizontal, Pencil, Plus, ScrollText, Search, Send, ThumbsDown, ThumbsUp, Trash2, TriangleAlert, Ban, XCircle } from "lucide-react";
+import { ArrowRight, CheckCircle2, ChevronDown, CircleDashed, Clock, FileDown, FileText, Landmark, MoreHorizontal, Pencil, Plus, ScrollText, Search, Send, ThumbsDown, ThumbsUp, Trash2, TriangleAlert, Ban, Replace, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -43,6 +43,7 @@ const FILTERS: Record<DocumentKind, { value: Filter; label: string }[]> = {
     { value: "OPEN", label: "Gesendet" },
     { value: "ACCEPTED", label: "Angenommen" },
     { value: "REJECTED", label: "Abgelehnt" },
+    { value: "SUPERSEDED", label: "Ersetzt" },
   ],
 };
 
@@ -61,6 +62,7 @@ const GROUP_META: Record<DocumentKind, Partial<Record<GroupId, GroupMeta>>> = {
     draft: { title: "Entwürfe", tone: "draft", icon: CircleDashed },
     accepted: { title: "Angenommen", tone: "paid", icon: ThumbsUp },
     rejected: { title: "Abgelehnt", tone: "draft", icon: XCircle, collapsed: true },
+    superseded: { title: "Durch neue Fassung ersetzt", tone: "draft", icon: Replace, collapsed: true },
   },
 };
 
@@ -207,6 +209,11 @@ function DocumentRow({ row: r, group, kind, base, icon, onRemoved }: { row: Docu
         </span>
       )}
       {r.cancels && <span className="num shrink-0 text-xs">Storno zu {r.cancels}</span>}
+      {r.supersededBy && (
+        <span className="num inline-flex shrink-0 items-center gap-1 text-xs">
+          <ArrowRight className="size-3" /> ersetzt durch {r.supersededBy.number ?? "Entwurf"}
+        </span>
+      )}
       {r.convertedTo && (
         <span className="num inline-flex shrink-0 items-center gap-1 text-xs">
           <ArrowRight className="size-3" /> {r.convertedTo.number ?? "Rechnungsentwurf"}
@@ -234,7 +241,7 @@ function DocumentRow({ row: r, group, kind, base, icon, onRemoved }: { row: Docu
       status={isQuote || cancelled ? <RowStatus row={r} kind={kind} /> : undefined}
       amount={formatCurrency(partial ? r.open : r.gross)}
       amountNote={partial ? `von ${formatCurrency(r.gross)}` : undefined}
-      amountClassName={cn(group === "overdue" && "text-status-overdue", cancelled && "text-muted-foreground line-through", (group === "paid" || group === "rejected") && "font-semibold text-muted-foreground")}
+      amountClassName={cn(group === "overdue" && "text-status-overdue", cancelled && "text-muted-foreground line-through", (group === "paid" || group === "rejected" || group === "superseded") && "font-semibold text-muted-foreground")}
       action={<RowAction row={r} group={group} href={href} />}
       menu={<RowActions row={r} base={base} icon={icon} onRemoved={onRemoved} />}
     />
@@ -398,7 +405,8 @@ function RowStatus({ row, kind }: { row: DocumentListRow; kind: DocumentKind }) 
       : row.type === "INVOICE" && row.open > 0
         ? [{ status: "PAID", label: row.paid > 0 ? "Restbetrag als bezahlt buchen" : "Als bezahlt markieren", icon: CheckCircle2 }]
         : [];
-  const editable = row.status !== "DRAFT" && row.status !== "CANCELLED" && options.length > 0;
+  // Ersetzte Angebote ändern ihren Status nur über „Verknüpfung lösen“ auf der Detailseite
+  const editable = row.status !== "DRAFT" && row.status !== "CANCELLED" && row.status !== "SUPERSEDED" && options.length > 0;
   if (!editable) return <StatusBadge status={status} kind={badgeKind} />;
 
   const change = (next: DocumentStatusValue) => {

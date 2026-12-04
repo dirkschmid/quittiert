@@ -3,7 +3,7 @@
 import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { AlertTriangle, ArrowLeft, ArrowRightLeft, Ban, Banknote, Check, CheckCircle2, ChevronDown, CircleAlert, Clock, FileCode2, FileDown, FilePen, Lock, Mail, MessageSquareReply, MoreHorizontal, Send, ShieldCheck, ThumbsDown, ThumbsUp, TriangleAlert, Undo2 } from "lucide-react";
+import { AlertTriangle, ArrowLeft, ArrowRightLeft, Ban, Banknote, Check, CheckCircle2, ChevronDown, CircleAlert, Clock, FileCode2, FileDown, FilePen, Lock, Mail, MessageSquareReply, MoreHorizontal, Send, ShieldCheck, ThumbsDown, ThumbsUp, TriangleAlert, Undo2, CopyPlus, Replace, Unlink } from "lucide-react";
 import { toast } from "sonner";
 import {
   AlertDialog,
@@ -44,6 +44,8 @@ import { FollowUpDialog } from "./follow-up-dialog";
 import { buildFollowUpEmail } from "./follow-up";
 import { RejectDialog } from "./reject-dialog";
 import { ConvertDialog } from "./convert-dialog";
+import { ReplaceDialog } from "./revision-dialog";
+import { createQuoteRevision, unlinkQuoteRevision } from "./revision-actions";
 import { DunningCard } from "@/features/dunning/dunning-card";
 import { PaymentsCard, RecordPaymentDialog } from "@/features/payments/payments-card";
 
@@ -60,6 +62,11 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
   const searchParams = useSearchParams();
   const [followOpen, setFollowOpen] = useState(() => doc.type === "QUOTE" && doc.status === "OPEN" && searchParams.has("nachfassen"));
   const [rejectOpen, setRejectOpen] = useState(false);
+  const [replaceOpen, setReplaceOpen] = useState(false);
+  const revision = doc.revision;
+  const superseded = doc.status === "SUPERSEDED";
+  // Entwurf einer neuen Fassung, der noch nicht abgeschlossen ist
+  const revisionDraft = revision?.supersededBy?.status === "DRAFT" ? revision.supersededBy : null;
   const isInvoice = doc.type === "INVOICE";
   const isCancellation = doc.type === "CANCELLATION";
   const isCancelled = doc.status === "CANCELLED";
@@ -163,6 +170,23 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
       } else toast.error(res.message);
     });
 
+  // Neue Fassung: Kopie als Entwurf, oder den vorhandenen Entwurf öffnen
+  const createRevision = () =>
+    startTransition(async () => {
+      const res = await createQuoteRevision(doc.id);
+      if (res.ok && res.data) {
+        toast.success(res.message, { description: "Pass an, was sich geändert hat. Beim Abschließen gilt dieses Angebot als ersetzt." });
+        router.push(`/angebote/${res.data.id}`);
+      } else toast.error(res.message);
+    });
+
+  const unlink = () =>
+    startTransition(async () => {
+      const res = await unlinkQuoteRevision(doc.id);
+      if (res.ok) toast.success(res.message);
+      else toast.error(res.message);
+    });
+
   const hasPayments = doc.payments.length > 0;
   const reservePercent = company?.taxReservePercent ?? DEFAULT_RESERVE_PERCENT;
   const reserve = isInvoice ? { percent: reservePercent, ...invoiceReserve(doc.net, doc.gross, doc.paid, reservePercent) } : null;
@@ -241,7 +265,7 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
 
         <div className="flex items-center gap-2 max-sm:w-full max-sm:flex-wrap max-sm:justify-end sm:shrink-0">
         {/* Aktionen (DESIGN_PRINCIPLES §1/§3): leise Aktionen links, die eine Hauptaktion rechts, Seltenes im Menü */}
-        {!isCancellation && !isCancelled && (
+        {!isCancellation && !isCancelled && !superseded && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" disabled={pending}>
@@ -262,6 +286,20 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
                   <DropdownMenuItem onSelect={() => setFollowOpen(true)}>
                     <MessageSquareReply /> Nachfassen …
                   </DropdownMenuItem>
+                </>
+              )}
+              {revision && (revision.replaceable || revisionDraft) && (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuLabel className="text-xs text-muted-foreground">Überarbeiten</DropdownMenuLabel>
+                  <DropdownMenuItem onSelect={createRevision}>
+                    <CopyPlus /> {revisionDraft ? "Entwurf der neuen Fassung öffnen" : "Neue Fassung anlegen"}
+                  </DropdownMenuItem>
+                  {revision.replaceable && (
+                    <DropdownMenuItem onSelect={() => setReplaceOpen(true)}>
+                      <Replace /> Ersetzt durch …
+                    </DropdownMenuItem>
+                  )}
                 </>
               )}
               {isInvoice && (
@@ -301,7 +339,7 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
             }
           />
         )}
-        {!isInvoice && !isCancellation && sectioned && d.structure && (
+        {!isInvoice && !isCancellation && !superseded && sectioned && d.structure && (
           <ConvertDialog
             quoteId={doc.id}
             structure={d.structure}
@@ -314,8 +352,16 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
             }
           />
         )}
+        {superseded && revision?.supersededBy && (
+          <Button asChild>
+            <Link href={`/angebote/${revision.supersededBy.id}`}>
+              <Replace /> Zur neuen Fassung <span className="num">{revision.supersededBy.number}</span>
+            </Link>
+          </Button>
+        )}
         {!isInvoice &&
           !isCancellation &&
+          !superseded &&
           !sectioned &&
           (convertedInvoice ? (
             <Button variant="outline" asChild>
@@ -433,7 +479,49 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
         <>
           <FollowUpDialog open={followOpen} onOpenChange={closeFollowUp} documentId={doc.id} recipient={d.buyer.email} email={followUpEmail} last={{ at: doc.followUp.at, count: doc.followUp.count }} />
           <RejectDialog open={rejectOpen} onOpenChange={setRejectOpen} documentId={doc.id} number={doc.number ?? ""} />
+          {revision?.replaceable && (
+            <ReplaceDialog open={replaceOpen} onOpenChange={setReplaceOpen} documentId={doc.id} number={doc.number ?? ""} candidates={revision.candidates} onCreateRevision={createRevision} />
+          )}
         </>
+      )}
+
+      {superseded && revision?.supersededBy && (
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border bg-muted/40 px-4 py-3 text-sm sm:px-6">
+          <Replace className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+          <p className="min-w-0 flex-1 basis-64">
+            Ersetzt durch{" "}
+            <Link href={`/angebote/${revision.supersededBy.id}`} className="num font-medium underline-offset-2 hover:underline">
+              {revision.supersededBy.number}
+            </Link>{" "}
+            vom <span className="num">{formatDate(revision.supersededBy.issueDate)}</span>. Diese Fassung bleibt erhalten, zählt aber nicht in deine Annahmequote.
+          </p>
+          <Button variant="ghost" size="sm" onClick={unlink} disabled={pending}>
+            {pending ? <Spinner /> : <Unlink />} Verknüpfung lösen
+          </Button>
+        </div>
+      )}
+
+      {revisionDraft && (
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-info/20 bg-info-bg px-4 py-3 text-sm sm:px-6">
+          <CopyPlus className="size-4 shrink-0 text-info" aria-hidden />
+          <p className="min-w-0 flex-1 basis-64">Eine neue Fassung liegt als Entwurf bereit. Sobald du sie abschließt, gilt dieses Angebot als ersetzt.</p>
+          <Button size="sm" variant="outline" className="bg-background" asChild>
+            <Link href={`/angebote/${revisionDraft.id}`}>
+              <FilePen /> Entwurf öffnen
+            </Link>
+          </Button>
+        </div>
+      )}
+
+      {revision?.supersedes && (
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+          <CopyPlus className="size-4 shrink-0" aria-hidden />
+          Neue Fassung von
+          <Link href={`/angebote/${revision.supersedes.id}`} className="num font-medium text-foreground underline-offset-2 hover:underline">
+            {revision.supersedes.number}
+          </Link>
+          vom <span className="num">{formatDate(revision.supersedes.issueDate)}</span>
+        </p>
       )}
 
       {followUp.due && (
@@ -549,7 +637,7 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
               issueDate={d.issueDate}
             />
           )}
-          {changeLog.length > 0 && <ChangeLogList entries={changeLog} title="Protokoll der Zahlungen" />}
+          {changeLog.length > 0 && <ChangeLogList entries={changeLog} title={invoiceLike ? "Protokoll der Zahlungen" : "Protokoll"} />}
           <Card className="gap-4 shadow-none">
             <CardHeader>
               <CardTitle>Übersicht</CardTitle>
