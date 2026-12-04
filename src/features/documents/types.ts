@@ -15,7 +15,8 @@ export type DocumentStatusValue =
   | "PARTIALLY_PAID"
   | "PAID"
   | "OVERDUE"
-  | "CANCELLED";
+  | "CANCELLED"
+  | "SUPERSEDED";
 
 /** Position im Editor – Zahlen als Strings, damit deutsche Eingaben ("1.234,50") erhalten bleiben. */
 export type DraftItem = {

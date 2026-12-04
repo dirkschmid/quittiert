@@ -12,6 +12,7 @@ import { listConditionBlocks } from "@/features/conditions/queries";
 import { rowToDraft, type DocumentRow } from "./mappers";
 import { paymentMethodLabel } from "@/lib/payments";
 import { effectiveStatus, isOverdue } from "./status";
+import { quoteRevisionInfo } from "./revision-queries";
 import type { DocumentKind, DocumentStatusValue, DocumentType } from "./types";
 
 export async function listDocuments(kind: DocumentKind) {
@@ -25,6 +26,7 @@ export async function listDocuments(kind: DocumentKind) {
       buyerName: true, grossTotal: true, netTotal: true, paidAmount: true, leitwegId: true, createdAt: true, legacy: true,
       sentAt: true, followedUpAt: true, rejectionReason: true,
       derivedDocuments: { select: { id: true, number: true, type: true } },
+      supersededBy: { select: { id: true, number: true, status: true } },
     },
   });
   const now = new Date();
@@ -54,6 +56,8 @@ export async function listDocuments(kind: DocumentKind) {
     followUp: kind === "QUOTE" ? followUpState({ status: r.status, validUntil: r.validUntil, sentAt: r.sentAt, issueDate: r.issueDate, followedUpAt: r.followedUpAt }, now) : ({ due: false } as const),
     followedUpAt: r.followedUpAt?.toISOString() ?? null,
     rejectionReason: r.rejectionReason,
+    /** Angebote: neuere Fassung, die dieses Angebot ersetzt (nur festgeschriebene zählen) */
+    supersededBy: r.supersededBy && r.supersededBy.status !== "DRAFT" ? { id: r.supersededBy.id, number: r.supersededBy.number } : null,
     };
   });
 }
@@ -72,6 +76,7 @@ export async function getDocument(id: string) {
     },
   });
   if (!d) return null;
+  const revision = d.type === "QUOTE" ? await quoteRevisionInfo(d) : null;
   const gross = d.grossTotal.toNumber();
   const paid = d.payments.reduce((s, p) => s + p.amount.toNumber(), 0);
   return {
@@ -124,6 +129,8 @@ export async function getDocument(id: string) {
     cancelledBy: d.derivedDocuments.find((x) => x.type === "CANCELLATION") ?? null,
     legacy: d.legacy,
     createdVia: d.createdVia,
+    /** Angebote: ältere und neuere Fassungen, Kandidaten zum nachträglichen Verknüpfen */
+    revision,
     archive: {
       at: d.archivedAt?.toISOString() ?? null,
       pdfSha256: d.archivedPdfSha256,

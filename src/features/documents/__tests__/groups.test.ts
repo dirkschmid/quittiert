@@ -44,8 +44,10 @@ describe("groupRows", () => {
       row({ id: "o", type: "QUOTE", open: 0 }),
       row({ id: "a", type: "QUOTE", status: "ACCEPTED", open: 0 }),
       row({ id: "r", type: "QUOTE", status: "REJECTED", open: 0 }),
+      row({ id: "s", type: "QUOTE", status: "SUPERSEDED", open: 0 }),
     ]);
-    expect(g.map((x) => x.id)).toEqual(["open", "accepted", "rejected"]);
+    expect(g.map((x) => x.id)).toEqual(["open", "accepted", "rejected", "superseded"]);
     expect(g[2].sum).toBeNull();
+    expect(g[3].sum).toBeNull();
   });
 });

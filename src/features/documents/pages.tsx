@@ -148,10 +148,10 @@ async function DetailContent({ kind, params }: { kind: DocumentKind; params: Pro
   // Stornorechnungen leben unter /rechnungen
   if (!doc || (doc.type !== kind && !(kind === "INVOICE" && doc.type === "CANCELLATION"))) notFound();
   if (doc.status === "DRAFT") {
-    return <DocumentEditor key={`${doc.id}-${doc.updatedAt}`} id={doc.id} initial={doc.draft} context={ctx} source={doc.source} createdVia={doc.createdVia} />;
+    return <DocumentEditor key={`${doc.id}-${doc.updatedAt}`} id={doc.id} initial={doc.draft} context={ctx} source={doc.source} createdVia={doc.createdVia} revisionOf={doc.revision?.supersedes ?? null} />;
   }
   // Strukturprüfung der XRechnung, die der Kunde bekommt (nur festgeschriebene Rechnungen und Stornos)
-  const [xmlReport, changeLog] = await Promise.all([doc.type !== "QUOTE" ? validateDocumentXml(doc.id, doc.smallBusiness) : null, doc.type === "INVOICE" ? changeLogFor(doc.id) : []]);
+  const [xmlReport, changeLog] = await Promise.all([doc.type !== "QUOTE" ? validateDocumentXml(doc.id, doc.smallBusiness) : null, doc.type === "INVOICE" || doc.type === "QUOTE" ? changeLogFor(doc.id) : []]);
   return <DocumentView key={doc.id} doc={doc} context={ctx} xmlReport={xmlReport} changeLog={changeLog} />;
 }
 

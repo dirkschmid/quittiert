@@ -79,9 +79,11 @@ type Props = {
   source?: { id: string; number: string | null; type?: string } | null;
   /** Name des KI-Zugangs, der den Entwurf angelegt hat (MCP) */
   createdVia?: string | null;
+  /** Angebote: Dieser Entwurf ist eine neue Fassung des genannten Angebots */
+  revisionOf?: { id: string; number: string | null } | null;
 };
 
-export function DocumentEditor({ id, initial, context, source, createdVia }: Props) {
+export function DocumentEditor({ id, initial, context, source, createdVia, revisionOf }: Props) {
   const router = useRouter();
   const [draft, setDraft] = useState(initial);
   const [saved, setSaved] = useState(initial);
@@ -420,6 +422,14 @@ export function DocumentEditor({ id, initial, context, source, createdVia }: Pro
                 {source.type === "INVOICE" ? " · Korrektur zu " : " · aus "}
                 <Link href={source.type === "INVOICE" ? `/rechnungen/${source.id}` : `/angebote/${source.id}`} className="num underline-offset-2 hover:underline">
                   {source.number ?? "Angebotsentwurf"}
+                </Link>
+              </>
+            )}
+            {revisionOf && (
+              <>
+                {" · neue Fassung von "}
+                <Link href={`/angebote/${revisionOf.id}`} className="num underline-offset-2 hover:underline">
+                  {revisionOf.number}
                 </Link>
               </>
             )}
@@ -951,6 +961,11 @@ export function DocumentEditor({ id, initial, context, source, createdVia }: Pro
                   {isInvoice ? "Die Rechnung" : "Das Angebot"} bekommt die Nummer <span className="num font-medium text-foreground">{expectedNumber}</span>
                   {isInvoice ? ". Danach ist die Rechnung amtlich. Vertippt? Kein Problem: Storno und neue Rechnung, so ist es vorgesehen." : " und gilt als gesendet."}
                 </p>
+                {revisionOf && (
+                  <p>
+                    <span className="num font-medium text-foreground">{revisionOf.number}</span> gilt danach als ersetzt und zählt nicht mehr in deine Annahmequote.
+                  </p>
+                )}
                 {sbForecast && <SmallBusinessNotice forecast={sbForecast} onSwitch={switchToRegular} switching={switching} />}
                 {limitExceedance && (
                   <p className="rounded-md bg-status-open-bg p-2 text-status-open">

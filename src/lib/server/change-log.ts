@@ -11,7 +11,7 @@ import { filedPeriodOf } from "@/lib/vat-filing";
  * der Änderung (Beleg-Formular, Bankabgleich, Zahlung erfassen …).
  */
 export type Change = { field: string; label: string; from: string | null; to: string | null };
-export type Channel = "Beleg-Formular" | "Belegliste" | "Bankabgleich" | "Zahlung erfassen" | "Zahlung entfernen" | "Fahrten" | "Anlagen" | "Umsatzsteuer";
+export type Channel = "Beleg-Formular" | "Belegliste" | "Bankabgleich" | "Zahlung erfassen" | "Zahlung entfernen" | "Fahrten" | "Anlagen" | "Umsatzsteuer" | "Angebot";
 
 type Tx = Prisma.TransactionClient | typeof db;
 
@@ -19,7 +19,7 @@ const actor = () => ({ on: "angemeldet", demo: "Demo" } as Record<string, string
 
 export async function logChange(
   tx: Tx,
-  e: { entity: "receipt" | "payment" | "asset" | "vat-payment"; entityId: string; refId: string; action: "create" | "update" | "delete" | "book"; channel: Channel; changes: Change[]; filedPeriod?: string | null },
+  e: { entity: "receipt" | "payment" | "asset" | "vat-payment" | "document"; entityId: string; refId: string; action: "create" | "update" | "delete" | "book"; channel: Channel; changes: Change[]; filedPeriod?: string | null },
 ) {
   if (e.action === "update" && e.changes.length === 0) return;
   await tx.changeLog.create({

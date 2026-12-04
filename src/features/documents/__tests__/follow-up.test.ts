@@ -77,4 +77,11 @@ describe("quoteStats", () => {
   it("ohne Entscheidung keine Quote", () => {
     expect(quoteStats([q("OPEN", 100)], 2026)).toMatchObject({ rate: null, decided: 0, open: 1 });
   });
+
+  it("ersetzte Fassungen zählen weder als offen noch als entschieden", () => {
+    // Drei Fassungen eines Vorgangs, die letzte angenommen: 100 % statt 33 %
+    const s = quoteStats([q("SUPERSEDED", 900, "PRICE"), q("SUPERSEDED", 1000), q("ACCEPTED", 1100)], 2026);
+    expect(s).toMatchObject({ rate: 1, decided: 1, accepted: 1, rejected: 0, open: 0, superseded: 2 });
+    expect(s.reasons).toEqual([]);
+  });
 });

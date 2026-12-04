@@ -139,6 +139,8 @@ export type QuoteStats = {
   rejected: number;
   /** noch ohne Antwort (gesendet, offen) */
   open: number;
+  /** durch eine neuere Fassung ersetzt: zählen weder als offen noch als entschieden */
+  superseded: number;
   /** Annahmequote unter den entschiedenen Angeboten, null ohne Entscheidung */
   rate: number | null;
   acceptedVolume: number;
@@ -149,7 +151,8 @@ export type QuoteStats = {
 
 /**
  * Annahmequote eines Jahres (nach Angebotsdatum): angenommen geteilt durch entschieden. Offene Angebote zählen nicht
- * in die Quote, stehen aber daneben. Entwürfe zählen gar nicht.
+ * in die Quote, stehen aber daneben. Entwürfe und ersetzte Fassungen zählen gar nicht: Ein Vorgang mit mehreren
+ * Fassungen zählt nur mit seiner letzten.
  */
 export function quoteStats(quotes: QuoteStatsInput[], year: number): QuoteStats {
   const inYear = quotes.filter((q) => q.status !== "DRAFT" && new Date(q.issueDate).getFullYear() === year);
@@ -169,6 +172,7 @@ export function quoteStats(quotes: QuoteStatsInput[], year: number): QuoteStats 
     accepted: accepted.length,
     rejected: rejected.length,
     open: open.length,
+    superseded: inYear.filter((q) => q.status === "SUPERSEDED").length,
     rate: decided ? accepted.length / decided : null,
     acceptedVolume: sum(accepted),
     openVolume: sum(open),

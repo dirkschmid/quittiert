@@ -2,6 +2,22 @@
 
 Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist, was sich geändert hat, was behoben wurde und was du dazu wissen solltest. Den Funktionsumfang im Überblick findest du in [`FEATURES.md`](./FEATURES.md).
 
+## 0.89.0 · 04.12.2026 · Angebote in neuen Fassungen
+
+**Neu**
+- **Neue Fassung anlegen:** Bei gesendeten und abgelehnten Angeboten unter *Status › Überarbeiten*. quittiert kopiert das Angebot mit Kunde, Texten, Gliederung und Positionen als Entwurf, mit Datum heute und neuer Gültigkeit. Beim Abschließen der neuen Fassung bekommt das alte Angebot den Status **Ersetzt**.
+- **Nachträglich verknüpfen:** Mit *Ersetzt durch …* wählst du bei einem älteren Angebot die spätere Fassung aus. Zur Auswahl stehen festgeschriebene Angebote an denselben Kunden, die gleich alt oder neuer sind. So lassen sich auch Ketten aus mehreren Fassungen und schon abgelehnte Angebote nachtragen. *Verknüpfung lösen* macht das rückgängig; ein abgelehntes Angebot ist danach wieder abgelehnt, mit seinem Grund.
+- Ersetzte Angebote zeigen, wodurch sie ersetzt sind, die neue Fassung zeigt, welches Angebot sie ersetzt. In der Liste stehen ersetzte Angebote eingeklappt unter „Durch neue Fassung ersetzt“ und im Filter „Ersetzt“.
+- **Protokoll für Angebote:** Verknüpfen und Lösen stehen mit Zeitpunkt im Protokoll beider Angebote.
+
+**Geändert**
+- **Annahmequote zählt Vorgänge statt Fassungen:** Ersetzte Angebote zählen weder als offen noch als abgelehnt. Drei Fassungen mit einem Auftrag ergeben 100 % statt 33 %. Die Karte nennt, wie viele ersetzte Fassungen nicht mitzählen.
+- Ersetzte Angebote lassen sich nicht mehr annehmen, ablehnen oder in eine Rechnung umwandeln; das geht über die neue Fassung.
+
+**Gut zu wissen**
+- Festgeschriebene Angebote bleiben unlöschbar, auch ersetzte: Nummer, Inhalt und archiviertes PDF ändern sich nie. Gespeichert wird nur der Status und ein Verweis der neuen auf die alte Fassung; der GoBD-Schutz der Inhalte bleibt unverändert.
+- Die Datenbank bekommt beim Start eine neue Spalte (Migration `quote_revisions`), vorher sichert quittiert sie wie immer.
+
 ## 0.88.0 · 03.12.2026 · Einrichtungs-Code selbst wählen
 
 **Neu**

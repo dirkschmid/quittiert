@@ -34,6 +34,7 @@ enum DocumentStatus {
   PAID
   OVERDUE
   CANCELLED // storniert
+  SUPERSEDED // Angebot durch eine neuere Fassung ersetzt (zählt nicht in die Annahmequote)
 }
 
 enum CustomerType {
@@ -361,6 +362,12 @@ model Document {
   sourceDocumentId String?
   sourceDocument   Document?  @relation("DocumentSource", fields: [sourceDocumentId], references: [id], onDelete: SetNull)
   derivedDocuments Document[] @relation("DocumentSource")
+
+  /// Angebote: Diese Fassung ersetzt ein älteres Angebot. Das ältere bekommt beim Festschreiben den Status SUPERSEDED.
+  /// Nicht im GoBD-Trigger: Der Verweis ändert den Inhalt nicht und lässt sich nachträglich setzen.
+  supersedesId String?   @unique
+  supersedes   Document? @relation("QuoteRevision", fields: [supersedesId], references: [id], onDelete: SetNull)
+  supersededBy Document? @relation("QuoteRevision")
 
   items            DocumentItem[]
   /// Über „Offene Zeiten abrechnen“ übernommene Zeiteinträge
