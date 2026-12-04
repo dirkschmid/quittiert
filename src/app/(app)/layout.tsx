@@ -14,6 +14,7 @@ import { UpdateSlot } from "@/components/layout/update-slot";
 import { TimerSlot } from "@/features/time/timer-slot";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { HelpProvider } from "@/components/help/help-provider";
+import { StandaloneFileLinks } from "@/components/layout/standalone-file-links";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const slots = {
@@ -43,6 +44,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <HelpProvider>
       <NavCountsProvider>
         <AppSidebar {...slots} />
+        {/* Vom Homescreen: PDFs und andere Dateien in eigenem Fenster, sonst gibt es keinen Weg zurück */}
+        <StandaloneFileLinks />
         {/* Zähler am Menü aus der Datenbank; bis sie da sind, erscheinen keine Pillen */}
         <Suspense fallback={null}>
           <NavCountsSlot />

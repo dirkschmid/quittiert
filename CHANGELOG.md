@@ -2,6 +2,16 @@
 
 Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist, was sich geändert hat, was behoben wurde und was du dazu wissen solltest. Den Funktionsumfang im Überblick findest du in [`FEATURES.md`](./FEATURES.md).
 
+## 0.92.1 · 04.12.2026 · PDFs auf dem iPhone vom Homescreen
+
+**Behoben**
+- **Kein Ausweg aus der PDF auf dem iPhone:** Lief quittiert vom Homescreen (Vollbild ohne Browserleiste), öffneten PDFs von Angeboten, Rechnungen und Mahnungen im App-Fenster, und es gab keinen Weg zurück. Das galt auch für die PDF-Vorschau, die eigentlich ein neues Fenster öffnet. Jetzt zeigt quittiert Dateien dort in einer eigenen Ansicht mit „Schließen“ und „Teilen“. „Teilen“ öffnet das Menü des iPhones: In Dateien sichern, Mail, AirDrop.
+- Dasselbe gilt für alle anderen Dateien der App vom Homescreen aus: Versand-Paket, XRechnung, Steuer-Paket, DATEV-Export, ELSTER-Datei, Sicherung und Belege.
+
+**Gut zu wissen**
+- Im normalen Browser ändert sich nichts: Dort laden die Knöpfe die Dateien wie bisher herunter.
+- Ein Klick-Abfänger in der App erkennt den Vollbild-Modus (`display-mode: standalone` bzw. `navigator.standalone` auf iOS) und gilt für alle Datei-Links, auch künftige.
+
 ## 0.92.0 · 04.12.2026 · Bankimport für jede Bank
 
 **Neu**
