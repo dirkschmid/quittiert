@@ -1,5 +1,5 @@
 /**
- * Name der App an einer Stelle. Im Logo steht „quittiert.“ mit Indigo-Punkt; im Fließtext, in Titeln und Metadaten
+ * Name der App an einer Stelle. Im Logo steht „quittiert.“ mit Punkt in der Akzentfarbe (hell Schwarz, dunkel Limette); im Fließtext, in Titeln und Metadaten
  * „quittiert“ ohne Punkt, damit Satzzeichen nicht doppelt stehen. Technische Namen (Paket, Repo, Docker-Image) bleiben.
  */
 export const APP_NAME = "quittiert";

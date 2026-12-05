@@ -36,8 +36,8 @@ export const viewport: Viewport = {
   // viewport-fit=cover: env(safe-area-inset-*) liefert die Abstände für Home-Indikator und Notch (Tab-Leiste nutzt sie)
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#09090b" },
+    { media: "(prefers-color-scheme: light)", color: "#f1f2ef" },
+    { media: "(prefers-color-scheme: dark)", color: "#111111" },
   ],
 };
 
