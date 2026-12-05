@@ -2,10 +2,7 @@ import type { Metadata } from "next";
 import { Reveal } from "@/components/reveal";
 import { connection } from "next/server";
 import { Skeleton } from "@/components/ui/skeleton";
-import Link from "next/link";
-import { FolderKanban } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
-import { Button } from "@/components/ui/button";
 import { getWeeklyLimitOverview } from "@/features/limits/queries";
 import { WeeklyLimitCard } from "@/features/limits/weekly-limit-card";
 import { getCompanySettings } from "@/features/settings/queries";
@@ -32,13 +29,6 @@ export default function Page() {
       <PageHeader
         title="Zeiterfassung"
         description="Starten. Stoppen. Abrechnen."
-        actions={
-          <Button variant="outline" size="sm" asChild>
-            <Link href="/kunden?tab=projekte" title="Projekte mit Stundensatz und Budget liegen unter Kunden">
-              <FolderKanban /> Projekte und Budgets
-            </Link>
-          </Button>
-        }
       />
       <Reveal
         fallback={

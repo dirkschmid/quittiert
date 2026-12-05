@@ -230,5 +230,5 @@ Die Befehlspalette (`src/components/layout/command-search.tsx`) öffnet sich üb
   - **Kunden & Projekte:** Firmen-/Kontaktname, Kürzel, Kundennummer, Projektname.
   - **Belege:** Lieferant, Belegnummer, Dateiname oder Betrag.
 - **Beträge** werden in allen gängigen Schreibweisen erkannt (`1.144,49`, `1144.49`, `97,97 €`). Ganze Zahlen wie `5057` finden 5.057,00 bis 5.057,99 € (`src/lib/search.ts`).
-- **Enter oder Klick** navigiert zum Treffer und schließt die Palette. Kunden und Projekte haben keine eigene Detailseite: `/kunden?kunde=<id>` öffnet das Bearbeiten-Sheet, `/kunden?tab=projekte&projekt=<id>` den Projektdialog.
+- **Enter oder Klick** navigiert zum Treffer und schließt die Palette. Kunden und Projekte führen auf ihre Seiten `/kunden/<id>` und `/projekte/<id>`. Ältere Links (`/kunden?tab=projekte`, `/kunden/projekte/<id>`) leiten weiter.
 - **Groß-/Kleinschreibung:** SQLite ignoriert sie nur bei ASCII-Buchstaben. „öko“ findet „Öko“ also nicht. Mit PostgreSQL wäre das über `mode: "insensitive"` lösbar.

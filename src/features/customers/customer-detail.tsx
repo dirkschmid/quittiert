@@ -77,7 +77,7 @@ export function CustomerDetail({ customer: c, projects, history }: { customer: C
                 <ul className="divide-y rounded-lg border">
                   {projects.map((p) => (
                     <li key={p.id}>
-                      <Link href={`/kunden/projekte/${p.id}`} className="block space-y-2 px-3 py-2.5 outline-none hover:bg-accent/40 focus-visible:bg-accent/60">
+                      <Link href={`/projekte/${p.id}`} className="block space-y-2 px-3 py-2.5 outline-none hover:bg-accent/40 focus-visible:bg-accent/60">
                         <span className="flex items-center gap-2">
                           <span className="size-2.5 shrink-0 rounded-full" style={{ background: p.color }} aria-hidden />
                           <span className="flex-1 truncate text-sm font-medium">{p.name}</span>

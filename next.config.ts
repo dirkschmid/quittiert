@@ -38,6 +38,11 @@ const nextConfig: NextConfig = {
     // scripts/deploy-nas.sh das Paket selbst und bricht ab, wenn Daten oder .env enthalten wären.
     "/*": ["storage/**", ".env*", "e2e/**", "docs/**", "test-results/**", "playwright-report/**", ".git/**", "src/**/__tests__/**", "**/*.db"],
   },
+  // Alte Adressen aus 0.95: Projekte lagen unter Kunden, seit 0.96 haben sie einen eigenen Menüpunkt
+  redirects: async () => [
+    { source: "/kunden/projekte", destination: "/projekte", permanent: false },
+    { source: "/kunden/projekte/:id", destination: "/projekte/:id", permanent: false },
+  ],
   cacheComponents: true,
   partialPrefetching: true,
   // Native/Worker-basierte Pakete nicht bündeln (Tesseract startet eigene Worker-Threads, pdf.js lädt seinen Worker

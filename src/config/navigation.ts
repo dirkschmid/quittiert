@@ -9,6 +9,7 @@ import {
   Settings,
   ArrowLeftRight,
   Car,
+  FolderKanban,
   Timer,
   Users,
   type LucideIcon,
@@ -25,6 +26,8 @@ export type NavItem = {
   keywords?: string[];
   /** Zähler am Menüpunkt, nur wenn etwas zu tun ist */
   badge?: NavBadgeKey;
+  /** Weitere Seiten ohne eigenen Menüpunkt, auf denen dieser Punkt als aktiv gilt (z. B. Fahrten unter Belege) */
+  also?: string[];
 };
 
 export type NavGroupConfig = { label: string; items: NavItem[] };
@@ -38,7 +41,7 @@ const invoices: NavItem = {
   keywords: ["invoice", "xrechnung", "e-rechnung"],
   badge: "overdue",
 };
-const receipts: NavItem = { title: "Belege", href: "/belege", icon: Receipt, keywords: ["ausgaben", "ocr", "quittung"], badge: "inbox" };
+const receipts: NavItem = { title: "Belege", href: "/belege", icon: Receipt, keywords: ["ausgaben", "ocr", "quittung", "fahrten"], badge: "inbox", also: ["/fahrten"] };
 const bank: NavItem = {
   title: "Bankabgleich",
   href: "/bankabgleich",
@@ -56,8 +59,9 @@ const time: NavItem = {
   title: "Zeiterfassung",
   href: "/zeiterfassung",
   icon: Timer,
-  keywords: ["zeit", "stunden", "stoppuhr", "tracking", "projekte"],
+  keywords: ["zeit", "stunden", "stoppuhr", "tracking"],
 };
+const projects: NavItem = { title: "Projekte", href: "/projekte", icon: FolderKanban, keywords: ["budget", "stundensatz", "aufwand"] };
 const trips: NavItem = {
   title: "Fahrten",
   href: "/fahrten",
@@ -72,17 +76,27 @@ const help: NavItem = {
   icon: LifeBuoy,
   keywords: ["begriffe", "erklärung", "regeln", "entscheidungen", "wie rechnet", "warum", "gobd", "steuer", "glossar"],
 };
-const settings: NavItem = { title: "Einstellungen", href: "/einstellungen", icon: Settings, keywords: ["firma", "bank", "steuer"] };
+const settings: NavItem = { title: "Einstellungen", href: "/einstellungen", icon: Settings, keywords: ["firma", "bank", "steuer", "vorlagen"], also: ["/vorlagen"] };
 
-/** Menü nach Arbeitsablauf: erst das Tagesgeschäft, dann Geld, dann Stammdaten und Konfiguration. */
+/**
+ * Menü nach Arbeitsablauf: Tagesgeschäft (was täglich anfällt, auch Zeiten), Geld, Stammdaten, Konfiguration.
+ * Fahrten liegen als Reiter unter Belege, Vorlagen unter Einstellungen: weniger Punkte, klarere Gruppen.
+ */
 export const navGroups: NavGroupConfig[] = [
-  { label: "Tagesgeschäft", items: [dashboard, quotes, invoices, receipts, trips] },
+  { label: "Tagesgeschäft", items: [dashboard, quotes, invoices, receipts, time] },
   { label: "Geld", items: [bank, reports] },
-  { label: "Stammdaten", items: [customers, time] },
-  { label: "Konfiguration", items: [templates, settings, help] },
+  { label: "Stammdaten", items: [customers, projects] },
+  { label: "Konfiguration", items: [settings, help] },
 ];
 
-export const allNav: NavItem[] = navGroups.flatMap((g) => g.items);
+/** Alles, was die Befehlspalette findet: das Menü plus Seiten ohne eigenen Menüpunkt. */
+export const allNav: NavItem[] = [...navGroups.flatMap((g) => g.items), trips, templates];
+
+/** Gilt ein Menüpunkt auf dieser Seite als aktiv? Startseite nur exakt, sonst auch Unterseiten und `also`. */
+export function isNavActive(pathname: string, item: Pick<NavItem, "href" | "also">) {
+  if (item.href === "/") return pathname === "/";
+  return [item.href, ...(item.also ?? [])].some((h) => pathname === h || pathname.startsWith(`${h}/`));
+}
 
 /**
  * Handy: diese drei liegen als Tabs in der unteren Leiste, alles andere unter „Mehr“. Belege entstehen unterwegs meist

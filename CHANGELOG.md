@@ -10,6 +10,10 @@ Korrekturen aus einem ersten Nutzertest (eine KI ohne Vorwissen hat die Demo mit
 - **Stoppuhr auf allen Geräten:** Eine laufende Stoppuhr wird jetzt auch auf dem Server gespeichert. Am Laptop gestartet, läuft sie auf dem Handy weiter und lässt sich dort stoppen. Abgeglichen wird beim Öffnen der App und wenn du zurück in den Tab wechselst. In der öffentlichen Demo bleibt sie im eigenen Browser, weil sich dort alle eine Datenbank teilen.
 - **Stoppuhr auf dem Handy:** Start fragt zuerst in einem kleinen Fenster, woran du arbeitest und für welches Projekt. Bisher lief sie dort ohne Projekt los.
 
+**Geändert**
+- **Aufgeräumtes Menü:** elf statt zwölf Punkte, klarer gruppiert. Die Zeiterfassung steht im Tagesgeschäft, **Projekte** haben einen eigenen Punkt unter Stammdaten neben Kunden. Fahrten sind ein Reiter unter Belege (sie erzeugen ja Eigenbelege), Vorlagen ein Bereich der Einstellungen. Beide findest du weiter über die Suche (⌘K), und der Menüpunkt darüber bleibt dort markiert.
+- **Kunden** zeigt nur noch die Kundenliste, ohne Reiter. Alte Links auf Projekte unter Kunden leiten weiter.
+
 **Behoben**
 - **Stoppuhr unter einer Minute:** Versehentlich gestartet und gleich gestoppt bucht nichts mehr als volle Minute. Ein Hinweis bietet „Weiterlaufen lassen“ an.
 - **Zeiteintrag bearbeiten:** Bei Einträgen unter einer Minute (Von gleich Bis) stand die Dauer als 0:00 in Rot da. Jetzt gilt die gespeicherte Dauer. Auf dem Handy überlappen Von, Bis und Stundensatz nicht mehr.

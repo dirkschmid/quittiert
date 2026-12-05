@@ -22,7 +22,7 @@ test("Smartphone: Drawer, Layout, Kamera-Upload, Entwurf löschen", async ({ pag
 
   // ── Kein seitliches Scrollen und nichts ragt über den Rand, auch nicht in den Editoren ──
   // Einzelne Elemente prüfen: Eine Karte mit overflow-hidden versteckt sonst, dass ihr Inhalt abgeschnitten ist
-  for (const path of ["/", "/angebote", "/angebote/neu", "/rechnungen", "/rechnungen/neu", "/belege", "/belege/neu", "/bankabgleich", "/zeiterfassung", "/kunden", "/berichte", "/einstellungen", "/vorlagen"]) {
+  for (const path of ["/", "/angebote", "/angebote/neu", "/rechnungen", "/rechnungen/neu", "/belege", "/belege/neu", "/bankabgleich", "/zeiterfassung", "/kunden", "/projekte", "/fahrten", "/berichte", "/einstellungen", "/vorlagen"]) {
     await page.goto(path);
     await page.waitForLoadState("networkidle");
     const { sw, cw, outside } = await page.evaluate(() => {

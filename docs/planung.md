@@ -35,9 +35,9 @@ Keine Datenbankänderung. *Prüfen:* Storno, Teilrechnungen aus einem Angebot, R
 
 ## Projekte ausbauen
 
-Heute hängen Projekte nur an Zeiten: Stundensatz, Budget (Stunden oder Euro) mit Warnung ab 80 %, „Nach Projekt“ beim Abrechnen, effektiver Stundensatz in den Auswertungen. Zu finden unter *Kunden › Projekte*, im Kundenfenster und seit dem Projektfilter auch in der Zeiterfassung samt Budget. Drei Ausbaustufen, jede einzeln sinnvoll, und erst, wenn Projekte im Alltag wirklich genutzt werden:
+Heute hängen Projekte nur an Zeiten: Stundensatz, Budget (Stunden oder Euro) mit Warnung ab 80 %, „Nach Projekt“ beim Abrechnen, effektiver Stundensatz in den Auswertungen. Zu finden unter *Projekte* (eigener Menüpunkt seit 0.96), auf der Kundenseite und seit dem Projektfilter auch in der Zeiterfassung samt Budget. Drei Ausbaustufen, jede einzeln sinnvoll, und erst, wenn Projekte im Alltag wirklich genutzt werden:
 
-1. **Projektseite:** seit 0.95 erledigt (`/kunden/projekte/[id]`, Rechnungen über die Zeiten). Angebote kommen mit Stufe 2 dazu.
+1. **Projektseite:** seit 0.95 erledigt (`/projekte/[id]`, Rechnungen über die Zeiten). Angebote kommen mit Stufe 2 dazu.
 2. **Projekt an Angebot und Rechnung:** optionales Feld `projectId` an `Document`, im Editor neben dem Kunden wählbar (nur Projekte dieses Kunden), beim Umwandeln Angebot → Rechnung und bei Teilrechnungen übernommen. Damit zählen auch Festpreis-Rechnungen ohne Zeiten zum Projekt. Datenbankänderung: eine Spalte; nicht im GoBD-Trigger, weil es die Zuordnung und nicht den Inhalt betrifft. Etwa 1 Tag.
 3. **Stundenbudget je Angebotsposition:** Für Angebote nach Aufwand („Konzeption 12 h“, „Umsetzung 40 h“) wird aus dem angenommenen Angebot ein Projekt mit einem Budget je Position. Beim Erfassen wählst du optional die Position, die Zeiterfassung zeigt je Position „9 von 12 h“ und warnt ab 80 %. Für das Gespräch mit dem Kunden gibt es eine kurze Übersicht als PDF oder Text: geplant, erfasst, Rest, je Position. Datenbankänderung: Positionsbudgets am Projekt und ein optionaler Positionsbezug am Zeiteintrag. Etwa 2 Tage.
 
