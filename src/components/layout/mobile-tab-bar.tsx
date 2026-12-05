@@ -126,6 +126,12 @@ function TabBarView({ footer, pathname }: Props & { pathname: string }) {
       <Sheet open={moreOpen} onOpenChange={setMoreOpen}>
         <SheetContent
           side="bottom"
+          // Fokus aufs Blatt statt auf das erste Bedienelement: Sonst springt der Tooltip „Hell / Dunkel“ auf und
+          // schluckt das erste Escape
+          onOpenAutoFocus={(e) => {
+            e.preventDefault();
+            (e.currentTarget as HTMLElement | null)?.focus();
+          }}
           className="max-h-[85dvh] gap-3 overflow-y-auto rounded-t-2xl px-4 pb-[calc(1rem+env(safe-area-inset-bottom))]"
         >
           <SheetHeader className="px-0">

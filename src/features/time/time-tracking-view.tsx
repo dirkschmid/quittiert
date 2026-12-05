@@ -254,12 +254,14 @@ export function TimeTrackingView({ entries, ctx, smallBusiness, projects = [] }:
         </div>
       )}
 
-      {/* Summen-Badges */}
-      <div className="flex flex-wrap gap-2">
-        <Badge icon={Clock} label="Gesamt" value={formatHours(stats.total)} />
-        <Badge icon={CircleDollarSign} label="Abrechenbar" value={`${formatHours(stats.billable)}${stats.total ? ` · ${Math.round((stats.billable / stats.total) * 100)} %` : ""}`} tone="brand" />
-        <Badge icon={Receipt} label="Geschätzter Umsatz" value={formatCurrency(stats.revenue)} />
-        <Badge icon={Timer} label="Noch nicht abgerechnet" value={formatCurrency(stats.open)} tone={stats.open ? "open" : undefined} />
+      {/* Summen: reine Kennzahlen ohne Rahmen, damit sie nicht wie Filterknöpfe wirken */}
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+        <dl className="contents">
+          <Stat icon={Clock} label="Gesamt" value={formatHours(stats.total)} />
+          <Stat icon={CircleDollarSign} label="Abrechenbar" value={`${formatHours(stats.billable)}${stats.total ? ` · ${Math.round((stats.billable / stats.total) * 100)} %` : ""}`} />
+          <Stat icon={Receipt} label="Wert der Zeiten" value={formatCurrency(stats.revenue)} />
+          <Stat icon={Timer} label="Noch nicht abgerechnet" value={formatCurrency(stats.open)} tone={stats.open ? "open" : undefined} />
+        </dl>
         {day && (
           <button type="button" onClick={() => setDay(null)} className="rounded-full border px-3 py-1 text-xs text-muted-foreground hover:bg-accent">
             Nur {dayLabel(day)} ✕
@@ -413,12 +415,12 @@ function FilterField({ label, children }: { label: string; children: React.React
   );
 }
 
-function Badge({ icon: Icon, label, value, tone }: { icon: React.ElementType; label: string; value: string; tone?: "brand" | "open" }) {
+function Stat({ icon: Icon, label, value, tone }: { icon: React.ElementType; label: string; value: string; tone?: "open" }) {
   return (
-    <div className={cn("flex items-center gap-2 rounded-full border bg-card px-3 py-1.5 text-sm", tone === "brand" && "border-brand/30 bg-brand/5", tone === "open" && "border-status-open/30 bg-status-open-bg")}>
-      <Icon className={cn("size-3.5 text-muted-foreground", tone === "brand" && "text-brand", tone === "open" && "text-status-open")} />
-      <span className="text-muted-foreground">{label}</span>
-      <span className="num font-semibold">{value}</span>
+    <div className="flex items-center gap-2 text-sm">
+      <Icon className={cn("size-3.5 text-muted-foreground", tone === "open" && "text-status-open")} aria-hidden />
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd className={cn("num font-semibold", tone === "open" && "text-status-open")}>{value}</dd>
     </div>
   );
 }

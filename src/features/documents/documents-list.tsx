@@ -1,5 +1,6 @@
 "use client";
 
+import { useScrollFade } from "@/hooks/use-scroll-fade";
 import { useDeferredValue, useMemo, useOptimistic, useState, useTransition } from "react";
 import { DUNNING_LEVELS } from "@/lib/dunning";
 import Link from "next/link";
@@ -30,11 +31,12 @@ type Filter = "ALL" | DocumentStatusValue;
 
 const FILTERS: Record<DocumentKind, { value: Filter; label: string }[]> = {
   INVOICE: [
+    // Dringendes zuerst: Auf dem Handy ist sonst „Überfällig“ hinter dem Rand
     { value: "ALL", label: "Alle" },
-    { value: "DRAFT", label: "Entwürfe" },
+    { value: "OVERDUE", label: "Überfällig" },
     { value: "OPEN", label: "Offen" },
     { value: "PARTIALLY_PAID", label: "Teilbezahlt" },
-    { value: "OVERDUE", label: "Überfällig" },
+    { value: "DRAFT", label: "Entwürfe" },
     { value: "PAID", label: "Bezahlt" },
     { value: "CANCELLED", label: "Storniert" },
   ],
@@ -68,6 +70,7 @@ const GROUP_META: Record<DocumentKind, Partial<Record<GroupId, GroupMeta>>> = {
 };
 
 export function DocumentsList({ kind, rows, exportSlot }: { kind: DocumentKind; rows: DocumentListRow[]; exportSlot?: React.ReactNode }) {
+  const fadeRef = useScrollFade<HTMLDivElement>();
   const [filter, setFilter] = useState<Filter>("ALL");
   // Gelöschte Entwürfe sofort ausblenden (DESIGN_PRINCIPLES §4), der Server lädt die Liste danach neu
   const [removed, setRemoved] = useState<Set<string>>(() => new Set());
@@ -78,26 +81,34 @@ export function DocumentsList({ kind, rows, exportSlot }: { kind: DocumentKind; 
   const isInvoice = kind === "INVOICE";
   const base = isInvoice ? "/rechnungen" : "/angebote";
 
+  // Zähler beziehen sich auf die Suche: „Offen 3“ soll heißen, dass unter den Treffern drei offen sind
+  const matched = useMemo(
+    () => rows.filter((r) => !removed.has(r.id)).filter((r) => !q || [r.number, r.buyerName, formatCurrency(r.gross)].some((v) => v?.toLowerCase().includes(q))),
+    [rows, removed, q],
+  );
   const counts = useMemo(() => {
-    const c: Record<string, number> = { ALL: rows.length };
-    for (const r of rows) c[r.effectiveStatus] = (c[r.effectiveStatus] ?? 0) + 1;
+    const c: Record<string, number> = { ALL: matched.length };
+    for (const r of matched) c[r.effectiveStatus] = (c[r.effectiveStatus] ?? 0) + 1;
     // Überfällig umfasst auch teilbezahlte Rechnungen nach Fälligkeit
-    c.OVERDUE = rows.filter((r) => r.overdue).length;
+    c.OVERDUE = matched.filter((r) => r.overdue).length;
     // „Storniert“ umfasst stornierte Rechnungen und die zugehörigen Stornorechnungen
-    c.CANCELLED = rows.filter((r) => r.status === "CANCELLED" || r.type === "CANCELLATION").length;
-    c.OPEN = rows.filter((r) => r.type !== "CANCELLATION" && r.effectiveStatus === "OPEN").length;
+    c.CANCELLED = matched.filter((r) => r.status === "CANCELLED" || r.type === "CANCELLATION").length;
+    c.OPEN = matched.filter((r) => r.type !== "CANCELLATION" && r.effectiveStatus === "OPEN").length;
     return c;
-  }, [rows]);
+  }, [matched]);
 
-  const filtered = rows.filter((r) => !removed.has(r.id)).filter((r) => {
+  const filtered = useMemo(() => matched.filter((r) => {
     if (filter === "OVERDUE") {
       if (!r.overdue) return false;
     } else if (filter === "CANCELLED") {
       if (r.status !== "CANCELLED" && r.type !== "CANCELLATION") return false;
     } else if (filter !== "ALL" && (r.effectiveStatus !== filter || r.type === "CANCELLATION")) return false;
-    if (!q) return true;
-    return [r.number, r.buyerName, formatCurrency(r.gross)].some((v) => v?.toLowerCase().includes(q));
-  });
+    return true;
+  }), [matched, filter]);
+  // Nach einer Suche (etwa „Alle Rechnungen“ vom Kunden) die Frage „wie viel war das?“ gleich beantworten
+  const billed = isInvoice && q ? filtered.filter((r) => r.type === "INVOICE" && r.status !== "DRAFT" && r.status !== "CANCELLED") : [];
+  const billedNet = billed.reduce((s, r) => s + r.net, 0);
+  const billedGross = billed.reduce((s, r) => s + r.gross, 0);
 
   const groups = useMemo(() => groupRows(kind, filtered), [kind, filtered]);
   const Icon = isInvoice ? FileText : ScrollText;
@@ -119,7 +130,7 @@ export function DocumentsList({ kind, rows, exportSlot }: { kind: DocumentKind; 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center gap-3">
-        <Tabs filter className="-mx-1 max-w-[calc(100%+0.5rem)] overflow-x-auto px-1 [scrollbar-width:none]" value={filter} onValueChange={(v) => setFilter(v as Filter)}>
+        <Tabs filter ref={fadeRef} className="-mx-1 max-w-[calc(100%+0.5rem)] overflow-x-auto px-1 [scrollbar-width:none]" value={filter} onValueChange={(v) => setFilter(v as Filter)}>
           <TabsList className="h-9">
             {FILTERS[kind].map((f) => (
               <TabsTrigger key={f.value} value={f.value} className="gap-1.5 px-3 text-xs">
@@ -137,6 +148,13 @@ export function DocumentsList({ kind, rows, exportSlot }: { kind: DocumentKind; 
           <InputGroupInput value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Nummer, Kunde, Betrag …" aria-label="Liste durchsuchen" />
         </InputGroup>
       </div>
+
+      {billed.length > 0 && (
+        <p className="num -mt-2 text-sm text-muted-foreground" aria-live="polite">
+          {billed.length} {billed.length === 1 ? "Rechnung" : "Rechnungen"} zusammen{" "}
+          <span className="font-semibold text-foreground">{formatCurrency(billedNet)} netto</span> ({formatCurrency(billedGross)} brutto), ohne Entwürfe und Stornos
+        </p>
+      )}
 
       <Card className="gap-0 overflow-hidden py-0 shadow-none">
         {filtered.length === 0 ? (

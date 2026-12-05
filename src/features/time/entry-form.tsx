@@ -188,7 +188,8 @@ export function EntryForm({ ctx, initial, entryId, onDone, layout = "row" }: { c
           <LabeledField label="Datum">{dateField}</LabeledField>
         </div>
         {details}
-        <div className="flex justify-end gap-2 pt-2">
+        {/* Im Dialog bleibt der Fuß sichtbar, auch wenn der Inhalt auf dem Handy scrollt (wie beim Versenden) */}
+        <div className="sticky -bottom-4 -mx-4 -mb-4 flex justify-end gap-2 border-t border-transparent bg-popover px-4 pt-2 pb-4 max-sm:border-border">
           {onDone && (
             <Button type="button" variant="ghost" onClick={onDone}>
               Abbrechen

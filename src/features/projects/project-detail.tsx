@@ -7,6 +7,9 @@ import { PageHeader } from "@/components/page-header";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { EntryForm, entryToForm } from "@/features/time/entry-form";
+import type { TimeEntryRow, TrackerContext } from "@/features/time/queries";
 import { formatHours } from "@/lib/duration";
 import { formatCurrency, formatDate } from "@/lib/format";
 import type { ProjectDetail } from "./detail";
@@ -17,11 +20,20 @@ const hm = (min: number) => `${Math.floor(min / 60)}:${String(min % 60).padStart
 
 /**
  * Projektseite: Budget und was das Projekt einbringt, darunter alle Zeiten nach Monat und die Rechnungen, in die sie
- * geflossen sind. Bearbeitet wird im bekannten Projektdialog.
+ * geflossen sind. Bearbeitet wird im bekannten Projektdialog. Ein Klick auf eine Zeit verhält sich wie in der
+ * Zeiterfassung: Abgerechnete öffnen ihre Rechnung, alle anderen den Dialog „Zeiteintrag bearbeiten“.
  */
-export function ProjectDetailView({ data }: { data: ProjectDetail }) {
+export function ProjectDetailView({ data, rows, ctx }: { data: ProjectDetail; rows: TimeEntryRow[]; ctx: TrackerContext }) {
   const p = data.project;
   const [dialog, setDialog] = useState<ProjectDialogState>(null);
+  const [editing, setEditing] = useState<TimeEntryRow | null>(null);
+  const rowById = useMemo(() => new Map(rows.map((r) => [r.id, r])), [rows]);
+  // Auch abgeschlossene Projekte müssen im Dialog auswählbar bleiben, sonst wäre das Projektfeld leer
+  const editCtx = useMemo(
+    () => (ctx.projects.some((x) => x.id === p.id) ? ctx : { ...ctx, projects: [...ctx.projects, { id: p.id, name: p.name, color: p.color, customerId: p.customerId, hourlyRate: p.hourlyRate, status: p.status }] }),
+    [ctx, p],
+  );
+  const discount = data.invoicedEntryValue - data.invoicedNet;
   const [allMonths, setAllMonths] = useState(false);
   const months = useMemo(() => {
     const m = new Map<string, typeof data.entries>();
@@ -31,7 +43,7 @@ export function ProjectDetailView({ data }: { data: ProjectDetail }) {
 
   const facts = [
     { label: "Erfasst", value: formatHours(p.minutes), hint: p.minutes ? `${Math.round((p.billableMinutes / p.minutes) * 100)} % abrechenbar` : null },
-    { label: "Abgerechnet", value: formatCurrency(data.invoicedNet), hint: "netto, aus Rechnungen" },
+    { label: "Berechnet", value: formatCurrency(data.invoicedNet), hint: "netto, laut Rechnungen" },
     { label: "Noch nicht abgerechnet", value: formatCurrency(data.openValue), hint: data.openMinutes ? formatHours(data.openMinutes) : null },
     {
       label: "Effektiver Stundensatz",
@@ -45,6 +57,7 @@ export function ProjectDetailView({ data }: { data: ProjectDetail }) {
     <>
       <PageHeader
         title={p.name}
+        crumb={p.name}
         description={p.customerName}
         actions={
           <>
@@ -79,6 +92,15 @@ export function ProjectDetailView({ data }: { data: ProjectDetail }) {
                 </div>
               ))}
             </dl>
+            {/* Ohne diesen Satz widersprechen sich „Wert“ der Zeiten und das Berechnete scheinbar */}
+            {Math.abs(discount) >= 1 && (
+              <p className="num rounded-lg bg-muted/60 px-3 py-2.5 text-sm">
+                Die abgerechneten Zeiten sind {formatCurrency(data.invoicedEntryValue)} wert (Stunden × Satz), berechnet hast du {formatCurrency(data.invoicedNet)} netto.{" "}
+                {discount > 0
+                  ? `${formatCurrency(discount)} sind nicht in Rechnung gestellt, etwa als Nachlass oder weil eine Pauschale vereinbart war.`
+                  : `Das sind ${formatCurrency(-discount)} mehr, etwa durch eine Pauschale oder weitere Positionen auf der Rechnung.`}
+              </p>
+            )}
             {p.description && <p className="text-sm whitespace-pre-line text-muted-foreground">{p.description}</p>}
           </CardContent>
         </Card>
@@ -107,29 +129,40 @@ export function ProjectDetailView({ data }: { data: ProjectDetail }) {
                     <span className="num text-muted-foreground">{formatHours(list.reduce((s, e) => s + e.minutes, 0))}</span>
                   </h3>
                   <ul className="divide-y">
-                    {list.map((e) => (
-                      <li key={e.id} className="flex items-start gap-3 px-4 py-2.5 text-sm">
-                        <span className="num w-12 shrink-0 text-muted-foreground">{formatDate(e.date).slice(0, 6)}</span>
-                        <span className="min-w-0 flex-1">
-                          <span className="block">{e.description || "Ohne Beschreibung"}</span>
-                          <span className="block text-xs text-muted-foreground">
-                            {!e.billable ? (
-                              "nicht abrechenbar"
-                            ) : e.invoice ? (
-                              <Link href={`/rechnungen/${e.invoice.id}`} className="underline-offset-4 hover:underline">
-                                {e.invoice.draft ? "im Rechnungsentwurf" : `abgerechnet mit ${e.invoice.number}`}
+                    {list.map((e) => {
+                      const row = rowById.get(e.id);
+                      const title = e.description || "Ohne Beschreibung";
+                      return (
+                        <li key={e.id} className="relative flex items-start gap-3 px-4 py-2.5 text-sm hover:bg-accent/40">
+                          <span className="num w-12 shrink-0 text-muted-foreground">{formatDate(e.date).slice(0, 6)}</span>
+                          <span className="min-w-0 flex-1">
+                            {/* Ganze Zeile klickbar, wie in der Zeiterfassung */}
+                            {e.invoice ? (
+                              <Link href={`/rechnungen/${e.invoice.id}`} className="block outline-none after:absolute after:inset-0 focus-visible:underline">
+                                {title}
                               </Link>
+                            ) : row ? (
+                              <button type="button" onClick={() => setEditing(row)} className="block w-full text-left outline-none after:absolute after:inset-0 focus-visible:underline">
+                                {title}
+                              </button>
                             ) : (
-                              "noch nicht abgerechnet"
+                              <span className="block">{title}</span>
+                            )}
+                            <span className="block text-xs text-muted-foreground">
+                              {!e.billable ? "nicht abrechenbar" : e.invoice ? (e.invoice.draft ? "im Rechnungsentwurf" : `abgerechnet mit ${e.invoice.number}`) : "noch nicht abgerechnet"}
+                            </span>
+                          </span>
+                          <span className="num shrink-0 text-right">
+                            <span className="block font-medium">{hm(e.minutes)}</span>
+                            {e.amount > 0 && (
+                              <span className="block text-xs text-muted-foreground" title="Wert: Stunden × Satz">
+                                {formatCurrency(e.amount)}
+                              </span>
                             )}
                           </span>
-                        </span>
-                        <span className="num shrink-0 text-right">
-                          <span className="block font-medium">{hm(e.minutes)}</span>
-                          {e.amount > 0 && <span className="block text-xs text-muted-foreground">{formatCurrency(e.amount)}</span>}
-                        </span>
-                      </li>
-                    ))}
+                        </li>
+                      );
+                    })}
                   </ul>
                 </section>
               ))
@@ -175,6 +208,16 @@ export function ProjectDetailView({ data }: { data: ProjectDetail }) {
           </Card>
         </div>
       </div>
+
+      <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
+        <DialogContent className="sm:max-w-xl">
+          <DialogHeader>
+            <DialogTitle>Zeiteintrag bearbeiten</DialogTitle>
+            <DialogDescription>Änderungen gelten sofort. Bereits abgerechnete Einträge bleiben gesperrt.</DialogDescription>
+          </DialogHeader>
+          {editing && <EntryForm key={editing.id} ctx={editCtx} entryId={editing.id} initial={entryToForm(editing)} onDone={() => setEditing(null)} layout="stack" />}
+        </DialogContent>
+      </Dialog>
 
       <ProjectDialog state={dialog} customers={[{ id: p.customerId, name: p.customerName }]} onClose={() => setDialog(null)} />
     </>

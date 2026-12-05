@@ -30,7 +30,11 @@ export function QuoteStatsCard({ stats }: { stats: QuoteStats }) {
             {stats.superseded > 0 && ` ${stats.superseded} ${stats.superseded === 1 ? "ersetzte Fassung zählt" : "ersetzte Fassungen zählen"} nicht mit.`}
           </p>
           {stats.reasons.length > 0 && (
-            <ul className="flex flex-wrap gap-1.5" aria-label="Absagegründe">
+            <ul className="flex flex-wrap items-center gap-1.5" aria-label="Absagegründe">
+              {/* Ohne Überschrift war „Kein Grund angegeben 1“ rätselhaft */}
+              <li className="text-xs text-muted-foreground" aria-hidden>
+                Absagegründe:
+              </li>
               {stats.reasons.map((r) => (
                 <li key={r.key ?? "none"}>
                   <Badge variant="neutral" className="font-normal">

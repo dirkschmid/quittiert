@@ -1,6 +1,7 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element -- Thumbnails sind kleine Data-URLs */
+import { useScrollFade } from "@/hooks/use-scroll-fade";
 import { useDeferredValue, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -29,6 +30,7 @@ const unbooked = (r: ReceiptListRow) => r.status === "INBOX" || r.status === "CL
 const FILTER_PARAM: Record<string, StatusFilter> = { inbox: "INBOX", klaerung: "CLARIFY" };
 
 export function ReceiptsList({ rows, datevConfigured, smallBusiness }: { rows: ReceiptListRow[]; datevConfigured: boolean; smallBusiness: boolean }) {
+  const fadeRef = useScrollFade<HTMLDivElement>();
   const router = useRouter();
   const [, startTransition] = useTransition();
   const months = useMemo(() => recentPeriods("month", 12), []);
@@ -85,7 +87,7 @@ export function ReceiptsList({ rows, datevConfigured, smallBusiness }: { rows: R
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
-        <Tabs filter className="-mx-1 max-w-[calc(100%+0.5rem)] overflow-x-auto px-1 [scrollbar-width:none]" value={status} onValueChange={(v) => setStatus(v as StatusFilter)}>
+        <Tabs filter ref={fadeRef} className="-mx-1 max-w-[calc(100%+0.5rem)] overflow-x-auto px-1 [scrollbar-width:none]" value={status} onValueChange={(v) => setStatus(v as StatusFilter)}>
           <TabsList className="h-9">
             {(
               [

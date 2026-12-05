@@ -13,8 +13,10 @@ export function CustomerHistoryView({ data }: { data: CustomerHistory }) {
   if (data.recent.length === 0) return <p className="text-sm text-muted-foreground">Noch keine Angebote oder Rechnungen für diesen Kunden.</p>;
 
   const q = encodeURIComponent(data.search);
+  const year = new Date().getFullYear();
+  // „Umsatz“ war mehrdeutig (gestellt oder bezahlt? netto oder brutto?): darum ausgeschrieben
   const facts = [
-    { label: `Umsatz ${new Date().getFullYear()}`, value: formatCurrency(data.netThisYear), hint: "netto" },
+    { label: `In Rechnung gestellt ${year}`, value: formatCurrency(data.netThisYear), hint: `netto, Rechnungsdatum ${year}` },
     { label: "Offen", value: formatCurrency(data.open), hint: data.overdueCount ? `${formatCurrency(data.overdue)} überfällig` : null, tone: data.overdueCount ? "text-status-overdue" : undefined },
     { label: "Zahlt nach", value: data.avgPayDays != null ? `${data.avgPayDays} Tagen` : "–", hint: data.avgPayDays != null ? "im Schnitt" : "noch keine Zahlung" },
   ];
@@ -43,7 +45,9 @@ export function CustomerHistoryView({ data }: { data: CustomerHistory }) {
                 </span>
               </span>
               <span className="flex shrink-0 items-center justify-between gap-2 @xs:flex-col @xs:items-end @xs:gap-1">
-                <span className="num font-medium">{formatCurrency(d.gross)}</span>
+                <span className="num font-medium">
+                  {formatCurrency(d.gross)} <span className="text-xs font-normal text-muted-foreground">brutto</span>
+                </span>
                 <StatusBadge status={d.status} kind={d.type} />
               </span>
             </Link>

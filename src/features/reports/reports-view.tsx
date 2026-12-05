@@ -18,7 +18,6 @@ import {
   ReceiptText,
   ShieldCheck,
   TriangleAlert,
-  CalendarCheck,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -27,7 +26,8 @@ import { Meter } from "@/components/ui/meter";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Spinner } from "@/components/ui/spinner";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { SectionTabs } from "@/components/section-tabs";
+import { reportSections } from "./report-sections";
 import type { AnalyticsData } from "./analytics";
 import { AnalyticsView } from "./analytics-view";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -82,33 +82,17 @@ export function ReportsView({ data, tab, analytics }: { data: ReportsData; tab: 
 
   return (
     <div className="space-y-6">
-      {/* Bericht · Zeitraum · Export */}
+      {/* Bereichsreiter (Navigation) über den Filtern, damit beides nicht verwechselt wird */}
+      <SectionTabs label="Berichte" items={reportSections(tab, { year, code, smallBusiness: data.profile.smallBusiness })} />
+      {/* Zeitraum · Export */}
       {/* Zwei Gruppen, die nur als Ganzes umbrechen: Passt alles in eine Zeile, schiebt die wachsende linke Gruppe die
           Aktionen nach rechts; sonst stehen die Aktionen geschlossen und linksbündig in der nächsten Zeile */}
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex grow flex-wrap items-center gap-3">
-          <Tabs filter value={tab} onValueChange={(v) => go({ bericht: v as ReportTab })}>
-            <TabsList className="h-9">
-              <TabsTrigger value="ustva" className="px-3">
-                {data.profile.smallBusiness ? "Kleinunternehmer" : "Umsatzsteuer"}
-              </TabsTrigger>
-              <TabsTrigger value="euer" className="px-3">
-                EÜR
-              </TabsTrigger>
-              <TabsTrigger value="auswertungen" className="px-3">
-                Auswertungen
-              </TabsTrigger>
-            </TabsList>
-          </Tabs>
           <PeriodPicker year={year} code={code} years={data.years} onChange={(jahr, zeitraum) => go({ jahr, zeitraum })} />
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {pending && <Spinner className="text-muted-foreground" />}
-          <Button variant="outline" size="sm" asChild>
-            <Link href={`/berichte/jahresabschluss?jahr=${year}`} title="Checkliste, Offene Posten und Steuer-Paket fürs ganze Jahr">
-              <CalendarCheck /> Jahresabschluss
-            </Link>
-          </Button>
           <Button variant="outline" size="sm" asChild>
             <a href={`/api/berichte/steuerpaket?${new URLSearchParams({ jahr: String(year), zeitraum: code })}`} title="Rechnungen, Belege, EÜR und Buchungsjournal des Zeitraums">
               <FileArchive /> <span className="sm:hidden">Steuer-Paket</span>

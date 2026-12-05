@@ -377,3 +377,14 @@
     --text-xs--line-height: calc(1.125 / 0.8125);
   }
 }
+
+/* Seitlich scrollende Reihen: Rand ausblenden, hinter dem noch etwas liegt (useScrollFade) */
+.scroll-fade[data-fade-end] {
+  mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+}
+.scroll-fade[data-fade-start] {
+  mask-image: linear-gradient(to right, transparent, #000 2.5rem);
+}
+.scroll-fade[data-fade-start][data-fade-end] {
+  mask-image: linear-gradient(to right, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent);
+}

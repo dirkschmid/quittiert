@@ -3,6 +3,7 @@ import Script from "next/script";
 import { SOURCE_URL } from "@/lib/brand";
 import { isDemo } from "@/lib/demo";
 import { demoAnalytics } from "@/lib/demo-analytics";
+import { DemoBannerFold } from "./demo-banner-fold";
 import { DemoExits } from "./demo-exits";
 
 const link = "font-medium whitespace-nowrap underline underline-offset-2";
@@ -14,8 +15,9 @@ export async function DemoBanner() {
   const stats = demoAnalytics();
   return (
     <div role="note" className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b bg-info-bg px-4 py-2 text-sm text-info md:px-6">
+      <DemoBannerFold headline={<strong className="font-semibold">Demo mit ausgedachten Daten.</strong>}>
       <p>
-        <strong className="font-semibold">Demo mit ausgedachten Daten.</strong> Alle sehen dieselbe Demo, nachts wird sie zurückgesetzt. Bitte keine echten Belege hochladen.
+        Alle sehen dieselbe Demo, nachts wird sie zurückgesetzt. Bitte keine echten Belege hochladen.
         {stats && (
           <>
             {" "}
@@ -41,6 +43,7 @@ export async function DemoBanner() {
           Selbst installieren
         </a>
       </p>
+      </DemoBannerFold>
       {stats && <DemoExits />}
       {stats && <Script src={stats.src} data-website-id={stats.websiteId} data-do-not-track="true" strategy="afterInteractive" />}
     </div>

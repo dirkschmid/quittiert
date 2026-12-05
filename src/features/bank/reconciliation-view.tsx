@@ -1,5 +1,6 @@
 "use client";
 
+import { useScrollFade } from "@/hooks/use-scroll-fade";
 import { useDeferredValue, useState, useTransition } from "react";
 import Link from "next/link";
 import { ArrowRight, Check, CheckCheck, CircleSlash, FileText, Landmark, Link2Off, Receipt, RotateCcw, Search, Sparkles } from "lucide-react";
@@ -33,6 +34,7 @@ const confidenceStyle = (c: number) =>
 const targetHref = (t: { type: "INVOICE" | "RECEIPT"; id: string }) => (t.type === "INVOICE" ? `/rechnungen/${t.id}` : `/belege/${t.id}`);
 
 export function ReconciliationView({ data }: { data: ReconciliationData }) {
+  const fadeRef = useScrollFade<HTMLDivElement>();
   const [tab, setTab] = useState<Tab>("UNMATCHED");
   const [query, setQuery] = useState("");
   const q = useDeferredValue(query.trim().toLowerCase());
@@ -73,7 +75,7 @@ export function ReconciliationView({ data }: { data: ReconciliationData }) {
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
-        <Tabs filter className="-mx-1 max-w-[calc(100%+0.5rem)] overflow-x-auto px-1 [scrollbar-width:none]" value={tab} onValueChange={(v) => setTab(v as Tab)}>
+        <Tabs filter ref={fadeRef} className="-mx-1 max-w-[calc(100%+0.5rem)] overflow-x-auto px-1 [scrollbar-width:none]" value={tab} onValueChange={(v) => setTab(v as Tab)}>
           <TabsList className="h-9">
             {(
               [

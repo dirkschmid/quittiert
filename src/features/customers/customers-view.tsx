@@ -1,5 +1,6 @@
 "use client";
 
+import { useScrollFade } from "@/hooks/use-scroll-fade";
 import { useDeferredValue, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { Archive, ArchiveRestore, Building2, Landmark, MoreHorizontal, Pencil, Plus, Search, User, Users } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -27,10 +28,12 @@ import { CustomerDialog } from "./customer-dialog";
 import type { CustomerRow } from "./queries";
 
 type TypeFilter = "ALL" | "COMPANY" | "PERSON" | "PUBLIC";
+const category = (c: CustomerRow): TypeFilter => (c.leitwegId ? "PUBLIC" : c.type === "PERSON" ? "PERSON" : "COMPANY");
 
 const displayName = (c: CustomerRow) => c.companyName ?? c.contactName ?? "—";
 
 export function CustomersView({ customers, focusCustomerId = null }: { customers: CustomerRow[]; focusCustomerId?: string | null }) {
+  const fadeRef = useScrollFade<HTMLDivElement>();
   const [query, setQuery] = useState("");
   const deferredQuery = useDeferredValue(query);
   const [typeFilter, setTypeFilter] = useState<TypeFilter>("ALL");
@@ -71,30 +74,34 @@ export function CustomersView({ customers, focusCustomerId = null }: { customers
     return () => document.removeEventListener("keydown", onKey);
   }, []);
 
-  const counts = useMemo(() => {
-    const active = customers.filter((c) => !c.archivedAt);
-    return {
-      ALL: active.length,
-      COMPANY: active.filter((c) => c.type === "COMPANY").length,
-      PERSON: active.filter((c) => c.type === "PERSON").length,
-      PUBLIC: active.filter((c) => c.leitwegId).length,
-      archived: customers.length - active.length,
-    };
-  }, [customers]);
-
-  const filtered = useMemo(() => {
+  // Überschneidungsfrei: Öffentliche Auftraggeber (mit Leitweg-ID) zählen nicht zusätzlich als Firma.
+  // Die Zähler beziehen sich auf die Suche, damit sie zu dem passen, was darunter steht.
+  const matched = useMemo(() => {
     const q = deferredQuery.trim().toLowerCase();
-    return customers.filter((c) => {
-      if (!showArchived && c.archivedAt) return false;
-      if (typeFilter === "COMPANY" && c.type !== "COMPANY") return false;
-      if (typeFilter === "PERSON" && c.type !== "PERSON") return false;
-      if (typeFilter === "PUBLIC" && !c.leitwegId) return false;
-      if (!q) return true;
-      return [c.customerNumber, c.companyName, c.contactName, c.email, c.city, c.zip, c.vatId, c.leitwegId]
+    if (!q) return customers;
+    return customers.filter((c) =>
+      [c.customerNumber, c.companyName, c.contactName, c.email, c.city, c.zip, c.vatId, c.leitwegId]
         .filter(Boolean)
-        .some((v) => v!.toLowerCase().includes(q));
-    });
-  }, [customers, deferredQuery, typeFilter, showArchived]);
+        .some((v) => v!.toLowerCase().includes(q)),
+    );
+  }, [customers, deferredQuery]);
+
+  const counts = useMemo(() => {
+    const active = matched.filter((c) => !c.archivedAt);
+    const visible = showArchived ? matched : active;
+    return {
+      ALL: visible.length,
+      COMPANY: visible.filter((c) => category(c) === "COMPANY").length,
+      PERSON: visible.filter((c) => category(c) === "PERSON").length,
+      PUBLIC: visible.filter((c) => category(c) === "PUBLIC").length,
+      archived: matched.length - active.length,
+    };
+  }, [matched, showArchived]);
+
+  const filtered = useMemo(
+    () => matched.filter((c) => (showArchived || !c.archivedAt) && (typeFilter === "ALL" || category(c) === typeFilter)),
+    [matched, typeFilter, showArchived],
+  );
 
   const openNew = () => {
     setEditing(null);
@@ -131,7 +138,8 @@ export function CustomersView({ customers, focusCustomerId = null }: { customers
             placeholder="Kunden durchsuchen …"
             aria-label="Kunden durchsuchen"
           />
-          <InputGroupAddon align="inline-end">
+          {/* Tastenkürzel nur, wo es eine Tastatur gibt */}
+          <InputGroupAddon align="inline-end" className="max-sm:hidden">
             <Kbd>/</Kbd>
           </InputGroupAddon>
         </InputGroup>
@@ -143,6 +151,7 @@ export function CustomersView({ customers, focusCustomerId = null }: { customers
           value={typeFilter}
           onValueChange={(v) => v && setTypeFilter(v as TypeFilter)}
           aria-label="Kundentyp filtern"
+          ref={fadeRef}
           className="max-w-full overflow-x-auto bg-card [scrollbar-width:none]"
         >
           {filters.map((f) => (
@@ -219,10 +228,10 @@ export function CustomersView({ customers, focusCustomerId = null }: { customers
                 status={
                   c.leitwegId ? (
                     <span className="inline-flex h-5.5 items-center gap-1 rounded-full bg-status-paid-bg pr-2 pl-1.5 text-xs font-medium whitespace-nowrap text-status-paid">
-                      <Landmark className="size-3" aria-hidden /> XRechnung
+                      <Landmark className="size-3" aria-hidden /> Rechnung als XRechnung
                     </span>
                   ) : (
-                    <span className="text-xs text-muted-foreground">PDF</span>
+                    <span className="text-xs whitespace-nowrap text-muted-foreground">Rechnung als PDF</span>
                   )
                 }
                 menu={

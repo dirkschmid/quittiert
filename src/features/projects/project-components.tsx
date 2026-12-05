@@ -125,7 +125,7 @@ export function BudgetProgress({
           {fmt(used)} von {fmt(budget)}
           {progress < 1 && <> · noch {fmt(budget - used)}</>}
         </span>
-        <span className={cn("num font-semibold", meterText(tone))}>
+        <span className={cn("num shrink-0 font-semibold whitespace-nowrap", meterText(tone))}>
           {pct} %
         </span>
       </div>
@@ -230,8 +230,9 @@ export function ProjectCard({
         </div>
         <BudgetProgress project={project} />
         <div className="grid grid-cols-3 gap-2 border-t pt-4 text-xs">
-          <Metric label="Erfasst" value={formatHours(project.minutes, 1)} />
-          <Metric label="Wert" value={formatCurrency(project.value)} />
+          <Metric label="Erfasst" value={formatHours(project.minutes)} />
+          {/* „Berechnet“ statt „Wert“: was wirklich auf den Rechnungen steht, netto. Der Wert der Zeiten (Stunden × Satz) kann davon abweichen */}
+          <Metric label="Berechnet" value={formatCurrency(project.invoicedNet)} />
           <Metric
             label="Offen"
             value={formatCurrency(project.value - project.invoicedValue)}
@@ -243,6 +244,9 @@ export function ProjectCard({
             <>Satz {formatCurrency(project.hourlyRate)}/h</>
           ) : (
             "Stundensatz der Leistung oder dein Standardsatz"
+          )}
+          {project.effectiveRate !== null && (
+            <> · effektiv {formatCurrency(project.effectiveRate)}/h</>
           )}
           {project.lastActivity && (
             <> · zuletzt {formatDate(project.lastActivity)}</>
@@ -517,21 +521,39 @@ function ProjectForm({
   );
 }
 
-/** Projektübersicht (Tab „Projekte“ in /kunden). */
+/** „1 abgeschlossenes und 2 pausierte Projekte ausgeblendet.“ */
+function hiddenSummary(hidden: ProjectRow[]) {
+  const n = (s: string) => hidden.filter((p) => p.status === s).length;
+  const parts = [
+    [n("ACTIVE"), "aktives", "aktive"],
+    [n("PAUSED"), "pausiertes", "pausierte"],
+    [n("COMPLETED"), "abgeschlossenes", "abgeschlossene"],
+  ]
+    .filter(([c]) => (c as number) > 0);
+  const words = parts.map(([c, one, many]) => `${c} ${c === 1 ? one : many}`);
+  const list = words.length > 1 ? `${words.slice(0, -1).join(", ")} und ${words.at(-1)}` : words[0];
+  // Das Nomen richtet sich nach dem letzten Glied: „1 pausiertes und 1 abgeschlossenes Projekt“
+  return `${list} ${parts.at(-1)?.[0] === 1 ? "Projekt" : "Projekte"} ausgeblendet.`;
+}
+
+/** Projektübersicht unter /projekte. */
 export function ProjectsBoard({
   projects,
   customers,
   focusProjectId = null,
+  startNew = false,
 }: {
   projects: ProjectRow[];
   customers: CustomerOption[];
+  /** ?neu aus dem Plus-Menü: Dialog „Neues Projekt“ gleich öffnen */
+  startNew?: boolean;
   /** ?projekt=<id> (globale Suche) → Projekt-Dialog direkt öffnen */
   focusProjectId?: string | null;
 }) {
   const [filter, setFilter] = useState<
     "ACTIVE" | "PAUSED" | "COMPLETED" | "ALL"
   >("ACTIVE");
-  const [dialog, setDialog] = useState<ProjectDialogState>(null);
+  const [dialog, setDialog] = useState<ProjectDialogState>(() => (startNew ? newProjectState(customers[0]?.id ?? "") : null));
   const [handledFocus, setHandledFocus] = useState<string | null>(null);
   if (focusProjectId !== handledFocus) {
     setHandledFocus(focusProjectId);
@@ -569,9 +591,10 @@ export function ProjectsBoard({
             ))}
           </TabsList>
         </Tabs>
+        {/* Reiner Hinweis, deshalb ohne Knopf-Optik (Pille sah anklickbar aus) */}
         {overBudget > 0 && (
-          <span className="rounded-full bg-status-open-bg px-2.5 py-1 text-xs font-medium text-status-open">
-            {overBudget} {overBudget === 1 ? "Projekt" : "Projekte"} ≥ 80 %
+          <span className="text-xs font-medium text-status-open">
+            {overBudget} {overBudget === 1 ? "Projekt" : "Projekte"} ab 80 %
             Budget
           </span>
         )}
@@ -622,6 +645,19 @@ export function ProjectsBoard({
             />
           ))}
         </div>
+      )}
+      {/* Ausgeblendetes nicht verschweigen: Sonst wirkt ein abgeschlossenes Projekt wie verschwunden */}
+      {filter !== "ALL" && projects.length > visible.length && (
+        <p className="text-sm text-muted-foreground">
+          {hiddenSummary(projects.filter((p) => p.status !== filter))}{" "}
+          <button
+            type="button"
+            onClick={() => setFilter("ALL")}
+            className="font-medium text-foreground underline underline-offset-4"
+          >
+            Alle anzeigen
+          </button>
+        </p>
       )}
       <ProjectDialog
         state={dialog}

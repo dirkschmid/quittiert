@@ -86,7 +86,7 @@ export function DunningCard({
           <BellRing className="size-4 text-status-overdue" aria-hidden /> Mahnwesen
         </CardTitle>
         <CardDescription>
-          {canCreate ? `Überfällig seit ${originalDueDate ? formatDate(originalDueDate) : "–"}. Offen: ${formatCurrency(open)}.` : notices.length && open <= 0 ? "Bezahlt – keine weitere Mahnung nötig." : "Alle Stufen verschickt."}
+          {canCreate ? `${originalDueDate ? `Fällig am ${formatDate(originalDueDate)}, jetzt überfällig` : "Überfällig"}. Offen: ${formatCurrency(open)}.` : notices.length && open <= 0 ? "Bezahlt – keine weitere Mahnung nötig." : "Alle Stufen verschickt."}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
