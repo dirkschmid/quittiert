@@ -68,11 +68,13 @@ function NavGroupView({ label, items, counts, pathname }: NavGroupProps & { path
                   asChild
                   isActive={isNavActive(pathname, item)}
                   tooltip={item.badge && count > 0 ? `${item.title} · ${badgeSpoken(item.badge, count)}` : item.title}
-                  className="relative"
+                  // Eingeklappt sitzt der Zähler auf der Ecke des runden Knopfs; ohne overflow-visible schnitt der Knopf ihn ab
+                  className="relative group-data-[collapsible=icon]:overflow-visible"
                 >
                   <Link href={item.href} onClick={close}>
                     <item.icon />
-                    <span className="flex-1">{item.title}</span>
+                    {/* Eingeklappt nur für Screenreader, sonst ragte der Text über den Knopf hinaus */}
+                    <span className="flex-1 group-data-[collapsible=icon]:sr-only">{item.title}</span>
                     {item.badge && <NavBadge badge={item.badge} count={count} />}
                   </Link>
                 </SidebarMenuButton>
