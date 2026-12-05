@@ -84,7 +84,7 @@ export async function globalSearch(query: string): Promise<SearchResponse> {
     id: c.id,
     title: c.companyName ?? c.contactName ?? c.customerNumber,
     subtitle: join(c.customerNumber, c.shortCode && `Kürzel ${c.shortCode}`, c.companyName && c.contactName, c.city, c.archivedAt && "archiviert"),
-    href: `/kunden?kunde=${c.id}`,
+    href: `/kunden/${c.id}`,
   }));
 
   const projectHits: SearchHit[] = projects.map((p) => ({
@@ -92,7 +92,7 @@ export async function globalSearch(query: string): Promise<SearchResponse> {
     id: p.id,
     title: p.name,
     subtitle: join("Projekt", p.customer.companyName ?? p.customer.contactName, PROJECT_STATUS[p.status]),
-    href: `/kunden?tab=projekte&projekt=${p.id}`,
+    href: `/kunden/projekte/${p.id}`,
     color: p.color,
     status: p.status,
   }));

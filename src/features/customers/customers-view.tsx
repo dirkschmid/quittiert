@@ -24,14 +24,13 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { cn } from "@/lib/utils";
 import { setCustomerArchived } from "./actions";
 import { CustomerSheet } from "./customer-sheet";
-import type { ProjectRow } from "@/features/projects/queries";
 import type { CustomerRow } from "./queries";
 
 type TypeFilter = "ALL" | "COMPANY" | "PERSON" | "PUBLIC";
 
 const displayName = (c: CustomerRow) => c.companyName ?? c.contactName ?? "—";
 
-export function CustomersView({ customers, projects = [], focusCustomerId = null }: { customers: CustomerRow[]; projects?: ProjectRow[]; focusCustomerId?: string | null }) {
+export function CustomersView({ customers, focusCustomerId = null }: { customers: CustomerRow[]; focusCustomerId?: string | null }) {
   const [query, setQuery] = useState("");
   const deferredQuery = useDeferredValue(query);
   const [typeFilter, setTypeFilter] = useState<TypeFilter>("ALL");
@@ -193,7 +192,7 @@ export function CustomersView({ customers, projects = [], focusCustomerId = null
             {filtered.map((c) => (
               <ListRow
                 key={c.id}
-                onOpen={() => openEdit(c)}
+                href={`/kunden/${c.id}`}
                 className={cn(c.archivedAt && "opacity-60")}
                 leading={
                   <div className="flex size-9 shrink-0 items-center justify-center rounded-lg border bg-background text-muted-foreground">
@@ -261,7 +260,7 @@ export function CustomersView({ customers, projects = [], focusCustomerId = null
         {filtered.length} von {customers.length} Kunden
       </p>
 
-      <CustomerSheet open={sheetOpen} onOpenChange={setSheetOpen} customer={editing} projects={projects} />
+      <CustomerSheet open={sheetOpen} onOpenChange={setSheetOpen} customer={editing} />
     </>
   );
 }

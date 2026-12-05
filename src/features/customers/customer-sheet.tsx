@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Building2, CheckCircle2, Landmark, Plus, TriangleAlert, User } from "lucide-react";
+import { Building2, CheckCircle2, Landmark, TriangleAlert, User } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Disclosure } from "@/components/disclosure";
@@ -18,8 +18,6 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { TextField } from "@/components/form/text-field";
 import type { FieldErrors } from "@/lib/action-result";
 import { isLeitwegChecksumValid, isLeitwegFormat } from "@/lib/validation";
-import { BudgetProgress, newProjectState, ProjectDialog, type ProjectDialogState, projectToState, ProjectStatusBadge } from "@/features/projects/project-components";
-import type { ProjectRow } from "@/features/projects/queries";
 import { saveCustomer } from "./actions";
 import type { CustomerRow } from "./queries";
 
@@ -28,7 +26,6 @@ type Props = {
   onOpenChange: (open: boolean) => void;
   /** null = neuer Kunde */
   customer: CustomerRow | null;
-  projects?: ProjectRow[];
 };
 
 function LeitwegStatus({ value }: { value: string }) {
@@ -52,19 +49,18 @@ function LeitwegStatus({ value }: { value: string }) {
   );
 }
 
-export function CustomerSheet({ open, onOpenChange, customer, projects = [] }: Props) {
+export function CustomerSheet({ open, onOpenChange, customer }: Props) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="w-full gap-0 sm:max-w-xl">
         {/* key erzwingt frische Formularwerte beim Wechsel des Kunden */}
-        <CustomerForm key={customer?.id ?? "new"} customer={customer} projects={projects.filter((p) => p.customerId === customer?.id)} onDone={() => onOpenChange(false)} />
+        <CustomerForm key={customer?.id ?? "new"} customer={customer} onDone={() => onOpenChange(false)} />
       </SheetContent>
     </Sheet>
   );
 }
 
-function CustomerForm({ customer, projects, onDone }: { customer: CustomerRow | null; projects: ProjectRow[]; onDone: () => void }) {
-  const [projectDialog, setProjectDialog] = useState<ProjectDialogState>(null);
+function CustomerForm({ customer, onDone }: { customer: CustomerRow | null; onDone: () => void }) {
   const c = customer;
   const [type, setType] = useState<"COMPANY" | "PERSON">(c?.type ?? "COMPANY");
   const [leitweg, setLeitweg] = useState(c?.leitwegId ?? "");
@@ -263,45 +259,6 @@ function CustomerForm({ customer, projects, onDone }: { customer: CustomerRow | 
             </div>
           </div>
         </Disclosure>
-
-        {c && (
-          <>
-            <Separator />
-            <FieldSet>
-              <div className="flex items-center justify-between">
-                <FieldLegend variant="label" className="mb-0">
-                  Projekte <span className="num font-normal text-muted-foreground">({projects.length})</span>
-                </FieldLegend>
-                <Button type="button" variant="outline" size="sm" onClick={() => setProjectDialog(newProjectState(c.id))}>
-                  <Plus /> Projekt
-                </Button>
-              </div>
-              {projects.length === 0 ? (
-                <p className="text-sm text-muted-foreground">Noch kein Projekt. Mit einem Projekt behältst du Stunden und Budget im Blick.</p>
-              ) : (
-                <ul className="divide-y rounded-lg border">
-                  {projects.map((p) => (
-                    <li key={p.id}>
-                      <button type="button" onClick={() => setProjectDialog(projectToState(p))} className="w-full space-y-2 px-3 py-2.5 text-left hover:bg-accent/40">
-                        <div className="flex items-center gap-2">
-                          <span className="size-2.5 rounded-full" style={{ background: p.color }} />
-                          <span className="flex-1 truncate text-sm font-medium">{p.name}</span>
-                          <ProjectStatusBadge status={p.status} />
-                        </div>
-                        <BudgetProgress project={p} compact />
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </FieldSet>
-            <ProjectDialog
-              state={projectDialog}
-              customers={[{ id: c.id, name: c.companyName ?? c.contactName ?? c.customerNumber }]}
-              onClose={() => setProjectDialog(null)}
-            />
-          </>
-        )}
 
         <Disclosure title="Interne Notizen" summary={c?.notes ? c.notes.slice(0, 48) : "leer"}>
           <Textarea id="f-notes" name="notes" rows={3} defaultValue={c?.notes ?? ""} placeholder="Sieht nur dein Team, nie der Kunde" aria-label="Interne Notizen" />

@@ -170,7 +170,7 @@ export function ProjectCard({
   return (
     <Card
       className={cn(
-        "gap-0 py-0 shadow-none transition-shadow hover:shadow-sm",
+        "relative gap-0 py-0 shadow-none transition-shadow hover:shadow-sm",
         project.status === "COMPLETED" && "opacity-70",
       )}
     >
@@ -184,13 +184,12 @@ export function ProjectCard({
             }}
           />
           <div className="min-w-0 flex-1">
-            <button
-              type="button"
-              onClick={() => onEdit(project)}
-              className="block max-w-full truncate text-left text-sm font-semibold hover:underline"
+            <Link
+              href={`/kunden/projekte/${project.id}`}
+              className="block max-w-full truncate text-left text-sm font-semibold after:absolute after:inset-0 hover:underline"
             >
               {project.name}
-            </button>
+            </Link>
             <p className="truncate text-xs text-muted-foreground">
               {project.customerName}
             </p>
@@ -201,7 +200,7 @@ export function ProjectCard({
               <Button
                 variant="ghost"
                 size="icon"
-                className="-mt-1.5 -mr-2"
+                className="relative z-10 -mt-1.5 -mr-2"
                 aria-label="Aktionen"
               >
                 <MoreHorizontal />
@@ -212,7 +211,7 @@ export function ProjectCard({
                 <Pencil /> Bearbeiten
               </DropdownMenuItem>
               <DropdownMenuItem asChild>
-                <Link href="/zeiterfassung">
+                <Link href={`/kunden/projekte/${project.id}`}>
                   <Timer /> Zeiten ansehen
                 </Link>
               </DropdownMenuItem>

@@ -33,7 +33,7 @@ Wünsche und Fehler gern als [Issue](https://github.com/dirkschmid/quittiert/iss
 
 ## Später
 
-- **Projekte ausbauen:** eine Projektseite mit Stunden, Budget, Abgerechnetem, effektivem Stundensatz, Zeiten, Rechnungen und Angeboten; das Projekt als optionales Feld an Angebot und Rechnung, beim Umwandeln übernommen; Stundenbudget je Angebotsposition, damit Zeiten auf einzelne Posten laufen. Erst, wenn Projekte im Alltag wirklich genutzt werden. [Details](./docs/planung.md#projekte-ausbauen)
+- **Projekte ausbauen:** das Projekt als optionales Feld an Angebot und Rechnung, beim Umwandeln übernommen; Stundenbudget je Angebotsposition, damit Zeiten auf einzelne Posten laufen. Erst, wenn Projekte im Alltag wirklich genutzt werden. [Details](./docs/planung.md#projekte-ausbauen)
 - **Bankumsätze automatisch abrufen**, zuerst über die Schnittstelle einzelner Banken, FinTS nur bei großer Nachfrage. [Details](./docs/planung.md#bankumsätze-automatisch-abrufen)
 - **Privatanteile berechnen:** private Nutzung von Auto, Telefon und Internet als Entnahme in der EÜR, statt sie nur im Jahresabschluss abzuhaken.
 - **Wiederkehrende Ausgaben** wie Miete, Hosting und Abos als Vorlage, die jeden Monat einen Beleg erwartet, danach eine **Liquiditätsvorschau**.
@@ -56,7 +56,7 @@ Wünsche und Fehler gern als [Issue](https://github.com/dirkschmid/quittiert/iss
 
 | Version | Meilenstein |
 |---|---|
-| 0.95 | Auswertungen: Kunden mit Zahlungsmoral, Ausgaben nach Kategorie und Lieferant, effektiver Stundensatz je Projekt, Angebote im Verlauf |
+| 0.95 | Auswertungen: Kunden mit Zahlungsmoral, Ausgaben, effektiver Stundensatz, Angebote im Verlauf. Kunden- und Projektseiten, Budget in der Zeiterfassung |
 | 0.94 | Jahresabschluss mit Checkliste, Offene Posten zum Stichtag als CSV |
 | 0.93 | Besser lesbar auf dem Handy: Aktionsleiste unten, PDF statt Mini-Vorschau, kompakte Listen, größere Schrift und Tippflächen |
 | 0.92 | Bankimport für jede Bank: Spalten selbst zuordnen, Bankprofile, neun weitere Banken fest eingebaut |

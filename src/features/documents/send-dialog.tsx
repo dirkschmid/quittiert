@@ -79,7 +79,8 @@ export function SendDialog({
           <div className="flex flex-wrap items-center gap-2">
             <Button asChild>
               <a href={`/api/dokumente/${documentId}/versandpaket`}>
-                <FileArchive /> Versand-Paket herunterladen (.zip)
+                <FileArchive /> <span className="sm:hidden">Versand-Paket (.zip)</span>
+                <span className="hidden sm:inline">Versand-Paket herunterladen (.zip)</span>
               </a>
             </Button>
             <Button variant="ghost" size="sm" asChild>
@@ -99,8 +100,10 @@ export function SendDialog({
             <CopyRow label="An" value={recipient} copied={copied === "to"} onCopy={() => copy("to", "Empfänger", recipient)} />
           )}
           <CopyRow label="Betreff" value={email.subject} copied={copied === "subject"} onCopy={() => copy("subject", "Betreff", email.subject)} />
-          <Textarea value={body} onChange={(e) => setBody(e.target.value)} rows={11} className="text-sm leading-relaxed" aria-label="E-Mail-Text" />
-          <div className="flex justify-end">
+          {/* Höhe nach dem Fenster statt fester Zeilen: Auf kleinen Bildschirmen scrollt der Text im Feld, Dialog und Knöpfe bleiben sichtbar */}
+          <Textarea value={body} onChange={(e) => setBody(e.target.value)} rows={11} className="h-[clamp(7rem,28dvh,16rem)] field-sizing-fixed resize-y overflow-y-auto text-sm leading-relaxed" aria-label="E-Mail-Text" />
+          {/* Bleibt unten sichtbar, wenn der Dialog auf kleinen Bildschirmen scrollt */}
+          <div className="sticky -bottom-4 -mx-4 -mb-4 flex justify-end border-t border-transparent bg-popover px-4 pt-2 pb-4 max-sm:border-border">
             <Button variant="outline" onClick={() => copy("body", "E-Mail-Text", body)}>
               {copied === "body" ? <Check /> : <Mail />} E-Mail-Text kopieren
             </Button>

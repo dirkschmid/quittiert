@@ -246,8 +246,8 @@ export function TimeTrackingView({ entries, ctx, smallBusiness, projects = [] }:
               <span className="size-2.5 rounded-full" style={{ background: focusProject.color }} aria-hidden />
               {focusProject.name} <span className="font-normal text-muted-foreground">· Budget über alle Zeiten</span>
             </p>
-            <Link href={`/kunden?tab=projekte&projekt=${focusProject.id}`} className="text-xs font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
-              {focusProject.budget ? "Budget ändern" : "Budget festlegen"}
+            <Link href={`/kunden/projekte/${focusProject.id}`} className="text-xs font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+              {focusProject.budget ? "Zum Projekt" : "Budget festlegen"}
             </Link>
           </div>
           <BudgetProgress project={focusProject} />

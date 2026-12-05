@@ -2,16 +2,7 @@
 
 Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist, was sich geändert hat, was behoben wurde und was du dazu wissen solltest. Den Funktionsumfang im Überblick findest du in [`FEATURES.md`](./FEATURES.md).
 
-## Unveröffentlicht
-
-**Neu**
-- **Budget in der Zeiterfassung:** Filterst du auf ein Projekt, steht sein Budget über den Zeiten, mit Warnung ab 80 %. Die Warnung sagt jetzt schon ab 80 % deutlich, dass es Zeit ist, dem Kunden Bescheid zu geben, und nicht erst, wenn das Budget überschritten ist. „Budget festlegen“ führt direkt zum Projekt.
-
-**Geändert**
-- **Projekte leichter zu finden:** In der Zeiterfassung gibt es oben „Projekte und Budgets“, in der Auswahl „Kunde / Projekt“ unten „Projekte und Budgets verwalten“ bzw. „Projekt anlegen“. Projekte selbst liegen weiter unter *Kunden › Projekte*.
-- Versionen gibt es ab jetzt erst beim Release, nicht mehr bei jeder Änderung. Bis dahin sammeln sich Änderungen hier. Ein Release fasst mehrere zusammen, die Version zählt dadurch langsamer.
-
-## 0.95.0 · 05.12.2026 · Auswertungen
+## 0.95.0 · 05.12.2026 · Auswertungen, Kunden- und Projektseiten
 
 **Neu**
 - **Auswertungen** als dritter Reiter unter *Berichte*, für Monat, Quartal oder Jahr, auch auf dem Handy gut lesbar:
@@ -20,12 +11,21 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
   - **Projekte** mit dem effektiven Stundensatz: Was abgerechnet ist, geteilt durch alle erfassten Stunden, auch die nicht abrechenbaren. Enthält eine Rechnung Zeiten aus zwei Projekten, teilt sich der Betrag nach Minuten auf.
   - **Angebote:** Angebotssumme gegen das daraus Abgerechnete, auch bei Teilrechnungen. Dazu das Jahr je Quartal: gesendet, Annahmequote, offene, Tage bis zur Antwort und die Absagegründe.
 - Jede Zeile öffnet die einzelnen Rechnungen oder Belege dahinter.
+- **Kundenseite:** Ein Klick in der Kundenliste öffnet jetzt eine eigene Seite statt des Bearbeitungsfensters. Dort stehen Umsatz im laufenden Jahr, Offenes (mit dem überfälligen Anteil, auch bei teilbezahlten Rechnungen) und wie schnell der Kunde im Schnitt zahlt, die letzten zehn Angebote und Rechnungen mit Status, die Projekte mit Budget und die Kontaktdaten. „Alle Rechnungen“ und „Alle Angebote“ öffnen die Listen, schon nach dem Kunden gesucht. Bearbeitet wird über „Bearbeiten“ im bekannten Seitenfenster.
+- **Projektseite:** Ein Klick auf ein Projekt zeigt Budget, erfasste Stunden, Abgerechnetes, noch nicht Abgerechnetes und den effektiven Stundensatz, darunter die Zeiten nach Monat (mit Hinweis, ob und mit welcher Rechnung sie abgerechnet sind) und die Rechnungen des Projekts. Bearbeiten über „Bearbeiten“.
+- **Budget in der Zeiterfassung:** Filterst du auf ein Projekt, steht sein Budget über den Zeiten. Schon ab 80 % sagt die Warnung deutlich, dass es Zeit ist, dem Kunden Bescheid zu geben, nicht erst, wenn das Budget überschritten ist. „Zum Projekt“ führt auf die Projektseite.
+
+**Geändert**
+- **Projekte leichter zu finden:** In der Zeiterfassung gibt es oben „Projekte und Budgets“, in der Auswahl „Kunde / Projekt“ unten „Projekte und Budgets verwalten“ bzw. „Projekt anlegen“. Projekte selbst liegen weiter unter *Kunden › Projekte*.
+- **Suche:** Kunden und Projekte in der Suche führen auf ihre neuen Seiten.
+- **Versionen erst beim Release:** Eine neue Nummer gibt es nicht mehr bei jeder Änderung, sondern nur, wenn ein Release erscheint. Die Version zählt dadurch langsamer und sagt nichts über die Nähe zu 1.0.
 
 **Gut zu wissen**
 - Die Auswertungen rechnen nach Rechnungs- bzw. Belegdatum. Die EÜR rechnet weiter nach Zahlungseingang, deshalb weichen die Summen voneinander ab.
 - Keine Datenbankänderung.
 
 **Behoben**
+- **Dialoge passen immer ins Fenster:** Wird ein Dialog höher als der sichtbare Bereich, etwa „Versenden“ mit langem E-Mail-Text auf einem Laptop mit 800 px Höhe oder auf dem Handy, scrollt er in sich, statt oben und unten abgeschnitten zu werden. Im Versenden-Dialog richtet sich das Textfeld nach der Fensterhöhe und scrollt selbst, „E-Mail-Text kopieren“ bleibt auf dem Handy unten sichtbar.
 - Die Kopfzeile der Berichte bricht auf mittelbreiten Bildschirmen (etwa 1280 bis 1600 px) nicht mehr mitten in den Gruppen um: Berichtsart und Zeitraum bleiben zusammen, die Knöpfe stehen geschlossen rechts daneben oder in einer eigenen Zeile.
 
 **Webseite**

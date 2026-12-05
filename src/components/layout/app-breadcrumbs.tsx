@@ -22,7 +22,7 @@ export function AppBreadcrumbs() {
     ...segments.map((seg, i) => ({
       href: "/" + segments.slice(0, i + 1).join("/"),
       // Unbekannte Segmente sind IDs (z. B. cuid) → sprechendes Label statt Kryptik
-      label: segmentLabels[seg] ?? (segments[i - 1] === "vorlagen" ? "Editor" : segments[i - 1] === "rechnungen" ? "Rechnung" : segments[i - 1] === "angebote" ? "Angebot" : segments[i - 1] === "belege" ? "Beleg" : "Details"),
+      label: segmentLabels[seg] ?? (segments[i - 1] === "vorlagen" ? "Editor" : segments[i - 1] === "rechnungen" ? "Rechnung" : segments[i - 1] === "angebote" ? "Angebot" : segments[i - 1] === "belege" ? "Beleg" : segments[i - 1] === "kunden" ? "Kunde" : segments[i - 1] === "projekte" ? "Projekt" : "Details"),
     })),
   ];
 
