@@ -83,22 +83,26 @@ export function ReportsView({ data, tab, analytics }: { data: ReportsData; tab: 
   return (
     <div className="space-y-6">
       {/* Bericht · Zeitraum · Export */}
-      <div className="flex flex-col gap-3 xl:flex-row xl:items-center">
-        <Tabs filter value={tab} onValueChange={(v) => go({ bericht: v as ReportTab })}>
-          <TabsList className="h-9">
-            <TabsTrigger value="ustva" className="px-3">
-              {data.profile.smallBusiness ? "Kleinunternehmer" : "Umsatzsteuer"}
-            </TabsTrigger>
-            <TabsTrigger value="euer" className="px-3">
-              EÜR
-            </TabsTrigger>
-            <TabsTrigger value="auswertungen" className="px-3">
-              Auswertungen
-            </TabsTrigger>
-          </TabsList>
-        </Tabs>
-        <PeriodPicker year={year} code={code} years={data.years} onChange={(jahr, zeitraum) => go({ jahr, zeitraum })} />
-        <div className="flex flex-wrap items-center gap-2 xl:ml-auto">
+      {/* Zwei Gruppen, die nur als Ganzes umbrechen: Passt alles in eine Zeile, schiebt die wachsende linke Gruppe die
+          Aktionen nach rechts; sonst stehen die Aktionen geschlossen und linksbündig in der nächsten Zeile */}
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="flex grow flex-wrap items-center gap-3">
+          <Tabs filter value={tab} onValueChange={(v) => go({ bericht: v as ReportTab })}>
+            <TabsList className="h-9">
+              <TabsTrigger value="ustva" className="px-3">
+                {data.profile.smallBusiness ? "Kleinunternehmer" : "Umsatzsteuer"}
+              </TabsTrigger>
+              <TabsTrigger value="euer" className="px-3">
+                EÜR
+              </TabsTrigger>
+              <TabsTrigger value="auswertungen" className="px-3">
+                Auswertungen
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
+          <PeriodPicker year={year} code={code} years={data.years} onChange={(jahr, zeitraum) => go({ jahr, zeitraum })} />
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
           {pending && <Spinner className="text-muted-foreground" />}
           <Button variant="outline" size="sm" asChild>
             <Link href={`/berichte/jahresabschluss?jahr=${year}`} title="Checkliste, Offene Posten und Steuer-Paket fürs ganze Jahr">
