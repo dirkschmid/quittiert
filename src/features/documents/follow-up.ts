@@ -90,38 +90,45 @@ export type FollowUpEmailInput = {
   companyName: string;
   language?: DocLang;
   now?: Date;
+  /** Ich-Form (Standard) oder Wir-Form, siehe usesFirstPerson */
+  firstPerson?: boolean;
 };
 
-/** Freundliche Nachfrage per Sie, Ich-Form. Abgelaufene Angebote bekommen das Angebot zur Verlängerung. */
+/** Freundliche Nachfrage per Sie, Ich- oder Wir-Form. Abgelaufene Angebote bekommen das Angebot zur Verlängerung. */
 export function buildFollowUpEmail(i: FollowUpEmailInput): { subject: string; body: string } {
   const now = i.now ?? new Date();
+  const me = i.firstPerson !== false;
   const expired = !!i.validUntil && dayNumber(i.validUntil) < dayNumber(now);
   if (i.language === "EN") {
     const what = i.subject.trim() ? ` for “${i.subject.trim()}”` : "";
     const lines = [i.salutation.trim() || "Dear Sir or Madam,", ""];
-    lines.push(`I hope you are well. On ${docDate("EN", i.issueDate)} I sent you my quote ${i.number}${what} amounting to ${docMoney("EN", i.gross)}, and I wanted to follow up briefly.`);
+    lines.push(`${me ? "I hope you are well." : "We hope you are well."} On ${docDate("EN", i.issueDate)} ${me ? "I sent you my" : "we sent you our"} quote ${i.number}${what} amounting to ${docMoney("EN", i.gross)}, and ${me ? "I" : "we"} wanted to follow up briefly.`);
     if (i.validUntil)
       lines.push(
         expired
-          ? `The quote was valid until ${docDate("EN", i.validUntil)}. If you are still interested, I will be happy to extend it or adjust it to your current needs.`
+          ? `The quote was valid until ${docDate("EN", i.validUntil)}. If you are still interested, ${me ? "I" : "we"} will be happy to extend it or adjust it to your current needs.`
           : `The quote is valid until ${docDate("EN", i.validUntil)}.`,
       );
-    lines.push("", "Do you have any questions, or is there anything I should adjust? I would be glad to discuss it in a short call.", "", "Kind regards", i.senderName);
+    lines.push("", me ? "Do you have any questions, or is there anything I should adjust? I would be glad to discuss it in a short call." : "Do you have any questions, or is there anything we should adjust? We would be glad to discuss it in a short call.", "", "Kind regards", i.senderName);
     if (i.companyName && i.companyName !== i.senderName) lines.push(i.companyName);
     return { subject: `Follow-up: Quote ${i.number}${i.subject.trim() ? ` – ${i.subject.trim()}` : ""}`, body: lines.join("\n") };
   }
   const what = i.subject.trim() ? ` für „${i.subject.trim()}“` : "";
   const lines = [i.salutation.trim() || "Guten Tag,", ""];
-  lines.push(`am ${formatDate(i.issueDate)} habe ich Ihnen mein Angebot ${i.number}${what} über ${formatCurrency(i.gross)} geschickt. Ich wollte kurz nachfragen, wie es bei Ihnen aussieht.`);
+  lines.push(
+    me
+      ? `am ${formatDate(i.issueDate)} habe ich Ihnen mein Angebot ${i.number}${what} über ${formatCurrency(i.gross)} geschickt. Ich wollte kurz nachfragen, wie es bei Ihnen aussieht.`
+      : `am ${formatDate(i.issueDate)} haben wir Ihnen unser Angebot ${i.number}${what} über ${formatCurrency(i.gross)} geschickt. Wir wollten kurz nachfragen, wie es bei Ihnen aussieht.`,
+  );
   if (i.validUntil)
     lines.push(
       expired
-        ? `Das Angebot galt bis zum ${formatDate(i.validUntil)}. Wenn Sie weiterhin Interesse haben, verlängere ich es gerne oder passe es an Ihren aktuellen Bedarf an.`
+        ? `Das Angebot galt bis zum ${formatDate(i.validUntil)}. Wenn Sie weiterhin Interesse haben, ${me ? "verlängere ich es gerne oder passe" : "verlängern wir es gerne oder passen"} es an Ihren aktuellen Bedarf an.`
         : `Das Angebot gilt noch bis zum ${formatDate(i.validUntil)}.`,
     );
-  lines.push("", "Haben Sie Fragen dazu, oder soll ich etwas anpassen? Gerne bespreche ich das auch kurz telefonisch.", "", "Mit freundlichen Grüßen", i.senderName);
+  lines.push("", me ? "Haben Sie Fragen dazu, oder soll ich etwas anpassen? Gerne bespreche ich das auch kurz telefonisch." : "Haben Sie Fragen dazu, oder sollen wir etwas anpassen? Gerne besprechen wir das auch kurz telefonisch.", "", "Mit freundlichen Grüßen", i.senderName);
   if (i.companyName && i.companyName !== i.senderName) lines.push(i.companyName);
-  return { subject: `Nachfrage zu meinem Angebot ${i.number}${i.subject.trim() ? ` – ${i.subject.trim()}` : ""}`, body: lines.join("\n") };
+  return { subject: `Nachfrage zu ${me ? "meinem" : "unserem"} Angebot ${i.number}${i.subject.trim() ? ` – ${i.subject.trim()}` : ""}`, body: lines.join("\n") };
 }
 
 export type QuoteStatsInput = {

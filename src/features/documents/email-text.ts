@@ -3,8 +3,9 @@ import { formatIban } from "@/lib/validation";
 import { docDate, docMoney, type DocLang } from "@/lib/doc-i18n";
 
 /**
- * Anschreiben für den manuellen E-Mail-Versand (z. B. Proton Mail). Kundentexte stehen per Sie und in der
- * Ich-Form (Einzelunternehmer, DESIGN_PRINCIPLES §6). Rein und testbar – keine Datenbank, kein Browser.
+ * Anschreiben für den manuellen E-Mail-Versand (z. B. Proton Mail). Kundentexte stehen per Sie, in der Ich-Form
+ * (Einzelunternehmer, Freiberufler) oder der Wir-Form (Firmen), je nach Rechtsform (DESIGN_PRINCIPLES §6).
+ * Rein und testbar – keine Datenbank, kein Browser.
  */
 export type EmailInput = {
   type: "INVOICE" | "CANCELLATION" | "QUOTE";
@@ -25,24 +26,27 @@ export type EmailInput = {
   companyName: string;
   /** Dokumentsprache – Englisch für Kunden im Ausland */
   language?: DocLang;
+  /** Ich-Form (Standard) oder Wir-Form, siehe usesFirstPerson */
+  firstPerson?: boolean;
 };
 
 export function buildEmail(i: EmailInput): { subject: string; body: string } {
   if (i.language === "EN") return buildEmailEn(i);
+  const me = i.firstPerson !== false;
   const what = i.subject.trim() ? ` für „${i.subject.trim()}“` : "";
   const lines: string[] = [i.salutation.trim() || "Guten Tag,", ""];
   let subject: string;
 
   if (i.type === "CANCELLATION") {
     subject = `Stornorechnung ${i.number}${i.sourceNumber ? ` zu Rechnung ${i.sourceNumber}` : ""}`;
-    lines.push(`anbei sende ich Ihnen die Stornorechnung ${i.number}${i.sourceNumber ? ` zu meiner Rechnung ${i.sourceNumber}` : ""}. Der Rechnungsbetrag von ${formatCurrency(Math.abs(i.gross))} wird damit aufgehoben.`);
+    lines.push(`anbei ${me ? "sende ich" : "senden wir"} Ihnen die Stornorechnung ${i.number}${i.sourceNumber ? ` zu ${me ? "meiner" : "unserer"} Rechnung ${i.sourceNumber}` : ""}. Der Rechnungsbetrag von ${formatCurrency(Math.abs(i.gross))} wird damit aufgehoben.`);
   } else if (i.type === "QUOTE") {
     subject = `Angebot ${i.number}${i.companyName ? ` von ${i.companyName}` : ""}`;
-    lines.push(`vielen Dank für Ihre Anfrage. Anbei sende ich Ihnen mein Angebot ${i.number}${what} über ${formatCurrency(i.gross)}.`);
+    lines.push(`vielen Dank für Ihre Anfrage. Anbei ${me ? "sende ich Ihnen mein" : "senden wir Ihnen unser"} Angebot ${i.number}${what} über ${formatCurrency(i.gross)}.`);
     if (i.validUntil) lines.push(`Das Angebot gilt bis zum ${formatDate(i.validUntil)}.`);
   } else {
     subject = `Rechnung ${i.number}${i.companyName ? ` von ${i.companyName}` : ""}`;
-    lines.push(`anbei sende ich Ihnen meine Rechnung ${i.number}${what} über ${formatCurrency(i.gross)}.`);
+    lines.push(`anbei ${me ? "sende ich Ihnen meine" : "senden wir Ihnen unsere"} Rechnung ${i.number}${what} über ${formatCurrency(i.gross)}.`);
     if (i.open > 0) {
       lines.push("");
       const amount = i.open < i.gross ? `den offenen Betrag von ${formatCurrency(i.open)}` : "den Betrag";
@@ -67,13 +71,21 @@ export function buildEmail(i: EmailInput): { subject: string; body: string } {
           ? "Die Rechnung liegt als PDF und zusätzlich als elektronische Rechnung (XRechnung, XML) bei."
           : "Die Rechnung liegt als PDF bei.",
     );
-  lines.push(`Bei Fragen stehe ich Ihnen gerne zur Verfügung.${i.type === "QUOTE" ? " Ich freue mich auf Ihre Rückmeldung." : ""}`, "", "Mit freundlichen Grüßen", i.senderName);
+  lines.push(
+    me
+      ? `Bei Fragen stehe ich Ihnen gerne zur Verfügung.${i.type === "QUOTE" ? " Ich freue mich auf Ihre Rückmeldung." : ""}`
+      : `Bei Fragen stehen wir Ihnen gerne zur Verfügung.${i.type === "QUOTE" ? " Wir freuen uns auf Ihre Rückmeldung." : ""}`,
+    "",
+    "Mit freundlichen Grüßen",
+    i.senderName,
+  );
   if (i.companyName && i.companyName !== i.senderName) lines.push(i.companyName);
   return { subject, body: lines.join("\n") };
 }
 
-/** Englisches Anschreiben – gleicher Aufbau, Ich-Form, englische Zahlen- und Datumsformate */
+/** Englisches Anschreiben – gleicher Aufbau, Ich- bzw. Wir-Form, englische Zahlen- und Datumsformate */
 function buildEmailEn(i: EmailInput): { subject: string; body: string } {
+  const my = i.firstPerson !== false ? "my" : "our";
   const money = (v: number) => docMoney("EN", v);
   const date = (iso: string) => docDate("EN", iso);
   const what = i.subject.trim() ? ` for “${i.subject.trim()}”` : "";
@@ -83,14 +95,14 @@ function buildEmailEn(i: EmailInput): { subject: string; body: string } {
 
   if (i.type === "CANCELLATION") {
     subject = `Credit Note ${i.number}${i.sourceNumber ? ` for Invoice ${i.sourceNumber}` : ""}`;
-    lines.push(`Please find attached credit note ${i.number}${i.sourceNumber ? ` for my invoice ${i.sourceNumber}` : ""}. The invoice amount of ${money(Math.abs(i.gross))} is hereby cancelled.`);
+    lines.push(`Please find attached credit note ${i.number}${i.sourceNumber ? ` for ${my} invoice ${i.sourceNumber}` : ""}. The invoice amount of ${money(Math.abs(i.gross))} is hereby cancelled.`);
   } else if (i.type === "QUOTE") {
     subject = `Quote ${i.number}${from}`;
-    lines.push(`Thank you for your enquiry. Please find attached my quote ${i.number}${what} amounting to ${money(i.gross)}.`);
+    lines.push(`Thank you for your enquiry. Please find attached ${my} quote ${i.number}${what} amounting to ${money(i.gross)}.`);
     if (i.validUntil) lines.push(`The quote is valid until ${date(i.validUntil)}.`);
   } else {
     subject = `Invoice ${i.number}${from}`;
-    lines.push(`Please find attached my invoice ${i.number}${what} amounting to ${money(i.gross)}.`);
+    lines.push(`Please find attached ${my} invoice ${i.number}${what} amounting to ${money(i.gross)}.`);
     if (i.open > 0) {
       lines.push("");
       const amount = i.open < i.gross ? `the outstanding amount of ${money(i.open)}` : "the amount";
@@ -115,7 +127,8 @@ function buildEmailEn(i: EmailInput): { subject: string; body: string } {
           ? "The invoice is attached as a PDF and additionally as an electronic invoice (XRechnung, XML)."
           : "The invoice is attached as a PDF.",
     );
-  lines.push(`If you have any questions, please do not hesitate to contact me.${i.type === "QUOTE" ? " I look forward to hearing from you." : ""}`, "", "Kind regards", i.senderName);
+  const me = i.firstPerson !== false;
+  lines.push(`If you have any questions, please do not hesitate to contact ${me ? "me" : "us"}.${i.type === "QUOTE" ? ` ${me ? "I look" : "We look"} forward to hearing from you.` : ""}`, "", "Kind regards", i.senderName);
   if (i.companyName && i.companyName !== i.senderName) lines.push(i.companyName);
   return { subject, body: lines.join("\n") };
 }

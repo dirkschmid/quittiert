@@ -4,9 +4,10 @@ import { blockVoiceUpdates, DEFAULT_CONDITION_BLOCKS, usesFirstPerson, WE_FORM }
 const rows = () => DEFAULT_CONDITION_BLOCKS.map((b) => ({ id: b.key, key: b.key, text: b.text, textEn: b.textEn }));
 
 describe("Textbausteine in Ich- oder Wir-Form", () => {
-  it("Rechtsform entscheidet: ohne, Einzelunternehmen, Freiberufler → ich; GmbH, UG, GbR → wir", () => {
-    for (const f of [null, "", "Einzelunternehmen", "Freiberufler", "Selbstständig"]) expect(usesFirstPerson(f), String(f)).toBe(true);
-    for (const f of ["GmbH", "UG (haftungsbeschränkt)", "GbR", "e. K."]) expect(usesFirstPerson(f), f).toBe(false);
+  it("Rechtsform entscheidet: ohne, Einzelunternehmen, Freiberufler, e. K. → ich; GmbH, UG, GbR → wir", () => {
+    // e. K. ist ein einzelner eingetragener Kaufmann, also eine Person
+    for (const f of [null, "", "Einzelunternehmen", "Freiberufler", "Selbstständig", "e. K.", "e.Kfm."]) expect(usesFirstPerson(f), String(f)).toBe(true);
+    for (const f of ["GmbH", "UG (haftungsbeschränkt)", "GbR"]) expect(usesFirstPerson(f), f).toBe(false);
   });
 
   it("jeder Baustein mit „ich“ hat eine Wir-Fassung, und die Wir-Fassungen enthalten kein „ich“ mehr", () => {

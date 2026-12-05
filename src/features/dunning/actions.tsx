@@ -1,5 +1,6 @@
 "use server";
 
+import { usesFirstPerson } from "@/features/conditions/blocks";
 import { renderToBuffer } from "@react-pdf/renderer";
 import { refresh } from "next/cache";
 import { db } from "@/lib/db";
@@ -47,6 +48,7 @@ export async function createDunningNotice(documentId: string): Promise<ActionRes
     ...amounts,
     dueDate,
     issuedAt: today,
+    firstPerson: usesFirstPerson(r.company?.legalForm),
   };
 
   try {

@@ -261,7 +261,7 @@ export async function createYamlDraft(source: string, opts: { createdVia?: strin
       subject: q.subject,
       introText: q.introText,
       // Ohne eigenen Schluss im YAML: in der Ich-Form wie im Chat-Angebot, sonst der Text der Vorlage
-      closingText: q.closingText || (isInvoice ? "" : usesFirstPerson(company?.legalForm) ? "Ich freue mich auf die Zusammenarbeit." : ""),
+      closingText: q.closingText || (isInvoice ? "" : usesFirstPerson(company?.legalForm) ? "Ich freue mich auf die Zusammenarbeit." : "Wir freuen uns auf die Zusammenarbeit."),
       items,
       leitwegId: customer.leitwegId ?? "",
       buyerReference: customer.buyerReference ?? "",

@@ -80,7 +80,7 @@ export function CompanySettingsForm({ settings }: { settings: CompanySettingsDat
     >
       <FormSection title="Unternehmen" description="So erscheinst du als Absender auf Angeboten und Rechnungen.">
         <TextField name="companyName" label="Firmenname" required defaultValue={s?.companyName} errors={err("companyName")} fieldClassName="sm:col-span-4" />
-        <TextField name="legalForm" label="Rechtsform" placeholder="GmbH, UG, e. K. …" defaultValue={s?.legalForm ?? ""} errors={err("legalForm")} fieldClassName="sm:col-span-2" />
+        <TextField name="legalForm" label="Rechtsform" placeholder="GmbH, UG, e. K. …" defaultValue={s?.legalForm ?? ""} errors={err("legalForm")} description="Leer oder e. K.: Kundentexte mit „ich“, Firma: mit „wir“." fieldClassName="sm:col-span-2" />
         <TextField name="ownerName" label="Inhaber / Geschäftsführung" defaultValue={s?.ownerName ?? ""} errors={err("ownerName")} description="Bei GmbH und UG gehört der Name in die Fußzeile." fieldClassName="sm:col-span-6" />
       </FormSection>
 

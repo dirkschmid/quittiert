@@ -43,6 +43,7 @@ import { buildEmail } from "./email-text";
 import { SendDialog } from "./send-dialog";
 import { FollowUpDialog } from "./follow-up-dialog";
 import { buildFollowUpEmail } from "./follow-up";
+import { usesFirstPerson } from "@/features/conditions/blocks";
 import { RejectDialog } from "./reject-dialog";
 import { ConvertDialog } from "./convert-dialog";
 import { ReplaceDialog } from "./revision-dialog";
@@ -109,6 +110,7 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
         senderName: company?.ownerName || company?.companyName || "",
         companyName: company?.companyName ?? "",
         language: d.language,
+        firstPerson: usesFirstPerson(company?.legalForm),
       }),
     [doc, d, model.salutation, company, invoiceLike, xmlBlocked, xrechnungRequired],
   );
@@ -125,6 +127,7 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
         senderName: company?.ownerName || company?.companyName || "",
         companyName: company?.companyName ?? "",
         language: d.language,
+        firstPerson: usesFirstPerson(company?.legalForm),
       }),
     [doc.number, doc.gross, d.subject, d.issueDate, d.validUntil, d.language, model.salutation, company],
   );
@@ -645,7 +648,7 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
               overdue={doc.overdue}
               notices={doc.dunning}
               settings={{ feeLevel2: company?.dunningFeeLevel2 ?? 5, feeLevel3: company?.dunningFeeLevel3 ?? 5, days: company?.dunningDays ?? 7 }}
-              mail={{ salutation: model.salutation, iban: doc.snapshot.sellerIban ?? company?.iban ?? null, senderName: company?.ownerName || company?.companyName || "", companyName: company?.companyName ?? "" }}
+              mail={{ salutation: model.salutation, iban: doc.snapshot.sellerIban ?? company?.iban ?? null, senderName: company?.ownerName || company?.companyName || "", companyName: company?.companyName ?? "", firstPerson: usesFirstPerson(company?.legalForm) }}
             />
           )}
           {isInvoice && (!isCancelled || doc.payments.length > 0) && (

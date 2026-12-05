@@ -41,7 +41,7 @@ export function DunningCard({
   overdue: boolean;
   notices: Notice[];
   settings: { feeLevel2: number; feeLevel3: number; days: number };
-  mail: { salutation: string; iban: string | null; senderName: string; companyName: string };
+  mail: { salutation: string; iban: string | null; senderName: string; companyName: string; firstPerson?: boolean };
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
