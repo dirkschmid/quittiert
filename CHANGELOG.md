@@ -2,16 +2,23 @@
 
 Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist, was sich geändert hat, was behoben wurde und was du dazu wissen solltest. Den Funktionsumfang im Überblick findest du in [`FEATURES.md`](./FEATURES.md).
 
-## Unveröffentlicht
+## 0.96.0 · 05.12.2026 · Limette, aufgeräumtes Menü und Abschluss mit Bestätigung
 
-Korrekturen aus zwei Nutzertests (eine KI ohne Vorwissen hat die Demo mit sieben Alltagsaufgaben durchgespielt, vor und nach den ersten Änderungen).
+Ein frischeres Aussehen, ein aufgeräumtes Menü und vieles, was zwei Nutzertests aufgedeckt haben: Eine KI ohne Vorwissen hat die Demo vor und nach den Änderungen mit sieben Alltagsaufgaben durchgespielt.
 
-**Abschluss: Belege bestätigst du selbst**
+**Neues Aussehen: Limette**
+- **Eigene Farben statt Indigo:** Hauptaktionen in Fast-Schwarz, Limette als Markenfläche für die aktive Navigation und den Monatsumsatz im Dashboard. Indigo war fast dieselbe Farbe wie bei einem großen Buchhaltungsanbieter, Limette mit Schwarz nutzt sonst keiner. Im Dunkelmodus werden die Hauptaktionen limettengrün.
+- **Neues Logo:** Kassenbon in Limette mit schwarzem Haken auf Schwarz, auch auf dem Handy-Startbildschirm und als Browser-Symbol.
+- **Ruhigere Schrift:** Seitentitel und große Beträge sind größer, aber nicht mehr fett. Karten stehen als Flächen auf einem leicht getönten Grund, Knöpfe und Reiter sind abgerundet wie Pillen.
+- **Statusfarben bleiben:** Überfällig, offen, bezahlt und Entwurf sehen aus wie bisher und sind mit Limette auf Kontrast geprüft.
+- **Farbschema für Rechnungen und Angebote:** „Schwarz & Limette“ steht in den Vorlagen an erster Stelle und ist die Vorgabe für neue Vorlagen. Im PDF trägt das dunkle Limettengrün den Gesamtbetrag, weil Limette selbst auf Weiß als Schrift zu hell wäre. Bestehende Vorlagen behalten ihre Farben.
+- **Webseite:** gleiche Farben und neues Logo. Neue Screenshots.
+- **Letzte Reste der alten Farben:** Das Logo in der README auf GitHub, das Browser-Symbol (favicon) und die Farbe der Browserleiste auf dem Handy zeigen jetzt Schwarz und Limette. Ein Test prüft, dass alle Kopien des Logos gleich sind.
+
+**Neu**
 - **„Alle Belege da“ zum Bestätigen:** Monats- und Jahresabschluss haben einen neuen Punkt, den du selbst abhakst. Bisher hieß ein automatisches Häkchen „Belege verbucht“, obwohl es nur prüfen konnte, ob der Eingang leer ist. Was nie hochgeladen wurde, kann quittiert nicht sehen. Der Monat gilt erst als abgeschlossen, wenn du bestätigt hast; ein Hinweis bietet „Rückgängig“ an.
 - **Fehlende Belege von monatlichen Lieferanten:** Kam von einem Lieferanten drei Monate in Folge jeden Monat ein Beleg (Hosting, Telefon, Abos) und im nächsten keiner, nennt der Abschluss ihn: „Von Hetzner kam bisher jeden Monat ein Beleg, für Oktober fehlt er noch.“ Der Jahresabschluss listet die Lücken je Lieferant und Monat.
 - **Ehrliche Beschriftung:** Das automatische Häkchen heißt jetzt „Hochgeladene Belege verbucht“.
-
-**Neu**
 - **Stoppuhr auf allen Geräten:** Eine laufende Stoppuhr wird jetzt auch auf dem Server gespeichert. Am Laptop gestartet, läuft sie auf dem Handy weiter und lässt sich dort stoppen. Abgeglichen wird beim Öffnen der App und wenn du zurück in den Tab wechselst. In der öffentlichen Demo bleibt sie im eigenen Browser, weil sich dort alle eine Datenbank teilen.
 - **Stoppuhr auf dem Handy:** Start fragt zuerst in einem kleinen Fenster, woran du arbeitest und für welches Projekt. Bisher lief sie dort ohne Projekt los.
 
@@ -35,6 +42,14 @@ Korrekturen aus zwei Nutzertests (eine KI ohne Vorwissen hat die Demo mit sieben
 - **Handy:** Filter- und Reiterreihen, die über den Rand laufen, blenden dort aus, damit man sieht, dass es seitlich weitergeht. Das Demo-Band zeigt nur noch eine Zeile und klappt auf.
 - **Kleinigkeiten:** „Dashboard“ heißt überall so (vorher teils „Übersicht“). Die Kundenliste schreibt „Rechnung als PDF“ bzw. „als XRechnung“. Das Mahnwesen sagt „Fällig am …, jetzt überfällig“. Absagegründe bei Angeboten haben eine Überschrift.
 
+**Ansprache in Kundentexten: ich oder wir, passend zur Rechtsform**
+- **Einheitlich ich oder wir:** Bisher schrieben Konditionen und englische Texte bei einer GmbH „wir“, E-Mails, Mahnungen, Nachfass-Text, Storno und die deutschen Vorlagentexte aber immer „ich“. Jetzt richten sich alle nach der Rechtsform in den Firmendaten: Wer allein arbeitet (keine Rechtsform, Einzelunternehmen, Freiberufler, e. K.), schreibt „anbei sende ich Ihnen meine Rechnung“. Eine Firma (GmbH, UG, GbR …) schreibt „anbei senden wir Ihnen unsere Rechnung“.
+- **Vorlagen wechseln mit:** Änderst du die Rechtsform, wechseln unveränderte Standardtexte der Vorlagen in die passende Form, wie schon die Textbausteine. Eigene Texte bleiben, wie du sie geschrieben hast. Neue Vorlagen beginnen gleich in der richtigen Form.
+- **e. K. schreibt „ich“:** Ein eingetragener Kaufmann ist eine Person. Bisher wechselten die Textbausteine bei „e. K.“ in die Wir-Form.
+- **Baustein „Datenschutz“** ist neutral formuliert („wird eine Vereinbarung zur Auftragsverarbeitung geschlossen“), weil er sonst auch in der Ich-Form „wir“ sagte. Unveränderte Bausteine werden beim Update angepasst.
+- **Hinweis am Feld „Rechtsform“:** Es sagt jetzt, dass es „ich“ oder „wir“ in Kundentexten bestimmt.
+- Die App selbst spricht dich weiter überall per du an. Die Prüfung aller Oberflächentexte hat dort kein „Sie“, „ihr“ oder „wir“ gefunden.
+
 **Behoben**
 - **Stoppuhr unter einer Minute:** Versehentlich gestartet und gleich gestoppt bucht nichts mehr als volle Minute. Ein Hinweis bietet „Weiterlaufen lassen“ an.
 - **Zeiteintrag bearbeiten:** Bei Einträgen unter einer Minute (Von gleich Bis) stand die Dauer als 0:00 in Rot da. Jetzt gilt die gespeicherte Dauer. Auf dem Handy überlappen Von, Bis und Stundensatz nicht mehr.
@@ -46,25 +61,9 @@ Korrekturen aus zwei Nutzertests (eine KI ohne Vorwissen hat die Demo mit sieben
 - **Rundung:** Die Projektkarte rundet Stunden wie der Balken darüber (61,75 h statt 61,8 h), und „86 %“ bricht nicht mehr um.
 - **Demo:** Der Software-Beleg kommt jetzt von einem deutschen Anbieter. Vorher stand dort ein irischer Anbieter mit deutscher Vorsteuer, obwohl die App solche Rechnungen zu Recht als Reverse Charge erklärt.
 
-**Ansprache in Kundentexten: ich oder wir, passend zur Rechtsform**
-- **Einheitlich ich oder wir:** Bisher schrieben Konditionen und englische Texte bei einer GmbH „wir“, E-Mails, Mahnungen, Nachfass-Text, Storno und die deutschen Vorlagentexte aber immer „ich“. Jetzt richten sich alle nach der Rechtsform in den Firmendaten: Wer allein arbeitet (keine Rechtsform, Einzelunternehmen, Freiberufler, e. K.), schreibt „anbei sende ich Ihnen meine Rechnung“. Eine Firma (GmbH, UG, GbR …) schreibt „anbei senden wir Ihnen unsere Rechnung“.
-- **Vorlagen wechseln mit:** Änderst du die Rechtsform, wechseln unveränderte Standardtexte der Vorlagen in die passende Form, wie schon die Textbausteine. Eigene Texte bleiben, wie du sie geschrieben hast. Neue Vorlagen beginnen gleich in der richtigen Form.
-- **e. K. schreibt „ich“:** Ein eingetragener Kaufmann ist eine Person. Bisher wechselten die Textbausteine bei „e. K.“ in die Wir-Form.
-- **Baustein „Datenschutz“** ist neutral formuliert („wird eine Vereinbarung zur Auftragsverarbeitung geschlossen“), weil er sonst auch in der Ich-Form „wir“ sagte. Unveränderte Bausteine werden beim Update angepasst.
-- **Hinweis am Feld „Rechtsform“:** Es sagt jetzt, dass es „ich“ oder „wir“ in Kundentexten bestimmt.
-- Die App selbst spricht dich weiter überall per du an. Die Prüfung aller Oberflächentexte hat dort kein „Sie“, „ihr“ oder „wir“ gefunden.
-
-**Neues Aussehen: Limette**
-- **Eigene Farben statt Indigo:** Hauptaktionen in Fast-Schwarz, Limette als Markenfläche für die aktive Navigation und den Monatsumsatz im Dashboard. Indigo war fast dieselbe Farbe wie bei einem großen Buchhaltungsanbieter, Limette mit Schwarz nutzt sonst keiner. Im Dunkelmodus werden die Hauptaktionen limettengrün.
-- **Neues Logo:** Kassenbon in Limette mit schwarzem Haken auf Schwarz, auch auf dem Handy-Startbildschirm und als Browser-Symbol.
-- **Ruhigere Schrift:** Seitentitel und große Beträge sind größer, aber nicht mehr fett. Karten stehen als Flächen auf einem leicht getönten Grund, Knöpfe und Reiter sind abgerundet wie Pillen.
-- **Statusfarben bleiben:** Überfällig, offen, bezahlt und Entwurf sehen aus wie bisher und sind mit Limette auf Kontrast geprüft.
-- **Farbschema für Rechnungen und Angebote:** „Schwarz & Limette“ steht in den Vorlagen an erster Stelle und ist die Vorgabe für neue Vorlagen. Im PDF trägt das dunkle Limettengrün den Gesamtbetrag, weil Limette selbst auf Weiß als Schrift zu hell wäre. Bestehende Vorlagen behalten ihre Farben.
-- **Webseite:** gleiche Farben und neues Logo. Neue Screenshots.
-- **Letzte Reste der alten Farben:** Das Logo in der README auf GitHub, das Browser-Symbol (favicon) und die Farbe der Browserleiste auf dem Handy zeigen jetzt Schwarz und Limette. Ein Test prüft, dass alle Kopien des Logos gleich sind.
-
 **Gut zu wissen**
-- Die Datenbank bekommt beim Start eine kleine neue Tabelle (Migration `running_timer`), vorher sichert quittiert sie wie immer.
+- Die Datenbank bekommt beim Start zwei kleine neue Tabellen (Migrationen `running_timer` für die Stoppuhr und `month_close` für die Bestätigung im Monatsabschluss), vorher sichert quittiert sie wie immer. Eine dritte Migration passt den Baustein „Datenschutz“ an, sofern du ihn nicht selbst geändert hast.
+- Hast du eine Rechtsform wie GmbH oder UG eingetragen, schreiben E-Mails, Mahnungen und unveränderte Vorlagentexte ab jetzt „wir“. Damit auch deine schon gespeicherten Vorlagentexte umschalten, speichere die Firmendaten einmal unter *Einstellungen*.
 
 ## 0.95.0 · 05.12.2026 · Auswertungen, Kunden- und Projektseiten
 
