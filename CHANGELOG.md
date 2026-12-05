@@ -41,6 +41,14 @@ Korrekturen aus zwei Nutzertests (eine KI ohne Vorwissen hat die Demo mit sieben
 - **Rundung:** Die Projektkarte rundet Stunden wie der Balken darüber (61,75 h statt 61,8 h), und „86 %“ bricht nicht mehr um.
 - **Demo:** Der Software-Beleg kommt jetzt von einem deutschen Anbieter. Vorher stand dort ein irischer Anbieter mit deutscher Vorsteuer, obwohl die App solche Rechnungen zu Recht als Reverse Charge erklärt.
 
+**Ansprache in Kundentexten: ich oder wir, passend zur Rechtsform**
+- **Einheitlich ich oder wir:** Bisher schrieben Konditionen und englische Texte bei einer GmbH „wir“, E-Mails, Mahnungen, Nachfass-Text, Storno und die deutschen Vorlagentexte aber immer „ich“. Jetzt richten sich alle nach der Rechtsform in den Firmendaten: Wer allein arbeitet (keine Rechtsform, Einzelunternehmen, Freiberufler, e. K.), schreibt „anbei sende ich Ihnen meine Rechnung“. Eine Firma (GmbH, UG, GbR …) schreibt „anbei senden wir Ihnen unsere Rechnung“.
+- **Vorlagen wechseln mit:** Änderst du die Rechtsform, wechseln unveränderte Standardtexte der Vorlagen in die passende Form, wie schon die Textbausteine. Eigene Texte bleiben, wie du sie geschrieben hast. Neue Vorlagen beginnen gleich in der richtigen Form.
+- **e. K. schreibt „ich“:** Ein eingetragener Kaufmann ist eine Person. Bisher wechselten die Textbausteine bei „e. K.“ in die Wir-Form.
+- **Baustein „Datenschutz“** ist neutral formuliert („wird eine Vereinbarung zur Auftragsverarbeitung geschlossen“), weil er sonst auch in der Ich-Form „wir“ sagte. Unveränderte Bausteine werden beim Update angepasst.
+- **Hinweis am Feld „Rechtsform“:** Es sagt jetzt, dass es „ich“ oder „wir“ in Kundentexten bestimmt.
+- Die App selbst spricht dich weiter überall per du an. Die Prüfung aller Oberflächentexte hat dort kein „Sie“, „ihr“ oder „wir“ gefunden.
+
 **Neues Aussehen: Limette**
 - **Eigene Farben statt Indigo:** Hauptaktionen in Fast-Schwarz, Limette als Markenfläche für die aktive Navigation und den Monatsumsatz im Dashboard. Indigo war fast dieselbe Farbe wie bei einem großen Buchhaltungsanbieter, Limette mit Schwarz nutzt sonst keiner. Im Dunkelmodus werden die Hauptaktionen limettengrün.
 - **Neues Logo:** Kassenbon in Limette mit schwarzem Haken auf Schwarz, auch auf dem Handy-Startbildschirm und als Browser-Symbol.

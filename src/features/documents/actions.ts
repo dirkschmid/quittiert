@@ -1,5 +1,6 @@
 "use server";
 
+import { usesFirstPerson } from "@/features/conditions/blocks";
 import { refresh } from "next/cache";
 import { db } from "@/lib/db";
 import type { ActionResult } from "@/lib/action-result";
@@ -574,7 +575,7 @@ export async function createCancellation(invoiceId: string): Promise<ActionResul
           serviceDateEnd: original.serviceDateEnd,
           currency: original.currency,
           subject: `Storno zu ${original.number}`,
-          introText: `hiermit storniere ich meine Rechnung ${ref} in voller Höhe.`,
+          introText: usesFirstPerson(company?.legalForm) ? `hiermit storniere ich meine Rechnung ${ref} in voller Höhe.` : `hiermit stornieren wir unsere Rechnung ${ref} in voller Höhe.`,
           closingText:
             paid > 0
               ? `Der bereits gezahlte Betrag von ${formatCurrency(paid)} wird Ihnen erstattet bzw. verrechnet.`

@@ -20,14 +20,16 @@ export const DEFAULT_CONDITION_BLOCKS: ConditionBlockData[] = [
   { key: "absage", title: "Absage von Einsätzen", text: "Bei Absage eines Einsatztags weniger als 14 Tage vorher berechne ich 50 %, weniger als 3 Tage vorher 100 % des Tagessatzes.", titleEn: "Cancellation of on-site days", textEn: "If an on-site day is cancelled less than 14 days in advance, I charge 50 %, less than 3 days in advance 100 % of the daily rate.", defaultOn: false },
   { key: "gueltigkeit", title: "Gültigkeit", text: "Dieses Angebot gilt bis {gueltig_bis}.", titleEn: "Validity", textEn: "This quote is valid until {gueltig_bis}.", defaultOn: false },
   { key: "vertrag", title: "Vertrag", text: "Die Zusammenarbeit wird in einem Dienstleistungsvertrag mit klarer Leistungsbeschreibung geregelt. Ich arbeite mit eigenen Arbeitsmitteln und teile mir die Zeit frei ein.", titleEn: "Contract", textEn: "Our cooperation is governed by a service agreement with a clear description of services. I work with my own equipment and organise my time independently.", defaultOn: false },
-  { key: "datenschutz", title: "Datenschutz", text: "Für den Zugriff auf personenbezogene Daten schließen wir eine Vereinbarung zur Auftragsverarbeitung.", titleEn: "Data protection", textEn: "For access to personal data, we conclude a data processing agreement.", defaultOn: false },
+  { key: "datenschutz", title: "Datenschutz", text: "Für den Zugriff auf personenbezogene Daten wird eine Vereinbarung zur Auftragsverarbeitung geschlossen.", titleEn: "Data protection", textEn: "Access to personal data requires a data processing agreement.", defaultOn: false },
 ];
 
 /**
- * Ich- oder Wir-Form: Einzelunternehmer und Freiberufler schreiben „ich“, Firmen (GmbH, UG …) „wir“. Ohne
- * Rechtsform gilt die Ich-Form (dieselbe Regel wie beim Schlusstext und im YAML-Import).
+ * Ich- oder Wir-Form: Wer allein ist (Einzelunternehmen, Freiberufler, eingetragener Kaufmann „e. K.“) schreibt „ich“,
+ * Firmen (GmbH, UG, GbR …) „wir“. Ohne Rechtsform gilt die Ich-Form. Dieselbe Regel gilt für Konditionen, Vorlagentexte,
+ * E-Mails, Mahnungen, Nachfass-Text, Storno und den YAML-Import.
  */
-export const usesFirstPerson = (legalForm?: string | null) => !legalForm?.trim() || /einzel|freiberuf|selbst/i.test(legalForm);
+export const usesFirstPerson = (legalForm?: string | null) =>
+  !legalForm?.trim() || /einzel|freiberuf|freelanc|selbst|kauf(mann|frau)|inhaber|^\s*e\.?\s?k(fm|fr)?\.?\s*$/i.test(legalForm);
 
 /** Grundbestand in der Wir-Form (nur die Bausteine, die „ich“ enthalten) */
 export const WE_FORM: Record<string, { text: string; textEn: string }> = {

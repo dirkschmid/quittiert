@@ -1,4 +1,6 @@
 import "server-only";
+import { voiceTexts } from "./default-texts";
+import { getCompanySettings } from "@/features/settings/queries";
 import { db } from "@/lib/db";
 import { TEMPLATE_DB_DEFAULTS, toTemplateConfig } from "./types";
 
@@ -9,7 +11,7 @@ export async function listTemplates() {
     include: { _count: { select: { documents: true } } },
   });
   if (rows.length === 0) {
-    await db.documentTemplate.create({ data: { ...TEMPLATE_DB_DEFAULTS, name: "Standard", isDefault: true } });
+    await db.documentTemplate.create({ data: voiceTexts({ ...TEMPLATE_DB_DEFAULTS, name: "Standard", isDefault: true }, (await getCompanySettings())?.legalForm) });
     rows = await db.documentTemplate.findMany({ include: { _count: { select: { documents: true } } } });
   }
   return rows.map((r) => ({

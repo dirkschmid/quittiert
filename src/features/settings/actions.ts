@@ -20,7 +20,7 @@ export async function saveCompanySettings(formData: FormData): Promise<ActionRes
   const switched = await syncBlockVoice(parsed.data.legalForm);
 
   refresh();
-  return { ok: true, message: switched ? `Firmeneinstellungen gespeichert, ${switched} Textbausteine in die ${usesFirstPerson(parsed.data.legalForm) ? "Ich" : "Wir"}-Form gebracht` : "Firmeneinstellungen gespeichert" };
+  return { ok: true, message: switched ? `Firmeneinstellungen gespeichert, ${switched} ${switched === 1 ? "Text" : "Texte"} (Bausteine und Vorlagen) in die ${usesFirstPerson(parsed.data.legalForm) ? "Ich" : "Wir"}-Form gebracht` : "Firmeneinstellungen gespeichert" };
 }
 
 /**

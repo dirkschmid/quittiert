@@ -1,5 +1,7 @@
 "use server";
 
+import { voiceTexts } from "./default-texts";
+import { getCompanySettings } from "@/features/settings/queries";
 import { refresh } from "next/cache";
 import { db } from "@/lib/db";
 import { type ActionResult, validationFailed } from "@/lib/action-result";
@@ -28,7 +30,7 @@ export async function createTemplate(preset: TemplatePreset = "studio"): Promise
   const count = await db.documentTemplate.count();
   const name = start === TEMPLATE_PRESETS.studio ? `Vorlage ${count + 1}` : start.label;
   const created = await db.documentTemplate.create({
-    data: { ...TEMPLATE_DB_DEFAULTS, ...start.style, ...start.colors, name, isDefault: count === 0 },
+    data: voiceTexts({ ...TEMPLATE_DB_DEFAULTS, ...start.style, ...start.colors, name, isDefault: count === 0 }, (await getCompanySettings())?.legalForm),
   });
   refresh();
   return { ok: true, message: "Vorlage erstellt", data: { id: created.id } };
