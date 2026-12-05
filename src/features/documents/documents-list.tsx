@@ -2,7 +2,7 @@
 
 import { useDeferredValue, useMemo, useOptimistic, useState, useTransition } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowRight, CheckCircle2, ChevronDown, CircleDashed, Clock, FileDown, FileText, Landmark, MoreHorizontal, Pencil, Plus, ScrollText, Search, Send, ThumbsDown, ThumbsUp, Trash2, TriangleAlert, Ban, Replace, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -70,7 +70,9 @@ export function DocumentsList({ kind, rows, exportSlot }: { kind: DocumentKind; 
   const [filter, setFilter] = useState<Filter>("ALL");
   // Gelöschte Entwürfe sofort ausblenden (DESIGN_PRINCIPLES §4), der Server lädt die Liste danach neu
   const [removed, setRemoved] = useState<Set<string>>(() => new Set());
-  const [query, setQuery] = useState("");
+  // ?suche=… belegt die Suche vor, z. B. aus dem Kundenfenster („Alle Rechnungen“)
+  const searchParams = useSearchParams();
+  const [query, setQuery] = useState(() => searchParams.get("suche") ?? "");
   const q = useDeferredValue(query.trim().toLowerCase());
   const isInvoice = kind === "INVOICE";
   const base = isInvoice ? "/rechnungen" : "/angebote";

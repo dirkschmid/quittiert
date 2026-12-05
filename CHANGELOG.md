@@ -2,6 +2,12 @@
 
 Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist, was sich geändert hat, was behoben wurde und was du dazu wissen solltest. Den Funktionsumfang im Überblick findest du in [`FEATURES.md`](./FEATURES.md).
 
+## Unveröffentlicht
+
+**Neu**
+- **Verlauf im Kundenfenster:** Unter den Projekten stehen Umsatz im laufenden Jahr, Offenes (mit dem überfälligen Anteil, auch bei teilbezahlten Rechnungen) und wie schnell der Kunde im Schnitt zahlt. Darunter die letzten sechs Angebote und Rechnungen mit Betrag und Status, jeweils mit Klick zum Dokument.
+- **„Alle Rechnungen“ und „Alle Angebote“** führen in die jeweilige Liste, schon nach dem Kunden gesucht. Die Listen lassen sich dafür über `?suche=` vorbelegen.
+
 ## 0.95.0 · 05.12.2026 · Auswertungen und Projektbudgets
 
 **Neu**

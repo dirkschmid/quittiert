@@ -18,6 +18,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { TextField } from "@/components/form/text-field";
 import type { FieldErrors } from "@/lib/action-result";
 import { isLeitwegChecksumValid, isLeitwegFormat } from "@/lib/validation";
+import { CustomerHistorySection } from "./customer-history";
 import { BudgetProgress, newProjectState, ProjectDialog, type ProjectDialogState, projectToState, ProjectStatusBadge } from "@/features/projects/project-components";
 import type { ProjectRow } from "@/features/projects/queries";
 import { saveCustomer } from "./actions";
@@ -294,6 +295,14 @@ function CustomerForm({ customer, projects, onDone }: { customer: CustomerRow | 
                   ))}
                 </ul>
               )}
+            </FieldSet>
+            <Separator />
+            {/* min-w-0: Ein fieldset wird sonst nie schmaler als sein Inhalt, lange Nummern liefen aus dem Fenster */}
+            <FieldSet className="min-w-0">
+              <FieldLegend variant="label" className="mb-0">
+                Verlauf
+              </FieldLegend>
+              <CustomerHistorySection customerId={c.id} />
             </FieldSet>
             <ProjectDialog
               state={projectDialog}
