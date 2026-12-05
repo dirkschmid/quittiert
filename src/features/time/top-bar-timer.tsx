@@ -14,13 +14,15 @@ import { toDateInput } from "@/lib/dates";
 import { formatClock, formatDuration } from "@/lib/duration";
 import { cn } from "@/lib/utils";
 import { createTimeEntry } from "./actions";
+import { getRunningTimer, saveRunningTimer } from "./timer-actions";
 import { CustomerProjectPicker } from "./customer-project-picker";
 import type { TrackerContext } from "./queries";
 import { trackDemo } from "@/lib/demo-track";
 
 /**
- * Globale Stoppuhr in der Top-Bar. Zustand in localStorage → läuft bei Seitenwechseln,
- * Reloads und in mehreren Tabs synchron weiter. Gespeichert wird erst beim Stoppen.
+ * Globale Stoppuhr in der Top-Bar. Zustand in localStorage → läuft bei Seitenwechseln, Reloads und in mehreren Tabs
+ * synchron weiter. Zusätzlich auf dem Server (RunningTimer), damit sie geräteübergreifend läuft: am Laptop starten, am
+ * Handy stoppen. Wer zuletzt geändert hat (updatedAt), gewinnt. Ein Zeiteintrag entsteht erst beim Stoppen.
  */
 
 const KEY = "mb.timer.v1";
@@ -31,6 +33,8 @@ type TimerState = {
   description: string;
   customerId: string | null;
   projectId: string | null;
+  /** Zeitpunkt der letzten Änderung (ms), zum Abgleich mit dem Server */
+  updatedAt?: number;
 };
 
 const IDLE: TimerState = { startedAt: null, description: "", customerId: null, projectId: null };
@@ -56,7 +60,23 @@ function read(): TimerState {
   return cachedState;
 }
 
-function write(next: TimerState) {
+let pushTimeout: ReturnType<typeof setTimeout> | undefined;
+
+/** Schreibt lokal und (verzögert, Tippen bündeln) auf den Server. remote = Stand kommt vom Server, nicht zurückschreiben. */
+function write(input: TimerState, remote = false) {
+  const next = remote ? input : { ...input, updatedAt: Date.now() };
+  if (!remote) {
+    // Nur Tippen der Tätigkeit wird gebündelt; Start, Stopp und Projektwechsel gehen sofort raus
+    const prev = read();
+    const onlyText = prev.startedAt === next.startedAt && prev.customerId === next.customerId && prev.projectId === next.projectId;
+    clearTimeout(pushTimeout);
+    const push = () =>
+      saveRunningTimer({ startedAt: next.startedAt, description: next.description, customerId: next.customerId, projectId: next.projectId }).catch(() => {
+        /* offline: bleibt lokal, der nächste Abgleich holt es nach */
+      });
+    if (onlyText) pushTimeout = setTimeout(push, 500);
+    else void push();
+  }
   try {
     if (!next.startedAt && !next.description && !next.customerId) localStorage.removeItem(KEY);
     else localStorage.setItem(KEY, JSON.stringify(next));
@@ -76,6 +96,15 @@ function subscribe(cb: () => void) {
   };
 }
 
+/** Holt den Stand vom Server, wenn er neuer ist als der lokale (anderes Gerät hat gestartet, gestoppt oder geändert). */
+function pull() {
+  getRunningTimer()
+    .then((s) => {
+      if (s && s.updatedAt > (read().updatedAt ?? 0)) write({ startedAt: s.startedAt, description: s.description, customerId: s.customerId, projectId: s.projectId, updatedAt: s.updatedAt }, true);
+    })
+    .catch(() => {});
+}
+
 export function useTimer() {
   const state = useSyncExternalStore(subscribe, read, () => IDLE);
   const update = useCallback((patch: Partial<TimerState>) => write({ ...read(), ...patch }), []);
@@ -86,11 +115,24 @@ export function TopBarTimer({ ctx }: { ctx: TrackerContext }) {
   const router = useRouter();
   const [state, update] = useTimer();
   const [now, setNow] = useState(() => Date.now());
-  const [askCustomer, setAskCustomer] = useState(false);
+  // „stop“: Für wen war das? (beim Stoppen ohne Kunde) · „start“: Woran arbeitest du? (wo Tätigkeit und Projekt in der Leiste fehlen)
+  const [panel, setPanel] = useState<null | "start" | "stop">(null);
   const [pending, startTransition] = useTransition();
   const running = !!state.startedAt;
   // Wer noch nie Zeiten erfasst hat, sieht nur Stoppuhr und Start; Tätigkeit und Projekt kommen nach dem ersten Eintrag
   const compact = !ctx.hasEntries && !running && !state.description && !state.customerId;
+
+  // Geräteübergreifend: beim Öffnen und bei jeder Rückkehr in den Tab den Stand vom Server holen
+  useEffect(() => {
+    pull();
+    const onVisible = () => document.visibilityState === "visible" && pull();
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", onVisible);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("focus", onVisible);
+    };
+  }, []);
 
   useEffect(() => {
     if (!running) return;
@@ -105,6 +147,14 @@ export function TopBarTimer({ ctx }: { ctx: TrackerContext }) {
     const at = Date.now();
     setNow(at);
     update({ startedAt: new Date(at).toISOString() });
+    setPanel(null);
+  };
+
+  // In der Leiste stehen Tätigkeit und Projekt erst ab 1024 px; darunter fragt ein kleines Fenster vor dem Start
+  const pressStart = () => {
+    const pickerVisible = !compact && window.matchMedia("(min-width: 1024px)").matches;
+    if (pickerVisible) start();
+    else setPanel("start");
   };
 
   const save = (customerId: string, projectId: string | null) => {
@@ -129,7 +179,7 @@ export function TopBarTimer({ ctx }: { ctx: TrackerContext }) {
           action: { label: "Anzeigen", onClick: () => router.push("/zeiterfassung") },
         });
         write(IDLE);
-        setAskCustomer(false);
+        setPanel(null);
       } else {
         toast.error(res.message);
       }
@@ -137,18 +187,26 @@ export function TopBarTimer({ ctx }: { ctx: TrackerContext }) {
   };
 
   const stop = () => {
-    if (!state.customerId) return setAskCustomer(true);
+    // Versehentlich gestartet: Unter einer Minute wird nichts gebucht, auf Wunsch läuft sie weiter
+    if (elapsed < 60) {
+      const snapshot = { ...state };
+      write(IDLE);
+      setPanel(null);
+      toast("Unter einer Minute, nichts gespeichert", { action: { label: "Weiterlaufen lassen", onClick: () => write(snapshot) } });
+      return;
+    }
+    if (!state.customerId) return setPanel("stop");
     save(state.customerId, state.projectId);
   };
 
   const discard = () => {
     write(IDLE);
-    setAskCustomer(false);
+    setPanel(null);
     toast("Stoppuhr verworfen");
   };
 
   return (
-    <Popover open={askCustomer} onOpenChange={setAskCustomer}>
+    <Popover open={panel !== null} onOpenChange={(o) => !o && setPanel(null)}>
       <PopoverAnchor asChild>
         <div
           className={cn(
@@ -184,7 +242,7 @@ export function TopBarTimer({ ctx }: { ctx: TrackerContext }) {
               <Button
                 type="button"
                 size="icon"
-                onClick={running ? stop : start}
+                onClick={running ? stop : pressStart}
                 disabled={pending}
                 className={cn("size-7 rounded-md", running ? "bg-rose-600 text-white hover:bg-rose-700" : "bg-brand/10 text-brand hover:bg-brand/20 max-md:size-8 max-md:rounded-lg")}
                 aria-label={running ? "Stoppen und speichern" : "Stoppuhr starten"}
@@ -197,6 +255,25 @@ export function TopBarTimer({ ctx }: { ctx: TrackerContext }) {
         </div>
       </PopoverAnchor>
       <PopoverContent align="end" className="w-80 space-y-3">
+        {panel === "start" ? (
+          <form
+            className="space-y-3"
+            onSubmit={(e) => {
+              e.preventDefault();
+              start();
+            }}
+          >
+            <p className="text-sm font-medium">Woran arbeitest du?</p>
+            <Input value={state.description} onChange={(e) => update({ description: e.target.value })} placeholder="Tätigkeit (optional)" aria-label="Tätigkeit" />
+            <CustomerProjectPicker ctx={ctx} value={state} onChange={(v) => update(v)} />
+            <div className="flex justify-end">
+              <Button type="submit" size="sm">
+                <Play className="fill-current" /> Starten
+              </Button>
+            </div>
+          </form>
+        ) : (
+          <>
         <div>
           <p className="text-sm font-medium">Für wen war das?</p>
           <p className="text-xs text-muted-foreground">
@@ -218,6 +295,8 @@ export function TopBarTimer({ ctx }: { ctx: TrackerContext }) {
             </Button>
           </div>
         </div>
+          </>
+        )}
       </PopoverContent>
     </Popover>
   );

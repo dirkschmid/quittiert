@@ -58,7 +58,8 @@ export function EntryForm({ ctx, initial, entryId, onDone, layout = "row" }: { c
   const [pending, startTransition] = useTransition();
   const set = (patch: Partial<EntryFormValue>) => setV((s) => ({ ...s, ...patch }));
 
-  const fromTo = v.from && v.to ? minutesBetween(v.from, v.to) : null;
+  // Von = Bis (Eintrag unter einer Minute, Sekunden fallen weg) ist keine Angabe: dann gilt die gespeicherte Dauer
+  const fromTo = (v.from && v.to ? minutesBetween(v.from, v.to) : null) || null;
   const minutes = fromTo ?? parseDuration(v.duration);
   const project = ctx.projects.find((p) => p.id === v.projectId) ?? null;
   const service = ctx.services.find((s) => s.id === v.serviceItemId) ?? null;
@@ -150,14 +151,14 @@ export function EntryForm({ ctx, initial, entryId, onDone, layout = "row" }: { c
           </SelectContent>
         </Select>
       </LabeledField>
-      <LabeledField label="Von – Bis">
+      <LabeledField label="Von – Bis" className={cn(stack && "max-sm:col-span-2")}>
         <div className="flex items-center gap-1">
-          <Input type="time" value={v.from} onChange={(e) => set({ from: e.target.value })} className="num h-9 px-2" aria-label="Von" />
+          <Input type="time" value={v.from} onChange={(e) => set({ from: e.target.value })} className="num h-9 min-w-0 flex-1 px-2" aria-label="Von" />
           <span className="text-muted-foreground">–</span>
-          <Input type="time" value={v.to} onChange={(e) => set({ to: e.target.value })} className="num h-9 px-2" aria-label="Bis" />
+          <Input type="time" value={v.to} onChange={(e) => set({ to: e.target.value })} className="num h-9 min-w-0 flex-1 px-2" aria-label="Bis" />
         </div>
       </LabeledField>
-      <LabeledField label="Stundensatz">
+      <LabeledField label="Stundensatz" className={cn(stack && "max-sm:col-span-2")}>
         <Input
           value={v.rate}
           onChange={(e) => set({ rate: e.target.value })}

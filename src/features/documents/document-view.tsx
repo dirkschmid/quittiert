@@ -239,6 +239,8 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
               <span className="num max-md:break-all">{doc.number}</span>
             </h1>
             <StatusBadge status={doc.effectiveStatus} kind={doc.type} />
+            {/* Teilbezahlt bleibt der Status, überfällig kann sie trotzdem sein: beides zeigen, nicht erst in der Mahnkarte */}
+            {doc.overdue && doc.effectiveStatus === "PARTIALLY_PAID" && <StatusBadge status="OVERDUE" kind={doc.type} />}
             {doc.legacy && (
               <span className="inline-flex items-center rounded-md border px-1.5 py-0.5 text-xs text-muted-foreground" title="Vor der App von Hand erstellt. Das Original-PDF ist archiviert, die Vorschau ist eine Nachbildung.">
                 Altbeleg
