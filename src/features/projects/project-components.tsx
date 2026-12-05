@@ -185,7 +185,7 @@ export function ProjectCard({
           />
           <div className="min-w-0 flex-1">
             <Link
-              href={`/kunden/projekte/${project.id}`}
+              href={`/projekte/${project.id}`}
               className="block max-w-full truncate text-left text-sm font-semibold after:absolute after:inset-0 hover:underline"
             >
               {project.name}
@@ -211,7 +211,7 @@ export function ProjectCard({
                 <Pencil /> Bearbeiten
               </DropdownMenuItem>
               <DropdownMenuItem asChild>
-                <Link href={`/kunden/projekte/${project.id}`}>
+                <Link href={`/projekte/${project.id}`}>
                   <Timer /> Zeiten ansehen
                 </Link>
               </DropdownMenuItem>

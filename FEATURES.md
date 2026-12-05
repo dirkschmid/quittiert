@@ -23,7 +23,7 @@ Was quittiert heute kann, nach Bereichen. Wann etwas dazukam und was dabei zu be
 ## Kunden & Projekte
 - Kunden (Firma oder Privat) mit Kundennummer, Kürzel, Zahlungsziel, USt-IdNr. und Leitweg-ID für Behörden. Archivieren statt Löschen.
 - **Kundenseite** (`/kunden/[id]`): Umsatz im Jahr, Offenes und Überfälliges, Zahlungsdauer im Schnitt, die letzten zehn Angebote und Rechnungen, Projekte mit Budget, Kontakt und Notiz; Links zu den nach dem Kunden gesuchten Listen. Bearbeiten im Seitenfenster.
-- **Projektseite** (`/kunden/projekte/[id]`): Budget, Stunden, abgerechnet und offen, effektiver Stundensatz, Zeiten nach Monat mit Abrechnungsstand, Rechnungen des Projekts (anteilig, wenn eine Rechnung mehrere Projekte enthält). Bearbeiten im Projektdialog.
+- **Projektseite** (`/projekte/[id]`): Budget, Stunden, abgerechnet und offen, effektiver Stundensatz, Zeiten nach Monat mit Abrechnungsstand, Rechnungen des Projekts (anteilig, wenn eine Rechnung mehrere Projekte enthält). Bearbeiten im Projektdialog.
 - Prüfung beim Anlegen: Anschrift vollständig, PLZ, E-Mail, Telefon, USt-IdNr.-Format, Leitweg-ID mit Prüfziffer.
 - Projekte mit Budget in Stunden oder Euro und Fortschrittsanzeige.
 
@@ -89,7 +89,7 @@ Was quittiert heute kann, nach Bereichen. Wann etwas dazukam und was dabei zu be
 
 - **Beleg direkt aus dem Bankabgleich:** an offenen Abbuchungen hochladen (Betrag und „bezahlt am“ aus dem Umsatz, sofort zugeordnet) oder „Kontoauszug genügt“ für Gebühren ohne eigenen Beleg; Dashboard zeigt Abbuchungen ohne Beleg.
 ## Zeiterfassung
-- **Projekte** unter *Kunden › Projekte* und im Kundenfenster, erreichbar auch aus der Zeiterfassung („Projekte und Budgets“ und in der Auswahl „Kunde / Projekt“). Beim Filter auf ein Projekt zeigt die Zeiterfassung dessen Budget mit Warnung ab 80 %.
+- **Projekte** mit eigenem Menüpunkt unter Stammdaten (`/projekte`), auf der Kundenseite und aus der Auswahl „Kunde / Projekt“ der Zeiterfassung. Beim Filter auf ein Projekt zeigt die Zeiterfassung dessen Budget mit Warnung ab 80 %.
 - Stoppuhr in der Kopfzeile, die bei Seitenwechseln und in mehreren Tabs weiterläuft.
 - Schnellerfassung, Filter, Abrechnung offener Zeiten mit einem Klick.
 

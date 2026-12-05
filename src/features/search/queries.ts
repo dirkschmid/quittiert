@@ -92,7 +92,7 @@ export async function globalSearch(query: string): Promise<SearchResponse> {
     id: p.id,
     title: p.name,
     subtitle: join("Projekt", p.customer.companyName ?? p.customer.contactName, PROJECT_STATUS[p.status]),
-    href: `/kunden/projekte/${p.id}`,
+    href: `/projekte/${p.id}`,
     color: p.color,
     status: p.status,
   }));

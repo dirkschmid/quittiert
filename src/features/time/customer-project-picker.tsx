@@ -109,10 +109,10 @@ export function CustomerProjectPicker({
             })}
           </CommandList>
         </Command>
-        {/* Projekte liegen unter Kunden › Projekte; von hier aus führt ein Weg dorthin */}
+        {/* Direkter Weg zu den Projekten, wo man sie beim Erfassen braucht */}
         <div className="border-t p-1">
           <Link
-            href="/kunden?tab=projekte"
+            href="/projekte"
             onClick={() => setOpen(false)}
             className="flex items-center gap-2 rounded-sm px-2 py-1.5 text-sm text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
           >

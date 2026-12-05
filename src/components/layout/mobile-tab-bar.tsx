@@ -6,15 +6,13 @@ import { Suspense, ViewTransition, useState } from "react";
 import { Ellipsis, Plus } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { createActions, mobileTabs, moreNavGroups, type NavItem } from "@/config/navigation";
+import { createActions, isNavActive, mobileTabs, moreNavGroups, type NavItem } from "@/config/navigation";
 import { badgeSpoken } from "@/features/navigation/badges";
 import { cn } from "@/lib/utils";
 import { TabBadge } from "./nav-badge";
 import { useNavCounts } from "./nav-counts";
 
-function isActive(pathname: string, href: string) {
-  return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
-}
+
 
 type Props = { footer?: React.ReactNode };
 
@@ -51,13 +49,13 @@ function TabIcon({ active, children }: { active: boolean; children: React.ReactN
 function TabBarView({ footer, pathname }: Props & { pathname: string }) {
   const counts = useNavCounts();
   const [moreOpen, setMoreOpen] = useState(false);
-  const moreActive = moreNavGroups.some((g) => g.items.some((i) => isActive(pathname, i.href)));
+  const moreActive = moreNavGroups.some((g) => g.items.some((i) => isNavActive(pathname, i)));
   // Wartet unter „Mehr“ etwas (Belege zu prüfen, offene Bankumsätze), zeigt der Tab einen Punkt
   const moreWaiting = moreNavGroups.some((g) => g.items.some((i) => i.badge && counts[i.badge] > 0));
   const [first, second, third] = mobileTabs;
 
   const tab = ({ item, label }: { item: NavItem; label: string }) => {
-    const active = isActive(pathname, item.href);
+    const active = isNavActive(pathname, item);
     const count = item.badge ? counts[item.badge] : 0;
     return (
       <li key={item.href}>
@@ -139,7 +137,7 @@ function TabBarView({ footer, pathname }: Props & { pathname: string }) {
               <h3 className="mb-2 text-xs font-bold tracking-wider text-muted-foreground uppercase">{g.label}</h3>
               <ul className="grid grid-cols-2 gap-2">
                 {g.items.map((item) => {
-                  const active = isActive(pathname, item.href);
+                  const active = isNavActive(pathname, item);
                   const count = item.badge ? counts[item.badge] : 0;
                   return (
                     <li key={item.href}>

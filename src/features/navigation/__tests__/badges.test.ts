@@ -33,6 +33,7 @@ describe("Menükonfiguration", () => {
     const tabs = mobileTabs.map((t) => t.item.href);
     const more = moreNavGroups.flatMap((g) => g.items.map((i) => i.href));
     expect(tabs.filter((h) => more.includes(h))).toEqual([]);
-    expect([...tabs, ...more].sort()).toEqual(allNav.map((i) => i.href).sort());
+    // Verglichen mit dem Menü: allNav enthält zusätzlich Seiten ohne Menüpunkt (Fahrten, Vorlagen) für die Befehlspalette
+    expect([...tabs, ...more].sort()).toEqual(navGroups.flatMap((g) => g.items.map((i) => i.href)).sort());
   });
 });

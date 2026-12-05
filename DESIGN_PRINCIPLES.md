@@ -115,6 +115,7 @@ Das Ziel: Buchhaltung, die sich ruhig anfühlt. Wenig auf dem Bildschirm, eine k
 
 ## Navigation
 
-- Das Menü folgt dem Arbeitsablauf: Tagesgeschäft, Geld, Stammdaten, Konfiguration. Neue Seiten kommen in `navGroups` (`src/config/navigation.ts`), nicht in die Sidebar-Komponente.
+- Das Menü folgt dem Arbeitsablauf: Tagesgeschäft (Übersicht, Angebote, Rechnungen, Belege, Zeiterfassung), Geld, Stammdaten (Kunden, Projekte), Konfiguration. Neue Seiten kommen in `navGroups` (`src/config/navigation.ts`), nicht in die Sidebar-Komponente.
+- **Das Menü wächst nicht nebenbei.** Eng Verwandtes bekommt keinen eigenen Punkt, sondern einen Unterreiter (`<SectionNav>`): Fahrten unter Belege, Vorlagen unter Einstellungen. Der Menüpunkt gilt dort über `also` als aktiv, die Befehlspalette findet die Seite über `allNav`. Der Test `src/config/__tests__/navigation.test.ts` hält die elf Punkte fest; wer einen hinzufügt, begründet das.
 - Ein Zähler am Menüpunkt (`badge`) steht nur, wenn etwas zu tun ist, und nur für Aufgaben, nie für Gesamtmengen. Farbe folgt dem Status (überfällig rose, zu prüfen amber, Hinweis grau). Eingeklappt erscheinen nur die dringenden Zähler, der Tooltip nennt immer den Klartext.
 - Handy: Die drei Tabs sind `mobileTabs` (Übersicht, Angebote, Rechnungen), alles andere liegt unter „Mehr“; wartet dort etwas (Belege zu prüfen, Bankumsätze), zeigt „Mehr“ einen Punkt. Die Tab-Leiste ist 44 px und höher, Seiten lassen unten Platz (SidebarInset). Fixierte Leisten auf Seiten gehören über die Tab-Leiste (`max-md:bottom-[calc(4.75rem+env(safe-area-inset-bottom))]`).

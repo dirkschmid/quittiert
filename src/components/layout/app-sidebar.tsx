@@ -20,14 +20,12 @@ import {
   SidebarRail,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { navGroups, type NavItem } from "@/config/navigation";
+import { isNavActive, navGroups, type NavItem } from "@/config/navigation";
 import { badgeSpoken, type NavCounts } from "@/features/navigation/badges";
 import { NavBadge } from "./nav-badge";
 import { useNavCounts } from "./nav-counts";
 
-function isActive(pathname: string, href: string) {
-  return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
-}
+
 
 type NavGroupProps = { label: string; items: NavItem[]; counts: NavCounts };
 
@@ -68,7 +66,7 @@ function NavGroupView({ label, items, counts, pathname }: NavGroupProps & { path
                 {/* Eingeklappt nennt der Tooltip auch den Zähler, die Icon-Ecke zeigt nur die dringenden */}
                 <SidebarMenuButton
                   asChild
-                  isActive={isActive(pathname, item.href)}
+                  isActive={isNavActive(pathname, item)}
                   tooltip={item.badge && count > 0 ? `${item.title} · ${badgeSpoken(item.badge, count)}` : item.title}
                   className="relative"
                 >

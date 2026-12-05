@@ -23,6 +23,7 @@ const PAGES = [
   "/berichte?bericht=auswertungen&jahr=2026&zeitraum=J",
   "/anlagen",
   "/kunden",
+  "/projekte",
   "/zeiterfassung",
   "/fahrten",
   "/vorlagen",
@@ -82,13 +83,13 @@ for (const theme of ["light", "dark"] as const) {
           await page.waitForLoadState("networkidle");
           await check(page, "/kunden/[id]");
         }
-        await page.goto("/kunden?tab=projekte");
+        await page.goto("/projekte");
         await page.waitForLoadState("networkidle");
-        const project = page.locator('main a[href^="/kunden/projekte/"]').first();
+        const project = page.locator('main a[href^="/projekte/"]').first();
         if (await project.count()) {
           await page.goto((await project.getAttribute("href"))!);
           await page.waitForLoadState("networkidle");
-          await check(page, "/kunden/projekte/[id]");
+          await check(page, "/projekte/[id]");
         }
       });
       await context.close();

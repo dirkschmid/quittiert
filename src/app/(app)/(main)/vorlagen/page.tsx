@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { SettingsNav } from "@/features/settings/settings-nav";
 import { Reveal } from "@/components/reveal";
 import { connection } from "next/server";
 import { PageHeader } from "@/components/page-header";
@@ -24,6 +26,10 @@ export default function Page() {
         description="So sehen deine Angebote und Rechnungen aus. Mit Live-Vorschau im Briefformat."
         actions={<NewTemplateButton />}
       />
+      {/* Vorlagen sind ein Bereich der Einstellungen: dieselben Unterreiter, damit der Weg zurück sichtbar bleibt */}
+      <Suspense fallback={<div className="mb-6 h-10 border-b" />}>
+        <SettingsNav />
+      </Suspense>
       <Reveal
         fallback={
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">

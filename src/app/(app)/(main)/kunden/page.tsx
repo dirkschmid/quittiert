@@ -4,15 +4,14 @@ import { connection } from "next/server";
 import { PageHeader } from "@/components/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CustomersTabs } from "@/features/customers/customers-tabs";
-import { listProjects } from "@/features/projects/queries";
 import { listCustomers } from "@/features/customers/queries";
 
 export const metadata: Metadata = { title: "Kunden" };
 
 async function CustomersContent() {
   await connection();
-  const [customers, projects] = await Promise.all([listCustomers(), listProjects()]);
-  return <CustomersTabs customers={customers} projects={projects} />;
+  const customers = await listCustomers();
+  return <CustomersTabs customers={customers} />;
 }
 
 export default function Page() {
@@ -20,7 +19,7 @@ export default function Page() {
     <>
       <PageHeader
         title="Kunden"
-        description="Für wen du arbeitest, woran und wie viel Budget noch übrig ist."
+        description="Für wen du arbeitest. Ein Klick zeigt Umsatz, offene Rechnungen und Projekte."
       />
       <Reveal
         fallback={
