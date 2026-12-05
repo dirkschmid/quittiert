@@ -87,6 +87,7 @@ Was quittiert heute kann, nach Bereichen. Wann etwas dazukam und was dabei zu be
 
 - **Beleg direkt aus dem Bankabgleich:** an offenen Abbuchungen hochladen (Betrag und „bezahlt am“ aus dem Umsatz, sofort zugeordnet) oder „Kontoauszug genügt“ für Gebühren ohne eigenen Beleg; Dashboard zeigt Abbuchungen ohne Beleg.
 ## Zeiterfassung
+- **Projekte** unter *Kunden › Projekte* und im Kundenfenster, erreichbar auch aus der Zeiterfassung („Projekte und Budgets“ und in der Auswahl „Kunde / Projekt“). Beim Filter auf ein Projekt zeigt die Zeiterfassung dessen Budget mit Warnung ab 80 %.
 - Stoppuhr in der Kopfzeile, die bei Seitenwechseln und in mehreren Tabs weiterläuft.
 - Schnellerfassung, Filter, Abrechnung offener Zeiten mit einem Klick.
 

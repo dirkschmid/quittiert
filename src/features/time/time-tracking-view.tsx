@@ -14,6 +14,8 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTi
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { BudgetProgress } from "@/features/projects/project-components";
+import type { ProjectRow } from "@/features/projects/queries";
 import { addDays, fromDateInput, toDateInput, todayInput } from "@/lib/dates";
 import { formatDuration, formatHours } from "@/lib/duration";
 import { formatCurrency } from "@/lib/format";
@@ -41,7 +43,7 @@ const dayLabel = (iso: string) => {
 const timeOf = (iso: string | null) => (iso ? new Date(iso).toTimeString().slice(0, 5) : null);
 const value = (e: TimeEntryRow) => Math.round((e.durationMinutes / 60) * e.hourlyRate * 100) / 100;
 
-export function TimeTrackingView({ entries, ctx, smallBusiness }: { entries: TimeEntryRow[]; ctx: TrackerContext; smallBusiness: boolean }) {
+export function TimeTrackingView({ entries, ctx, smallBusiness, projects = [] }: { entries: TimeEntryRow[]; ctx: TrackerContext; smallBusiness: boolean; projects?: ProjectRow[] }) {
   const [range, setRange] = useState<Range>("week");
   const [anchor, setAnchor] = useState(() => todayInput());
   const [day, setDay] = useState<string | null>(null);
@@ -125,6 +127,7 @@ export function TimeTrackingView({ entries, ctx, smallBusiness }: { entries: Tim
     toast.success("Stoppuhr gestartet", { description: e.description });
   };
 
+  const focusProject = projectId !== ALL ? projects.find((p) => p.id === projectId) : undefined;
   const activeFilters = [customerId !== ALL, projectId !== ALL, status !== "all"].filter(Boolean).length;
   const resetFilters = () => {
     setCustomerId(ALL);
@@ -234,6 +237,22 @@ export function TimeTrackingView({ entries, ctx, smallBusiness }: { entries: Tim
           />
         </div>
       </div>
+
+      {/* Gefiltert auf ein Projekt: dessen Budget über alle Zeiten, damit du früh siehst, wann es mehr wird als gedacht */}
+      {focusProject && (
+        <div className="rounded-xl border bg-card p-4">
+          <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+            <p className="flex items-center gap-2 text-sm font-medium">
+              <span className="size-2.5 rounded-full" style={{ background: focusProject.color }} aria-hidden />
+              {focusProject.name} <span className="font-normal text-muted-foreground">· Budget über alle Zeiten</span>
+            </p>
+            <Link href={`/kunden?tab=projekte&projekt=${focusProject.id}`} className="text-xs font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+              {focusProject.budget ? "Budget ändern" : "Budget festlegen"}
+            </Link>
+          </div>
+          <BudgetProgress project={focusProject} />
+        </div>
+      )}
 
       {/* Summen-Badges */}
       <div className="flex flex-wrap gap-2">

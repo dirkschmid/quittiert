@@ -136,15 +136,17 @@ export function BudgetProgress({
         mark={compact ? undefined : 0.8}
         label={`Budget ${pct} % verbraucht`}
       />
+      {/* Ab 80 % ist der richtige Moment für das Gespräch: Dann lässt sich noch nachverhandeln, statt nachträglich zu erklären */}
       {progress >= 1 && !compact && (
-        <p className="num text-xs text-status-overdue">
-          {fmt(used - budget)} über Budget. Zeit für ein Gespräch mit dem
-          Kunden?
+        <p className="num text-xs font-medium text-status-overdue">
+          {fmt(used - budget)} über Budget. Sprich mit dem Kunden, bevor du
+          weiterarbeitest.
         </p>
       )}
       {progress >= 0.8 && progress < 1 && !compact && (
-        <p className="num text-xs text-status-open">
-          Noch {fmt(budget - used)} übrig
+        <p className="num text-xs font-medium text-status-open">
+          Noch {fmt(budget - used)} übrig. Jetzt ist ein guter Moment, dem
+          Kunden Bescheid zu geben, dass es mehr wird als gedacht.
         </p>
       )}
     </div>

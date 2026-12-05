@@ -4,7 +4,11 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+**Neu**
+- **Budget in der Zeiterfassung:** Filterst du auf ein Projekt, steht sein Budget über den Zeiten, mit Warnung ab 80 %. Die Warnung sagt jetzt schon ab 80 % deutlich, dass es Zeit ist, dem Kunden Bescheid zu geben, und nicht erst, wenn das Budget überschritten ist. „Budget festlegen“ führt direkt zum Projekt.
+
 **Geändert**
+- **Projekte leichter zu finden:** In der Zeiterfassung gibt es oben „Projekte und Budgets“, in der Auswahl „Kunde / Projekt“ unten „Projekte und Budgets verwalten“ bzw. „Projekt anlegen“. Projekte selbst liegen weiter unter *Kunden › Projekte*.
 - Versionen gibt es ab jetzt erst beim Release, nicht mehr bei jeder Änderung. Bis dahin sammeln sich Änderungen hier. Ein Release fasst mehrere zusammen, die Version zählt dadurch langsamer.
 
 ## 0.95.0 · 05.12.2026 · Auswertungen
