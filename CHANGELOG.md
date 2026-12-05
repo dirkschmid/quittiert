@@ -2,6 +2,25 @@
 
 Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist, was sich geändert hat, was behoben wurde und was du dazu wissen solltest. Den Funktionsumfang im Überblick findest du in [`FEATURES.md`](./FEATURES.md).
 
+## Unveröffentlicht
+
+Korrekturen aus einem ersten Nutzertest (eine KI ohne Vorwissen hat die Demo mit sieben Alltagsaufgaben durchgespielt).
+
+**Neu**
+- **Stoppuhr auf allen Geräten:** Eine laufende Stoppuhr wird jetzt auch auf dem Server gespeichert. Am Laptop gestartet, läuft sie auf dem Handy weiter und lässt sich dort stoppen. Abgeglichen wird beim Öffnen der App und wenn du zurück in den Tab wechselst. In der öffentlichen Demo bleibt sie im eigenen Browser, weil sich dort alle eine Datenbank teilen.
+- **Stoppuhr auf dem Handy:** Start fragt zuerst in einem kleinen Fenster, woran du arbeitest und für welches Projekt. Bisher lief sie dort ohne Projekt los.
+
+**Behoben**
+- **Stoppuhr unter einer Minute:** Versehentlich gestartet und gleich gestoppt bucht nichts mehr als volle Minute. Ein Hinweis bietet „Weiterlaufen lassen“ an.
+- **Zeiteintrag bearbeiten:** Bei Einträgen unter einer Minute (Von gleich Bis) stand die Dauer als 0:00 in Rot da. Jetzt gilt die gespeicherte Dauer. Auf dem Handy überlappen Von, Bis und Stundensatz nicht mehr.
+- **Beleg „Bezahlt“:** Der Schalter heißt jetzt immer „Bezahlt“, darunter steht bei offenen Belegen „Noch offen“. Vorher wechselte die Beschriftung mit dem Zustand, und „aus“ neben „Noch nicht bezahlt“ las sich wie das Gegenteil.
+- **Projektzähler:** Der Reiter „Projekte“ zählt jetzt wie der voreingestellte Filter die aktiven Projekte, und der Hinweis „≥ 80 % Budget“ bezieht sich auf die sichtbaren Projekte.
+- **Teilbezahlt und überfällig:** Im Kopf einer Rechnung steht beides, nicht erst in der Mahnkarte.
+- **Demo:** Der Software-Beleg kommt jetzt von einem deutschen Anbieter. Vorher stand dort ein irischer Anbieter mit deutscher Vorsteuer, obwohl die App solche Rechnungen zu Recht als Reverse Charge erklärt.
+
+**Gut zu wissen**
+- Die Datenbank bekommt beim Start eine kleine neue Tabelle (Migration `running_timer`), vorher sichert quittiert sie wie immer.
+
 ## 0.95.0 · 05.12.2026 · Auswertungen, Kunden- und Projektseiten
 
 **Neu**

@@ -923,3 +923,13 @@ model Asset {
 
   @@index([acquiredAt])
 }
+
+/// Laufende Stoppuhr, geräteübergreifend: eine pro Installation (id 1). Gestartet am Laptop, am Handy gestoppt.
+model RunningTimer {
+  id          Int       @id @default(1)
+  startedAt   DateTime?
+  description String    @default("")
+  customerId  String?
+  projectId   String?
+  updatedAt   DateTime  @updatedAt
+}

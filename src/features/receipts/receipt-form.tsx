@@ -531,8 +531,10 @@ export function ReceiptForm({
         <div className="flex min-h-14 items-center justify-between gap-4 rounded-lg border px-4 py-3">
           <div className="flex items-center gap-3">
             <Switch id="paid" checked={d.paid} onCheckedChange={(v) => setD((s) => ({ ...s, paid: v, paidAt: v ? s.paidAt || s.receiptDate : "" }))} />
-            <label htmlFor="paid" className="text-sm font-medium">
-              {d.paid ? "Bezahlt" : "Noch nicht bezahlt"}
+            {/* Feste Beschriftung: Ein Schalter, dessen Text mit dem Zustand wechselt, liest sich aus als doppelte Verneinung */}
+            <label htmlFor="paid" className="text-sm">
+              <span className="font-medium">Bezahlt</span>
+              {!d.paid && <span className="block text-xs text-status-open">Noch offen, steht unter „Offen“ und im Bankabgleich</span>}
             </label>
           </div>
           {d.paid && <Input type="date" value={d.paidAt} onChange={(e) => set("paidAt", e.target.value)} className="num h-8 w-40" aria-label="Bezahlt am" />}

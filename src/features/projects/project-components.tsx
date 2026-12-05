@@ -546,7 +546,8 @@ export function ProjectsBoard({
   );
   const count = (s: string) =>
     projects.filter((p) => s === "ALL" || p.status === s).length;
-  const overBudget = projects.filter(
+  // Bezieht sich auf das, was gerade zu sehen ist; sonst zählt der Hinweis Projekte aus anderen Reitern mit
+  const overBudget = visible.filter(
     (p) => p.status !== "COMPLETED" && (p.progress ?? 0) >= 0.8,
   ).length;
 

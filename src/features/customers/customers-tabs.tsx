@@ -29,7 +29,8 @@ export function CustomersTabs({ customers, projects }: { customers: CustomerRow[
   useEffect(() => {
     if (focusCustomer || focusProject) router.replace(focusProject ? `${pathname}?tab=projekte` : pathname, { scroll: false });
   }, [focusCustomer, focusProject, pathname, router]);
-  const active = projects.filter((p) => p.status !== "COMPLETED").length;
+  // Wie der voreingestellte Filter „Aktiv“ der Projektübersicht, damit beide Zahlen übereinstimmen
+  const active = projects.filter((p) => p.status === "ACTIVE").length;
   const options = customers.filter((c) => !c.archivedAt).map((c) => ({ id: c.id, name: c.companyName ?? c.contactName ?? c.customerNumber }));
 
   return (

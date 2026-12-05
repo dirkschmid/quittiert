@@ -21,7 +21,7 @@ const CATALOG: Item[] = [
 ];
 
 const EXPENSES = [
-  { supplier: "Adobe Systems Software Ireland", account: "4806", label: "Wartung Software", net: 59.99, rate: 19 },
+  { supplier: "Pixelwerk Software GmbH", account: "4806", label: "Wartung Software", net: 59.99, rate: 19 },
   { supplier: "Serverwerk Online GmbH", account: "4920", label: "Telefon & Internet", net: 84.0, rate: 19 },
   { supplier: "Deutsche Bahn AG", account: "4673", label: "Reisekosten Fahrtkosten", net: 129.9, rate: 7 },
   { supplier: "WeWork Berlin", account: "4210", label: "Miete", net: 1450.0, rate: 19 },
