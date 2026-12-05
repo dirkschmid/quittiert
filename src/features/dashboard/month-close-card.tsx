@@ -3,12 +3,13 @@ import { CheckCircle2, ChevronRight, Circle } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { ProgressRing } from "@/components/ui/progress-ring";
 import { cn } from "@/lib/utils";
+import { ConfirmReceiptsButton } from "./confirm-receipts-button";
 import { ReserveSheet } from "./reserve-sheet";
 import type { DashboardData } from "./types";
 
 /**
- * Monatsabschluss: eine schlanke Karte vom 1. bis 10. Offene Punkte führen direkt hin; ist alles erledigt,
- * bleibt nur eine ruhige Zeile mit den Kennzahlen des Monats und einem dezenten Häkchen.
+ * Monatsabschluss: eine schlanke Karte vom 1. bis 10. Offene Punkte führen direkt hin; „Alle Belege da“ bestätigst du
+ * mit einem Knopf. Ist alles erledigt, bleibt nur eine ruhige Zeile mit den Kennzahlen des Monats und einem dezenten Häkchen.
  */
 export function MonthCloseCard({ close }: { close: NonNullable<DashboardData["monthClose"]> }) {
   if (close.allDone)
@@ -52,6 +53,8 @@ export function MonthCloseCard({ close }: { close: NonNullable<DashboardData["mo
                   <div className="-mx-2 flex items-start gap-2.5 px-2 py-1">
                     {body}
                     {!c.done && c.id === "reserve" && close.reserveSheet && <ReserveSheet taxReserve={close.reserveSheet} label="Zurücklegen" className="tap-target -my-1 h-7 px-2 text-xs" />}
+                    {/* Was nie hochgeladen wurde, sieht quittiert nicht: Diesen Punkt bestätigst du selbst */}
+                    {!c.done && c.id === "complete" && <ConfirmReceiptsButton month={close.month} monthLabel={close.monthLabel} />}
                   </div>
                 )}
               </li>

@@ -4,6 +4,7 @@ import { toDateInput } from "@/lib/dates";
 import { openItemsAt, type OpenItemInvoice, type OpenItemReceipt, type OpenItems } from "@/lib/open-items";
 import { yearPeriod } from "@/lib/periods";
 import { computeIncomeStatement } from "@/lib/reports";
+import { missingReceipts, STREAK } from "@/lib/expected-receipts";
 import { buildYearClose, MANUAL_CHECKS, vatPeriodKeys, type ManualCheckId, type YearClose } from "@/lib/year-close";
 import { getCompanySettings } from "@/features/settings/queries";
 import { filingDeviations } from "./filings";
@@ -67,7 +68,8 @@ export async function loadYearClose(year: number): Promise<YearCloseData> {
   const end = new Date(year, 11, 31, 23, 59, 59);
   const inYear = { gte: start, lte: end };
   const receiptInYear = { OR: [{ receiptDate: inYear }, { receiptDate: null, createdAt: inYear }] };
-  const [company, stored, inbox, clarify, imports, unmatched, drafts, timeTotal, timeOpen, filings] = await Promise.all([
+  const lookback = new Date(year, -STREAK, 1);
+  const [company, stored, inbox, clarify, imports, unmatched, drafts, timeTotal, timeOpen, filings, yearReceipts] = await Promise.all([
     getCompanySettings(),
     db.yearClose.findUnique({ where: { year } }),
     db.receipt.count({ where: { status: "INBOX", ...receiptInYear } }),
@@ -78,7 +80,13 @@ export async function loadYearClose(year: number): Promise<YearCloseData> {
     db.timeEntry.count({ where: { billable: true, date: inYear } }),
     db.timeEntry.aggregate({ where: { billable: true, invoiced: false, date: inYear }, _sum: { durationMinutes: true } }),
     db.vatFiling.findMany({ where: { periodKey: { startsWith: `${year}-` } }, select: { periodKey: true }, distinct: ["periodKey"] }),
+    db.receipt.findMany({ where: { receiptDate: { gte: lookback, lte: end } }, select: { supplierName: true, receiptDate: true } }),
   ]);
+  // Monate des Jahres bis einschließlich Vormonat (der laufende Monat ist noch nicht vorbei)
+  const now = new Date();
+  const lastMonth = year < now.getFullYear() ? 12 : now.getMonth();
+  const months = Array.from({ length: lastMonth }, (_, m) => `${year}-${String(m + 1).padStart(2, "0")}`);
+  const missing = missingReceipts(yearReceipts.map((r) => ({ supplier: r.supplierName, date: toDateInput(r.receiptDate!) })), months);
   const smallBusiness = company ? company.isSmallBusiness : true;
   const [docs, receipts, assets, vatPayments] = await Promise.all([loadDocuments(), loadReceipts(), loadAssets(), loadVatPayments()]);
   const deviations = smallBusiness ? [] : await filingDeviations(docs, receipts);
@@ -96,6 +104,7 @@ export async function loadYearClose(year: number): Promise<YearCloseData> {
       ? null
       : { expected: vatPeriodKeys(year, company?.vatPeriod === "QUARTERLY" ? "QUARTERLY" : "MONTHLY"), filed: filings.map((f) => f.periodKey), deviating: deviations.map((d) => d.period.key) },
     manual: parseManual(stored?.manual),
+    missing,
   });
   return {
     ...close,

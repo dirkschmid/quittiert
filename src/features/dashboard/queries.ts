@@ -19,6 +19,7 @@ import { countDueRecurring } from "@/features/recurring/queries";
 import { availableNet, prevMonthNetToDate } from "./figures";
 import { filingDeviations } from "@/features/reports/filings";
 import { buildMonthClose, MONTH_CLOSE_LAST_DAY } from "@/lib/month-close";
+import { missingReceipts, STREAK } from "@/lib/expected-receipts";
 import { yearCloseDue } from "@/lib/year-close";
 import { loadYearClose } from "@/features/reports/year-close";
 import { getBillingWatch } from "@/features/documents/billing-watch";
@@ -196,14 +197,20 @@ export async function getDashboardData(now = new Date()): Promise<DashboardData>
     const prevEnd = new Date(now.getFullYear(), now.getMonth(), 0, 23, 59, 59);
     const upToEnd = { OR: [{ receiptDate: { lte: prevEnd } }, { receiptDate: null, createdAt: { lte: prevEnd } }] };
     const prevTime = { billable: true, date: { gte: prevStart, lte: prevEnd } };
-    const [openInbox, openClarify, imports, unmatched, timeTotal, timeOpen] = await Promise.all([
+    const prevMonth = `${prevStart.getFullYear()}-${String(prevStart.getMonth() + 1).padStart(2, "0")}`;
+    // Für „Alle Belege da“: Belege der drei Monate davor bis Ende Vormonat, egal in welchem Status (hochgeladen ist hochgeladen)
+    const lookback = new Date(prevStart.getFullYear(), prevStart.getMonth() - STREAK, 1);
+    const [openInbox, openClarify, imports, unmatched, timeTotal, timeOpen, recentReceipts, confirmation] = await Promise.all([
       db.receipt.count({ where: { status: "INBOX", ...upToEnd } }),
       db.receipt.count({ where: { status: "CLARIFY", ...upToEnd } }),
       db.bankImport.count(),
       db.bankTransaction.count({ where: { status: "UNMATCHED", date: { lte: prevEnd } } }),
       db.timeEntry.count({ where: prevTime }),
       db.timeEntry.groupBy({ by: ["customerId"], where: { ...prevTime, invoiced: false }, _sum: { durationMinutes: true } }),
+      db.receipt.findMany({ where: { receiptDate: { gte: lookback, lte: prevEnd } }, select: { supplierName: true, receiptDate: true } }),
+      db.monthClose.findUnique({ where: { month: prevMonth } }),
     ]);
+    const missing = missingReceipts(recentReceipts.map((r) => ({ supplier: r.supplierName, date: iso(r.receiptDate)! })), [prevMonth]);
     // Offene Zeiten: gehören sie zu genau einem laufenden Projekt, führt der Link direkt in „Monat abrechnen“
     const openMinutes = timeOpen.reduce((s, t) => s + (t._sum.durationMinutes ?? 0), 0);
     const openCustomers = new Set(timeOpen.map((t) => t.customerId));
@@ -232,6 +239,9 @@ export async function getDashboardData(now = new Date()): Promise<DashboardData>
     const close = buildMonthClose({
       today: now,
       monthLabel: MONTHS_LONG[prevStart.getMonth()],
+      month: prevMonth,
+      receiptsConfirmed: !!confirmation?.receiptsConfirmedAt,
+      missing,
       inbox: openInbox,
       clarify: openClarify,
       bankUnmatched: imports > 0 ? unmatched : null,
