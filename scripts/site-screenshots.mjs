@@ -136,6 +136,10 @@ for (const theme of ["light", "dark"]) {
   await settle(page);
   await shot(page, "berichte", theme);
 
+  await page.goto(`${BASE}/berichte?bericht=auswertungen&zeitraum=J`);
+  await settle(page);
+  await shot(page, "auswertungen", theme);
+
   await ctx.close();
 
   const mobile = await session(theme, { width: 390, height: 844 });

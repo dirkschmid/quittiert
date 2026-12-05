@@ -16,6 +16,10 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 - Die Auswertungen rechnen nach Rechnungs- bzw. Belegdatum. Die EÜR rechnet weiter nach Zahlungseingang, deshalb weichen die Summen voneinander ab.
 - Keine Datenbankänderung.
 
+**Webseite**
+- Neuer Abschnitt „Wissen, was sich lohnt“ mit Screenshot der Auswertungen.
+- Neue Kacheln für Jahresabschluss, wiederkehrende Rechnungen und Fahrten mit dem eigenen Auto.
+
 ## 0.94.0 · 05.12.2026 · Jahresabschluss und Offene Posten
 
 **Neu**
