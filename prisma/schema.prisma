@@ -770,6 +770,14 @@ model DunningNotice {
 }
 
 /// Was du pro Jahr tatsächlich für Steuern beiseitegelegt hast (von Hand eingetragen), Grundlage für „noch zurückzulegen“
+/// Jahresabschluss: abgehakte Punkte (JSON-Liste) und wann das Jahr als abgeschlossen markiert wurde
+model YearClose {
+  year      Int       @id
+  manual    String    @default("[]")
+  closedAt  DateTime?
+  updatedAt DateTime  @updatedAt
+}
+
 model TaxReserveYear {
   year        Int      @id
   savedAmount Decimal  @default(0)

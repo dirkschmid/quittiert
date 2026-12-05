@@ -1,0 +1,106 @@
+/**
+ * Jahresabschluss als geführter Ablauf, wie der Monatsabschluss: Häkchen aus den vorhandenen Daten, zwei Punkte zum
+ * Abhaken (was quittiert nicht selbst wissen kann) und am Ende „Jahr abgeschlossen“. Nicht Zutreffendes entfällt
+ * (Kleinunternehmer ohne Voranmeldung, keine Bank-Importe, keine Zeiten). Rein und testbar.
+ */
+
+export type YearCloseCheckId = "receipts" | "clarify" | "bank" | "drafts" | "time" | "vat" | "private" | "open-items";
+export type YearCloseCheck = { id: YearCloseCheckId; label: string; done: boolean; detail: string | null; href: string | null; manual?: boolean };
+
+/** Punkte, die du selbst abhakst */
+export const MANUAL_CHECKS = ["private", "open-items"] as const satisfies readonly YearCloseCheckId[];
+export type ManualCheckId = (typeof MANUAL_CHECKS)[number];
+
+export type YearCloseInput = {
+  year: number;
+  /** Belege zu prüfen bzw. in Klärung mit Belegdatum im Jahr (oder ohne Datum) */
+  inbox: number;
+  clarify: number;
+  /** null = keine Bank-Importe, Punkt entfällt */
+  bankUnmatched: number | null;
+  /** Rechnungsentwürfe mit Datum im Jahr */
+  drafts: number;
+  /** Abrechenbare, nicht abgerechnete Minuten im Jahr; null = keine Zeiten erfasst */
+  openMinutes: number | null;
+  /** null = keine Voranmeldung (Kleinunternehmer); sonst erwartete Zeiträume, abgegebene und abweichende */
+  vat: { expected: string[]; filed: string[]; deviating: string[] } | null;
+  /** abgehakte Punkte */
+  manual: ManualCheckId[];
+};
+
+export type YearClose = { year: number; checks: YearCloseCheck[]; done: number; allDone: boolean };
+
+const n = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
+
+/** Zeiträume der Voranmeldung eines Jahres als Schlüssel ("2026-01" … bzw. "2026-Q1" …) */
+export function vatPeriodKeys(year: number, period: "MONTHLY" | "QUARTERLY"): string[] {
+  return period === "QUARTERLY" ? [1, 2, 3, 4].map((q) => `${year}-Q${q}`) : Array.from({ length: 12 }, (_, m) => `${year}-${String(m + 1).padStart(2, "0")}`);
+}
+
+const MONTHS = ["Jan.", "Feb.", "März", "Apr.", "Mai", "Juni", "Juli", "Aug.", "Sep.", "Okt.", "Nov.", "Dez."];
+const periodLabel = (key: string) => (key.includes("-Q") ? `${key.slice(-1)}. Quartal` : MONTHS[Number(key.slice(5, 7)) - 1]);
+
+export function buildYearClose(i: YearCloseInput): YearClose {
+  const y = i.year;
+  const checks: YearCloseCheck[] = [
+    { id: "receipts", label: "Alle Belege verbucht", done: i.inbox === 0, detail: i.inbox ? `Noch ${n(i.inbox, "Beleg", "Belege")} zu prüfen` : null, href: i.inbox ? "/belege?status=inbox" : null },
+    { id: "clarify", label: "Nichts in Klärung", done: i.clarify === 0, detail: i.clarify ? `${n(i.clarify, "Beleg wartet", "Belege warten")} auf Klärung` : null, href: i.clarify ? "/belege?status=klaerung" : null },
+  ];
+  if (i.bankUnmatched !== null)
+    checks.push({ id: "bank", label: "Bankumsätze zugeordnet", done: i.bankUnmatched === 0, detail: i.bankUnmatched ? `${n(i.bankUnmatched, "Umsatz", "Umsätze")} aus ${y} offen` : null, href: i.bankUnmatched ? "/bankabgleich" : null });
+  checks.push({
+    id: "drafts",
+    label: "Keine Rechnungsentwürfe mehr",
+    done: i.drafts === 0,
+    detail: i.drafts ? `${n(i.drafts, "Entwurf", "Entwürfe")} mit Datum in ${y}: festschreiben oder löschen` : null,
+    href: i.drafts ? "/rechnungen" : null,
+  });
+  if (i.openMinutes !== null) {
+    const h = (i.openMinutes / 60).toLocaleString("de-DE", { maximumFractionDigits: 1 });
+    checks.push({ id: "time", label: "Zeiten abgerechnet", done: i.openMinutes === 0, detail: i.openMinutes ? `${h} h aus ${y} noch nicht abgerechnet` : null, href: i.openMinutes ? "/zeiterfassung" : null });
+  }
+  if (i.vat) {
+    const filed = new Set(i.vat.filed);
+    const missing = i.vat.expected.filter((k) => !filed.has(k));
+    const deviating = i.vat.deviating.filter((k) => i.vat!.expected.includes(k));
+    const detail = missing.length
+      ? `Noch nicht als abgegeben markiert: ${missing.map(periodLabel).join(", ")}`
+      : deviating.length
+        ? `Weicht von der Abgabe ab: ${deviating.map(periodLabel).join(", ")}`
+        : null;
+    const first = missing[0] ?? deviating[0];
+    const code = first ? (first.includes("-Q") ? first.slice(5) : `M${first.slice(5, 7)}`) : null;
+    checks.push({ id: "vat", label: "Alle Voranmeldungen abgegeben", done: !missing.length && !deviating.length, detail, href: code ? `/berichte?bericht=ustva&jahr=${y}&zeitraum=${code}` : null });
+  }
+  checks.push(
+    {
+      id: "private",
+      label: "Privatanteile geklärt",
+      done: i.manual.includes("private"),
+      detail: "Private Nutzung von Auto, Telefon oder Internet: Die rechnet quittiert noch nicht. Kläre sie mit deiner Steuerberatung oder in der Steuererklärung.",
+      href: null,
+      manual: true,
+    },
+    {
+      id: "open-items",
+      label: `Offene Posten zum 31.12. geprüft`,
+      done: i.manual.includes("open-items"),
+      detail: "Forderungen und unbezahlte Belege zum Jahresende: Stimmen sie mit Bank und Kunden überein?",
+      href: null,
+      manual: true,
+    },
+  );
+  const done = checks.filter((c) => c.done).length;
+  return { year: y, checks, done, allDone: done === checks.length };
+}
+
+/**
+ * Für welches Jahr steht der Abschluss an? Vom 1. Dezember an das laufende Jahr, von Januar bis zur Abgabefrist Ende
+ * Juli das Vorjahr. Danach (August bis November) keine Karte.
+ */
+export function yearCloseDue(today: Date): number | null {
+  const m = today.getMonth();
+  if (m === 11) return today.getFullYear();
+  if (m <= 6) return today.getFullYear() - 1;
+  return null;
+}

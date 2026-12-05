@@ -34,6 +34,8 @@ export type DashboardData = {
   /** Für das Fenster „Rücklage“ (bereits Zurückgelegtes von Hand). null, wenn der Satz auf 0 steht. */
   taxReserve: { summary: TaxReserveSummary; year: number; monthLabel: string } | null;
   /** Monatsabschluss für den Vormonat (nur 1. bis 10.); reserveSheet = Rücklage des Vormonatsjahres zum Eintragen */
+  /** Jahresabschluss: vom 1. Dezember bis Ende Juli, solange das Jahr nicht abgeschlossen ist */
+  yearClose: { year: number; done: number; total: number } | null;
   monthClose: (MonthClose & { reserveSheet: { summary: TaxReserveSummary; year: number; monthLabel: string } | null }) | null;
   receivables: { total: number; count: number; overdueTotal: number; overdueCount: number; partialCount: number };
   /** Nur für Kleinunternehmer: Umsatz (vereinnahmt, netto) gegen die Grenzen 25.000 € (Vorjahr) und 100.000 € (laufendes Jahr) */

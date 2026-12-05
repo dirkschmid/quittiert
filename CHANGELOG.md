@@ -2,6 +2,20 @@
 
 Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist, was sich geändert hat, was behoben wurde und was du dazu wissen solltest. Den Funktionsumfang im Überblick findest du in [`FEATURES.md`](./FEATURES.md).
 
+## 0.94.0 · 05.12.2026 · Jahresabschluss und Offene Posten
+
+**Neu**
+- **Jahresabschluss** unter *Berichte › Jahresabschluss*: eine Checkliste wie der Monatsabschluss. Die Häkchen setzen sich aus den Daten: Belege verbucht, nichts in Klärung, Bankumsätze zugeordnet, keine Rechnungsentwürfe, Zeiten abgerechnet, alle Voranmeldungen abgegeben (mit den fehlenden Monaten oder Quartalen). Zwei Punkte hakst du selbst ab: Privatanteile geklärt und Offene Posten geprüft. Danach „2026 abschließen“.
+- **Das Jahr in Zahlen:** Einnahmen, Ausgaben und Überschuss der EÜR, mit Weg zu allen Buchungen.
+- **Offene Posten zum Stichtag:** offene Forderungen und unbezahlte Belege zum 31.12. oder einem anderen Tag, als CSV für Excel und die Steuerberatung. Aus den Zahlungsdaten rekonstruiert: Eine Rechnung vom Dezember, im Januar bezahlt, ist zum 31.12. offen; Teilzahlungen zählen bis zum Stichtag; eine Stornorechnung hebt die Rechnung ab ihrem Datum auf.
+- **Für die Steuerberatung an einem Ort:** Steuer-Paket des Jahres, EÜR als PDF und, wenn eingerichtet, der DATEV-Export für Rechnungen und Belege.
+- **Karte im Dashboard** vom 1. Dezember bis Ende Juli (Abgabefrist): „Jahr 2026 abschließen“ mit Fortschritt, bis das Jahr abgeschlossen ist. Nur wenn es im Jahr schon Rechnungen oder verbuchte Belege gibt, eine frische Installation bleibt ruhig.
+
+**Gut zu wissen**
+- Abschließen hält fest, dass alles erledigt ist; Buchungen bleiben änderbar, und „Wieder öffnen“ geht jederzeit. Festgeschriebenes bleibt wie immer festgeschrieben.
+- Privatanteile (Auto, Telefon, Internet) rechnet quittiert noch nicht. Der Punkt erinnert daran, sie mit der Steuerberatung zu klären.
+- Die Datenbank bekommt beim Start eine neue Tabelle (Migration `year_close`), vorher sichert quittiert sie wie immer.
+
 ## 0.93.0 · 04.12.2026 · Besser lesbar auf dem Handy
 
 **Geändert**

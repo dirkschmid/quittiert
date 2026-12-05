@@ -18,6 +18,7 @@ import {
   ReceiptText,
   ShieldCheck,
   TriangleAlert,
+  CalendarCheck,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -94,6 +95,11 @@ export function ReportsView({ data, tab }: { data: ReportsData; tab: ReportTab }
         <PeriodPicker year={year} code={code} years={data.years} onChange={(jahr, zeitraum) => go({ jahr, zeitraum })} />
         <div className="flex flex-wrap items-center gap-2 xl:ml-auto">
           {pending && <Spinner className="text-muted-foreground" />}
+          <Button variant="outline" size="sm" asChild>
+            <Link href={`/berichte/jahresabschluss?jahr=${year}`} title="Checkliste, Offene Posten und Steuer-Paket fürs ganze Jahr">
+              <CalendarCheck /> Jahresabschluss
+            </Link>
+          </Button>
           <Button variant="outline" size="sm" asChild>
             <a href={`/api/berichte/steuerpaket?${new URLSearchParams({ jahr: String(year), zeitraum: code })}`} title="Rechnungen, Belege, EÜR und Buchungsjournal des Zeitraums">
               <FileArchive /> <span className="sm:hidden">Steuer-Paket</span>

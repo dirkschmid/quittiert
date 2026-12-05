@@ -104,6 +104,9 @@ Was quittiert heute kann, nach Bereichen. Wann etwas dazukam und was dabei zu be
 - **Termine als Kalender-Abo** (Einstellungen › Kalender): Umsatzsteuer-Voranmeldung, Monatsabschluss, fällige Rechnungen und auslaufende Angebote in Apple-, Google- oder Outlook-Kalender, ohne Beträge, mit Erinnerung; Link jederzeit erneuerbar.
 - **DATEV-Export** (EXTF 700) für Rechnungen und Belege.
 
+- **Jahresabschluss** (*Berichte › Jahresabschluss*): Checkliste aus den Daten (Belege, Klärung, Bank, Entwürfe, Zeiten, alle Voranmeldungen) plus zwei Punkte zum Abhaken (Privatanteile, Offene Posten), „Jahr abschließen“ und wieder öffnen; das Jahr in Zahlen; Steuer-Paket, EÜR als PDF und DATEV-Export an einem Ort; Karte im Dashboard vom 1. Dezember bis Ende Juli.
+- **Offene Posten zum Stichtag** als CSV: offene Forderungen (mit Teilzahlungen und Stornos bis zum Stichtag) und unbezahlte Belege, für Excel und die Steuerberatung.
+
 ## Einstellungen
 - Firmendaten, Steuernummern, Finanzamt, Bankverbindung, Standards (Zahlungsziel, Stundensatz), Nummernkreise, DATEV-Nummern, Leistungskatalog mit Kategorien.
 

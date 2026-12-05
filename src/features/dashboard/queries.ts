@@ -19,6 +19,8 @@ import { countDueRecurring } from "@/features/recurring/queries";
 import { availableNet, prevMonthNetToDate } from "./figures";
 import { filingDeviations } from "@/features/reports/filings";
 import { buildMonthClose, MONTH_CLOSE_LAST_DAY } from "@/lib/month-close";
+import { yearCloseDue } from "@/lib/year-close";
+import { loadYearClose } from "@/features/reports/year-close";
 import { getBillingWatch } from "@/features/documents/billing-watch";
 import { monthPeriod, quarterPeriod } from "@/lib/periods";
 import type { DashboardData, MonthlyFigure } from "./types";
@@ -267,6 +269,19 @@ export async function getDashboardData(now = new Date()): Promise<DashboardData>
   });
 
   // Vergleich mit dem echten Netto-Umsatz des Vormonats bis zum selben Tag (siehe figures.ts)
+  // Jahresabschluss: Karte, bis das Jahr als abgeschlossen markiert ist
+  const closeYear = yearCloseDue(now);
+  let yearClose: DashboardData["yearClose"] = null;
+  // Nur mit Buchungen im Jahr: Eine frische Installation hat noch nichts abzuschließen
+  const yearRange = closeYear !== null ? { gte: new Date(closeYear, 0, 1), lte: new Date(closeYear, 11, 31, 23, 59, 59) } : null;
+  const bookedInYear =
+    yearRange !== null &&
+    (await db.document.count({ where: { type: "INVOICE", finalizedAt: { not: null }, issueDate: yearRange } })) + (await db.receipt.count({ where: { status: "BOOKED", receiptDate: yearRange } })) > 0;
+  if (closeYear !== null && bookedInYear && !(await db.yearClose.findUnique({ where: { year: closeYear } }))?.closedAt) {
+    const yc = await loadYearClose(closeYear);
+    yearClose = { year: closeYear, done: yc.done, total: yc.checks.length };
+  }
+
   const prevNetToDate = prevMonthNetToDate(invoices.map((i) => ({ issueDate: i.issueDate, net: i.netTotal.toNumber() })), now);
 
   return {
@@ -281,6 +296,7 @@ export async function getDashboardData(now = new Date()): Promise<DashboardData>
     available,
     taxReserve,
     monthClose,
+    yearClose,
     projects,
     receivables: { total: r2(total), count, overdueTotal: r2(overdueTotal), overdueCount, partialCount },
     smallBusinessLimits: smallBusiness ? limitsOf(computeSmallBusinessMonitor(reportDocs, now.getFullYear())) : null,
