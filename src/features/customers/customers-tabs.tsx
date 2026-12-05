@@ -50,7 +50,7 @@ export function CustomersTabs({ customers, projects }: { customers: CustomerRow[
         </TabsTrigger>
       </TabsList>
       <TabsContent value="kunden">
-        <CustomersView customers={customers} projects={projects} focusCustomerId={focusCustomer} />
+        <CustomersView customers={customers} focusCustomerId={focusCustomer} />
       </TabsContent>
       <TabsContent value="projekte">
         <ProjectsBoard projects={projects} customers={options} focusProjectId={focusProject} />

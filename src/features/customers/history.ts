@@ -1,4 +1,4 @@
-"use server";
+import "server-only";
 
 import { db } from "@/lib/db";
 import { paymentBehaviour, type AnInvoice } from "@/lib/analytics";
@@ -30,10 +30,10 @@ export type CustomerHistory = {
   search: string;
 };
 
-const RECENT = 6;
+const RECENT = 10;
 const r2 = (v: number) => Math.round((v + Number.EPSILON) * 100) / 100;
 
-/** Verlauf für das Kundenfenster: ein paar Zahlen und die letzten Angebote und Rechnungen. Erst beim Öffnen geladen. */
+/** Verlauf für die Kundenseite: ein paar Zahlen und die letzten Angebote und Rechnungen. */
 export async function getCustomerHistory(customerId: string): Promise<CustomerHistory | null> {
   if (typeof customerId !== "string" || !customerId) return null;
   const customer = await db.customer.findUnique({ where: { id: customerId }, select: { companyName: true, contactName: true } });

@@ -22,7 +22,8 @@ Was quittiert heute kann, nach Bereichen. Wann etwas dazukam und was dabei zu be
 
 ## Kunden & Projekte
 - Kunden (Firma oder Privat) mit Kundennummer, Kürzel, Zahlungsziel, USt-IdNr. und Leitweg-ID für Behörden. Archivieren statt Löschen.
-- **Verlauf im Kundenfenster:** Umsatz im Jahr, Offenes und Überfälliges, Zahlungsdauer im Schnitt, die letzten sechs Angebote und Rechnungen und Links zu den nach dem Kunden gesuchten Listen.
+- **Kundenseite** (`/kunden/[id]`): Umsatz im Jahr, Offenes und Überfälliges, Zahlungsdauer im Schnitt, die letzten zehn Angebote und Rechnungen, Projekte mit Budget, Kontakt und Notiz; Links zu den nach dem Kunden gesuchten Listen. Bearbeiten im Seitenfenster.
+- **Projektseite** (`/kunden/projekte/[id]`): Budget, Stunden, abgerechnet und offen, effektiver Stundensatz, Zeiten nach Monat mit Abrechnungsstand, Rechnungen des Projekts (anteilig, wenn eine Rechnung mehrere Projekte enthält). Bearbeiten im Projektdialog.
 - Prüfung beim Anlegen: Anschrift vollständig, PLZ, E-Mail, Telefon, USt-IdNr.-Format, Leitweg-ID mit Prüfziffer.
 - Projekte mit Budget in Stunden oder Euro und Fortschrittsanzeige.
 

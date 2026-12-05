@@ -72,6 +72,25 @@ for (const theme of ["light", "dark"] as const) {
           await check(page, path);
         });
       }
+      // Detailseiten haben wechselnde IDs: über die Listen öffnen, sofern es Kunden oder Projekte gibt
+      await test.step("Kundenseite und Projektseite", async () => {
+        await page.goto("/kunden");
+        await page.waitForLoadState("networkidle");
+        const customer = page.locator('main a[href^="/kunden/c"]').first();
+        if (await customer.count()) {
+          await page.goto((await customer.getAttribute("href"))!);
+          await page.waitForLoadState("networkidle");
+          await check(page, "/kunden/[id]");
+        }
+        await page.goto("/kunden?tab=projekte");
+        await page.waitForLoadState("networkidle");
+        const project = page.locator('main a[href^="/kunden/projekte/"]').first();
+        if (await project.count()) {
+          await page.goto((await project.getAttribute("href"))!);
+          await page.waitForLoadState("networkidle");
+          await check(page, "/kunden/projekte/[id]");
+        }
+      });
       await context.close();
     });
   }

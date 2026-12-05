@@ -2,13 +2,7 @@
 
 Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist, was sich geändert hat, was behoben wurde und was du dazu wissen solltest. Den Funktionsumfang im Überblick findest du in [`FEATURES.md`](./FEATURES.md).
 
-## Unveröffentlicht
-
-**Neu**
-- **Verlauf im Kundenfenster:** Unter den Projekten stehen Umsatz im laufenden Jahr, Offenes (mit dem überfälligen Anteil, auch bei teilbezahlten Rechnungen) und wie schnell der Kunde im Schnitt zahlt. Darunter die letzten sechs Angebote und Rechnungen mit Betrag und Status, jeweils mit Klick zum Dokument.
-- **„Alle Rechnungen“ und „Alle Angebote“** führen in die jeweilige Liste, schon nach dem Kunden gesucht. Die Listen lassen sich dafür über `?suche=` vorbelegen.
-
-## 0.95.0 · 05.12.2026 · Auswertungen und Projektbudgets
+## 0.95.0 · 05.12.2026 · Auswertungen, Kunden- und Projektseiten
 
 **Neu**
 - **Auswertungen** als dritter Reiter unter *Berichte*, für Monat, Quartal oder Jahr, auch auf dem Handy gut lesbar:
@@ -17,10 +11,13 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
   - **Projekte** mit dem effektiven Stundensatz: Was abgerechnet ist, geteilt durch alle erfassten Stunden, auch die nicht abrechenbaren. Enthält eine Rechnung Zeiten aus zwei Projekten, teilt sich der Betrag nach Minuten auf.
   - **Angebote:** Angebotssumme gegen das daraus Abgerechnete, auch bei Teilrechnungen. Dazu das Jahr je Quartal: gesendet, Annahmequote, offene, Tage bis zur Antwort und die Absagegründe.
 - Jede Zeile öffnet die einzelnen Rechnungen oder Belege dahinter.
-- **Budget in der Zeiterfassung:** Filterst du auf ein Projekt, steht sein Budget über den Zeiten. Schon ab 80 % sagt die Warnung deutlich, dass es Zeit ist, dem Kunden Bescheid zu geben, nicht erst, wenn das Budget überschritten ist. „Budget festlegen“ führt direkt zum Projekt.
+- **Kundenseite:** Ein Klick in der Kundenliste öffnet jetzt eine eigene Seite statt des Bearbeitungsfensters. Dort stehen Umsatz im laufenden Jahr, Offenes (mit dem überfälligen Anteil, auch bei teilbezahlten Rechnungen) und wie schnell der Kunde im Schnitt zahlt, die letzten zehn Angebote und Rechnungen mit Status, die Projekte mit Budget und die Kontaktdaten. „Alle Rechnungen“ und „Alle Angebote“ öffnen die Listen, schon nach dem Kunden gesucht. Bearbeitet wird über „Bearbeiten“ im bekannten Seitenfenster.
+- **Projektseite:** Ein Klick auf ein Projekt zeigt Budget, erfasste Stunden, Abgerechnetes, noch nicht Abgerechnetes und den effektiven Stundensatz, darunter die Zeiten nach Monat (mit Hinweis, ob und mit welcher Rechnung sie abgerechnet sind) und die Rechnungen des Projekts. Bearbeiten über „Bearbeiten“.
+- **Budget in der Zeiterfassung:** Filterst du auf ein Projekt, steht sein Budget über den Zeiten. Schon ab 80 % sagt die Warnung deutlich, dass es Zeit ist, dem Kunden Bescheid zu geben, nicht erst, wenn das Budget überschritten ist. „Zum Projekt“ führt auf die Projektseite.
 
 **Geändert**
 - **Projekte leichter zu finden:** In der Zeiterfassung gibt es oben „Projekte und Budgets“, in der Auswahl „Kunde / Projekt“ unten „Projekte und Budgets verwalten“ bzw. „Projekt anlegen“. Projekte selbst liegen weiter unter *Kunden › Projekte*.
+- **Suche:** Kunden und Projekte in der Suche führen auf ihre neuen Seiten.
 - **Versionen erst beim Release:** Eine neue Nummer gibt es nicht mehr bei jeder Änderung, sondern nur, wenn ein Release erscheint. Die Version zählt dadurch langsamer und sagt nichts über die Nähe zu 1.0.
 
 **Gut zu wissen**

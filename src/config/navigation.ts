@@ -124,6 +124,7 @@ export const segmentLabels: Record<string, string> = {
   abos: "Wiederkehrend",
   zeiterfassung: "Zeiterfassung",
   fahrten: "Fahrten",
+  projekte: "Projekte",
 };
 
 export const createActions = [

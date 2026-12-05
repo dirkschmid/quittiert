@@ -1,28 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import { StatusBadge } from "@/components/status-badge";
-import { Skeleton } from "@/components/ui/skeleton";
 import { formatCurrency, formatDate } from "@/lib/format";
-import { getCustomerHistory, type CustomerHistory } from "./history";
+import type { CustomerHistory } from "./history";
 
 /**
- * Verlauf im Kundenfenster: Umsatz, Offenes, Zahlungsmoral und die letzten Angebote und Rechnungen. Wird erst beim
- * Öffnen geladen; die vollständigen Listen bleiben unter Angebote und Rechnungen, hier nach dem Kunden vorbelegt.
+ * Verlauf auf der Kundenseite: Umsatz, Offenes, Zahlungsmoral und die letzten Angebote und Rechnungen. Die
+ * vollständigen Listen bleiben unter Angebote und Rechnungen, über die Links nach dem Kunden gesucht.
  */
-export function CustomerHistorySection({ customerId }: { customerId: string }) {
-  const [data, setData] = useState<CustomerHistory | null | undefined>(undefined);
-  useEffect(() => {
-    let alive = true;
-    getCustomerHistory(customerId).then((d) => alive && setData(d), () => alive && setData(null));
-    return () => {
-      alive = false;
-    };
-  }, [customerId]);
-
-  if (data === undefined) return <Skeleton className="h-40 rounded-lg" aria-label="Verlauf wird geladen" />;
-  if (data === null) return null;
+export function CustomerHistoryView({ data }: { data: CustomerHistory }) {
   if (data.recent.length === 0) return <p className="text-sm text-muted-foreground">Noch keine Angebote oder Rechnungen für diesen Kunden.</p>;
 
   const q = encodeURIComponent(data.search);
@@ -38,10 +25,10 @@ export function CustomerHistorySection({ customerId }: { customerId: string }) {
         {facts.map((f) => (
           <div key={f.label} className="flex min-w-0 items-baseline justify-between gap-3 rounded-lg border px-2.5 py-2 @xs:block">
             <dt className="text-xs text-muted-foreground @xs:truncate">{f.label}</dt>
-            <div className="text-right @xs:text-left">
-              <dd className="num text-sm font-semibold @xs:truncate">{f.value}</dd>
-              {f.hint && <dd className={`num text-xs leading-snug ${f.tone ?? "text-muted-foreground"}`}>{f.hint}</dd>}
-            </div>
+            <dd className="text-right @xs:text-left">
+              <span className="num block text-sm font-semibold @xs:truncate">{f.value}</span>
+              {f.hint && <span className={`num block text-xs leading-snug ${f.tone ?? "text-muted-foreground"}`}>{f.hint}</span>}
+            </dd>
           </div>
         ))}
       </dl>

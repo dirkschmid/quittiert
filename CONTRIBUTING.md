@@ -7,6 +7,7 @@ Schön, dass du helfen möchtest. quittiert ist ein Projekt, das neben einer Sel
 - **Fehler:** Was hast du gemacht, was ist passiert, was hättest du erwartet? Version (unten in der Seitenleiste) und Browser helfen. Bitte keine echten Buchhaltungsdaten, Belege oder Kontoauszüge anhängen, sondern nachgestellte Beispiele.
 - **Sicherheitslücken** bitte nicht öffentlich als Issue, sondern über „Report a vulnerability“ im Reiter *Security* des Repositorys.
 - **Ideen:** Ein kurzer Satz zum Anlass hilft mehr als eine fertige Lösung. Was schon geplant ist, steht in der [`ROADMAP.md`](./ROADMAP.md).
+- **Ausprobieren und Rückmeldung geben, ganz ohne Programmieren:** Eine Viertelstunde mit der Demo hilft sehr. Die Aufgaben dafür stehen in [`docs/nutzertest.md`](./docs/nutzertest.md), Ergebnisse gern als Issue.
 - **Steuerfragen** kann das Projekt nicht beantworten. Die App rechnet nach bestem Wissen, ersetzt aber keine Steuerberatung.
 
 ## Pull Requests
