@@ -388,7 +388,7 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
   const title = isInvoice ? (id ? "Rechnungsentwurf" : "Neue Rechnung") : id ? "Angebotsentwurf" : "Neues Angebot";
 
   return (
-    <div className="space-y-6" onFocusCapture={(e) => setActiveAnchor(fieldOf(e.target))} onBlurCapture={() => setActiveAnchor(null)}>
+    <div className="space-y-6 max-md:pb-16" onFocusCapture={(e) => setActiveAnchor(fieldOf(e.target))} onBlurCapture={() => setActiveAnchor(null)}>
       {/* Kopfzeile */}
       <div className="flex flex-wrap items-center gap-3">
         <Button variant="ghost" size="icon" asChild>
@@ -408,7 +408,7 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
               </Badge>
             )}
           </div>
-          <p className="truncate text-sm text-muted-foreground">
+          <p className="text-sm text-muted-foreground md:truncate">
             {/* Ohne Firmendaten steht das Firmenkürzel der Nummer noch nicht fest */}
             {company ? (
               <>
@@ -435,12 +435,13 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
             )}
           </p>
         </div>
-        <div className="flex items-center gap-2 max-sm:w-full max-sm:flex-wrap max-sm:justify-end sm:shrink-0">
+        {/* Handy: feste Leiste über der Tab-Leiste, damit Speichern und Abschließen beim Scrollen erreichbar bleiben */}
+        <div className="flex items-center gap-2 md:shrink-0 max-md:fixed max-md:inset-x-0 max-md:bottom-[calc(4.75rem+env(safe-area-inset-bottom))] max-md:z-20 max-md:border-t max-md:bg-background/95 max-md:px-3 max-md:py-2 max-md:backdrop-blur">
           {!id && context.advanced && (
             <YamlImportDialog
               blocks={context.conditionBlocks}
               trigger={
-                <Button variant="outline">
+                <Button variant="outline" className="max-md:hidden">
                   <FileUp /> Aus YAML importieren
                 </Button>
               }
@@ -450,15 +451,15 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
             {pending ? "Speichert …" : dirty ? "Noch nicht gespeichert" : id ? "Alles gespeichert" : ""}
           </span>
           {/* Eine Hauptaktion (Festschreiben), Speichern leise daneben, Seltenes im Menü */}
-          <Button variant="outline" onClick={save} disabled={pending || (!dirty && !!id)}>
+          <Button variant="outline" onClick={save} disabled={pending || (!dirty && !!id)} className="max-md:shrink-0">
             {pending && <Spinner />} Speichern <Kbd className="ml-1 hidden lg:inline-flex">⌘S</Kbd>
           </Button>
-          <Button onClick={() => setConfirmFinalize(true)} disabled={pending}>
-            <Lock /> {isInvoice ? "Festschreiben" : "Abschließen & senden"}
+          <Button onClick={() => setConfirmFinalize(true)} disabled={pending} className="max-md:min-w-0 max-md:flex-1">
+            <Lock /> <span className="truncate">{isInvoice ? "Festschreiben" : "Abschließen & senden"}</span>
           </Button>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" aria-label="Weitere Aktionen">
+              <Button variant="ghost" size="icon" aria-label="Weitere Aktionen" className="max-md:shrink-0">
                 <MoreHorizontal />
               </Button>
             </DropdownMenuTrigger>
@@ -516,7 +517,7 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
             </CardHeader>
             {/* Zweispaltig nach Kartenbreite (nicht Fensterbreite): mit breiter Vorschau wird die Spalte schmaler */}
             <CardContent className="@container">
-              <div className="grid gap-x-8 gap-y-6 @xl:grid-cols-2">
+              <div className="grid grid-cols-1 gap-x-8 gap-y-6 @xl:grid-cols-2">
               <div className="space-y-3" data-field="buyer">
                 <Field>
                   <FieldLabel>Kunde</FieldLabel>
@@ -556,7 +557,7 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
                 </Disclosure>
               </div>
 
-              <div className="grid content-start gap-4 sm:grid-cols-2" data-field="info">
+              <div className="grid grid-cols-1 content-start gap-4 sm:grid-cols-2" data-field="info">
                 <DateField label={isInvoice ? "Rechnungsdatum" : "Angebotsdatum"} value={draft.issueDate} onChange={(v) => set("issueDate", v)} />
                 {isInvoice ? (
                   <Field>
@@ -609,7 +610,7 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
               <CardTitle>Betreff und Einleitung</CardTitle>
               <CardDescription>Steht im Dokument über den Positionen. Leere Felder nehmen Anrede und Text aus der Vorlage.</CardDescription>
             </CardHeader>
-            <CardContent className="grid gap-4 lg:grid-cols-2">
+            <CardContent className="grid grid-cols-1 gap-4 lg:grid-cols-2">
               <Field data-field="subject">
                 <FieldLabel htmlFor="doc-subject">Betreff</FieldLabel>
                 <Input id="doc-subject" value={draft.subject} maxLength={200} onChange={(e) => set("subject", e.target.value)} placeholder={isInvoice ? "z. B. Betreuung der Website, November 2026" : "z. B. Relaunch der Vereinswebsite"} />
@@ -711,7 +712,7 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
                 </p>
               )}
               {hasZeroRate && (
-                <div className="grid gap-4 rounded-lg border bg-muted/40 p-4 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 rounded-lg border bg-muted/40 p-4 sm:grid-cols-2">
                   <Field>
                     <FieldLabel>Grund für 0 % USt.</FieldLabel>
                     <Select
@@ -748,7 +749,7 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
               <CardTitle>{isInvoice ? "Zum Schluss" : "Bedingungen und Schluss"}</CardTitle>
               <CardDescription>Steht im Dokument unter der Summe.</CardDescription>
             </CardHeader>
-            <CardContent className="grid gap-4 lg:grid-cols-2">
+            <CardContent className="grid grid-cols-1 gap-4 lg:grid-cols-2">
               {!isInvoice && (
                 <>
                   <div className="lg:col-span-2" data-field="extra-conditions">
@@ -765,7 +766,7 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
                       forceOpen={hasParts}
                       className="border-t-0"
                     >
-                      <div className="grid gap-4 lg:grid-cols-2">
+                      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                       <div data-field="extra-notIncluded">
                         <LinesField id="doc-not-included" label="Nicht enthalten" value={structure.notIncluded} onChange={(v) => setStructure({ notIncluded: v })} placeholder="z. B. Lizenzkosten für Tools" />
                       </div>
@@ -806,7 +807,7 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
             className="[&>button]:px-6 [&>button]:py-4 [&>div]:px-6 [&>div]:pb-6"
           >
             <div className="space-y-6">
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field>
                   <FieldLabel>Sprache</FieldLabel>
                   <ToggleGroup type="single" variant="outline" value={draft.language} onValueChange={(v) => v && setDraft((d) => withLanguage(d, v as DocumentDraft["language"]))} className="w-full">
@@ -900,9 +901,10 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
               <XRechnungCheckList results={checks} optional={!xrechnungRequired} />
             </Disclosure>
           )}
-          {/* Vorschau: verknüpft mit dem Editor (Fokus markiert, Klick springt), breiter oder ausblendbar */}
+          {/* Vorschau: verknüpft mit dem Editor (Fokus markiert, Klick springt), breiter oder ausblendbar.
+              Handy: nur der Knopf „Vorschau ansehen“; A4 in Handybreite wäre eingebettet unlesbar */}
           <div className="space-y-2">
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1 max-md:hidden">
               <p className="mr-auto text-sm font-medium">
                 Vorschau
                 {previewMode !== "hidden" && <span className="ml-2 hidden text-xs font-normal text-muted-foreground xl:inline">Klick springt zum Feld</span>}
@@ -931,8 +933,10 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
                 )}
               </Button>
             </div>
-            {previewMode !== "hidden" && (
+            {(
               <FitPreview
+                mobileButton="Vorschau ansehen"
+                inlineHidden={previewMode === "hidden"}
                 template={template}
                 model={model}
                 label={`${title} – Vorschau`}
@@ -1037,7 +1041,7 @@ const EINVOICE_FIELDS = ["leitwegId", "buyerReference", "purchaseOrderReference"
 
 function QuickPick({ onClick, label, children }: { onClick: () => void; label: string; children: React.ReactNode }) {
   return (
-    <button type="button" className="num rounded border px-1 text-[11px] whitespace-nowrap text-muted-foreground hover:bg-accent" onClick={onClick} aria-label={label}>
+    <button type="button" className="num rounded border px-1 text-xs whitespace-nowrap text-muted-foreground hover:bg-accent" onClick={onClick} aria-label={label}>
       {children}
     </button>
   );

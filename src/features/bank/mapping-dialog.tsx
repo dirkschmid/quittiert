@@ -216,7 +216,7 @@ function MappingForm({
           <h3 id="map-datei" className="text-sm font-medium">
             Datei <span className="font-normal text-muted-foreground">· {file?.name}</span>
           </h3>
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <Choice label="Kopfzeile" value={String(ins.settings.headerRow)} onChange={(v) => reinspect({ headerRow: Number(v) })}
               options={ins.rows.slice(0, 20).map((r, i) => ({ value: String(i), label: `Zeile ${i + 1}: ${r.filter((x) => x.trim()).slice(0, 3).join(", ").slice(0, 48)}` }))} />
           </div>
@@ -225,7 +225,7 @@ function MappingForm({
             title="Dateiformat"
             summary={[DELIMITER_LABEL[ins.settings.delimiter] ?? ins.settings.delimiter, encoding === "auto" ? "Zeichensatz automatisch" : encoding, mapping.dateOrder === "auto" ? "Datum automatisch" : DATE_LABEL[mapping.dateOrder], mapping.decimal === "auto" ? "Dezimalzeichen automatisch" : DECIMAL_LABEL[mapping.decimal]].join(" · ")}
           >
-            <div className="grid gap-3 pt-1 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 pt-1 sm:grid-cols-2">
               <Choice label="Trennzeichen" value={ins.settings.delimiter} onChange={(v) => reinspect({ delimiter: v, headerRow: null })}
                 options={Object.entries(DELIMITER_LABEL).map(([value, label]) => ({ value, label }))} />
               <Choice label="Zeichensatz" value={encoding} onChange={(v) => reinspect({ encoding: v as TextEncodingChoice })}
@@ -245,7 +245,7 @@ function MappingForm({
               <Checkbox checked={split} onCheckedChange={(v) => setSplit(v === true)} /> Soll und Haben in getrennten Spalten
             </Label>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <ColumnChoice label="Buchungsdatum" required value={valueOf("date")} onChange={(v) => set("date", v)} options={columnOptions} />
             {split ? (
               <>

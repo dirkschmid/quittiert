@@ -48,7 +48,7 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<{ will
         <KpiBar data={data} />
         {data.smallBusinessLimits && <SmallBusinessLimits limits={data.smallBusinessLimits} />}
         {data.monthClose && <MonthCloseCard close={data.monthClose} />}
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           {/* Handlungsbedarf steht im DOM und auf dem Smartphone vor dem Diagramm, ab lg rechts daneben */}
           {/* min-w-0: im einspaltigen Grid (Handy) sonst so breit wie der längste Text */}
           <div className="min-w-0 space-y-8">
@@ -73,12 +73,12 @@ export default function DashboardPage({ searchParams }: { searchParams: Promise<
             <Skeleton className="h-8 w-40" />
             <Skeleton className="h-4 w-72" />
           </div>
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             {[0, 1, 2].map((i) => (
               <Skeleton key={i} className="h-36 rounded-xl" />
             ))}
           </div>
-          <div className="grid gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
             <Skeleton className="h-96 rounded-xl" />
             <Skeleton className="h-96 rounded-xl" />
           </div>

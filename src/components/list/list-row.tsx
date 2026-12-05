@@ -15,6 +15,7 @@ const stretched =
  * Eine Zeile in einer Liste. Die ganze Zeile ist klickbar (gestreckter Link oder Button auf dem Titel), alle
  * weiteren Bedienelemente liegen darüber (`relative z-10`), damit sie einzeln klickbar bleiben.
  * Schrift wie in der Dashboard-Liste „Heute zu tun“: Titel text-sm font-medium, Beträge text-sm font-bold.
+ * Auf dem Handy zwei Zeilen: oben Titel und Betrag, unten Datum/Frist links und die Aktion rechts.
  * Zeilen öffnen entweder eine Seite (`href`) oder ein Sheet/Dialog (`onOpen`).
  */
 export function ListRow({
@@ -70,7 +71,9 @@ export function ListRow({
           {amountNote && <p className="num text-xs text-muted-foreground">{amountNote}</p>}
         </div>
       )}
-      {meta && <p className={cn("num order-3 w-full text-sm sm:order-2 sm:w-52", META_TONES[metaTone])}>{meta}</p>}
+      {/* Handy: Datum/Frist und Aktion teilen sich die zweite Zeile, statt je eine eigene zu belegen */}
+      {meta && <div aria-hidden className="order-3 h-0 basis-full sm:hidden" />}
+      {meta && <p className={cn("num order-3 min-w-0 flex-1 text-sm sm:order-2 sm:w-52 sm:flex-none", META_TONES[metaTone])}>{meta}</p>}
       {status && <div className="relative z-10 order-5 hidden sm:block sm:w-32">{status}</div>}
       <div className={cn("relative z-10 ml-auto flex items-center gap-1 sm:order-6 sm:ml-0", amount === undefined && action === undefined ? "order-2" : "order-6")}>
         {/* Feste Breite, damit die Beträge in allen Gruppen untereinander stehen */}

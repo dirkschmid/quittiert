@@ -45,7 +45,7 @@ function useColumns(items: DraftItem[]) {
   const used = { discount: items.some((i) => i.discountPercent.trim() && Number(i.discountPercent.replace(",", ".")) !== 0), article: items.some((i) => i.articleNumber.trim()) };
   return { discount: pref.discount || used.discount, article: pref.article || used.article, used, pref, toggle };
 }
-const MINI_LABEL = "text-[11px] text-muted-foreground @[60rem]:hidden";
+const MINI_LABEL = "text-xs text-muted-foreground @[60rem]:hidden";
 
 /** Formatiert Zahleneingaben beim Verlassen des Feldes deutsch ("1234.5" → "1.234,50"). */
 /** „5–7“ oder „5-7“ → Spanne (deutsch geschriebene Zahlen) */
@@ -260,7 +260,7 @@ export function ItemsTable({
                     <button
                       type="button"
                       onClick={() => toggle(it.key)}
-                      className="flex size-6 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-accent hover:text-foreground"
+                      className="tap-target flex size-6 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-accent hover:text-foreground"
                       aria-label={open ? "Details ausblenden" : "Detailtext"}
                       aria-expanded={open}
                     >

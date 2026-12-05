@@ -209,7 +209,7 @@ function SmallBusinessCard({ data, onOpen }: { data: ReportsData; onOpen: (d: Dr
   const m = data.monitor;
   const blocked = m.priorYear.state === "exceeded" || m.currentYear.state === "exceeded";
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
       <Card className="shadow-none">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
@@ -308,7 +308,7 @@ function VatReturnCard({ data, onOpen, year, code }: { data: ReportsData; onOpen
   const refund = v.payable < 0;
   const isVatPeriod = (data.vatPeriod === "MONTHLY" && data.period.kind === "month") || (data.vatPeriod === "QUARTERLY" && data.period.kind === "quarter");
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]">
+    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]">
       <Card className="py-0 shadow-none">
         <CardHeader className="border-b py-6">
           <CardTitle className="flex items-center gap-1">
@@ -428,7 +428,7 @@ function IncomeStatementView({ data, onOpen }: { data: ReportsData; onOpen: (l: 
   const loss = s.profit < 0;
   return (
     <div className="space-y-6">
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <Card className="shadow-none lg:col-span-1">
           <CardHeader>
             <CardDescription className="flex items-center gap-1">
@@ -464,7 +464,7 @@ function IncomeStatementView({ data, onOpen }: { data: ReportsData; onOpen: (l: 
         </button>
       )}
 
-      <div className="grid items-start gap-6 xl:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-2">
         <LinesCard title="Betriebseinnahmen" description="Zahlungseingänge im Zeitraum (Zuflussprinzip). Stornos mit negativem Vorzeichen." lines={s.income} total={s.totalIncome} empty="Keine Zahlungseingänge in diesem Zeitraum." onOpen={onOpen} />
         <LinesCard
           title="Betriebsausgaben"

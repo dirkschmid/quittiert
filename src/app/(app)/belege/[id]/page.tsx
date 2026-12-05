@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils";
 import type { Metadata } from "next";
 import { Reveal } from "@/components/reveal";
 import { notFound } from "next/navigation";
@@ -30,11 +31,13 @@ async function Workspace({ params }: { params: PageProps<"/belege/[id]">["params
     changeLogFor(id),
   ]);
   if (!receipt) notFound();
+  // Ohne Datei (Kontoauszug genügt, Demo) wäre auf dem Handy der ganze erste Bildschirm ein leeres Feld
+  const noFile = !receipt.einvoice && !receipt.file.available;
   return (
     // Handy: normale, scrollende Seite (Beleg oben, Formular darunter), die Aktionsleiste klebt über der Tab-Leiste.
     // Feste Höhen gingen hier schief: Safari-Leisten, kleine iPhones oder ein Hinweisband schoben die Aktionen unter die Tab-Leiste.
-    <div className="grid h-[calc(100svh-3.5rem)] min-h-0 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(320px,45svh)_1fr] max-md:h-auto max-md:grid-rows-[minmax(260px,42svh)_auto] lg:grid-cols-[minmax(0,1fr)_460px] lg:grid-rows-1">
-      <div className="min-h-0 min-w-0 border-b lg:border-r lg:border-b-0">
+    <div className={cn("grid h-[calc(100svh-3.5rem)] min-h-0 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(320px,45svh)_1fr] max-md:h-auto lg:grid-cols-[minmax(0,1fr)_460px] lg:grid-rows-1", noFile ? "max-md:grid-rows-[auto]" : "max-md:grid-rows-[minmax(240px,36svh)_auto]")}>
+      <div className={cn("min-h-0 min-w-0 border-b lg:border-r lg:border-b-0", noFile && "max-md:hidden")}>
         {receipt.einvoice ? (
           <EInvoicePane src={`/api/belege/${receipt.id}/datei`} mime={receipt.file.mime} available={receipt.file.available} format={receipt.einvoiceFormat ?? "E-Rechnung"} einvoice={receipt.einvoice} />
         ) : (

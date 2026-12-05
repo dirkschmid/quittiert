@@ -373,7 +373,7 @@ function ProjectForm({
           Projekte bündeln Zeiten eines Kunden und überwachen das Budget.
         </DialogDescription>
       </DialogHeader>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field
           className="sm:col-span-2"
           data-invalid={!!errors.name || undefined}
@@ -609,7 +609,7 @@ export function ProjectsBoard({
           </Empty>
         </Card>
       ) : (
-        <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
           {visible.map((p) => (
             <ProjectCard
               key={p.id}

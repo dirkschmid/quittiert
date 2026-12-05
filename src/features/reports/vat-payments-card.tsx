@@ -117,7 +117,7 @@ export function VatPaymentsCard({ data }: { data: ReportsData }) {
 
         {open ? (
           <div className="space-y-3 rounded-lg border p-3">
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label htmlFor="vpy-purpose">Wofür</Label>
                 <select id="vpy-purpose" value={purpose} onChange={(e) => setPurpose(e.target.value as Purpose)} className={select}>

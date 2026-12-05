@@ -2,6 +2,25 @@
 
 Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist, was sich geändert hat, was behoben wurde und was du dazu wissen solltest. Den Funktionsumfang im Überblick findest du in [`FEATURES.md`](./FEATURES.md).
 
+## 0.93.0 · 04.12.2026 · Besser lesbar auf dem Handy
+
+**Geändert**
+- **Angebote und Rechnungen auf dem Handy:** Die Nummer steht vollständig da, statt abgeschnitten („Angebot MD-A-20261130…“). Die Aktionen liegen in einer festen Leiste unten über der Tab-Leiste, die Hauptaktion breit. Statt der A4-Vorschau in Daumengröße gibt es „PDF ansehen“; Zahlungen und Übersicht rücken nach oben.
+- **Editor auf dem Handy:** „Speichern“ und „Abschließen“ bleiben in der Leiste unten erreichbar, auch ganz unten im Formular. Die eingebettete Vorschau ist ein Knopf „Vorschau ansehen“.
+- **Listen kompakter:** Datum oder Frist und die Aktion (etwa „Als bezahlt buchen“) teilen sich auf dem Handy eine Zeile, statt je eine eigene zu belegen. Gilt für Belege, Angebote, Rechnungen, Kunden, Fahrten, Leistungen und Abos.
+- **Größerer Kleintext:** Hinweise, Unterzeilen und Beschriftungen sind auf dem Handy 13 statt 12 px, einzelne 11-px-Beschriftungen gibt es in der Oberfläche nicht mehr.
+- **Größere Tippflächen:** Knöpfe, Hilfe-Symbole und Textknöpfe wie „Ausblenden“ haben auf Touch-Geräten eine unsichtbar größere Trefferfläche, Filter-Reiter sind mindestens 36 px hoch.
+- **Tab-Leiste:** Übersicht, Angebote, Rechnungen und „Mehr“. Belege liegen unter „Mehr“ und unter „+“ › „Beleg hochladen“; wartet dort etwas, zeigt „Mehr“ einen Punkt. Der erste Tab heißt jetzt wie die Seite: „Übersicht“ statt „Heute“.
+- **Ruhigere Kopfzeile:** Die Stoppuhr zeigt auf dem Handy nur den Start-Knopf, solange sie nicht läuft. Hell/Dunkel liegt unter „Mehr“.
+- **Beleg ohne Datei** (Kontoauszug genügt): Auf dem Handy kein leeres Feld mehr über dem Formular. Mit Datei ist das Bild etwas kleiner.
+
+**Behoben**
+- Im Angebots-Editor ragte „Bedingungen und Schluss“ auf dem Handy rechts aus dem Bild, der Knopf „Bausteine“ war abgeschnitten. Dieselbe Ursache steckte in 68 Rastern der App (Spalten erst ab einem Breakpoint); sie haben jetzt eine feste Handy-Spalte.
+
+**Gut zu wissen**
+- Der Handy-Test prüft jetzt auch einzelne Elemente, die über den Rand ragen, und deckt die Editoren für Angebot und Rechnung ab.
+- Die Regeln fürs Handy stehen in `DESIGN_PRINCIPLES.md` (Abschnitt 7a).
+
 ## 0.92.1 · 04.12.2026 · PDFs auf dem iPhone vom Homescreen
 
 **Behoben**

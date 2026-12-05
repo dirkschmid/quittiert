@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import { E2E_PASSWORD } from "../playwright.config";
 
 /**
- * Unterwegs auf dem Smartphone (390 × 844): Menü als Drawer, keine Seite scrollt seitlich, Beleg-Upload bietet die
+ * Unterwegs auf dem Smartphone (390 × 844): Menü als Drawer, keine Seite scrollt seitlich und nichts ragt über den Rand, Beleg-Upload bietet die
  * Kamera an, Angebots-Entwürfe lassen sich aus der Übersicht löschen (mit Rückfrage), versendete Angebote nicht.
  */
 test.use({ viewport: { width: 390, height: 844 } });
@@ -20,21 +20,40 @@ test("Smartphone: Drawer, Layout, Kamera-Upload, Entwurf löschen", async ({ pag
   await page.getByRole("button", { name: "Anmelden" }).click();
   await expect(page).not.toHaveURL(/login/);
 
-  // ── Kein seitliches Scrollen auf den Hauptseiten ──
-  for (const path of ["/", "/angebote", "/rechnungen", "/belege", "/belege/neu", "/bankabgleich", "/zeiterfassung", "/kunden", "/berichte", "/einstellungen", "/vorlagen"]) {
+  // ── Kein seitliches Scrollen und nichts ragt über den Rand, auch nicht in den Editoren ──
+  // Einzelne Elemente prüfen: Eine Karte mit overflow-hidden versteckt sonst, dass ihr Inhalt abgeschnitten ist
+  for (const path of ["/", "/angebote", "/angebote/neu", "/rechnungen", "/rechnungen/neu", "/belege", "/belege/neu", "/bankabgleich", "/zeiterfassung", "/kunden", "/berichte", "/einstellungen", "/vorlagen"]) {
     await page.goto(path);
     await page.waitForLoadState("networkidle");
-    const { sw, cw } = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }));
+    const { sw, cw, outside } = await page.evaluate(() => {
+      const vw = document.documentElement.clientWidth;
+      // Absichtlich seitlich scrollbare Bereiche (z. B. Reiter) zählen nicht
+      const inScroller = (el: Element) => {
+        for (let a = el.parentElement; a; a = a.parentElement) if (["auto", "scroll"].includes(getComputedStyle(a).overflowX)) return true;
+        return false;
+      };
+      const outside = [...document.querySelectorAll("main *")]
+        .filter((el) => {
+          const r = el.getBoundingClientRect();
+          return r.width > 1 && r.height > 1 && r.right > vw + 1 && !inScroller(el);
+        })
+        .map((el) => `${el.tagName.toLowerCase()} „${(el.textContent ?? "").trim().slice(0, 40)}“`)
+        .slice(0, 5);
+      return { sw: document.documentElement.scrollWidth, cw: vw, outside };
+    });
     expect(sw, `${path} scrollt seitlich`).toBeLessThanOrEqual(cw + 1);
+    expect(outside, `${path}: ragt über den rechten Rand`).toEqual([]);
   }
 
-  // ── Weitere Bereiche über „Mehr“ in der Leiste unten ──
-  await page.goto("/belege");
-  await page.getByRole("navigation", { name: "Hauptnavigation" }).getByRole("button", { name: "Mehr" }).click();
-  const drawer = page.getByRole("dialog");
-  await expect(drawer.getByRole("link", { name: "Angebote" })).toBeVisible();
-  await drawer.getByRole("link", { name: "Angebote" }).click();
+  // ── Angebote als Tab, weitere Bereiche über „Mehr“ in der Leiste unten ──
+  const nav = page.getByRole("navigation", { name: "Hauptnavigation" });
+  await nav.getByRole("link", { name: "Angebote" }).click();
   await expect(page).toHaveURL(/\/angebote$/);
+  await nav.getByRole("button", { name: /Mehr/ }).click();
+  const drawer = page.getByRole("dialog");
+  await expect(drawer.getByRole("link", { name: /Belege/ })).toBeVisible();
+  await drawer.getByRole("link", { name: /Belege/ }).click();
+  await expect(page).toHaveURL(/\/belege$/);
   await expect(page.getByRole("dialog")).toBeHidden();
 
   // ── Beleg-Upload: Kamera (Rückkamera) und Bilder aller Art ──

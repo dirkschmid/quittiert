@@ -7,6 +7,7 @@ import { NavCountsSlot } from "@/components/layout/nav-slots";
 import { APP_VERSION } from "@/lib/version";
 import { CompanyBrand, CompanyBrandFallback, TaxProfile } from "@/components/layout/company-brand";
 import { TopBar } from "@/components/layout/top-bar";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { LogoutSlot } from "@/components/layout/logout-slot";
 import { DemoBanner } from "@/components/layout/demo-banner";
 import { SampleDataBanner } from "@/features/sample-data/sample-data-banner";
@@ -60,7 +61,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           </Suspense>
           <TopBar
             timer={
-              <Suspense fallback={<div className="h-8 w-32 rounded-lg border bg-card" />}>
+              <Suspense fallback={<div className="h-8 w-32 rounded-lg border bg-card max-md:w-8 max-md:border-0" />}>
                 <TimerSlot />
               </Suspense>
             }
@@ -71,6 +72,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           footer={
             <div className="flex items-center justify-between gap-3 border-t pt-3">
               <div className="min-w-0 flex-1">{slots.logout}</div>
+              <ThemeToggle />
               <Link href="/einstellungen/system" className="num shrink-0 text-xs text-muted-foreground">
                 Version {APP_VERSION}
               </Link>

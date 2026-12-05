@@ -224,7 +224,7 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
   const base = invoiceLike ? "/rechnungen" : "/angebote";
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 max-md:pb-16">
       <div className="flex flex-wrap items-center gap-3">
         <Button variant="ghost" size="icon" asChild>
           <Link href={base} aria-label="Zurück zur Übersicht">
@@ -233,8 +233,10 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
         </Button>
         <div className="mr-auto min-w-0 flex-1 basis-72">
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-            <h1 className="font-heading truncate text-2xl font-bold tracking-tight">
-              {isCancellation ? "Stornorechnung" : isInvoice ? "Rechnung" : "Angebot"} <span className="num">{doc.number}</span>
+            {/* Handy: Dokumentart klein darüber, die Nummer ganz und gut lesbar */}
+            <h1 className="font-heading text-2xl font-bold tracking-tight md:truncate">
+              <span className="max-md:block max-md:text-sm max-md:font-medium max-md:tracking-normal max-md:text-muted-foreground">{isCancellation ? "Stornorechnung" : isInvoice ? "Rechnung" : "Angebot"}</span>{" "}
+              <span className="num max-md:break-all">{doc.number}</span>
             </h1>
             <StatusBadge status={doc.effectiveStatus} kind={doc.type} />
             {doc.legacy && (
@@ -260,17 +262,18 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
               </Tooltip>
             )}
           </div>
-          <p className="truncate text-sm text-muted-foreground">
+          <p className="text-sm text-muted-foreground md:truncate">
             {d.buyer.name} · <span className="num">{formatCurrency(doc.gross)}</span> brutto
           </p>
         </div>
 
-        <div className="flex items-center gap-2 max-sm:w-full max-sm:flex-wrap max-sm:justify-end sm:shrink-0">
+        {/* Handy: feste Leiste über der Tab-Leiste, Hauptaktion breit, Nebenaktionen kompakt */}
+        <div className="flex items-center gap-2 md:shrink-0 max-md:fixed max-md:inset-x-0 max-md:bottom-[calc(4.75rem+env(safe-area-inset-bottom))] max-md:z-20 max-md:border-t max-md:bg-background/95 max-md:px-3 max-md:py-2 max-md:backdrop-blur max-md:[&>*:not([data-primary])]:shrink-0">
         {/* Aktionen (DESIGN_PRINCIPLES §1/§3): leise Aktionen links, die eine Hauptaktion rechts, Seltenes im Menü */}
         {!isCancellation && !isCancelled && !superseded && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" disabled={pending}>
+              <Button variant="ghost" disabled={pending} className="max-md:px-2.5">
                 Status <ChevronDown />
               </Button>
             </DropdownMenuTrigger>
@@ -321,8 +324,8 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
           email={email}
           xml={invoiceLike ? { ready: !xmlBlocked, errors: report?.errors ?? 0, zugferd: doc.archive.zugferd, inPackage: !doc.archive.zugferd || xrechnungRequired } : null}
           trigger={
-            <Button variant="outline">
-              <Mail /> Versenden
+            <Button variant="outline" aria-label="Versenden" className="max-md:px-3">
+              <Mail /> <span className="max-md:sr-only">Versenden</span>
             </Button>
           }
         />
@@ -335,8 +338,8 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
             open={doc.open}
             issueDate={d.issueDate}
             trigger={
-              <Button>
-                <Banknote /> Zahlung erfassen
+              <Button data-primary className="max-md:min-w-0 max-md:flex-1">
+                <Banknote /> <span className="truncate">Zahlung erfassen</span>
               </Button>
             }
           />
@@ -348,14 +351,14 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
             items={d.items}
             invoices={partialInvoices}
             trigger={
-              <Button variant={partialInvoices.length ? "outline" : "default"}>
-                <ArrowRightLeft /> {partialInvoices.length ? "Weitere Teilrechnung" : "In Rechnung umwandeln"}
+              <Button data-primary variant={partialInvoices.length ? "outline" : "default"} className="max-md:min-w-0 max-md:flex-1">
+                <ArrowRightLeft /> <span className="truncate">{partialInvoices.length ? "Weitere Teilrechnung" : "In Rechnung umwandeln"}</span>
               </Button>
             }
           />
         )}
         {superseded && revision?.supersededBy && (
-          <Button asChild>
+          <Button asChild data-primary className="max-md:min-w-0 max-md:flex-1">
             <Link href={`/angebote/${revision.supersededBy.id}`}>
               <Replace /> Zur neuen Fassung <span className="num">{revision.supersededBy.number}</span>
             </Link>
@@ -366,14 +369,14 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
           !superseded &&
           !sectioned &&
           (convertedInvoice ? (
-            <Button variant="outline" asChild>
+            <Button variant="outline" asChild data-primary className="max-md:min-w-0 max-md:flex-1">
               <Link href={`/rechnungen/${convertedInvoice.id}`}>
                 <ArrowRightLeft /> Zur Rechnung <span className="num">{convertedInvoice.number ?? "(Entwurf)"}</span>
               </Link>
             </Button>
           ) : (
-            <Button onClick={convert} disabled={pending}>
-              {pending ? <Spinner /> : <ArrowRightLeft />} In Rechnung umwandeln
+            <Button onClick={convert} disabled={pending} data-primary className="max-md:min-w-0 max-md:flex-1">
+              {pending ? <Spinner /> : <ArrowRightLeft />} <span className="truncate">In Rechnung umwandeln</span>
             </Button>
           ))}
 
@@ -600,7 +603,7 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
       )}
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
-        <div className="min-w-0">
+        <div className="min-w-0 max-md:hidden">
           <div className="mx-auto max-w-[794px]">
             {doc.legacy ? (
               // Altbeleg: das archivierte Original, nicht eine Nachbildung aus den gespeicherten Daten
@@ -612,6 +615,21 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
         </div>
 
         <aside className="space-y-6">
+          {/* Handy: Das A4-Blatt wäre unlesbar klein; die PDF öffnet groß (vom Homescreen in der Datei-Ansicht) */}
+          <Card className="shadow-none md:hidden">
+            <CardContent className="flex items-center gap-3">
+              <FileDown className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+              <p className="min-w-0 flex-1 text-sm">
+                <span className="block font-medium">{model.title} als PDF</span>
+                <span className="text-muted-foreground">So, wie dein Kunde es bekommt</span>
+              </p>
+              <Button variant="outline" asChild>
+                <a href={`/api/dokumente/${doc.id}/pdf?inline`} target="_blank" rel="noreferrer">
+                  PDF ansehen
+                </a>
+              </Button>
+            </CardContent>
+          </Card>
           {isInvoice && !isCancelled && doc.number && (
             <DunningCard
               documentId={doc.id}

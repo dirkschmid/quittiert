@@ -182,7 +182,7 @@ export function ConditionBlocksManager({ blocks, english = false }: { blocks: Co
                         <button
                           key={p.key}
                           type="button"
-                          className="rounded border px-1.5 text-[11px] text-muted-foreground hover:bg-accent"
+                          className="rounded border px-1.5 text-xs text-muted-foreground hover:bg-accent"
                           onClick={() => set({ textEn: `${editing.data.textEn}${editing.data.textEn && !editing.data.textEn.endsWith(" ") ? " " : ""}{${p.key}}` })}
                           title={p.label}
                         >
@@ -214,7 +214,7 @@ export function ConditionBlocksManager({ blocks, english = false }: { blocks: Co
                         <button
                           key={p.key}
                           type="button"
-                          className="rounded border px-1.5 text-[11px] text-muted-foreground hover:bg-accent"
+                          className="rounded border px-1.5 text-xs text-muted-foreground hover:bg-accent"
                           onClick={() => set({ text: `${editing.data.text}${editing.data.text && !editing.data.text.endsWith(" ") ? " " : ""}{${p.key}}` })}
                           title={p.label}
                         >

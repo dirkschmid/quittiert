@@ -35,6 +35,6 @@ export async function POST(req: NextRequest) {
 
   const r = await importBankFile(new Uint8Array(await file.arrayBuffer()), file.name, { layout, profileName: field("profileName"), replaceImportId: field("replaceImportId") });
   if (!r.ok) return Response.json({ error: r.error, needsMapping: r.needsMapping ?? false }, { status: r.status });
-  const { ok: _ok, ...body } = r;
-  return Response.json(body);
+  // `ok` braucht die Oberfläche nicht, der Status sagt es; undefined fällt im JSON weg
+  return Response.json({ ...r, ok: undefined });
 }

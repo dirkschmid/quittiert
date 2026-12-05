@@ -20,7 +20,7 @@ function F({ label, where, hint, children, id }: { label: string; where: keyof t
     <Field>
       <FieldLabel htmlFor={id} className="flex items-center justify-between gap-2">
         <span>{label}</span>
-        <span className="text-[11px] font-normal text-muted-foreground">{WHERE[where]}</span>
+        <span className="text-xs font-normal text-muted-foreground">{WHERE[where]}</span>
       </FieldLabel>
       {children}
       {hint && <FieldDescription className="text-xs">{hint}</FieldDescription>}
@@ -44,7 +44,7 @@ export function EInvoiceFields({ draft, set, customerHasLeitweg }: { draft: Docu
     <div className="space-y-6">
       <section className="space-y-4">
         <h3 className="text-sm font-medium">Angaben des Kunden</h3>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <F id="po-ref" label="Bestellnummer" where="pdf">
             <Input id="po-ref" value={draft.purchaseOrderReference} onChange={(e) => set("purchaseOrderReference", e.target.value)} placeholder="falls der Kunde eine nennt" className="num" />
           </F>
@@ -87,7 +87,7 @@ export function EInvoiceFields({ draft, set, customerHasLeitweg }: { draft: Docu
 
       <section className="space-y-4">
         <h3 className="text-sm font-medium">Zahlung</h3>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <F id="pay-means" label="Zahlungsart" where="xml">
             <Select value={draft.paymentMeansCode} onValueChange={(v) => set("paymentMeansCode", v)}>
               <SelectTrigger id="pay-means" className="w-full">

@@ -154,9 +154,11 @@ export function TopBarTimer({ ctx }: { ctx: TrackerContext }) {
           className={cn(
             "flex h-8 items-center gap-1 rounded-lg border bg-card pr-0.5 pl-2 transition-colors",
             running && "border-brand/40 bg-brand/5 dark:bg-brand/10",
+            // Handy: Solange sie nicht läuft, nur der Start-Knopf; die Uhr mit 00:00:00 kostet dort zu viel Platz
+            !running && "max-md:border-0 max-md:bg-transparent max-md:p-0",
           )}
         >
-          <Timer className={cn("size-3.5 shrink-0 text-muted-foreground", running && "text-brand")} aria-hidden />
+          <Timer className={cn("size-3.5 shrink-0 text-muted-foreground", running && "text-brand", !running && "max-md:hidden")} aria-hidden />
           <Input
             value={state.description}
             onChange={(e) => update({ description: e.target.value })}
@@ -174,7 +176,7 @@ export function TopBarTimer({ ctx }: { ctx: TrackerContext }) {
           <div className={cn("hidden", !compact && "lg:block")}>
             <CustomerProjectPicker ctx={ctx} value={state} onChange={(v) => update(v)} compact placeholder="Projekt" />
           </div>
-          <span className={cn("num w-[4.25rem] text-center text-sm tabular-nums", running ? "font-semibold text-foreground" : "text-muted-foreground")} aria-live="off">
+          <span className={cn("num w-[4.25rem] text-center text-sm tabular-nums", running ? "font-semibold text-foreground" : "text-muted-foreground max-md:hidden")} aria-live="off">
             {formatClock(elapsed)}
           </span>
           <Tooltip>
@@ -184,7 +186,7 @@ export function TopBarTimer({ ctx }: { ctx: TrackerContext }) {
                 size="icon"
                 onClick={running ? stop : start}
                 disabled={pending}
-                className={cn("size-7 rounded-md", running ? "bg-rose-600 text-white hover:bg-rose-700" : "bg-brand/10 text-brand hover:bg-brand/20")}
+                className={cn("size-7 rounded-md", running ? "bg-rose-600 text-white hover:bg-rose-700" : "bg-brand/10 text-brand hover:bg-brand/20 max-md:size-8 max-md:rounded-lg")}
                 aria-label={running ? "Stoppen und speichern" : "Stoppuhr starten"}
               >
                 {pending ? <Spinner className="size-3.5" /> : running ? <Square className="size-3 fill-current" /> : <Play className="size-3.5 fill-current" />}

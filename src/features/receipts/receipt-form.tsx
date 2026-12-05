@@ -338,7 +338,7 @@ export function ReceiptForm({
           </div>
         )}
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field className="sm:col-span-2" data-invalid={!!err("supplierName") || undefined}>
             <FieldLabel className="justify-between">
               Lieferant <OcrBadge exact={exactSource} show={ocr("supplierName")} />
@@ -363,7 +363,7 @@ export function ReceiptForm({
 
         {/* Beträge */}
         <div className="space-y-4 rounded-lg border p-4">
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field data-invalid={!!err("grossAmount") || undefined}>
               <FieldLabelWithHelp help={smallBusiness ? "kleinunternehmer" : undefined} aside={<OcrBadge exact={exactSource} show={ocr("grossAmount")} />}>
                 {smallBusiness ? "Betrag" : "Bruttobetrag"}
@@ -439,7 +439,7 @@ export function ReceiptForm({
               )}
             </div>
           ) : !(showSplit || balance !== null) ? null : (
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field>
                 <FieldLabel className="justify-between">
                   Netto <OcrBadge exact={exactSource} show={ocr("netAmount")} />
@@ -502,7 +502,7 @@ export function ReceiptForm({
           </Field>
           <ReceiptHintsList hints={hints} />
           {d.skr03Account === "4650" && (
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field data-invalid={!!err("entertainmentOccasion") || undefined}>
                 <FieldLabel htmlFor="ent-occasion">Anlass</FieldLabel>
                 <Input id="ent-occasion" value={d.entertainmentOccasion} onChange={(e) => set("entertainmentOccasion", e.target.value)} placeholder="z. B. Projektbesprechung Relaunch" />

@@ -177,7 +177,7 @@ export function OutlineEditor({
                 summary={[part.summary, part.period].filter(Boolean).join(" · ") || "Kurzbeschreibung für die Übersicht, Zeitraum"}
                 className="border-t-0"
               >
-                <div className="grid gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
                   <Input value={part.summary} onChange={(e) => setPart(pi, { summary: e.target.value })} placeholder="Kurzbeschreibung für die Übersicht" className="h-9" aria-label="Kurzbeschreibung des Teils" />
                   <Input value={part.period} onChange={(e) => setPart(pi, { period: e.target.value })} placeholder="Zeitraum, z. B. Okt. 2026 bis Jan. 2027" className="h-9" aria-label="Zeitraum des Teils" />
                   <Textarea rows={2} value={part.description} onChange={(e) => setPart(pi, { description: e.target.value })} placeholder="Beschreibung des Teils (optional)" className="text-sm sm:col-span-2" aria-label="Beschreibung des Teils" />
@@ -308,7 +308,7 @@ function SectionBlock({
 
       <div className="space-y-4 p-2 sm:p-3">
         {isQuote && kind !== "fest" && (
-          <div className="grid gap-3 rounded-md bg-muted/30 p-2 sm:grid-cols-2 sm:p-3">
+          <div className="grid grid-cols-1 gap-3 rounded-md bg-muted/30 p-2 sm:grid-cols-2 sm:p-3">
             <p className="text-xs text-muted-foreground sm:col-span-2">{note}</p>
             {(kind === "richtwert" || kind === "option") && (
               <Field className="sm:col-span-2">
@@ -408,7 +408,7 @@ function SectionBlock({
 
         <div className="space-y-0">
           <Disclosure variant="plain" title="Details" summary={details || "Zeitraum, Abrechnung, Beschreibung, Ergebnis, Hinweise"}>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Field>
                 <FieldLabel htmlFor={`period-${sec.key}`}>Zeitraum</FieldLabel>
                 <Input id={`period-${sec.key}`} value={sec.period} onChange={(e) => onChange({ period: e.target.value })} placeholder="z. B. Dezember 2026" className="h-9" />
@@ -430,7 +430,7 @@ function SectionBlock({
           </Disclosure>
           {isQuote && (
             <Disclosure variant="plain" title="Darstellung" summary={look || "Automatisch"}>
-              <div className="grid gap-3 sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <Field>
                   <FieldLabel>Abrechnungsart</FieldLabel>
                   <Select value={sec.mode || "_auto"} onValueChange={(v) => onChange({ mode: (v === "_auto" ? "" : v) as QuoteSection["mode"] })}>

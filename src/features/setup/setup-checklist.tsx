@@ -25,7 +25,7 @@ export function SetupChecklist({ steps, welcome, sampleOffer }: { steps: SetupSt
               <HideChecklistButton />
             </div>
           </div>
-          <ul className="grid flex-1 gap-x-8 gap-y-1 sm:grid-cols-2">
+          <ul className="grid grid-cols-1 flex-1 gap-x-8 gap-y-1 sm:grid-cols-2">
             {steps.map((s) => (
               <li key={s.id}>
                 <Link href={s.href} className="-mx-2 flex items-start gap-2.5 rounded-md px-2 py-1.5 outline-none hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring">

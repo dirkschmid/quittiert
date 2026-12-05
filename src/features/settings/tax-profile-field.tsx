@@ -65,7 +65,7 @@ export function TaxProfileField({
           onChange();
         }}
         aria-label="Besteuerungsstatus"
-        className="grid gap-3 md:grid-cols-2"
+        className="grid grid-cols-1 gap-3 md:grid-cols-2"
       >
         <RadioGroup.Item value="small" className={card}>
           <Receipt className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden />
@@ -86,7 +86,7 @@ export function TaxProfileField({
       </RadioGroup.Root>
 
       {!smallBusiness && (
-        <div className="grid gap-4 rounded-xl border bg-muted/30 p-4 sm:grid-cols-6">
+        <div className="grid grid-cols-1 gap-4 rounded-xl border bg-muted/30 p-4 sm:grid-cols-6">
           <div className="grid gap-2 sm:col-span-4">
             <span className="text-sm font-medium">Wann wird die Umsatzsteuer fällig?</span>
             <RadioGroup.Root
@@ -96,7 +96,7 @@ export function TaxProfileField({
                 onChange();
               }}
               aria-label="Versteuerungsart"
-              className="grid gap-2 sm:grid-cols-2"
+              className="grid grid-cols-1 gap-2 sm:grid-cols-2"
             >
               {(
                 [

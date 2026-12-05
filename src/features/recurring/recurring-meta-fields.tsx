@@ -11,7 +11,7 @@ import type { RecurringMeta } from "./actions";
 export function RecurringMetaFields({ value, onChange, errors }: { value: RecurringMeta; onChange: (v: RecurringMeta) => void; errors: Record<string, string[] | undefined> }) {
   const set = <K extends keyof RecurringMeta>(k: K, v: RecurringMeta[K]) => onChange({ ...value, [k]: v });
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <Field className="sm:col-span-2" data-invalid={!!errors.name || undefined}>
         <FieldLabel htmlFor="abo-name">Name</FieldLabel>
         <Input id="abo-name" value={value.name} onChange={(e) => set("name", e.target.value)} placeholder="z. B. Hosting & Wartung" autoFocus />

@@ -44,7 +44,7 @@ const lifeLabel = (months: number) => (months % 12 === 0 ? `${months / 12} ${mon
 function LifeFields({ category, setCategory, years, setYears }: { category: string; setCategory: (v: string) => void; years: string; setYears: (v: string) => void }) {
   const preset = presetOf(category);
   return (
-    <div className="grid gap-3 sm:grid-cols-3">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
       <div className="space-y-1.5 sm:col-span-2">
         <Label htmlFor="asset-category">Art des Geräts</Label>
         <Select value={category} onValueChange={setCategory}>
@@ -314,7 +314,7 @@ export function AssetsManager({ assets, fromReceipt, smallBusiness, year }: { as
                 <p className="text-xs text-muted-foreground">Meist das Rechnungs- oder Lieferdatum. Ab diesem Monat läuft die Abschreibung.</p>
               </div>
             ) : (
-              <div className="grid gap-3 sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div className="space-y-1.5">
                   <Label htmlFor="asset-private-date">Privat gekauft am</Label>
                   <Input id="asset-private-date" type="date" value={privateAcquiredAt} onChange={(e) => setPrivateAcquiredAt(e.target.value)} />
@@ -384,7 +384,7 @@ export function AssetsManager({ assets, fromReceipt, smallBusiness, year }: { as
                 </label>
               ))}
             </RadioGroup>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label htmlFor="disposal-date">Datum</Label>
                 <Input id="disposal-date" type="date" value={disposalDate} onChange={(e) => setDisposalDate(e.target.value)} />

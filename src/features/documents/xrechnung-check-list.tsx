@@ -73,7 +73,7 @@ export function XRechnungCheckList({ results, compact, optional }: { results: Ch
                   )}
                 </p>
               )}
-              {r.ref && showPassed && <p className="num text-[11px] text-muted-foreground/70">{r.ref}</p>}
+              {r.ref && showPassed && <p className="num text-xs text-muted-foreground/70">{r.ref}</p>}
             </div>
           </li>
         ))}

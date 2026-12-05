@@ -39,7 +39,7 @@ export function KpiBar({ data }: { data: DashboardData }) {
   const showBreakdown = available.reservePercent > 0 || showVat;
 
   return (
-    <div className="grid gap-4 md:grid-cols-3">
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
       <Card className="gap-0 py-0 shadow-none">
         <CardContent className="flex flex-col gap-3 p-6">
           <Label icon={TrendingUp}>Netto-Umsatz {revenue.label}</Label>

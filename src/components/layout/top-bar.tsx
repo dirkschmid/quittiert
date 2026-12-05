@@ -27,7 +27,10 @@ export function TopBar({ timer }: { timer?: React.ReactNode }) {
       <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-2">
         {timer}
         <CommandSearch />
-        <ThemeToggle />
+        {/* Handy: Hell/Dunkel liegt im Menü „Mehr“, oben zählt jeder Platz */}
+        <div className="max-md:hidden">
+          <ThemeToggle />
+        </div>
         <div className="max-md:hidden">
           <CreateMenu />
         </div>

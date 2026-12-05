@@ -18,6 +18,7 @@ export function HelpHint({ id, className, label }: { id: HelpId; className?: str
       <TooltipTrigger asChild>
         <button
           type="button"
+          data-slot="help-hint"
           onClick={(e) => {
             // In Labels und Buttons nichts anderes auslösen
             e.preventDefault();

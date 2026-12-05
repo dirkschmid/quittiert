@@ -284,10 +284,10 @@ export function RecordPaymentDialog({
             <div className="flex items-center justify-between">
               <FieldLabel htmlFor="payment-amount">Betrag</FieldLabel>
               <span className="flex gap-1">
-                <button type="button" className="rounded border px-1.5 text-[11px] text-muted-foreground hover:bg-accent" onClick={() => setAmount(fmt(open))}>
+                <button type="button" className="rounded border px-1.5 text-xs text-muted-foreground hover:bg-accent" onClick={() => setAmount(fmt(open))}>
                   Restbetrag
                 </button>
-                <button type="button" className="num rounded border px-1.5 text-[11px] text-muted-foreground hover:bg-accent" onClick={() => setAmount(fmt(r2(open / 2)))}>
+                <button type="button" className="num rounded border px-1.5 text-xs text-muted-foreground hover:bg-accent" onClick={() => setAmount(fmt(r2(open / 2)))}>
                   50 %
                 </button>
               </span>
