@@ -2,8 +2,8 @@ import { expect, test, type Page } from "@playwright/test";
 import { E2E_PASSWORD } from "../playwright.config";
 
 /**
- * Navigation sieht anders aus als Filter: Belege und Fahrten wechselt man im Seitentitel, die Einstellungen haben ein
- * Seitenmenü (Handy: Auswahl „Bereich“). Der Menüpunkt darüber bleibt markiert.
+ * Navigation sieht anders aus als Filter: Belege und Fahrten sowie die Berichte wechselt man über unterstrichene
+ * Bereichsreiter, die Einstellungen haben ein Seitenmenü (Handy: Auswahl „Bereich“). Der Menüpunkt darüber bleibt markiert.
  */
 async function login(page: Page) {
   await page.goto("/login");
@@ -14,15 +14,30 @@ async function login(page: Page) {
 
 const activeMenu = (page: Page) => page.locator("[data-sidebar=menu-button][data-active=true]");
 
-test("Belege und Fahrten: Umschalter im Titel, Belege bleibt im Menü markiert", async ({ page }) => {
+test("Belege und Fahrten: Bereichsreiter, Belege bleibt im Menü und in den Brotkrumen", async ({ page }) => {
   await login(page);
   await page.goto("/belege");
-  const titleNav = page.getByRole("navigation", { name: "Belege und Fahrten" });
-  await expect(titleNav.getByRole("heading", { level: 1, name: "Belege" })).toBeVisible();
-  await titleNav.getByRole("link", { name: "Fahrten" }).click();
+  const tabs = page.getByRole("navigation", { name: "Belege und Fahrten" });
+  await expect(tabs.locator("a[aria-current=page]")).toHaveText("Belege");
+  await tabs.getByRole("link", { name: "Fahrten" }).click();
   await expect(page).toHaveURL(/\/fahrten$/);
-  await expect(titleNav.getByRole("heading", { level: 1, name: "Fahrten" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Fahrten" })).toBeVisible();
+  await expect(tabs.locator("a[aria-current=page]")).toHaveText("Fahrten");
   await expect(activeMenu(page)).toHaveText(/Belege/);
+  await expect(page.getByRole("navigation", { name: "breadcrumb" }).getByRole("link", { name: "Belege" })).toBeVisible();
+});
+
+test("Berichte: Reiter behalten den Zeitraum, Jahresabschluss ist einer davon", async ({ page }) => {
+  await login(page);
+  const year = new Date().getFullYear();
+  await page.goto(`/berichte?bericht=euer&jahr=${year}&zeitraum=J`);
+  const tabs = page.getByRole("navigation", { name: "Berichte" });
+  await expect(tabs.locator("a[aria-current=page]")).toHaveText("EÜR");
+  await tabs.getByRole("link", { name: "Auswertungen" }).click();
+  await expect(page).toHaveURL(new RegExp(`bericht=auswertungen&jahr=${year}&zeitraum=J`));
+  await tabs.getByRole("link", { name: "Jahresabschluss" }).click();
+  await expect(page).toHaveURL(new RegExp(`/berichte/jahresabschluss\\?jahr=${year}`));
+  await expect(page.getByRole("navigation", { name: "Berichte" }).locator("a[aria-current=page]")).toHaveText("Jahresabschluss");
 });
 
 test("Einstellungen: Seitenmenü mit Vorlagen, Einstellungen bleibt markiert", async ({ page }) => {

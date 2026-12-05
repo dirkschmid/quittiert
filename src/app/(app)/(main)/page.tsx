@@ -27,7 +27,7 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<{ will
   return (
     <>
       <PageHeader
-        title="Übersicht"
+        title="Dashboard"
         description={`${company?.companyName || "Dein Unternehmen"} · ${today}`}
         actions={
           <>

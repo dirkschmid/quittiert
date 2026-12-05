@@ -31,10 +31,8 @@ export function CustomerProjectPicker({
   const customer = ctx.customers.find((c) => c.id === value.customerId);
   const project = ctx.projects.find((p) => p.id === value.projectId);
   const label = project ? project.name : customer?.name;
-  // Kopfzeile: Wo der Platz knapp wird (unter 2xl), steht das Kundenkürzel statt des Namens; der Projektname wird zuerst gekürzt
-  const code = customer?.shortCode ?? null;
-  const short = code ? (project ? `${code} · ${project.name}` : code) : label;
-  const fullName = [code, project?.name, customer?.name].filter(Boolean);
+  // Kopfzeile: nur der Projektname (sonst der Kunde). Kundenkürzel wie „NM“ waren im Test unverständlich
+  const fullName = [project?.name, customer?.name].filter(Boolean);
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -44,7 +42,7 @@ export function CustomerProjectPicker({
           variant={compact ? "ghost" : "outline"}
           role="combobox"
           aria-expanded={open}
-          aria-label={compact && label ? `Kunde oder Projekt wählen, aktuell ${[...new Set(fullName)].join(" ")}` : "Kunde oder Projekt wählen"}
+          aria-label={compact && label ? `Kunde oder Projekt wählen, aktuell ${fullName.join(", ")}` : "Kunde oder Projekt wählen"}
           title={compact && label ? [customer?.name, project?.name].filter(Boolean).join(" · ") : undefined}
           className={cn("justify-between gap-2 font-normal", compact ? "h-7 max-w-44 px-2" : "h-9 w-full", className)}
         >
@@ -54,20 +52,13 @@ export function CustomerProjectPicker({
             ) : (
               <FolderKanban className="size-3.5 shrink-0 text-muted-foreground" />
             )}
-            {compact && short !== label ? (
-              <>
-                <span className="hidden truncate 2xl:inline">{label}</span>
-                <span className="truncate 2xl:hidden">{short}</span>
-              </>
-            ) : (
-              <span className={cn("truncate", !label && "text-muted-foreground")}>{label ?? placeholder}</span>
-            )}
+            <span className={cn("truncate", !label && "text-muted-foreground")}>{label ?? placeholder}</span>
             {project && !compact && <span className="truncate text-xs text-muted-foreground">· {customer?.name}</span>}
           </span>
           {!compact && <ChevronsUpDown className="opacity-50" />}
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-80 p-0" align="start">
+      <PopoverContent className="w-96 max-w-[calc(100vw-2rem)] p-0" align="start">
         <Command>
           <CommandInput placeholder="Kunde oder Projekt suchen …" />
           <CommandList className="max-h-80">
@@ -83,9 +74,9 @@ export function CustomerProjectPicker({
                       setOpen(false);
                     }}
                   >
+                    {/* Der Kundenname steht schon als Überschrift darüber */}
                     <Building2 className="text-muted-foreground" />
-                    <span className="flex-1 truncate">{c.name}</span>
-                    <span className="text-xs text-muted-foreground">ohne Projekt</span>
+                    <span className="flex-1 truncate text-muted-foreground">Ohne Projekt</span>
                     <Check className={cn(value.customerId === c.id && !value.projectId ? "opacity-100" : "opacity-0")} />
                   </CommandItem>
                   {projects.map((p) => (

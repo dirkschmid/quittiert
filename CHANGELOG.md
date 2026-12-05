@@ -4,7 +4,7 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
-Korrekturen aus einem ersten Nutzertest (eine KI ohne Vorwissen hat die Demo mit sieben Alltagsaufgaben durchgespielt).
+Korrekturen aus zwei Nutzertests (eine KI ohne Vorwissen hat die Demo mit sieben Alltagsaufgaben durchgespielt, vor und nach den ersten Änderungen).
 
 **Neu**
 - **Stoppuhr auf allen Geräten:** Eine laufende Stoppuhr wird jetzt auch auf dem Server gespeichert. Am Laptop gestartet, läuft sie auf dem Handy weiter und lässt sich dort stoppen. Abgeglichen wird beim Öffnen der App und wenn du zurück in den Tab wechselst. In der öffentlichen Demo bleibt sie im eigenen Browser, weil sich dort alle eine Datenbank teilen.
@@ -13,11 +13,22 @@ Korrekturen aus einem ersten Nutzertest (eine KI ohne Vorwissen hat die Demo mit
 **Geändert**
 - **Aufgeräumtes Menü:** elf statt zwölf Punkte, klarer gruppiert. Die Zeiterfassung steht im Tagesgeschäft, **Projekte** haben einen eigenen Punkt unter Stammdaten neben Kunden. Fahrten sind ein Reiter unter Belege (sie erzeugen ja Eigenbelege), Vorlagen ein Bereich der Einstellungen. Beide findest du weiter über die Suche (⌘K), und der Menüpunkt darüber bleibt dort markiert.
 - **Kunden** zeigt nur noch die Kundenliste, ohne Reiter. Alte Links auf Projekte unter Kunden leiten weiter.
-- **Navigation und Filter sehen verschieden aus:** Belege und Fahrten wechselst du jetzt groß im Seitentitel („Belege  Fahrten“), die Einstellungen haben am Desktop ein Seitenmenü und auf dem Handy eine Auswahl „Bereich“. Vorher standen zwei Reihen gleich aussehender Reiter übereinander, und man sah nicht, ob ein Klick die Seite wechselt oder nur filtert. Filter bleiben die Pillen direkt über der Liste.
+- **Navigation und Filter sehen verschieden aus:** Belege und Fahrten sowie die Berichte (Umsatzsteuer, EÜR, Auswertungen, Jahresabschluss) wechselst du über unterstrichene Reiter unter dem Titel, die Einstellungen haben am Desktop ein Seitenmenü und auf dem Handy eine Auswahl „Bereich“. Vorher sahen Bereiche und Filter gleich aus, und man sah nicht, ob ein Klick die Seite wechselt oder nur filtert. Filter bleiben die Pillen direkt über der Liste. Der Jahresabschluss ist jetzt ein Reiter der Berichte statt eines Knopfs.
 - **Ein Klick verhält sich überall gleich:** Hat ein Eintrag eine eigene Seite, öffnet der Klick sie. Sonst öffnet der Klick auf die ganze Zeile das Bearbeiten-Fenster, jetzt auch bei Zeiteinträgen (abgerechnete führen zur Rechnung) und Textbausteinen.
 - **Kunden bearbeiten** im Dialog in der Mitte wie alle anderen Formulare, statt im Seitenfenster.
 - **Gleiche Namen:** Der Knopf bei überfälligen Rechnungen heißt wie der nächste Schritt im Mahnwesen („Zahlungserinnerung“, „1. Mahnung“, „2. Mahnung“) statt „Mahnen“. „Ohne Angabe“ bei Absagegründen heißt „Kein Grund angegeben“.
 - **Budget mit Rest:** Projekte zeigen „44 h von 120 h · noch 76 h“, die Projektseite stellt den effektiven neben den vereinbarten Stundensatz.
+- **Projektzahlen widersprechen sich nicht mehr:** Karte und Projektseite zeigen „Berechnet“, also das Netto laut Rechnungen, und den effektiven Stundensatz. Bisher stand auf der Karte der „Wert“ (Stunden × Satz), auf der Seite das Abgerechnete. Weicht beides ab, etwa durch Nachlass oder Pauschale, sagt ein Satz auf der Projektseite, um wie viel.
+- **Zeiten auf der Projektseite** öffnen per Klick den Dialog „Zeiteintrag bearbeiten“, abgerechnete ihre Rechnung, wie in der Zeiterfassung.
+- **Ausgeblendete Projekte:** Unter der Projektliste steht, wie viele pausierte oder abgeschlossene Projekte der Filter ausblendet, mit „Alle anzeigen“.
+- **Umsatz beim Kunden** heißt jetzt „In Rechnung gestellt 2026, netto“, die Beträge der Liste sind als brutto gekennzeichnet. Sucht die Rechnungsliste nach etwas (etwa über „Alle Rechnungen“ vom Kunden), steht darüber die Summe der Treffer netto und brutto.
+- **Filterzähler** rechnen die Suche mit ein. Bei den Kunden zählen öffentliche Auftraggeber nicht mehr zusätzlich als Firma. „Überfällig“ steht in den Rechnungen gleich hinter „Alle“.
+- **Zeiterfassung:** Die Summen über der Liste sind schlichte Kennzahlen statt umrandeter Pillen, die wie Filter aussahen. „Geschätzter Umsatz“ heißt „Wert der Zeiten“.
+- **Brotkrumen** zeigen den Namen (Kunde, Projekt, Rechnungsnummer) statt „Kunde“ oder „Projekt“, und Fahrten liegen unter Belege, Vorlagen unter Einstellungen.
+- **Stoppuhr:** In der Kopfleiste steht der Projektname statt Kundenkürzel wie „NM“. Die Auswahl wiederholt den Kundennamen nicht mehr in jeder Gruppe.
+- **Plus-Menü** mit „Zeit erfassen“ und „Projekt“.
+- **Handy:** Filter- und Reiterreihen, die über den Rand laufen, blenden dort aus, damit man sieht, dass es seitlich weitergeht. Das Demo-Band zeigt nur noch eine Zeile und klappt auf.
+- **Kleinigkeiten:** „Dashboard“ heißt überall so (vorher teils „Übersicht“). Die Kundenliste schreibt „Rechnung als PDF“ bzw. „als XRechnung“. Das Mahnwesen sagt „Fällig am …, jetzt überfällig“. Absagegründe bei Angeboten haben eine Überschrift.
 
 **Behoben**
 - **Stoppuhr unter einer Minute:** Versehentlich gestartet und gleich gestoppt bucht nichts mehr als volle Minute. Ein Hinweis bietet „Weiterlaufen lassen“ an.
@@ -25,6 +36,9 @@ Korrekturen aus einem ersten Nutzertest (eine KI ohne Vorwissen hat die Demo mit
 - **Beleg „Bezahlt“:** Der Schalter heißt jetzt immer „Bezahlt“, darunter steht bei offenen Belegen „Noch offen“. Vorher wechselte die Beschriftung mit dem Zustand, und „aus“ neben „Noch nicht bezahlt“ las sich wie das Gegenteil.
 - **Projektzähler:** Der Reiter „Projekte“ zählt jetzt wie der voreingestellte Filter die aktiven Projekte, und der Hinweis „≥ 80 % Budget“ bezieht sich auf die sichtbaren Projekte.
 - **Teilbezahlt und überfällig:** Im Kopf einer Rechnung steht beides, nicht erst in der Mahnkarte.
+- **Zeitdialog auf dem Handy:** Abbrechen und Speichern bleiben unten sichtbar, statt angeschnitten zu werden.
+- **„Mehr“ auf dem Handy:** Beim Öffnen springt kein Tooltip mehr auf, und Escape schließt das Blatt gleich beim ersten Mal. Das X heißt für Screenreader „Schließen“ statt „Close“.
+- **Rundung:** Die Projektkarte rundet Stunden wie der Balken darüber (61,75 h statt 61,8 h), und „86 %“ bricht nicht mehr um.
 - **Demo:** Der Software-Beleg kommt jetzt von einem deutschen Anbieter. Vorher stand dort ein irischer Anbieter mit deutscher Vorsteuer, obwohl die App solche Rechnungen zu Recht als Reverse Charge erklärt.
 
 **Neues Aussehen: Limette**

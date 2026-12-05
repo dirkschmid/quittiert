@@ -23,6 +23,8 @@ export type ProjectDetail = {
   invoices: ProjectInvoice[];
   /** Netto aus festgeschriebenen Rechnungen, die auf dieses Projekt entfallen (anteilig nach Minuten) */
   invoicedNet: number;
+  /** Wert der Zeiten (Stunden × Satz), die in festgeschriebenen Rechnungen stecken. Weicht er vom Berechneten ab, gab es Nachlass oder eine Pauschale */
+  invoicedEntryValue: number;
   /** Abrechenbare, noch nicht abgerechnete Minuten und ihr Wert */
   openMinutes: number;
   openValue: number;
@@ -59,23 +61,24 @@ export async function loadProjectDetail(id: string): Promise<ProjectDetail | nul
   const ownMin = new Map<string, number>();
   for (const r of rows) if (r.invoice) ownMin.set(r.invoice.id, (ownMin.get(r.invoice.id) ?? 0) + r.durationMinutes);
 
-  let invoicedNet = 0;
+  const finalized = new Set(docs.filter((d) => d.finalizedAt && d.status !== "DRAFT" && d.status !== "CANCELLED").map((d) => d.id));
   const invoices: ProjectInvoice[] = docs
     .map((d) => {
       const share = (totalMin.get(d.id) ?? 0) > 0 ? (ownMin.get(d.id) ?? 0) / totalMin.get(d.id)! : 0;
-      if (d.finalizedAt && d.status !== "DRAFT" && d.status !== "CANCELLED") invoicedNet += d.netTotal.toNumber() * share;
       return { id: d.id, number: d.number, issueDate: d.issueDate.toISOString(), status: effectiveStatus("INVOICE", d.status as DocumentStatusValue, d.dueDate), gross: d.grossTotal.toNumber(), share };
     })
     .sort((a, b) => b.issueDate.localeCompare(a.issueDate));
 
   let openMinutes = 0;
   let openValue = 0;
+  let invoicedEntryValue = 0;
   const entries: ProjectEntry[] = rows.map((r) => {
     const amount = r2((r.durationMinutes / 60) * r.hourlyRate.toNumber());
     if (r.billable && !r.invoiced) {
       openMinutes += r.durationMinutes;
       openValue += amount;
     }
+    if (r.billable && r.invoice && finalized.has(r.invoice.id)) invoicedEntryValue += amount;
     return {
       id: r.id,
       date: toDateInput(r.date),
@@ -91,9 +94,11 @@ export async function loadProjectDetail(id: string): Promise<ProjectDetail | nul
     project,
     entries,
     invoices,
-    invoicedNet: r2(invoicedNet),
+    // Dieselbe Rechnung wie auf der Projektkarte, damit beide Stellen dieselbe Zahl zeigen
+    invoicedNet: project.invoicedNet,
+    invoicedEntryValue: r2(invoicedEntryValue),
     openMinutes,
     openValue: r2(openValue),
-    effectiveRate: project.minutes > 0 && invoicedNet > 0 ? r2(invoicedNet / (project.minutes / 60)) : null,
+    effectiveRate: project.effectiveRate,
   };
 }

@@ -37,6 +37,7 @@ export function CustomerDetail({ customer: c, projects, history }: { customer: C
     <>
       <PageHeader
         title={name}
+        crumb={name}
         description={[c.customerNumber, c.city].filter(Boolean).join(" · ")}
         actions={
           <Button variant="outline" onClick={() => setEditOpen(true)}>

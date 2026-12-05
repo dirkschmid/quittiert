@@ -109,7 +109,7 @@ export function isNavActive(pathname: string, item: Pick<NavItem, "href" | "also
  * über „+“ › „Beleg hochladen“; die Liste liegt unter „Mehr“, das einen Punkt zeigt, sobald dort etwas wartet.
  */
 export const mobileTabs: { item: NavItem; label: string }[] = [
-  { item: dashboard, label: "Übersicht" },
+  { item: dashboard, label: "Dashboard" },
   { item: quotes, label: "Angebote" },
   { item: invoices, label: "Rechnungen" },
 ];
@@ -152,5 +152,7 @@ export const createActions = [
   { title: "Angebot", href: "/angebote/neu", icon: ScrollText, shortcut: "A" },
   { title: "Beleg hochladen", href: "/belege/neu", icon: Receipt, shortcut: "B" },
   { title: "Fahrt", href: "/fahrten?neu", icon: Car, shortcut: "F" },
+  { title: "Zeit erfassen", href: "/zeiterfassung", icon: Timer, shortcut: "Z" },
   { title: "Kunde", href: "/kunden?neu", icon: Users, shortcut: "K" },
+  { title: "Projekt", href: "/projekte?neu", icon: FolderKanban, shortcut: "P" },
 ] as const;

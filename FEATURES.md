@@ -22,10 +22,10 @@ Was quittiert heute kann, nach Bereichen. Wann etwas dazukam und was dabei zu be
 
 ## Kunden & Projekte
 - Kunden (Firma oder Privat) mit Kundennummer, Kürzel, Zahlungsziel, USt-IdNr. und Leitweg-ID für Behörden. Archivieren statt Löschen.
-- **Kundenseite** (`/kunden/[id]`): Umsatz im Jahr, Offenes und Überfälliges, Zahlungsdauer im Schnitt, die letzten zehn Angebote und Rechnungen, Projekte mit Budget, Kontakt und Notiz; Links zu den nach dem Kunden gesuchten Listen. Bearbeiten im Seitenfenster.
-- **Projektseite** (`/projekte/[id]`): Budget, Stunden, abgerechnet und offen, effektiver Stundensatz, Zeiten nach Monat mit Abrechnungsstand, Rechnungen des Projekts (anteilig, wenn eine Rechnung mehrere Projekte enthält). Bearbeiten im Projektdialog.
+- **Kundenseite** (`/kunden/[id]`): im Jahr in Rechnung gestellt (netto), Offenes und Überfälliges, Zahlungsdauer im Schnitt, die letzten zehn Angebote und Rechnungen, Projekte mit Budget, Kontakt und Notiz; Links zu den nach dem Kunden gesuchten Listen (mit Summe der Treffer). Bearbeiten im Dialog.
+- **Projektseite** (`/projekte/[id]`): Budget, Stunden, berechnet (netto laut Rechnungen) und noch nicht abgerechnet, effektiver neben vereinbartem Stundensatz, ein Satz zum Unterschied zwischen Wert der Zeiten und Berechnetem (Nachlass, Pauschale), Zeiten nach Monat mit Abrechnungsstand (Klick bearbeitet bzw. öffnet die Rechnung), Rechnungen des Projekts (anteilig, wenn eine Rechnung mehrere Projekte enthält). Bearbeiten im Projektdialog.
 - Prüfung beim Anlegen: Anschrift vollständig, PLZ, E-Mail, Telefon, USt-IdNr.-Format, Leitweg-ID mit Prüfziffer.
-- Projekte mit Budget in Stunden oder Euro und Fortschrittsanzeige.
+- Projekte mit Budget in Stunden oder Euro und Fortschrittsanzeige; Karten mit Berechnetem und effektivem Stundensatz; Hinweis, wie viele pausierte oder abgeschlossene Projekte der Filter ausblendet. Neues Projekt auch über das Plus-Menü.
 
 ## Angebote & Rechnungen
 - **Listen nach Dringlichkeit:** Rechnungen gruppiert in Überfällig, Offen, Entwürfe, Bezahlt, Storniert (mit Anzahl und Summe), Angebote nach Stand. Fälligkeit als Satz („46 Tage überfällig“) und eine passende Aktion je Zeile.
@@ -108,7 +108,7 @@ Was quittiert heute kann, nach Bereichen. Wann etwas dazukam und was dabei zu be
 - **DATEV-Export** (EXTF 700) für Rechnungen und Belege.
 
 - **Auswertungen** (*Berichte › Auswertungen*): Kunden mit Anteil, Vorjahr und Zahlungsmoral (Tage bis zur Zahlung, pünktlich, überfällig) samt Hinweis auf Klumpenrisiko; Ausgaben nach Kategorie oder Lieferant mit Vorjahr; effektiver Stundensatz je Projekt; Angebotssumme gegen Abgerechnetes und Angebote je Quartal mit Annahmequote, Antwortzeit und Absagegründen. Jede Zeile öffnet die Belege dahinter.
-- **Jahresabschluss** (*Berichte › Jahresabschluss*): Checkliste aus den Daten (Belege, Klärung, Bank, Entwürfe, Zeiten, alle Voranmeldungen) plus zwei Punkte zum Abhaken (Privatanteile, Offene Posten), „Jahr abschließen“ und wieder öffnen; das Jahr in Zahlen; Steuer-Paket, EÜR als PDF und DATEV-Export an einem Ort; Karte im Dashboard vom 1. Dezember bis Ende Juli.
+- **Jahresabschluss** (Reiter *Berichte › Jahresabschluss*): Checkliste aus den Daten (Belege, Klärung, Bank, Entwürfe, Zeiten, alle Voranmeldungen) plus zwei Punkte zum Abhaken (Privatanteile, Offene Posten), „Jahr abschließen“ und wieder öffnen; das Jahr in Zahlen; Steuer-Paket, EÜR als PDF und DATEV-Export an einem Ort; Karte im Dashboard vom 1. Dezember bis Ende Juli.
 - **Offene Posten zum Stichtag** als CSV: offene Forderungen (mit Teilzahlungen und Stornos bis zum Stichtag) und unbezahlte Belege, für Excel und die Steuerberatung.
 
 ## Einstellungen

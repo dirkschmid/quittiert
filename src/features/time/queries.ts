@@ -23,8 +23,9 @@ export async function getTrackerContext() {
 
 export type TrackerContext = Awaited<ReturnType<typeof getTrackerContext>>;
 
-export async function listTimeEntries() {
+export async function listTimeEntries(filter: { projectId?: string } = {}) {
   const rows = await db.timeEntry.findMany({
+    where: filter.projectId ? { projectId: filter.projectId } : undefined,
     orderBy: [{ date: "desc" }, { startTime: "desc" }, { createdAt: "desc" }],
     include: {
       customer: { select: { companyName: true, contactName: true } },

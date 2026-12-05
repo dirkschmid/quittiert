@@ -30,7 +30,7 @@ export default function Page() {
     <>
       <PageHeader
         title="Belege"
-        titleNav={{ label: "Belege und Fahrten", items: RECEIPT_SECTIONS }}
+        sections={{ label: "Belege und Fahrten", items: RECEIPT_SECTIONS }}
         description="Reinziehen, kurz prüfen, fertig. Das Original wird sicher archiviert."
         actions={
           <Button asChild>

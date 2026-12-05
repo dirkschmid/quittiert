@@ -1,5 +1,6 @@
 "use client";
 
+import { CrumbName } from "@/components/layout/crumb-name";
 import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -227,13 +228,14 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
     <div className="space-y-6 max-md:pb-16">
       <div className="flex flex-wrap items-center gap-3">
         <Button variant="ghost" size="icon" asChild>
-          <Link href={base} aria-label="Zurück zur Übersicht">
+          <Link href={base} aria-label={base === "/angebote" ? "Zurück zu den Angeboten" : "Zurück zu den Rechnungen"}>
             <ArrowLeft />
           </Link>
         </Button>
         <div className="mr-auto min-w-0 flex-1 basis-72">
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
             {/* Handy: Dokumentart klein darüber, die Nummer ganz und gut lesbar */}
+            {doc.number && <CrumbName label={doc.number} />}
             <h1 className="font-heading text-2xl font-medium tracking-[-0.035em] md:truncate">
               <span className="max-md:block max-md:text-sm max-md:font-medium max-md:tracking-normal max-md:text-muted-foreground">{isCancellation ? "Stornorechnung" : isInvoice ? "Rechnung" : "Angebot"}</span>{" "}
               <span className="num max-md:break-all">{doc.number}</span>
