@@ -17,7 +17,7 @@ export function QuoteStatsCard({ stats }: { stats: QuoteStats }) {
           <IconChip icon={Target} />
           <div>
             <p className="text-sm text-muted-foreground">Annahmequote {stats.year}</p>
-            <p className="num font-heading text-2xl font-semibold tracking-tight">{pct === null ? "–" : `${pct} %`}</p>
+            <p className="num font-heading text-2xl font-medium tracking-[-0.04em]">{pct === null ? "–" : `${pct} %`}</p>
           </div>
         </div>
         <div className="min-w-0 flex-1 space-y-2">

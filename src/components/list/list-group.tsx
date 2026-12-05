@@ -69,9 +69,9 @@ export function ListGroup({
           <span className={cn("flex size-6 shrink-0 items-center justify-center rounded-md", ICON_TONES[tone])}>
             <Icon className="size-3.5" aria-hidden />
           </span>
-          <span className={cn("font-heading text-[0.9375rem] font-bold tracking-tight", TITLE_TONES[tone])}>{title}</span>
+          <span className={cn("font-heading text-[0.9375rem] font-semibold tracking-tight", TITLE_TONES[tone])}>{title}</span>
           <span className="num text-xs font-medium text-muted-foreground">{count}</span>
-          {sum && <span className={cn("num font-heading ml-auto text-[0.9375rem] font-bold tracking-tight", SUM_TONES[tone])}>{sum}</span>}
+          {sum && <span className={cn("num font-heading ml-auto text-[0.9375rem] font-semibold tracking-tight", SUM_TONES[tone])}>{sum}</span>}
           <ChevronDown className={cn("size-4 shrink-0 text-muted-foreground transition-transform", !sum && "ml-auto", !open && "-rotate-90")} aria-hidden />
         </button>
       </h3>

@@ -43,20 +43,22 @@ Das Ziel: Buchhaltung, die sich ruhig anfühlt. Wenig auf dem Bildschirm, eine k
 
 ## 5. Nähe, Ähnlichkeit, Weißraum (Gestaltgesetze)
 
-- Was zusammengehört, steht in einer Karte: `rounded-xl`, 1 px Rahmen, Innenabstand `p-6` (Standard von `<Card>`). Dichte Listen und Tabellen in Karten dürfen `p-0` nutzen, die Zeilen selbst haben dann `px-6`.
+- Was zusammengehört, steht in einer Karte: weiße Fläche auf getöntem Grund, `rounded-xl`, kaum sichtbarer Rand statt Linie, Innenabstand `p-6` (Standard von `<Card>`). Dichte Listen und Tabellen in Karten dürfen `p-0` nutzen, die Zeilen selbst haben dann `px-6`.
 - Abstand zwischen Karten und Abschnitten: `gap-6` bzw. `space-y-6`. Innerhalb einer Karte: `gap-4`, zwischen Label und Feld `gap-1.5`.
 - Inhaltsbreite maximal `max-w-7xl`, Formulare maximal `max-w-3xl`. Leere Fläche ist gewollt.
 - Gleiches sieht gleich aus: ein Stil für Status-Badges (`<StatusBadge>`), einer für Kennzahlen (`<Stat>` aus `src/components/stat.tsx`), einer für Filterleisten (Tabs links, Suche rechts), einer für Fortschritt (`<Meter>` mit `quotaTone`, `<ProgressRing>`), einer für Icons vor Kartentiteln (`<IconChip>`). Weitere Pillen über die Badge-Töne `success`, `warning`, `danger`, `info`, `neutral`, `accent`, nicht mit eigenen Klassen.
 - Listen bestehen aus `<ListGroup>` und `<ListRow>` (`src/components/list`): gruppiert nach Dringlichkeit, Fälligkeit als Satz (`describeDue`), eine Outline-Aktion je Zeile, Beträge in fester Spalte rechtsbündig. Erledigtes startet eingeklappt, auch Tage in der Zeiterfassung sind Gruppen. Ohne Dringlichkeit (Kunden, Leistungen) ist es eine einfache Liste aus `<ListRow>`. Neue Listen bauen darauf auf und bringen keinen eigenen Zeilenstil mit.
 - Farbe trägt Bedeutung und sonst nichts: Emerald = Geld eingegangen/erledigt, Amber = offen, Rose = überfällig/Fehler, Slate = Entwurf/neutral, Sky (`info`) = Hinweis. Status nie nur über Farbe, immer mit Icon und Text.
-- **Akzent Indigo** (`primary`) gehört der Bedienung: Hauptaktion, Auswahl (Segmented Control, Checkbox, Schalter), Fokusring, aktive Navigation, Fortschritt. Hover und Auswahl in Listen und Menüs sind leicht indigo getönt (`accent`). Höchstens eine Indigo-Hauptaktion pro Ansicht.
+- **Marke Limette und Schwarz.** `primary` ist hell Fast-Schwarz (#161616), dunkel Limette: Hauptaktion, Auswahl (Segmented Control, Checkbox, Schalter), Fokusring, Fortschritt. Höchstens eine Hauptaktion pro Ansicht. Hover und Auswahl in Listen und Menüs sind ein Hauch Limette (`accent`).
+- **Limette (`lime`) ist Fläche, nie Schrift.** Sie markiert die aktive Navigation und genau eine Kennzahl (Monatsumsatz im Dashboard). Auf Limette steht `lime-foreground` (Schwarz), nie Grau: Grau erreicht dort keine 4,5 : 1. Limettige Schrift oder Linien auf Hell brauchen `lime-ink` (#5C7A00), denn Limette auf Weiß hat nur 1,25 : 1. Limette bedeutet nie einen Status, „bezahlt“ bleibt Emerald.
+- **Formen:** Knöpfe, Reiter, Umschalter und der aktive Menüpunkt sind Pillen (`rounded-full`); Eingabefelder und Karten bleiben eckig gerundet.
 - Zurückhaltung: Rechnungen, Angebote, PDF und Vorschau bleiben ohne Akzent. Beträge stehen in der Schriftfarbe; Farbe nur, wo sie Bedeutung trägt. Keine Verläufe auf Daten, keine Bereichsfarben.
 
 ## 6. Typografie, Zahlen, Ton
 
 - Alle Ziffern sind tabellarisch (`tabular-nums` gilt global). Beträge stehen rechtsbündig (`amount`), Nummern wie `ABC-R-20261112-0001` nutzen `num`.
 - Beträge immer mit zwei Nachkommastellen und `€`, negative mit echtem Minus.
-- Schriften: Titel und große Zahlen in Space Grotesk (`font-heading`, fett, enger Buchstabenabstand), alles andere in Inter. Seitentitel `font-heading text-[1.75rem] sm:text-[2.75rem] font-bold`, Kartentitel `<CardTitle>`, Hilfstext `text-sm text-muted-foreground`. Wer eine neue Überschrift oder Kennzahl baut, nimmt `font-heading` und keine eigene Größe.
+- Schriften: Titel und große Zahlen in Space Grotesk (`font-heading`), alles andere in Inter. **Größe statt Fettdruck:** Anzeigeschrift ab etwa 24 px (Seitentitel, Kennzahlen, Beträge im Kopf) in `font-medium` mit engem Abstand (`tracking-[-0.04em]`), kleine Überschriften (Karten, Gruppen) in `font-semibold`. Seitentitel `font-heading text-[1.875rem] sm:text-[3rem] font-medium`, Kartentitel `<CardTitle>`, Hilfstext `text-sm text-muted-foreground`. Wer eine neue Überschrift oder Kennzahl baut, nimmt `font-heading` und keine eigene Größe.
 - Zeilen in Listen: Titel `text-sm font-medium`, Beträge `text-sm font-bold` (`amount`), Nebentext `text-sm text-muted-foreground`.
 - Die App schreibt, wie man mit einer Kollegin spricht: per Du, kurz, konkret. Sie spricht nie als „wir“: lieber aktiv an dich („Du bekommst Vorschläge …“) oder neutral („Die Kundennummer wird automatisch vergeben.“).
 - Texte an Kundinnen und Kunden (Vorlagen, E-Mails, Mahnungen, Storno) stehen per Sie und in der **Ich-Form**, weil ein Einzelunternehmer schreibt: „anbei sende ich Ihnen meine Rechnung …“, „Bei Fragen stehe ich Ihnen gerne zur Verfügung.“ Kein „wir“, „uns“, „unser“.

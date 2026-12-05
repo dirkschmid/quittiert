@@ -16,7 +16,7 @@ export default function LoginPage({ searchParams }: { searchParams: Promise<{ we
           <LogoMark className="size-12" />
           <Wordmark className="-mt-1 text-lg" />
           <div>
-            <h1 className="font-heading text-2xl font-bold tracking-tight">Willkommen zurück</h1>
+            <h1 className="font-heading text-3xl font-medium tracking-[-0.04em]">Willkommen zurück</h1>
             <p className="mt-1 text-sm text-muted-foreground">Melde dich an, um deine Buchhaltung zu öffnen.</p>
           </div>
         </div>

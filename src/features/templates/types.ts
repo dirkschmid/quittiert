@@ -70,8 +70,8 @@ export const TEMPLATE_DEFAULTS: TemplateConfig = {
   logoUrl: null,
   logoPosition: "RIGHT",
   logoWidth: 45,
-  primaryColor: "#0F172A",
-  secondaryColor: "#047857",
+  primaryColor: "#161616",
+  secondaryColor: "#5C7A00",
   fontFamily: "Inter",
   tableDensity: "COMFORTABLE",
   layout: "CLASSIC",
@@ -153,7 +153,7 @@ export const TEMPLATE_PRESETS = {
     label: "Studio Clean",
     hint: "Luftig, Infoblock rechts",
     style: { layout: "CLASSIC", fontFamily: "Inter", tableDensity: "COMFORTABLE", footerStyle: "COLUMNS" },
-    colors: { primaryColor: "#0F172A", secondaryColor: "#047857" },
+    colors: { primaryColor: "#161616", secondaryColor: "#5C7A00" },
   },
   editorial: {
     label: "Editorial Mono",
@@ -191,6 +191,8 @@ export const tableSpacing = (density: TableDensity) =>
  * (geprüft in types.test.ts). Die Primärfarbe trägt Kopf, Titel und Linien, die Akzentfarbe den Gesamtbetrag.
  */
 export const COLOR_PRESETS: { name: string; primary: string; accent: string }[] = [
+  // Die Farben von quittiert; Limette selbst ist auf Weiß als Schrift zu hell, daher das dunkle Limettengrün
+  { name: "Schwarz & Limette", primary: "#161616", accent: "#5C7A00" },
   { name: "Schiefer & Smaragd", primary: "#0F172A", accent: "#047857" },
   { name: "Marine & Messing", primary: "#1E3A5F", accent: "#946200" },
   { name: "Petrol & Rost", primary: "#0F4C5C", accent: "#C2410C" },
