@@ -16,6 +16,9 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 - Die Auswertungen rechnen nach Rechnungs- bzw. Belegdatum. Die EÜR rechnet weiter nach Zahlungseingang, deshalb weichen die Summen voneinander ab.
 - Keine Datenbankänderung.
 
+**Behoben**
+- Die Kopfzeile der Berichte bricht auf mittelbreiten Bildschirmen (etwa 1280 bis 1600 px) nicht mehr mitten in den Gruppen um: Berichtsart und Zeitraum bleiben zusammen, die Knöpfe stehen geschlossen rechts daneben oder in einer eigenen Zeile.
+
 **Webseite**
 - Neuer Abschnitt „Wissen, was sich lohnt“ mit Screenshot der Auswertungen.
 - Neue Kacheln für Jahresabschluss, wiederkehrende Rechnungen und Fahrten mit dem eigenen Auto.
