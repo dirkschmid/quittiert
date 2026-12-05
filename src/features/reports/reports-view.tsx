@@ -28,6 +28,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Spinner } from "@/components/ui/spinner";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import type { AnalyticsData } from "./analytics";
+import { AnalyticsView } from "./analytics-view";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { formatCurrency, formatDate } from "@/lib/format";
@@ -55,13 +57,13 @@ const PLAIN: Record<string, string> = {
 };
 const plainLabel = (l: Pick<ReportLine, "key" | "label">) => PLAIN[l.key] ?? l.label;
 
-export type ReportTab = "ustva" | "euer";
+export type ReportTab = "ustva" | "euer" | "auswertungen";
 
 const MONTHS = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
 
 type Drill = { title: string; ref?: string; total: number; entries: ReportEntry[]; note?: string };
 
-export function ReportsView({ data, tab }: { data: ReportsData; tab: ReportTab }) {
+export function ReportsView({ data, tab, analytics }: { data: ReportsData; tab: ReportTab; analytics?: AnalyticsData | null }) {
   const router = useRouter();
   const pathname = usePathname();
   const [pending, startTransition] = useTransition();
@@ -90,6 +92,9 @@ export function ReportsView({ data, tab }: { data: ReportsData; tab: ReportTab }
             <TabsTrigger value="euer" className="px-3">
               EÜR
             </TabsTrigger>
+            <TabsTrigger value="auswertungen" className="px-3">
+              Auswertungen
+            </TabsTrigger>
           </TabsList>
         </Tabs>
         <PeriodPicker year={year} code={code} years={data.years} onChange={(jahr, zeitraum) => go({ jahr, zeitraum })} />
@@ -106,16 +111,20 @@ export function ReportsView({ data, tab }: { data: ReportsData; tab: ReportTab }
               <span className="hidden sm:inline">Komplettes Steuer-Paket (.zip)</span>
             </a>
           </Button>
-          <Button variant="ghost" size="sm" asChild>
-            <a href={exportHref("pdf")}>
-              <FileDown /> PDF
-            </a>
-          </Button>
-          <Button variant="ghost" size="sm" asChild>
-            <a href={exportHref("csv")}>
-              <FileSpreadsheet /> CSV
-            </a>
-          </Button>
+          {tab !== "auswertungen" && (
+            <>
+              <Button variant="ghost" size="sm" asChild>
+                <a href={exportHref("pdf")}>
+                  <FileDown /> PDF
+                </a>
+              </Button>
+              <Button variant="ghost" size="sm" asChild>
+                <a href={exportHref("csv")}>
+                  <FileSpreadsheet /> CSV
+                </a>
+              </Button>
+            </>
+          )}
         </div>
       </div>
 
@@ -129,7 +138,9 @@ export function ReportsView({ data, tab }: { data: ReportsData; tab: ReportTab }
       )}
 
       <div className={cn("transition-opacity", pending && "opacity-60")}>
-        {tab === "ustva" ? (
+        {tab === "auswertungen" && analytics ? (
+          <AnalyticsView data={analytics} periodLabel={data.period.label} onOpen={setDrill} />
+        ) : tab === "ustva" ? (
           data.profile.smallBusiness ? (
             <SmallBusinessCard data={data} onOpen={setDrill} />
           ) : (

@@ -22,15 +22,16 @@ Warum: Artefakte in öffentlichen Repositorys kann jeder mit GitHub-Konto herunt
 
 **Danach:** überfällige Rechnungen, Voranmeldung und ablaufende Angebote über denselben Weg. Nur angehen, wenn der Bedarf real ist; das Kalender-Abo und das Dashboard decken vieles schon ab. Als zweiter Kanal Push per ntfy, mit QR-Code zum Abonnieren, ohne Konto.
 
-## Auswertungen: Kunden und Projekte
+## Auswertungen: Kunden, Projekte, Ausgaben, Angebote
 
-Unter *Berichte* ein weiterer Reiter, ruhig und ohne neue Dashboard-Kacheln. Grundlage ist „in Rechnung gestellt (netto)“ aus festgeschriebenen Rechnungen (Stornos gegengerechnet, Entwürfe zählen nicht), klar getrennt von der EÜR, die nach Zahlungseingang rechnet.
+Seit 0.95 umgesetzt (Logik in `src/lib/analytics.ts`). Unter *Berichte* ein dritter Reiter „Auswertungen“, ruhig und ohne neue Dashboard-Kacheln, ein Zeitraum für alle Ansichten. Grundlage beim Umsatz ist „in Rechnung gestellt (netto)“ aus festgeschriebenen Rechnungen (Stornos gegengerechnet, Entwürfe zählen nicht), klar getrennt von der EÜR, die nach Zahlungseingang rechnet.
 
-- **Kunden-Rangliste:** Umsatz je Kunde im gewählten Zeitraum mit Anteil am Gesamtumsatz und Vorjahr, Drilldown auf die Rechnungen. Ein Satz, wenn ein Kunde einen großen Teil ausmacht („62 % des Umsatzes von einem Kunden“).
-- **Nach Projekt bzw. Angebot:** Umsatz je Projekt und je Angebot (über die Verknüpfung „aus Angebot“), mit Angebotssumme daneben.
-- **Auch für KI-Assistenten:** dieselben Zahlen als Lesewerkzeug im MCP-Zugang.
+- **Kunden:** Umsatz je Kunde mit Anteil am Gesamtumsatz und Vorjahreszeitraum, Drilldown auf die Rechnungen. Ein Satz, wenn ein Kunde einen großen Teil ausmacht („62 % des Umsatzes von einem Kunden“). Dazu die **Zahlungsmoral**: durchschnittliche Tage bis zur Zahlung, Anteil pünktlich bezahlter Rechnungen, offen Überfälliges.
+- **Projekte:** erfasste Stunden, darauf entfallender Rechnungsbetrag (anteilig nach den Minuten der abgerechneten Zeiten) und der **effektive Stundensatz** über alle erfassten Stunden, auch die nicht abrechenbaren.
+- **Angebote:** je Angebot die Angebotssumme gegen das daraus Abgerechnete (über „aus Angebot“); im Verlauf je Quartal gesendet, angenommen, abgelehnt, Annahmequote, Tage bis zur Entscheidung und die Absagegründe.
+- **Ausgaben:** nach Kategorie und Lieferant (nach Belegdatum), mit Vorjahreszeitraum.
 
-Keine Datenbankänderung nötig. Aufwand etwa 1 bis 1,5 Tage. *Prüfen:* Tests mit Storno, Teilrechnungen aus einem Angebot, Rechnung ohne Angebot, Zeitraum über den Jahreswechsel.
+Keine Datenbankänderung. *Prüfen:* Storno, Teilrechnungen aus einem Angebot, Rechnung ohne Angebot, Zeitraum über den Jahreswechsel, Rechnung mit Zeiten aus zwei Projekten.
 
 ## Offene Posten zum Stichtag (CSV)
 
