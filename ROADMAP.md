@@ -13,7 +13,7 @@ Wünsche und Fehler gern als [Issue](https://github.com/dirkschmid/quittiert/iss
 
 ## Weg zu 1.0
 
-1.0 ist ein Versprechen: Updates übernehmen deine Daten verlustfrei aus jeder früheren 1.x-Version, und Datenformat, Exporte und Abläufe ändern sich nicht ohne Vorwarnung. Bis dahin zählt die Version einfach weiter (0.92, 0.93 …, auch über 0.99 hinaus). 1.0 kommt, wenn diese Punkte erfüllt sind:
+1.0 ist ein Versprechen: Updates übernehmen deine Daten verlustfrei aus jeder früheren 1.x-Version, und Datenformat, Exporte und Abläufe ändern sich nicht ohne Vorwarnung. Bis dahin zählt die Version einfach weiter, auch über 0.99 hinaus (0.100, 0.101 …), und zwar je Release, nicht je Änderung. Die Nummer ist kein Countdown. 1.0 kommt, wenn diese Punkte erfüllt sind:
 
 - [ ] **Ein ganzes Steuerjahr mit quittiert:** alle Voranmeldungen, Jahresabschluss und die EÜR, die so beim Finanzamt landet. Als Erstes das Jahr 2026.
 - [ ] **Andere nutzen es:** mindestens eine Handvoll Selbstständige, die quittiert ohne Hilfe eingerichtet haben und dabeibleiben.
