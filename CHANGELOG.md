@@ -2,6 +2,11 @@
 
 Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist, was sich geändert hat, was behoben wurde und was du dazu wissen solltest. Den Funktionsumfang im Überblick findest du in [`FEATURES.md`](./FEATURES.md).
 
+## Unveröffentlicht
+
+**Geändert**
+- Versionen gibt es ab jetzt erst beim Release, nicht mehr bei jeder Änderung. Bis dahin sammeln sich Änderungen hier. Ein Release fasst mehrere zusammen, die Version zählt dadurch langsamer.
+
 ## 0.95.0 · 05.12.2026 · Auswertungen
 
 **Neu**

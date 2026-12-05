@@ -7,7 +7,8 @@ Arbeitsweise, Aufbau und technische Notizen zu den einzelnen Bereichen. Was die 
 - Jede Änderung entsteht auf einem eigenen Branch von `main` (`feat/…`, `fix/…`, `docs/…`) und kommt per Pull Request nach `main`.
 - Die CI (Lint, Typen, Tests, Build) läuft für jeden Pull Request; erst wenn sie grün ist, wird gemergt.
 - `main` ist der Live-Stand: Nach dem Merge baut die CI das Image, sichert die Produktionsdatenbank und rollt auf Fly.io aus. Migrationen laufen dabei automatisch mit Sicherung vorab ([`betrieb.md`](./betrieb.md)).
-- Jede Änderung trägt sich in [`CHANGELOG.md`](../CHANGELOG.md) und, falls sichtbar, in [`FEATURES.md`](../FEATURES.md) ein; Version in `package.json` hochzählen.
+- Jede Änderung trägt sich in [`CHANGELOG.md`](../CHANGELOG.md) unter **„Unveröffentlicht“** und, falls sichtbar, in [`FEATURES.md`](../FEATURES.md) ein. Die Version in `package.json` bleibt dabei unverändert.
+- **Versionen gibt es erst beim Release.** Wird ein Release gebaut, bekommt der gesammelte Stand unter „Unveröffentlicht“ eine Nummer: neue Funktionen zählen die zweite Stelle hoch (0.95 → 0.96), reine Korrekturen die dritte (0.95.0 → 0.95.1). Ein Release fasst also mehrere Änderungen zusammen. Die Nummer sagt nichts über die Nähe zu 1.0, nach 0.99 kommt 0.100; 1.0 hängt allein an den Kriterien unter „Weg zu 1.0“ in der [Roadmap](../ROADMAP.md).
 - Lokal prüfen: `npm run dev`, `npm test`, `npm run lint`, `npm run test:e2e`, `npm run test:a11y` (Barrierefreiheit nach WCAG 2.2 AA, läuft auch als eigener CI-Job).
 - Für jede Oberfläche gelten die [`DESIGN_PRINCIPLES.md`](../DESIGN_PRINCIPLES.md).
 
