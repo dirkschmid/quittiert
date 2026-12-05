@@ -28,6 +28,7 @@
       </a>
       <nav class="top-nav" aria-label="Seitenbereiche">
         <a href="#funktionen">Funktionen</a>
+        <a href="#fragen">Fragen</a>
         <a href="#self-hosting">Self-Hosting</a>
         <a href="https://github.com/dirkschmid/quittiert">GitHub</a>
       </nav>
@@ -38,12 +39,12 @@
     <section class="hero">
       <div class="wrap">
         <h1 class="hero-title">Deine Buchhaltung.<br>Ruhig, richtig und bei dir.</h1>
-        <p class="hero-lead">Angebote, Rechnungen, Belege und Umsatzsteuer für Selbstständige in Deutschland. Nach den GoBD gebaut, mit XRechnung, auf deinem eigenen Server statt in fremder Cloud.</p>
+        <p class="hero-lead">Angebote, Rechnungen, Belege und Umsatzsteuer für Selbstständige in Deutschland. Rechnungen gehen als E-Rechnung raus (ZUGFeRD und XRechnung), die Voranmeldung als Datei an ELSTER. Nach den GoBD gebaut, auf deinem eigenen Server statt in fremder Cloud.</p>
         <p class="hero-lead">Gedacht für Selbstständige im Projektgeschäft mit Einnahmenüberschussrechnung (EÜR), als Kleinunternehmer oder mit Umsatzsteuer. Nicht für GmbHs mit Bilanz, Lohnabrechnung oder Teams mit mehreren Benutzern.</p>
         <div class="actions">
           <a class="button button-primary" href="https://quittiert-latest.onrender.com">Demo ausprobieren</a>
-          <a class="button" href="#self-hosting">Quickstart ansehen</a>
-          <a class="button" href="https://github.com/dirkschmid/quittiert">Auf GitHub</a>
+          <a class="button" href="https://github.com/dirkschmid/quittiert/blob/main/docs/einrichten-ohne-technik.md">Ohne Technik einrichten</a>
+          <a class="button" href="#self-hosting">Für Entwickler</a>
         </div>
         <p class="hero-note">Die Demo zeigt eine ausgedachte Firma, ohne Anmeldung. Alle sehen dieselben Daten, jede Nacht beginnt sie neu. Nach längerer Pause braucht der erste Aufruf etwa eine Minute.</p>
       </div>
@@ -208,6 +209,42 @@
             <dd>Stoppuhr in der Kopfzeile, erfasste Zeiten fließen in Rechnungen. Ein Assistent wie Claude liest deine Zahlen und legt Entwürfe an; festschreiben und versenden bleibt bei dir.</dd>
           </div>
         </dl>
+      </div>
+    </section>
+
+    <section id="fragen" class="faq" aria-labelledby="fragen-titel">
+      <div class="wrap">
+        <h2 id="fragen-titel" class="section-title">Häufige Fragen</h2>
+        <div class="faq-list">
+          <details>
+            <summary>Muss ich E-Rechnungen schreiben können?</summary>
+            <p>Empfangen können muss sie seit 2025 jedes Unternehmen. Ausstellen müssen sie Firmen mit mehr als 800.000 € Vorjahresumsatz ab 2027, alle anderen ab 2028; Kleinunternehmer und Kleinbetragsrechnungen bis 250 € sind ausgenommen. quittiert liest eingehende XRechnungen und ZUGFeRD-PDFs und schreibt deine Rechnungen schon heute als ZUGFeRD-PDF, für Behörden zusätzlich als XRechnung.</p>
+          </details>
+          <details>
+            <summary>Ist quittiert GoBD-konform?</summary>
+            <p>Es ist nach den GoBD gebaut: Festgeschriebene Rechnungen sind in der Datenbank gesperrt, Nummern laufen lückenlos, PDF und E-Rechnung liegen mit Prüfsumme im Archiv, Änderungen an Belegen und Zahlungen landen in einem Protokoll. Zertifiziert ist die App nicht, und die Verfahrensdokumentation für deinen Betrieb bleibt deine Aufgabe.</p>
+          </details>
+          <details>
+            <summary>Was kostet das?</summary>
+            <p>Die Software ist kostenlos und quelloffen (AGPL-3.0). Du zahlst nur den Betrieb: bei Sliplane rund 11 € im Monat mit Server in Deutschland und täglicher Sicherung, auf einem eigenen Rechner oder NAS nichts extra. Ein Abo bei quittiert gibt es nicht.</p>
+          </details>
+          <details>
+            <summary>Kann meine Steuerberatung damit arbeiten?</summary>
+            <p>Ja. Das Steuer-Paket fasst Rechnungen, Belege, EÜR und Buchungsjournal eines Monats, Quartals oder Jahres als ZIP zusammen, der DATEV-Export liefert die Buchungen im Format, das Kanzleien einlesen. Die Voranmeldung kannst du selbst über Mein ELSTER abgeben.</p>
+          </details>
+          <details>
+            <summary>Was passiert mit meinen Daten, wenn ich aufhöre?</summary>
+            <p>Sie liegen in einem Ordner auf deinem Server, nicht bei einem Anbieter. Sicherungen gehen nach Zeitplan verschlüsselt in einen Ordner, per SFTP, WebDAV oder in S3-Speicher. Rechnungen liegen als PDF und XML im Archiv, Steuer-Paket und DATEV-Export holst du jederzeit. So bewahrst du alles über die gesetzlichen Fristen von bis zu zehn Jahren auf, auch ohne die App.</p>
+          </details>
+          <details>
+            <summary>Geht das auf dem Handy?</summary>
+            <p>Ja. Leg quittiert auf den Home-Bildschirm, dann läuft es wie eine App: Belege fotografieren, Angebote und Rechnungen ansehen und versenden, Zahlungen erfassen. Ausführliche Angebote schreibst du bequemer am Rechner.</p>
+          </details>
+          <details>
+            <summary>Wie weit ist die App?</summary>
+            <p>quittiert ist in Version 0.9 und wird im eigenen Betrieb täglich genutzt. Die Version 1.0 kommt, wenn ein ganzes Steuerjahr damit abgeschlossen ist und weitere Selbstständige es nutzen. Was dafür noch fehlt, steht im <a href="https://github.com/dirkschmid/quittiert/blob/main/ROADMAP.md#weg-zu-10">Weg zu 1.0</a>, jede Änderung im <a href="https://github.com/dirkschmid/quittiert/blob/main/CHANGELOG.md">Changelog</a>.</p>
+          </details>
+        </div>
       </div>
     </section>
 
