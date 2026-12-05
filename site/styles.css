@@ -217,3 +217,16 @@ a { color: inherit; }
   .window-bar { padding: 0.5rem 0.65rem; }
   .window-bar span { width: 0.55rem; height: 0.55rem; }
 }
+
+/* Häufige Fragen: aufklappbar, ruhig wie die Prinzipien-Liste */
+.faq { padding-block: clamp(4rem, 9vw, 7rem); border-top: 1px solid var(--rule); }
+.faq-list { max-width: 48rem; border-top: 1px solid var(--rule); }
+.faq-list details { border-bottom: 1px solid var(--rule); }
+.faq-list summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.5rem; padding-block: 0.75rem; cursor: pointer; list-style: none; font: 600 1.0625rem/1.35 var(--heading); }
+.faq-list summary::-webkit-details-marker { display: none; }
+.faq-list summary::after { content: "+"; flex-shrink: 0; font: 400 1.5rem/1 var(--heading); color: var(--graphite); transition: transform 0.2s; }
+.faq-list details[open] summary::after { transform: rotate(45deg); }
+.faq-list summary:focus-visible { outline: 2px solid var(--indigo); outline-offset: 4px; border-radius: 4px; }
+.faq-list p { margin: 0 0 1.25rem; max-width: var(--measure); color: var(--graphite); }
+.faq-list a { color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .faq-list summary::after { transition: none; } }

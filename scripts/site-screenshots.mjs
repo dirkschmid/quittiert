@@ -93,6 +93,14 @@ const shot = (page, name, theme) => page.screenshot({ path: path.join(OUT, `${na
   });
   if (!res.ok()) throw new Error(`Kontoauszug-Import fehlgeschlagen: ${res.status()} ${await res.text()}`);
   console.log(`Kontoauszug: ${(await res.json()).imported} Umsätze importiert`);
+  // „Erste Schritte“ gehört zur Einrichtung, nicht zum Alltag, den die Website zeigt
+  await page.goto(`${BASE}/`);
+  await settle(page);
+  const hide = page.getByRole("button", { name: "Ausblenden", exact: true });
+  if (await hide.count()) {
+    await hide.first().click();
+    await hide.first().waitFor({ state: "detached", timeout: 10000 });
+  }
   await ctx.close();
 }
 
