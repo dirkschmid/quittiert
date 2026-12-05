@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { APP_DESCRIPTION, APP_NAME, APP_TAGLINE } from "@/lib/brand";
+import { APP_DESCRIPTION, APP_NAME, APP_TAGLINE, ICON_VERSION } from "@/lib/brand";
 
 /** Web-App-Manifest: macht die Buchhaltung auf dem Handy als App installierbar (iOS: Teilen → Zum Home-Bildschirm). */
 export default function manifest(): MetadataRoute.Manifest {
@@ -11,12 +11,12 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/",
     scope: "/",
     display: "standalone",
-    background_color: "#ffffff",
+    background_color: "#f1f2ef",
     theme_color: "#161616",
     icons: [
-      { src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
-      { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
-      { src: "/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+      { src: `/icon-192.png?v=${ICON_VERSION}`, sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: `/icon-512.png?v=${ICON_VERSION}`, sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: `/icon-maskable-512.png?v=${ICON_VERSION}`, sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
   };
 }

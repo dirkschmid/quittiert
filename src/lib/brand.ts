@@ -3,6 +3,11 @@
  * „quittiert“ ohne Punkt, damit Satzzeichen nicht doppelt stehen. Technische Namen (Paket, Repo, Docker-Image) bleiben.
  */
 export const APP_NAME = "quittiert";
+/**
+ * Version der App-Symbole. Browser halten Favicons hartnäckig im eigenen Speicher; ändert sich das Logo, zählt diese
+ * Zahl hoch, damit die Adressen neu sind und frisch geladen werden (zuletzt: Wechsel auf Limette).
+ */
+export const ICON_VERSION = 2;
 export const APP_TAGLINE = "Buchhaltung, die stimmt.";
 /**
  * Wo der Quellcode liegt (AGPL-3.0 § 13: wer die App für andere betreibt, nennt ihnen den Quellcode). Wer eine

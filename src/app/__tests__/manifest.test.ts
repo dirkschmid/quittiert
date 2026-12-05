@@ -20,7 +20,11 @@ describe("Web-App-Manifest", () => {
   });
 
   it("alle Icon-Dateien liegen in public/", () => {
-    for (const icon of m.icons ?? []) expect(existsSync(path.join(process.cwd(), "public", icon.src))).toBe(true);
+    // ?v=… erzwingt nach einem Logowechsel frisches Laden; die Datei selbst heißt ohne Version
+    for (const icon of m.icons ?? []) {
+      expect(icon.src).toMatch(/\?v=\d+$/);
+      expect(existsSync(path.join(process.cwd(), "public", icon.src.split("?")[0]))).toBe(true);
+    }
     expect(existsSync(path.join(process.cwd(), "public", "apple-touch-icon.png"))).toBe(true);
   });
 });

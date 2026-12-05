@@ -2,6 +2,12 @@
 
 Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist, was sich geändert hat, was behoben wurde und was du dazu wissen solltest. Den Funktionsumfang im Überblick findest du in [`FEATURES.md`](./FEATURES.md).
 
+## Unveröffentlicht
+
+**Behoben**
+- **Eingeklappte Seitenleiste:** Die roten Zähler (etwa überfällige Rechnungen) wurden am runden Menüknopf abgeschnitten. Jetzt sitzen sie ganz sichtbar an der Ecke des Symbols, mit einem schmalen Rand zur Leiste.
+- **Altes Browser-Symbol:** Browser hielten das alte Indigo-Favicon im eigenen Speicher fest, obwohl der Server längst das neue auslieferte. Die Symbole haben jetzt neue Adressen und werden frisch geladen, in der App und auf der Webseite. Der Startbildschirm der installierten App nutzt den neuen hellen Grund.
+
 ## 0.96.0 · 05.12.2026 · Limette, aufgeräumtes Menü und Abschluss mit Bestätigung
 
 Ein frischeres Aussehen, ein aufgeräumtes Menü und vieles, was zwei Nutzertests aufgedeckt haben: Eine KI ohne Vorwissen hat die Demo vor und nach den Änderungen mit sieben Alltagsaufgaben durchgespielt.
