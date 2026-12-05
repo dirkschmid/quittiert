@@ -3,12 +3,13 @@
  * Abhaken (was quittiert nicht selbst wissen kann) und am Ende „Jahr abgeschlossen“. Nicht Zutreffendes entfällt
  * (Kleinunternehmer ohne Voranmeldung, keine Bank-Importe, keine Zeiten). Rein und testbar.
  */
+import type { MissingReceipt } from "./expected-receipts";
 
-export type YearCloseCheckId = "receipts" | "clarify" | "bank" | "drafts" | "time" | "vat" | "private" | "open-items";
+export type YearCloseCheckId = "complete" | "receipts" | "clarify" | "bank" | "drafts" | "time" | "vat" | "private" | "open-items";
 export type YearCloseCheck = { id: YearCloseCheckId; label: string; done: boolean; detail: string | null; href: string | null; manual?: boolean };
 
 /** Punkte, die du selbst abhakst */
-export const MANUAL_CHECKS = ["private", "open-items"] as const satisfies readonly YearCloseCheckId[];
+export const MANUAL_CHECKS = ["complete", "private", "open-items"] as const satisfies readonly YearCloseCheckId[];
 export type ManualCheckId = (typeof MANUAL_CHECKS)[number];
 
 export type YearCloseInput = {
@@ -26,6 +27,8 @@ export type YearCloseInput = {
   vat: { expected: string[]; filed: string[]; deviating: string[] } | null;
   /** abgehakte Punkte */
   manual: ManualCheckId[];
+  /** Monatliche Lieferanten mit Lücken im Jahr */
+  missing?: MissingReceipt[];
 };
 
 export type YearClose = { year: number; checks: YearCloseCheck[]; done: number; allDone: boolean };
@@ -42,8 +45,23 @@ const periodLabel = (key: string) => (key.includes("-Q") ? `${key.slice(-1)}. Qu
 
 export function buildYearClose(i: YearCloseInput): YearClose {
   const y = i.year;
+  const missing = i.missing ?? [];
+  const gaps = missing
+    .slice(0, 3)
+    .map((m) => `${m.supplier}: ${m.months.map((k) => MONTHS[Number(k.slice(5, 7)) - 1]).join(", ")}`)
+    .join(" · ");
   const checks: YearCloseCheck[] = [
-    { id: "receipts", label: "Alle Belege verbucht", done: i.inbox === 0, detail: i.inbox ? `Noch ${n(i.inbox, "Beleg", "Belege")} zu prüfen` : null, href: i.inbox ? "/belege?status=inbox" : null },
+    {
+      id: "complete",
+      label: `Alle Belege aus ${y} da`,
+      done: i.manual.includes("complete"),
+      detail: missing.length
+        ? `Bei monatlichen Lieferanten fehlen Belege. ${gaps}${missing.length > 3 ? ` und ${missing.length - 3} weitere` : ""}`
+        : "Rechnungen, Quittungen, Abos und Fahrten des ganzen Jahres hochgeladen? Was nie hochgeladen wurde, kann quittiert nicht sehen.",
+      href: null,
+      manual: true,
+    },
+    { id: "receipts", label: "Hochgeladene Belege verbucht", done: i.inbox === 0, detail: i.inbox ? `Noch ${n(i.inbox, "Beleg", "Belege")} zu prüfen` : null, href: i.inbox ? "/belege?status=inbox" : null },
     { id: "clarify", label: "Nichts in Klärung", done: i.clarify === 0, detail: i.clarify ? `${n(i.clarify, "Beleg wartet", "Belege warten")} auf Klärung` : null, href: i.clarify ? "/belege?status=klaerung" : null },
   ];
   if (i.bankUnmatched !== null)

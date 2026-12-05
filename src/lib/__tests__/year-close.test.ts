@@ -1,18 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { buildYearClose, vatPeriodKeys, yearCloseDue, type YearCloseInput } from "../year-close";
 
-const base: YearCloseInput = { year: 2026, inbox: 0, clarify: 0, bankUnmatched: 0, drafts: 0, openMinutes: 0, vat: { expected: vatPeriodKeys(2026, "QUARTERLY"), filed: vatPeriodKeys(2026, "QUARTERLY"), deviating: [] }, manual: ["private", "open-items"] };
+const base: YearCloseInput = { year: 2026, inbox: 0, clarify: 0, bankUnmatched: 0, drafts: 0, openMinutes: 0, vat: { expected: vatPeriodKeys(2026, "QUARTERLY"), filed: vatPeriodKeys(2026, "QUARTERLY"), deviating: [] }, manual: ["complete", "private", "open-items"] };
 const ids = (c: ReturnType<typeof buildYearClose>) => c.checks.map((x) => x.id);
 
 describe("Jahresabschluss", () => {
   it("alles erledigt", () => {
     const c = buildYearClose(base);
     expect(c.allDone).toBe(true);
-    expect(ids(c)).toEqual(["receipts", "clarify", "bank", "drafts", "time", "vat", "private", "open-items"]);
+    expect(ids(c)).toEqual(["complete", "receipts", "clarify", "bank", "drafts", "time", "vat", "private", "open-items"]);
   });
 
   it("Nicht Zutreffendes entfällt: Kleinunternehmer, keine Bank, keine Zeiten", () => {
-    expect(ids(buildYearClose({ ...base, vat: null, bankUnmatched: null, openMinutes: null }))).toEqual(["receipts", "clarify", "drafts", "private", "open-items"]);
+    expect(ids(buildYearClose({ ...base, vat: null, bankUnmatched: null, openMinutes: null }))).toEqual(["complete", "receipts", "clarify", "drafts", "private", "open-items"]);
   });
 
   it("nennt fehlende und abweichende Voranmeldungen und führt zur ersten", () => {
@@ -30,7 +30,15 @@ describe("Jahresabschluss", () => {
     expect(c.checks.find((x) => x.id === "receipts")?.detail).toBe("Noch 2 Belege zu prüfen");
     expect(c.checks.find((x) => x.id === "drafts")?.detail).toBe("1 Entwurf mit Datum in 2026: festschreiben oder löschen");
     expect(c.checks.find((x) => x.id === "time")?.detail).toBe("2,5 h aus 2026 noch nicht abgerechnet");
-    expect(c.checks.filter((x) => x.manual).map((x) => x.done)).toEqual([false, false]);
+    expect(c.checks.filter((x) => x.manual).map((x) => x.done)).toEqual([false, false, false]);
+  });
+
+  it("„Alle Belege da“ bestätigst du selbst; Lücken monatlicher Lieferanten stehen dabei", () => {
+    const c = buildYearClose({ ...base, manual: ["private", "open-items"], missing: [{ supplier: "Hetzner", months: ["2026-03", "2026-07"] }] });
+    expect(c.allDone).toBe(false);
+    expect(c.checks[0]).toMatchObject({ id: "complete", label: "Alle Belege aus 2026 da", done: false, manual: true });
+    expect(c.checks[0].detail).toBe("Bei monatlichen Lieferanten fehlen Belege. Hetzner: März, Juli");
+    expect(c.checks.find((x) => x.id === "receipts")?.label).toBe("Hochgeladene Belege verbucht");
   });
 
   it("Zeitfenster: Dezember das laufende Jahr, bis Juli das Vorjahr", () => {

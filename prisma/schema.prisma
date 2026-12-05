@@ -771,6 +771,14 @@ model DunningNotice {
 
 /// Was du pro Jahr tatsächlich für Steuern beiseitegelegt hast (von Hand eingetragen), Grundlage für „noch zurückzulegen“
 /// Jahresabschluss: abgehakte Punkte (JSON-Liste) und wann das Jahr als abgeschlossen markiert wurde
+/// Monatsabschluss: was du selbst bestätigst (quittiert kann nicht wissen, ob alle Belege hochgeladen sind)
+model MonthClose {
+  /// "2026-11"
+  month               String    @id
+  receiptsConfirmedAt DateTime?
+  updatedAt           DateTime  @updatedAt
+}
+
 model YearClose {
   year      Int       @id
   manual    String    @default("[]")

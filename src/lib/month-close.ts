@@ -1,18 +1,27 @@
 /**
  * Monatsabschluss als ruhiges Ritual: vom 1. bis zum 10. eines Monats eine Karte für den Vormonat.
  * Die Häkchen setzen sich aus den vorhandenen Daten; nicht zutreffende Punkte (keine Bank-Importe, Kleinunternehmer,
- * Quartalszahler ohne Abgabe in diesem Monat, Rücklage 0 %) werden ausgeblendet.
+ * Quartalszahler ohne Abgabe in diesem Monat, Rücklage 0 %) werden ausgeblendet. Nur „Alle Belege da“ bestätigst du
+ * selbst: Was nie hochgeladen wurde, kann quittiert nicht sehen. Ohne diese Bestätigung ist der Monat nicht abgeschlossen.
  */
+import { supplierList, type MissingReceipt } from "./expected-receipts";
+
 export const MONTH_CLOSE_LAST_DAY = 10;
 
-export type MonthCloseCheckId = "receipts" | "clarify" | "bank" | "time" | "vat" | "reserve";
-export type MonthCloseCheck = { id: MonthCloseCheckId; label: string; done: boolean; detail: string | null; href: string | null };
+export type MonthCloseCheckId = "complete" | "receipts" | "clarify" | "bank" | "time" | "vat" | "reserve";
+export type MonthCloseCheck = { id: MonthCloseCheckId; label: string; done: boolean; detail: string | null; href: string | null; manual?: boolean };
 
 export type MonthCloseInput = {
   /** Heute (für das Zeitfenster) */
   today: Date;
   /** Vormonat, z. B. „Oktober“ */
   monthLabel: string;
+  /** Vormonat als Schlüssel, z. B. "2026-10" */
+  month: string;
+  /** „Alle Belege da“ von dir bestätigt */
+  receiptsConfirmed: boolean;
+  /** Monatliche Lieferanten, deren Beleg für den Vormonat fehlt */
+  missing: MissingReceipt[];
   inbox: number;
   clarify: number;
   /** null = keine Bank-Importe, Punkt entfällt */
@@ -26,15 +35,28 @@ export type MonthCloseInput = {
   figures: { revenue: number; expenses: number; reserveMonth: number };
 };
 
-export type MonthClose = { monthLabel: string; checks: MonthCloseCheck[]; done: number; allDone: boolean; summary: string | null };
+export type MonthClose = { monthLabel: string; month: string; checks: MonthCloseCheck[]; done: number; allDone: boolean; summary: string | null };
 
 const eur = (v: number) => `${v.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
 const n = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
 
 export function buildMonthClose(i: MonthCloseInput): MonthClose | null {
   if (i.today.getDate() > MONTH_CLOSE_LAST_DAY) return null;
+  const names = i.missing.map((m) => m.supplier);
   const checks: MonthCloseCheck[] = [
-    { id: "receipts", label: "Belege verbucht", done: i.inbox === 0, detail: i.inbox ? `Noch ${n(i.inbox, "Beleg", "Belege")} zu prüfen` : null, href: i.inbox ? "/belege?status=inbox" : null },
+    {
+      id: "complete",
+      label: "Alle Belege da",
+      done: i.receiptsConfirmed,
+      detail: i.receiptsConfirmed
+        ? "Von dir bestätigt"
+        : names.length
+          ? `Von ${supplierList(names)} kam bisher jeden Monat ein Beleg, für ${i.monthLabel} fehlt er noch.`
+          : `Rechnungen, Quittungen, Abos und Fahrten aus ${i.monthLabel} hochgeladen? Das weißt nur du.`,
+      href: null,
+      manual: true,
+    },
+    { id: "receipts", label: "Hochgeladene Belege verbucht", done: i.inbox === 0, detail: i.inbox ? `Noch ${n(i.inbox, "Beleg", "Belege")} zu prüfen` : null, href: i.inbox ? "/belege?status=inbox" : null },
     { id: "clarify", label: "Nichts in Klärung", done: i.clarify === 0, detail: i.clarify ? `${n(i.clarify, "Beleg wartet", "Belege warten")} auf Klärung` : null, href: i.clarify ? "/belege?status=klaerung" : null },
   ];
   if (i.bankUnmatched !== null)
@@ -65,5 +87,5 @@ export function buildMonthClose(i: MonthCloseInput): MonthClose | null {
   const allDone = done === checks.length;
   const parts = [`${eur(i.figures.revenue)} Umsatz`, `${eur(i.figures.expenses)} Ausgaben`];
   if (i.reserve) parts.push(`${eur(i.figures.reserveMonth)} zurückgelegt`);
-  return { monthLabel: i.monthLabel, checks, done, allDone, summary: allDone ? `${i.monthLabel} abgeschlossen. ${parts.join(", ")}.` : null };
+  return { monthLabel: i.monthLabel, month: i.month, checks, done, allDone, summary: allDone ? `${i.monthLabel} abgeschlossen. ${parts.join(", ")}.` : null };
 }

@@ -4,6 +4,9 @@ import { buildMonthClose, type MonthCloseInput } from "../month-close";
 const base: MonthCloseInput = {
   today: new Date(2026, 10, 5, 12),
   monthLabel: "Oktober",
+  month: "2026-10",
+  receiptsConfirmed: true,
+  missing: [],
   inbox: 0,
   clarify: 0,
   bankUnmatched: 0,
@@ -26,10 +29,11 @@ describe("Monatsabschluss", () => {
   });
 
   it("offene Punkte mit Link und Satz", () => {
-    const c = buildMonthClose({ ...base, inbox: 2, clarify: 1, bankUnmatched: 1, vat: { ...base.vat!, filed: false }, reserve: { due: 3000, saved: 2500 } })!;
+    const c = buildMonthClose({ ...base, receiptsConfirmed: false, inbox: 2, clarify: 1, bankUnmatched: 1, vat: { ...base.vat!, filed: false }, reserve: { due: 3000, saved: 2500 } })!;
     expect(c.allDone).toBe(false);
     expect(c.done).toBe(0);
     expect(c.checks.map((x) => [x.id, x.detail, x.href])).toEqual([
+      ["complete", "Rechnungen, Quittungen, Abos und Fahrten aus Oktober hochgeladen? Das weißt nur du.", null],
       ["receipts", "Noch 2 Belege zu prüfen", "/belege?status=inbox"],
       ["clarify", "1 Beleg wartet auf Klärung", "/belege?status=klaerung"],
       ["bank", "1 Umsatz offen", "/bankabgleich"],
@@ -45,8 +49,24 @@ describe("Monatsabschluss", () => {
 
   it("Nicht Zutreffendes entfällt: keine Bank-Importe, keine Voranmeldung, Rücklage 0 %", () => {
     const c = buildMonthClose({ ...base, bankUnmatched: null, vat: null, reserve: null })!;
-    expect(c.checks.map((x) => x.id)).toEqual(["receipts", "clarify"]);
+    expect(c.checks.map((x) => x.id)).toEqual(["complete", "receipts", "clarify"]);
     expect(c.summary).toBe("Oktober abgeschlossen. 8.020,00 € Umsatz, 1.657,29 € Ausgaben.");
+  });
+});
+
+describe("Monatsabschluss: Alle Belege da", () => {
+  it("ohne deine Bestätigung ist der Monat nicht abgeschlossen, auch wenn alles andere stimmt", () => {
+    const c = buildMonthClose({ ...base, receiptsConfirmed: false })!;
+    expect(c.allDone).toBe(false);
+    expect(c.summary).toBeNull();
+    expect(c.checks[0]).toMatchObject({ id: "complete", label: "Alle Belege da", done: false, manual: true });
+    // Die automatischen Häkchen sagen nur, was quittiert prüfen kann
+    expect(c.checks.find((x) => x.id === "receipts")?.label).toBe("Hochgeladene Belege verbucht");
+  });
+
+  it("nennt monatliche Lieferanten, deren Beleg fehlt", () => {
+    const c = buildMonthClose({ ...base, receiptsConfirmed: false, missing: [{ supplier: "Hetzner", months: ["2026-10"] }, { supplier: "Telekom", months: ["2026-10"] }] })!;
+    expect(c.checks[0].detail).toBe("Von Hetzner und Telekom kam bisher jeden Monat ein Beleg, für Oktober fehlt er noch.");
   });
 });
 

@@ -36,11 +36,12 @@ describe("Jahresabschluss", () => {
     let s = await loadYearClose(YEAR);
     expect(s.smallBusiness).toBe(true);
     expect(s.checks.find((c) => c.id === "vat")).toBeUndefined();
-    expect(s.checks.filter((c) => !c.done).map((c) => c.id)).toEqual(["receipts", "drafts", "private", "open-items"]);
+    expect(s.checks.filter((c) => !c.done).map((c) => c.id)).toEqual(["complete", "receipts", "drafts", "private", "open-items"]);
     expect((await closeYear(YEAR)).ok).toBe(false);
 
     await db.receipt.delete({ where: { id: r.id } });
     await db.document.delete({ where: { id: draft.id } });
+    expect((await setYearCheck(YEAR, "complete", true)).ok).toBe(true);
     expect((await setYearCheck(YEAR, "private", true)).ok).toBe(true);
     expect((await setYearCheck(YEAR, "open-items", true)).ok).toBe(true);
     s = await loadYearClose(YEAR);
