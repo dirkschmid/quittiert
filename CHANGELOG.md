@@ -25,6 +25,7 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 - Keine Datenbankänderung.
 
 **Behoben**
+- **Dialoge passen immer ins Fenster:** Wird ein Dialog höher als der sichtbare Bereich, etwa „Versenden“ mit langem E-Mail-Text auf einem Laptop mit 800 px Höhe oder auf dem Handy, scrollt er in sich, statt oben und unten abgeschnitten zu werden. Im Versenden-Dialog richtet sich das Textfeld nach der Fensterhöhe und scrollt selbst, „E-Mail-Text kopieren“ bleibt auf dem Handy unten sichtbar.
 - Die Kopfzeile der Berichte bricht auf mittelbreiten Bildschirmen (etwa 1280 bis 1600 px) nicht mehr mitten in den Gruppen um: Berichtsart und Zeitraum bleiben zusammen, die Knöpfe stehen geschlossen rechts daneben oder in einer eigenen Zeile.
 
 **Webseite**
