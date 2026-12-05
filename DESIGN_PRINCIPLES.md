@@ -15,6 +15,13 @@ Das Ziel: Buchhaltung, die sich ruhig anfühlt. Wenig auf dem Bildschirm, eine k
 - Die Kopfzeile ist Werkzeug, nicht Aufruf: „Neu“ und die Stoppuhr sind dort bewusst zurückhaltend, damit sie nicht mit der Hauptaktion der Seite konkurrieren.
 - Löschen und Stornieren sind nie Primär-Buttons. Sie liegen im Menü und fragen nach.
 
+## 1a. Gleiches verhält sich gleich
+
+- **Klick auf eine Zeile oder Karte öffnet, was es zu ihr gibt.** Hat der Eintrag eine eigene Seite (Rechnung, Angebot, Beleg, Kunde, Projekt), öffnet der Klick die Seite. Hat er keine (Zeiteintrag, Fahrt, Leistung, Wiederkehrend, Textbaustein), öffnet der Klick auf die ganze Zeile das Bearbeiten-Fenster. Gesperrte Einträge führen dorthin, wo sie gebunden sind (abgerechnete Zeit → Rechnung, festgeschriebene Fahrt → Eigenbeleg). Nie ist nur der Titel klickbar, nie passiert gar nichts.
+- **Bearbeiten ist ein Dialog in der Mitte**, auch beim Kunden; Kopf und Fuß stehen, der Inhalt scrollt. Seitenfenster rechts zeigen nur Einblicke (die Buchungen hinter einer Berichtszeile, Rücklage, Hilfe), nie Formulare.
+- **Navigation und Filter sehen verschieden aus.** Navigation wechselt die Seite: groß im Titel (`titleNav`) oder als Seitenmenü. Filter schränken nur die Liste ein: Pillen direkt über der Liste, neben Suche und Zeitraum. Zwei Reihen gleich aussehender Reiter übereinander gibt es nicht.
+- **Eine Handlung, ein Name.** Der Knopf in der Liste heißt wie die Handlung auf der Seite dahinter (überfällig → „Zahlungserinnerung“, „1. Mahnung“ wie im Mahnwesen).
+
 ## 2. Komplexität erst zeigen, wenn sie gebraucht wird (Progressive Disclosure)
 
 - Sichtbar sind die Felder, die in 80 % der Fälle reichen. Der Rest liegt hinter `<Disclosure>` (`src/components/disclosure.tsx`) oder einem Tab.
@@ -116,6 +123,6 @@ Das Ziel: Buchhaltung, die sich ruhig anfühlt. Wenig auf dem Bildschirm, eine k
 ## Navigation
 
 - Das Menü folgt dem Arbeitsablauf: Tagesgeschäft (Übersicht, Angebote, Rechnungen, Belege, Zeiterfassung), Geld, Stammdaten (Kunden, Projekte), Konfiguration. Neue Seiten kommen in `navGroups` (`src/config/navigation.ts`), nicht in die Sidebar-Komponente.
-- **Das Menü wächst nicht nebenbei.** Eng Verwandtes bekommt keinen eigenen Punkt, sondern einen Unterreiter (`<SectionNav>`): Fahrten unter Belege, Vorlagen unter Einstellungen. Der Menüpunkt gilt dort über `also` als aktiv, die Befehlspalette findet die Seite über `allNav`. Der Test `src/config/__tests__/navigation.test.ts` hält die elf Punkte fest; wer einen hinzufügt, begründet das.
+- **Das Menü wächst nicht nebenbei.** Eng Verwandtes bekommt keinen eigenen Punkt: Zwei verwandte Seiten teilen sich den Titel als Umschalter (`titleNav` am `<PageHeader>`, Belege · Fahrten), viele Bereiche bekommen ein Seitenmenü (Einstellungen mit Vorlagen). Der Menüpunkt gilt dort über `also` als aktiv, die Befehlspalette findet die Seite über `allNav`. Der Test `src/config/__tests__/navigation.test.ts` hält die elf Punkte fest; wer einen hinzufügt, begründet das.
 - Ein Zähler am Menüpunkt (`badge`) steht nur, wenn etwas zu tun ist, und nur für Aufgaben, nie für Gesamtmengen. Farbe folgt dem Status (überfällig rose, zu prüfen amber, Hinweis grau). Eingeklappt erscheinen nur die dringenden Zähler, der Tooltip nennt immer den Klartext.
 - Handy: Die drei Tabs sind `mobileTabs` (Übersicht, Angebote, Rechnungen), alles andere liegt unter „Mehr“; wartet dort etwas (Belege zu prüfen, Bankumsätze), zeigt „Mehr“ einen Punkt. Die Tab-Leiste ist 44 px und höher, Seiten lassen unten Platz (SidebarInset). Fixierte Leisten auf Seiten gehören über die Tab-Leiste (`max-md:bottom-[calc(4.75rem+env(safe-area-inset-bottom))]`).

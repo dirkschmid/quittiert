@@ -13,6 +13,11 @@ Korrekturen aus einem ersten Nutzertest (eine KI ohne Vorwissen hat die Demo mit
 **Geändert**
 - **Aufgeräumtes Menü:** elf statt zwölf Punkte, klarer gruppiert. Die Zeiterfassung steht im Tagesgeschäft, **Projekte** haben einen eigenen Punkt unter Stammdaten neben Kunden. Fahrten sind ein Reiter unter Belege (sie erzeugen ja Eigenbelege), Vorlagen ein Bereich der Einstellungen. Beide findest du weiter über die Suche (⌘K), und der Menüpunkt darüber bleibt dort markiert.
 - **Kunden** zeigt nur noch die Kundenliste, ohne Reiter. Alte Links auf Projekte unter Kunden leiten weiter.
+- **Navigation und Filter sehen verschieden aus:** Belege und Fahrten wechselst du jetzt groß im Seitentitel („Belege  Fahrten“), die Einstellungen haben am Desktop ein Seitenmenü und auf dem Handy eine Auswahl „Bereich“. Vorher standen zwei Reihen gleich aussehender Reiter übereinander, und man sah nicht, ob ein Klick die Seite wechselt oder nur filtert. Filter bleiben die Pillen direkt über der Liste.
+- **Ein Klick verhält sich überall gleich:** Hat ein Eintrag eine eigene Seite, öffnet der Klick sie. Sonst öffnet der Klick auf die ganze Zeile das Bearbeiten-Fenster, jetzt auch bei Zeiteinträgen (abgerechnete führen zur Rechnung) und Textbausteinen.
+- **Kunden bearbeiten** im Dialog in der Mitte wie alle anderen Formulare, statt im Seitenfenster.
+- **Gleiche Namen:** Der Knopf bei überfälligen Rechnungen heißt wie der nächste Schritt im Mahnwesen („Zahlungserinnerung“, „1. Mahnung“, „2. Mahnung“) statt „Mahnen“. „Ohne Angabe“ bei Absagegründen heißt „Kein Grund angegeben“.
+- **Budget mit Rest:** Projekte zeigen „44 h von 120 h · noch 76 h“, die Projektseite stellt den effektiven neben den vereinbarten Stundensatz.
 
 **Behoben**
 - **Stoppuhr unter einer Minute:** Versehentlich gestartet und gleich gestoppt bucht nichts mehr als volle Minute. Ein Hinweis bietet „Weiterlaufen lassen“ an.

@@ -1,6 +1,7 @@
 "use client";
 
 import { useDeferredValue, useMemo, useOptimistic, useState, useTransition } from "react";
+import { DUNNING_LEVELS } from "@/lib/dunning";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowRight, CheckCircle2, ChevronDown, CircleDashed, Clock, FileDown, FileText, Landmark, MoreHorizontal, Pencil, Plus, ScrollText, Search, Send, ThumbsDown, ThumbsUp, Trash2, TriangleAlert, Ban, Replace, XCircle } from "lucide-react";
@@ -184,7 +185,7 @@ export function DocumentsList({ kind, rows, exportSlot }: { kind: DocumentKind; 
 }
 
 /**
- * Eine Dokumentzeile. Was rechts steht, richtet sich nach der Gruppe: überfällig → Mahnen, offen → als bezahlt buchen,
+ * Eine Dokumentzeile. Was rechts steht, richtet sich nach der Gruppe: überfällig → nächster Mahnschritt, offen → als bezahlt buchen,
  * Entwurf → weiterbearbeiten. Angebote behalten die Status-Auswahl, weil sie mehrere Ausgänge haben.
  */
 function DocumentRow({ row: r, group, kind, base, icon, onRemoved }: { row: DocumentListRow; group: GroupId; kind: DocumentKind; base: string; icon: React.ElementType; onRemoved: (id: string) => void }) {
@@ -256,7 +257,7 @@ function RowAction({ row, group, href }: { row: DocumentListRow; group: GroupId;
   if (group === "overdue" && row.type === "INVOICE")
     return (
       <Button variant="outline" size="sm" asChild>
-        <Link href={href}>Mahnen</Link>
+        <Link href={href}>{row.nextDunning === 1 ? DUNNING_LEVELS[1].title : row.nextDunning ? DUNNING_LEVELS[row.nextDunning].short : "Mahnwesen"}</Link>
       </Button>
     );
   if (group === "draft")

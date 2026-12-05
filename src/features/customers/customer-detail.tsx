@@ -10,7 +10,7 @@ import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/componen
 import { BudgetProgress, newProjectState, ProjectDialog, type ProjectDialogState, ProjectStatusBadge } from "@/features/projects/project-components";
 import type { ProjectRow } from "@/features/projects/queries";
 import { CustomerHistoryView } from "./customer-history";
-import { CustomerSheet } from "./customer-sheet";
+import { CustomerDialog } from "./customer-dialog";
 import type { CustomerHistory } from "./history";
 import type { CustomerRow } from "./queries";
 
@@ -120,7 +120,7 @@ export function CustomerDetail({ customer: c, projects, history }: { customer: C
         </div>
       </div>
 
-      <CustomerSheet open={editOpen} onOpenChange={setEditOpen} customer={c} />
+      <CustomerDialog open={editOpen} onOpenChange={setEditOpen} customer={c} />
       <ProjectDialog state={projectDialog} customers={[{ id: c.id, name }]} onClose={() => setProjectDialog(null)} />
     </>
   );

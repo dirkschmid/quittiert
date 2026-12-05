@@ -23,7 +23,7 @@ import { ListRow } from "@/components/list/list-row";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { cn } from "@/lib/utils";
 import { setCustomerArchived } from "./actions";
-import { CustomerSheet } from "./customer-sheet";
+import { CustomerDialog } from "./customer-dialog";
 import type { CustomerRow } from "./queries";
 
 type TypeFilter = "ALL" | "COMPANY" | "PERSON" | "PUBLIC";
@@ -260,7 +260,7 @@ export function CustomersView({ customers, focusCustomerId = null }: { customers
         {filtered.length} von {customers.length} Kunden
       </p>
 
-      <CustomerSheet open={sheetOpen} onOpenChange={setSheetOpen} customer={editing} />
+      <CustomerDialog open={sheetOpen} onOpenChange={setSheetOpen} customer={editing} />
     </>
   );
 }

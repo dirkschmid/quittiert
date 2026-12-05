@@ -33,7 +33,12 @@ export function ProjectDetailView({ data }: { data: ProjectDetail }) {
     { label: "Erfasst", value: formatHours(p.minutes), hint: p.minutes ? `${Math.round((p.billableMinutes / p.minutes) * 100)} % abrechenbar` : null },
     { label: "Abgerechnet", value: formatCurrency(data.invoicedNet), hint: "netto, aus Rechnungen" },
     { label: "Noch nicht abgerechnet", value: formatCurrency(data.openValue), hint: data.openMinutes ? formatHours(data.openMinutes) : null },
-    { label: "Effektiver Stundensatz", value: data.effectiveRate != null ? `${formatCurrency(data.effectiveRate)}/h` : "–", hint: data.effectiveRate != null ? "über alle erfassten Stunden" : "noch nichts abgerechnet" },
+    {
+      label: "Effektiver Stundensatz",
+      value: data.effectiveRate != null ? `${formatCurrency(data.effectiveRate)}/h` : "–",
+      // Neben den vereinbarten Satz gestellt, damit „lohnt sich das?“ ohne Rechnen beantwortet ist
+      hint: data.effectiveRate == null ? "noch nichts abgerechnet" : p.hourlyRate ? `vereinbart ${formatCurrency(p.hourlyRate)}/h` : "über alle erfassten Stunden",
+    },
   ];
 
   return (

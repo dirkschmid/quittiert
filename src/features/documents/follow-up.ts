@@ -177,7 +177,7 @@ export function quoteStats(quotes: QuoteStatsInput[], year: number): QuoteStats 
     acceptedVolume: sum(accepted),
     openVolume: sum(open),
     reasons: [...counts.entries()]
-      .map(([key, count]) => ({ key, label: key ? rejectionLabel(key)! : "Ohne Angabe", count }))
+      .map(([key, count]) => ({ key, label: key ? rejectionLabel(key)! : "Kein Grund angegeben", count }))
       .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label)),
   };
 }

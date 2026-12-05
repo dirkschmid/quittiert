@@ -329,9 +329,18 @@ export function TimeTrackingView({ entries, ctx, smallBusiness, projects = [] }:
             {[...byDay.entries()].map(([d, list]) => (
               <ListGroup key={d} title={dayLabel(d)} count={list.length} sum={`${formatDuration(sumMin(list))} h`} tone="draft" icon={CalendarDays}>
                 {list.map((e) => (
-                  <li key={e.id} className="group grid grid-cols-[minmax(0,1fr)_auto_2rem] items-center gap-x-4 gap-y-1 py-3 pr-3 pl-6 md:grid-cols-[minmax(0,1fr)_4rem_6rem_7.5rem_2rem] xl:grid-cols-[minmax(0,1fr)_11rem_7rem_4rem_6rem_7.5rem_2rem]">
+                  <li key={e.id} className="group relative grid grid-cols-[minmax(0,1fr)_auto_2rem] transition-colors hover:bg-accent/40 items-center gap-x-4 gap-y-1 py-3 pr-3 pl-6 md:grid-cols-[minmax(0,1fr)_4rem_6rem_7.5rem_2rem] xl:grid-cols-[minmax(0,1fr)_11rem_7rem_4rem_6rem_7.5rem_2rem]">
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-medium">{e.description}</p>
+                      {/* Die ganze Zeile ist klickbar (wie überall): offene Einträge bearbeiten, abgerechnete führen zur Rechnung */}
+                      {e.invoiced && e.invoice ? (
+                        <Link href={`/rechnungen/${e.invoice.id}`} className="block truncate text-sm font-medium outline-none after:absolute after:inset-0 focus-visible:underline">
+                          {e.description}
+                        </Link>
+                      ) : (
+                        <button type="button" onClick={() => setEditing(e)} className="block w-full truncate text-left text-sm font-medium outline-none after:absolute after:inset-0 focus-visible:underline">
+                          {e.description}
+                        </button>
+                      )}
                       <p className="flex min-w-0 items-center gap-1.5 truncate text-xs text-muted-foreground">
                         {e.projectColor && <span className="size-2 shrink-0 rounded-full" style={{ background: e.projectColor }} />}
                         <span className="truncate">
@@ -346,7 +355,7 @@ export function TimeTrackingView({ entries, ctx, smallBusiness, projects = [] }:
                     <span className={cn("num hidden text-right text-sm md:block", !e.billable && "text-muted-foreground line-through")}>{formatCurrency(value(e))}</span>
                     <span className="hidden md:block">
                       {e.invoiced && e.invoice ? (
-                        <Link href={`/rechnungen/${e.invoice.id}`} className="inline-flex items-center gap-1 rounded-full bg-status-paid-bg px-2 py-0.5 text-xs font-medium text-status-paid hover:underline">
+                        <Link href={`/rechnungen/${e.invoice.id}`} className="relative z-10 inline-flex items-center gap-1 rounded-full bg-status-paid-bg px-2 py-0.5 text-xs font-medium text-status-paid hover:underline">
                           <Receipt className="size-3" /> {e.invoice.number ?? "Entwurf"}
                         </Link>
                       ) : e.billable ? (
@@ -357,7 +366,7 @@ export function TimeTrackingView({ entries, ctx, smallBusiness, projects = [] }:
                     </span>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon" className="size-8 opacity-60 group-hover:opacity-100" aria-label="Aktionen">
+                        <Button variant="ghost" size="icon" className="relative z-10 size-8 opacity-60 group-hover:opacity-100" aria-label="Aktionen">
                           <MoreHorizontal />
                         </Button>
                       </DropdownMenuTrigger>

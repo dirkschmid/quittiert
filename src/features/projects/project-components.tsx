@@ -120,8 +120,10 @@ export function BudgetProgress({
   return (
     <div className="space-y-1.5">
       <div className="flex items-baseline justify-between gap-2 text-xs">
+        {/* Rest gleich ausgerechnet: „Wie viel ist noch übrig?“ ist die Frage, die man an ein Budget stellt */}
         <span className="num text-muted-foreground">
           {fmt(used)} von {fmt(budget)}
+          {progress < 1 && <> · noch {fmt(budget - used)}</>}
         </span>
         <span className={cn("num font-semibold", meterText(tone))}>
           {pct} %
@@ -240,7 +242,7 @@ export function ProjectCard({
           {project.hourlyRate !== null ? (
             <>Satz {formatCurrency(project.hourlyRate)}/h</>
           ) : (
-            "Satz aus Leistung bzw. Standard"
+            "Stundensatz der Leistung oder dein Standardsatz"
           )}
           {project.lastActivity && (
             <> · zuletzt {formatDate(project.lastActivity)}</>

@@ -12,6 +12,7 @@ import { listConditionBlocks } from "@/features/conditions/queries";
 import { rowToDraft, type DocumentRow } from "./mappers";
 import { paymentMethodLabel } from "@/lib/payments";
 import { effectiveStatus, isOverdue } from "./status";
+import { nextDunningLevel } from "@/lib/dunning";
 import { quoteRevisionInfo } from "./revision-queries";
 import type { DocumentKind, DocumentStatusValue, DocumentType } from "./types";
 
@@ -27,6 +28,7 @@ export async function listDocuments(kind: DocumentKind) {
       sentAt: true, followedUpAt: true, rejectionReason: true,
       derivedDocuments: { select: { id: true, number: true, type: true } },
       supersededBy: { select: { id: true, number: true, status: true } },
+      dunningNotices: { select: { level: true } },
     },
   });
   const now = new Date();
@@ -56,6 +58,8 @@ export async function listDocuments(kind: DocumentKind) {
     followUp: kind === "QUOTE" ? followUpState({ status: r.status, validUntil: r.validUntil, sentAt: r.sentAt, issueDate: r.issueDate, followedUpAt: r.followedUpAt }, now) : ({ due: false } as const),
     followedUpAt: r.followedUpAt?.toISOString() ?? null,
     rejectionReason: r.rejectionReason,
+    /** Nächster Mahnschritt, damit der Knopf in der Liste so heißt wie auf der Rechnung */
+    nextDunning: kind === "INVOICE" ? nextDunningLevel(r.dunningNotices.map((n) => n.level)) : null,
     /** Angebote: neuere Fassung, die dieses Angebot ersetzt (nur festgeschriebene zählen) */
     supersededBy: r.supersededBy && r.supersededBy.status !== "DRAFT" ? { id: r.supersededBy.id, number: r.supersededBy.number } : null,
     };
