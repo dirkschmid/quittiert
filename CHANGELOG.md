@@ -18,6 +18,14 @@ Korrekturen aus einem ersten Nutzertest (eine KI ohne Vorwissen hat die Demo mit
 - **Teilbezahlt und überfällig:** Im Kopf einer Rechnung steht beides, nicht erst in der Mahnkarte.
 - **Demo:** Der Software-Beleg kommt jetzt von einem deutschen Anbieter. Vorher stand dort ein irischer Anbieter mit deutscher Vorsteuer, obwohl die App solche Rechnungen zu Recht als Reverse Charge erklärt.
 
+**Neues Aussehen: Limette**
+- **Eigene Farben statt Indigo:** Hauptaktionen in Fast-Schwarz, Limette als Markenfläche für die aktive Navigation und den Monatsumsatz im Dashboard. Indigo war fast dieselbe Farbe wie bei einem großen Buchhaltungsanbieter, Limette mit Schwarz nutzt sonst keiner. Im Dunkelmodus werden die Hauptaktionen limettengrün.
+- **Neues Logo:** Kassenbon in Limette mit schwarzem Haken auf Schwarz, auch auf dem Handy-Startbildschirm und als Browser-Symbol.
+- **Ruhigere Schrift:** Seitentitel und große Beträge sind größer, aber nicht mehr fett. Karten stehen als Flächen auf einem leicht getönten Grund, Knöpfe und Reiter sind abgerundet wie Pillen.
+- **Statusfarben bleiben:** Überfällig, offen, bezahlt und Entwurf sehen aus wie bisher und sind mit Limette auf Kontrast geprüft.
+- **Farbschema für Rechnungen und Angebote:** „Schwarz & Limette“ steht in den Vorlagen an erster Stelle und ist die Vorgabe für neue Vorlagen. Im PDF trägt das dunkle Limettengrün den Gesamtbetrag, weil Limette selbst auf Weiß als Schrift zu hell wäre. Bestehende Vorlagen behalten ihre Farben.
+- **Webseite:** gleiche Farben und neues Logo. Neue Screenshots.
+
 **Gut zu wissen**
 - Die Datenbank bekommt beim Start eine kleine neue Tabelle (Migration `running_timer`), vorher sichert quittiert sie wie immer.
 

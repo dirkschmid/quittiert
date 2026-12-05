@@ -48,7 +48,7 @@ export function TaxReserveCard({ summary, year, monthLabel }: { summary: TaxRese
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
           <div>
             <p className="text-sm text-muted-foreground">Noch zurückzulegen ({year})</p>
-            <p className="num font-heading text-[1.65rem] font-bold tracking-[-0.03em]">{formatCurrency(y.missing)}</p>
+            <p className="num font-heading text-[1.65rem] font-medium tracking-[-0.04em]">{formatCurrency(y.missing)}</p>
           </div>
           <p className="max-w-xs text-xs text-muted-foreground">
             {y.ahead > 0

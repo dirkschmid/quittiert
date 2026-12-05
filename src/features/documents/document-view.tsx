@@ -234,7 +234,7 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
         <div className="mr-auto min-w-0 flex-1 basis-72">
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
             {/* Handy: Dokumentart klein darüber, die Nummer ganz und gut lesbar */}
-            <h1 className="font-heading text-2xl font-bold tracking-tight md:truncate">
+            <h1 className="font-heading text-2xl font-medium tracking-[-0.035em] md:truncate">
               <span className="max-md:block max-md:text-sm max-md:font-medium max-md:tracking-normal max-md:text-muted-foreground">{isCancellation ? "Stornorechnung" : isInvoice ? "Rechnung" : "Angebot"}</span>{" "}
               <span className="num max-md:break-all">{doc.number}</span>
             </h1>

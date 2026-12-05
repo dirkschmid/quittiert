@@ -40,6 +40,9 @@
   --color-info: var(--info);
   --color-info-bg: var(--info-bg);
   --color-brand-foreground: var(--brand-foreground);
+  --color-lime: var(--lime);
+  --color-lime-foreground: var(--lime-foreground);
+  --color-lime-ink: var(--lime-ink);
 
   /* Status-Badges: dezenter Hintergrund, kräftige Schrift */
   --color-status-paid: var(--status-paid);
@@ -79,31 +82,31 @@
 }
 
 :root {
-  --radius: 0.5rem;
+  --radius: 0.75rem;
 
-  --background: #fafaf9; /* Stone-50: minimal wärmer als Slate */
-  --foreground: #0f172a; /* Slate-900 */
+  --background: #f1f2ef; /* helles Neutralgrau, leicht grünlich: Grund, auf dem weiße Karten ohne Rahmen stehen */
+  --foreground: #161616;
   --card: #ffffff;
-  --card-foreground: #0f172a;
+  --card-foreground: #161616;
   --popover: #ffffff;
-  --popover-foreground: #0f172a;
+  --popover-foreground: #161616;
 
-  /* Akzent Indigo: Hauptaktionen, Auswahl, Fokus, Fortschritt, aktive Navigation (DESIGN_PRINCIPLES §5) */
-  --primary: #4f46e5; /* Indigo-600, Weiß darauf 6,3:1 */
+  /* Hauptaktionen, Fokus und Fortschritt in Fast-Schwarz, Markenfläche Limette (DESIGN_PRINCIPLES §5) */
+  --primary: #161616; /* Hauptaktionen in Fast-Schwarz, Weiß darauf 18:1 */
   --primary-foreground: #ffffff;
-  --secondary: #f1f5f9; /* Slate-100 */
-  --secondary-foreground: #0f172a;
-  --muted: #f1f5f9;
-  --muted-foreground: #5f6e84; /* Slate-500, etwas dunkler: mindestens 4,5:1 auch auf getönten Flächen (WCAG AA) */
-  --accent: #eef2ff; /* Indigo-50: Hover und Auswahl in Listen und Menüs */
-  --accent-foreground: #3730a3; /* Indigo-800 */
+  --secondary: #ecece8;
+  --secondary-foreground: #161616;
+  --muted: #ecece8;
+  --muted-foreground: #5c5d57; /* 4,5:1 auch auf dem getönten Grund (WCAG AA) */
+  --accent: #eef4d6; /* Hover und Auswahl in Listen und Menüs: ein Hauch Limette */
+  --accent-foreground: #2f3a0b;
   --destructive: #e11d48; /* Rose-600 */
 
-  --border: #e2e8f0; /* Slate-200 */
-  --input: #e2e8f0;
-  --ring: #6366f1; /* Indigo-500 */
+  --border: #e2e3de;
+  --input: #d6d7d1;
+  --ring: #161616;
 
-  --brand: #4f46e5; /* gleich dem Akzent: Fortschritt, Ablegen */
+  --brand: #161616; /* Fortschritt, laufende Stoppuhr: Schwarz; Limette ist Fläche, nie Schrift */
   --brand-foreground: #ffffff;
 
   /* Hinweis (Tipps, „Gut zu wissen“): Sky, bewusst getrennt von Status und Akzent */
@@ -120,48 +123,54 @@
   --status-draft-bg: #f1f5f9;
 
   --chart-income: #059669;
-  --chart-expense: #94a3b8; /* ruhig neben Emerald; Indigo bleibt dem Akzent vorbehalten */
-  --chart-grid: #e2e8f0;
+  --chart-expense: #a3a49c; /* ruhiges Grau neben Emerald */
+  --chart-grid: #e2e3de;
   --chart-1: #059669;
-  --chart-2: #6366f1;
+  --chart-2: #5c7a00;
   --chart-3: #0ea5e9;
   --chart-4: #d97706;
   --chart-5: #64748b;
 
-  --sidebar: #ffffff;
-  --sidebar-foreground: #0f172a;
-  --sidebar-primary: #4f46e5;
+  --sidebar: #f7f7f5;
+  --sidebar-foreground: #161616;
+  --sidebar-primary: #161616;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #eef2ff;
-  --sidebar-accent-foreground: #3730a3;
-  --sidebar-border: #e2e8f0;
-  --sidebar-ring: #6366f1;
+  --sidebar-accent: #e9ebe3;
+  --sidebar-accent-foreground: #161616;
+  --sidebar-border: #e2e3de;
+  --sidebar-ring: #161616;
+
+  /* Limette: Markenfläche (aktive Navigation, eine Kennzahl, Hervorhebung). Nur als Fläche mit dunkler Schrift;
+     als Schrift auf Hell zu schwach (1,25:1), dafür gibt es --lime-ink. */
+  --lime: #d8f170;
+  --lime-foreground: #161616;
+  --lime-ink: #5c7a00;
 }
 
 .dark {
-  --background: #09090b;
-  --foreground: #fafafa;
-  --card: #121215;
-  --card-foreground: #fafafa;
-  --popover: #121215;
-  --popover-foreground: #fafafa;
+  --background: #111111;
+  --foreground: #f4f4f1;
+  --card: #1a1a19;
+  --card-foreground: #f4f4f1;
+  --popover: #1a1a19;
+  --popover-foreground: #f4f4f1;
 
-  --primary: #818cf8; /* Indigo-400, dunkle Schrift darauf 6,9:1 */
-  --primary-foreground: #1e1b4b;
-  --secondary: #1c1c20;
-  --secondary-foreground: #fafafa;
-  --muted: #1c1c20;
-  --muted-foreground: #a1a1aa; /* Zinc-400 */
-  --accent: rgb(99 102 241 / 0.16);
-  --accent-foreground: #e0e7ff;
+  --primary: #d8f170; /* Limette, Schwarz darauf 14:1 */
+  --primary-foreground: #161616;
+  --secondary: #232322;
+  --secondary-foreground: #f4f4f1;
+  --muted: #232322;
+  --muted-foreground: #a8a9a2;
+  --accent: rgb(216 241 112 / 0.12);
+  --accent-foreground: #e6f5a6;
   --destructive: #fb7185;
 
-  --border: #27272a;
-  --input: #27272a;
-  --ring: #818cf8;
+  --border: #2c2c2a;
+  --input: #2c2c2a;
+  --ring: #d8f170;
 
-  --brand: #818cf8;
-  --brand-foreground: #1e1b4b;
+  --brand: #d8f170;
+  --brand-foreground: #161616;
 
   --info: #38bdf8;
   --info-bg: rgb(14 165 233 / 0.12);
@@ -177,16 +186,20 @@
 
   --chart-income: #059669;
   --chart-expense: #71717a;
-  --chart-grid: #27272a;
+  --chart-grid: #2c2c2a;
 
-  --sidebar: #121215;
-  --sidebar-foreground: #fafafa;
-  --sidebar-primary: #818cf8;
-  --sidebar-primary-foreground: #1e1b4b;
-  --sidebar-accent: rgb(99 102 241 / 0.16);
-  --sidebar-accent-foreground: #c7d2fe;
-  --sidebar-border: #27272a;
-  --sidebar-ring: #818cf8;
+  --sidebar: #161615;
+  --sidebar-foreground: #f4f4f1;
+  --sidebar-primary: #d8f170;
+  --sidebar-primary-foreground: #161616;
+  --sidebar-accent: #232322;
+  --sidebar-accent-foreground: #f4f4f1;
+  --sidebar-border: #2c2c2a;
+  --sidebar-ring: #d8f170;
+
+  --lime: #d8f170;
+  --lime-foreground: #161616;
+  --lime-ink: #d8f170;
 }
 
 @layer base {

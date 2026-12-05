@@ -22,7 +22,7 @@ export function WeeklyLimitCard({ overview }: { overview: WeeklyLimitOverview })
           <div className="flex items-center gap-1.5 text-xs font-bold tracking-wider text-muted-foreground uppercase">
             <Gauge className="size-3.5" aria-hidden /> Wochenlimit · KW {isoWeek(currentWeek)}
           </div>
-          <p className={cn("num mt-1 font-heading text-3xl font-bold tracking-tight", TEXT[current.level])}>
+          <p className={cn("num mt-1 font-heading text-3xl font-medium tracking-[-0.04em]", TEXT[current.level])}>
             {formatLimitHours(current.used)} <span className="text-lg font-semibold text-muted-foreground">von {formatLimitHours(limit)} h abgerechnet</span>
           </p>
           <Meter value={current.used} max={limit} size="md" tone={METER[current.level]} label="Abgerechnete Stunden diese Woche" className="mt-3" />

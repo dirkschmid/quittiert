@@ -19,7 +19,7 @@ export default function SetupPage() {
           <LogoMark className="size-12" />
           <Wordmark className="-mt-1 text-lg" />
           <div>
-            <h1 className="font-heading text-2xl font-bold tracking-tight">Willkommen</h1>
+            <h1 className="font-heading text-3xl font-medium tracking-[-0.04em]">Willkommen</h1>
             <p className="mt-1 text-sm text-muted-foreground">Lege ein Passwort fest. Danach führt dich die App durch die ersten Schritte.</p>
           </div>
         </div>

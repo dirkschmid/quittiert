@@ -22,10 +22,10 @@ export function MileageReceiptPanel({ trip, number, sha256 }: { trip: Trip; numb
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
           <Car className="size-4" aria-hidden /> Eigenbeleg Fahrtkosten
         </p>
-        <h1 className="font-heading text-2xl font-bold tracking-tight">
+        <h1 className="font-heading text-2xl font-medium tracking-[-0.035em]">
           <span className="num">{number}</span>
         </h1>
-        <p className="num font-heading text-3xl font-semibold tracking-tight">{formatCurrency(trip.totalAmount)}</p>
+        <p className="num font-heading text-3xl font-medium tracking-[-0.04em]">{formatCurrency(trip.totalAmount)}</p>
       </div>
       <dl className="divide-y rounded-xl border text-sm">
         {rows.map(([k, v]) => (

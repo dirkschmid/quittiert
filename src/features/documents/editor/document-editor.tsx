@@ -398,7 +398,7 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
         </Button>
         <div className="mr-auto min-w-0 flex-1 basis-72">
           <div className="flex items-center gap-2">
-            <h1 className="font-heading truncate text-2xl font-bold tracking-tight">{title}</h1>
+            <h1 className="font-heading truncate text-2xl font-medium tracking-[-0.035em]">{title}</h1>
             <Badge variant="secondary" className="gap-1">
               <Pencil className="size-3" /> Entwurf
             </Badge>

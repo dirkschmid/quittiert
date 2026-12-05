@@ -9,22 +9,25 @@ import { ReserveSheet } from "./reserve-sheet";
 import { HelpHint } from "@/components/help/help-hint";
 import type { DashboardData } from "./types";
 
-function Label({ children, icon }: { children: React.ReactNode; icon?: React.ElementType }) {
+function Label({ children, icon, className, chipClassName }: { children: React.ReactNode; icon?: React.ElementType; className?: string; chipClassName?: string }) {
   return (
-    <p className="flex items-center gap-2 text-sm text-muted-foreground">
-      {icon && <IconChip icon={icon} />}
+    <p className={cn("flex items-center gap-2 text-sm text-muted-foreground", className)}>
+      {icon && <IconChip icon={icon} className={chipClassName} />}
       {children}
     </p>
   );
 }
 
 function Value({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <p className={cn("num font-heading text-[2rem] leading-none font-semibold tracking-[-0.04em]", className)}>{children}</p>;
+  return <p className={cn("num font-heading text-[2.25rem] leading-none font-medium tracking-[-0.045em]", className)}>{children}</p>;
 }
 
 const signed = (v: number) => `${v < 0 ? "+" : "−"} ${formatCurrency(Math.abs(v))}`;
 
-/** Drei ruhige Karten: Umsatz, was dir wirklich bleibt, was noch offen ist. Farbe nur bei Überfälligem. */
+/**
+ * Drei Karten: Umsatz, was dir wirklich bleibt, was noch offen ist. Der Monatsumsatz ist die eine Markenfläche (Limette)
+ * der App; sonst Farbe nur bei Überfälligem. Auf Limette steht Schwarz, nie Grau (Grau erreicht dort keine 4,5:1).
+ */
 export function KpiBar({ data }: { data: DashboardData }) {
   const { revenue, available, receivables, taxReserve } = data;
   const { prevNetToDate } = revenue;
@@ -40,13 +43,15 @@ export function KpiBar({ data }: { data: DashboardData }) {
 
   return (
     <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-      <Card className="gap-0 py-0 shadow-none">
+      <Card className="gap-0 bg-lime py-0 text-lime-foreground shadow-none ring-0">
         <CardContent className="flex flex-col gap-3 p-6">
-          <Label icon={TrendingUp}>Netto-Umsatz {revenue.label}</Label>
+          <Label icon={TrendingUp} className="text-lime-foreground/80" chipClassName="bg-lime-foreground/10 text-lime-foreground">
+            Netto-Umsatz {revenue.label}
+          </Label>
           <Value>
             <AnimatedCurrency value={revenue.net} />
           </Value>
-          <p className="num text-sm text-muted-foreground">
+          <p className="num text-sm text-lime-foreground/80">
             {comparison}
             <span className="block">
               {revenue.prevMonthLabel} gesamt {formatCurrency(revenue.prevNet)}
