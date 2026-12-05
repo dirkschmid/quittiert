@@ -70,7 +70,7 @@ describe("quoteStats", () => {
     expect(s).toMatchObject({ decided: 5, accepted: 2, rejected: 3, open: 1, rate: 0.4, acceptedVolume: 3500.5, openVolume: 3000 });
     expect(s.reasons).toEqual([
       { key: "PRICE", label: "Preis zu hoch", count: 2 },
-      { key: null, label: "Ohne Angabe", count: 1 },
+      { key: null, label: "Kein Grund angegeben", count: 1 },
     ]);
   });
 

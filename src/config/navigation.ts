@@ -89,6 +89,12 @@ export const navGroups: NavGroupConfig[] = [
   { label: "Konfiguration", items: [settings, help] },
 ];
 
+/** Belege und Fahrten gehören zusammen (Fahrten erzeugen Eigenbelege): Umschalter im Seitentitel beider Seiten. */
+export const RECEIPT_SECTIONS = [
+  { href: "/belege", label: "Belege" },
+  { href: "/fahrten", label: "Fahrten" },
+];
+
 /** Alles, was die Befehlspalette findet: das Menü plus Seiten ohne eigenen Menüpunkt. */
 export const allNav: NavItem[] = [...navGroups.flatMap((g) => g.items), trips, templates];
 

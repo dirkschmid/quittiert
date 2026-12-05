@@ -6,7 +6,7 @@ import { Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PageHeader } from "@/components/page-header";
-import { RECEIPT_SECTIONS, SectionNav } from "@/components/section-nav";
+import { RECEIPT_SECTIONS } from "@/config/navigation";
 import { listReceipts } from "@/features/receipts/queries";
 import { ReceiptsList } from "@/features/receipts/receipts-list";
 import { getCompanySettings } from "@/features/settings/queries";
@@ -30,6 +30,7 @@ export default function Page() {
     <>
       <PageHeader
         title="Belege"
+        titleNav={{ label: "Belege und Fahrten", items: RECEIPT_SECTIONS }}
         description="Reinziehen, kurz prüfen, fertig. Das Original wird sicher archiviert."
         actions={
           <Button asChild>
@@ -39,7 +40,6 @@ export default function Page() {
           </Button>
         }
       />
-      <SectionNav items={RECEIPT_SECTIONS} label="Belege und Fahrten" />
       <Reveal
         fallback={
           <div className="space-y-6">

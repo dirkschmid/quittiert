@@ -11,7 +11,7 @@ import { Separator } from "@/components/ui/separator";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { DOC_LANGUAGES } from "@/lib/doc-i18n";
-import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -49,14 +49,18 @@ function LeitwegStatus({ value }: { value: string }) {
   );
 }
 
-export function CustomerSheet({ open, onOpenChange, customer }: Props) {
+/**
+ * Kunde anlegen oder bearbeiten. Wie alle Formulare für Einträge ein Dialog in der Mitte (DESIGN_PRINCIPLES §1a);
+ * Kopf und Fuß bleiben stehen, nur der Inhalt scrollt.
+ */
+export function CustomerDialog({ open, onOpenChange, customer }: Props) {
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="w-full gap-0 sm:max-w-xl">
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="flex flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl">
         {/* key erzwingt frische Formularwerte beim Wechsel des Kunden */}
         <CustomerForm key={customer?.id ?? "new"} customer={customer} onDone={() => onOpenChange(false)} />
-      </SheetContent>
-    </Sheet>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -85,19 +89,19 @@ function CustomerForm({ customer, onDone }: { customer: CustomerRow | null; onDo
   };
 
   return (
-    <form onSubmit={onSubmit} noValidate className="flex h-full min-h-0 flex-col">
-      <SheetHeader className="border-b px-6">
-        <SheetTitle>{c ? (c.companyName ?? c.contactName) : "Neuer Kunde"}</SheetTitle>
-        <SheetDescription>
+    <form onSubmit={onSubmit} noValidate className="flex max-h-[calc(100dvh-2rem)] min-h-0 flex-col">
+      <DialogHeader className="border-b px-6 pt-6 pb-4">
+        <DialogTitle>{c ? (c.companyName ?? c.contactName) : "Neuer Kunde"}</DialogTitle>
+        <DialogDescription>
           {c ? (
             <span className="num">Kundennummer {c.customerNumber}</span>
           ) : (
             "Name und Anschrift reichen. Die Kundennummer wird automatisch vergeben."
           )}
-        </SheetDescription>
-      </SheetHeader>
+        </DialogDescription>
+      </DialogHeader>
 
-      <div className="flex-1 space-y-6 overflow-y-auto p-6">
+      <div className="min-h-0 flex-1 space-y-6 overflow-y-auto p-6">
         <ToggleGroup
           type="single"
           variant="outline"
@@ -265,7 +269,7 @@ function CustomerForm({ customer, onDone }: { customer: CustomerRow | null; onDo
         </Disclosure>
       </div>
 
-      <SheetFooter className="flex-row justify-end border-t px-6">
+      <div className="flex justify-end gap-2 border-t px-6 py-4">
         <Button type="button" variant="ghost" onClick={onDone} disabled={pending}>
           Abbrechen
         </Button>
@@ -273,7 +277,7 @@ function CustomerForm({ customer, onDone }: { customer: CustomerRow | null; onDo
           {pending && <Spinner />}
           {c ? "Speichern" : "Kunde anlegen"}
         </Button>
-      </SheetFooter>
+      </div>
     </form>
   );
 }
