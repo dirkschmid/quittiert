@@ -31,12 +31,11 @@ Wünsche und Fehler gern als [Issue](https://github.com/dirkschmid/quittiert/iss
 - **quittiert als Mac-App.** Herunterladen, öffnen, loslegen: die Daten liegen auf dem eigenen Mac, gesichert in einen Ordner wie iCloud Drive. Zuerst ein Prototyp zum Testen, danach signiert und mit automatischen Updates. Windows später. [Details](./docs/planung.md#quittiert-als-mac-app)
 - **Auswertungen nach Kunden und Projekten.** Umsatz je Kunde, Projekt und Angebot im gewählten Zeitraum, mit Vorjahr und Hinweis, wenn ein Kunde einen großen Teil ausmacht. [Details](./docs/planung.md#auswertungen-kunden-und-projekte)
 - **Abschlagsrechnungen nach Zahlungsplan.** Im Angebot festlegen, wann welcher Anteil fällig wird, daraus Abschlags- und Schlussrechnung mit einem Klick. [Details](./docs/planung.md#abschlagsrechnungen-und-zahlungsplan-im-angebot)
-- **Offene Posten zum Stichtag.** Offene Forderungen und unbezahlte Belege zu einem wählbaren Datum, etwa zum Jahreswechsel, als CSV. [Details](./docs/planung.md#offene-posten-zum-stichtag-csv)
 
 ## Später
 
 - **Bankumsätze automatisch abrufen**, zuerst über die Schnittstelle einzelner Banken, FinTS nur bei großer Nachfrage. [Details](./docs/planung.md#bankumsätze-automatisch-abrufen)
-- **Jahresabschluss als Ritual** wie der Monatsabschluss: alle Monate erledigt, Anlagen, Privatanteile und Einlagen, Steuer-Paket fürs Jahr.
+- **Privatanteile berechnen:** private Nutzung von Auto, Telefon und Internet als Entnahme in der EÜR, statt sie nur im Jahresabschluss abzuhaken.
 - **Wiederkehrende Ausgaben** wie Miete, Hosting und Abos als Vorlage, die jeden Monat einen Beleg erwartet, danach eine **Liquiditätsvorschau**.
 - **Effektiver Stundensatz** je Projekt: abgerechnete Beträge gegen erfasste Zeiten.
 - **Berichte verfeinern:** Vorjahr je EÜR-Zeile, Monatsbalken im Dashboard bis zu den einzelnen Buchungen. [Details](./docs/planung.md#feinschliff-an-den-berichten)
@@ -58,6 +57,7 @@ Wünsche und Fehler gern als [Issue](https://github.com/dirkschmid/quittiert/iss
 
 | Version | Meilenstein |
 |---|---|
+| 0.94 | Jahresabschluss mit Checkliste, Offene Posten zum Stichtag als CSV |
 | 0.93 | Besser lesbar auf dem Handy: Aktionsleiste unten, PDF statt Mini-Vorschau, kompakte Listen, größere Schrift und Tippflächen |
 | 0.92 | Bankimport für jede Bank: Spalten selbst zuordnen, Bankprofile, neun weitere Banken fest eingebaut |
 | 0.91 | Rechnungen als ZUGFeRD: die PDF ist zugleich die E-Rechnung |

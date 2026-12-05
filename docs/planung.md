@@ -34,7 +34,7 @@ Keine Datenbankänderung nötig. Aufwand etwa 1 bis 1,5 Tage. *Prüfen:* Tests m
 
 ## Offene Posten zum Stichtag (CSV)
 
-Offene Forderungen (mit Teilzahlungen) und unbezahlte Belege zu einem wählbaren Stichtag, zum Beispiel 31.12., als CSV unter *Berichte* zum Herunterladen. Aus den Zahlungsdaten rekonstruiert, ohne Datenbankänderung. Aufwand etwa ein halber bis ein Tag. *Prüfen:* Rechnung im Dezember gestellt und im Januar bezahlt erscheint zum 31.12. als offen, Teilzahlung mit Restbetrag.
+Seit 0.94 erledigt: im Jahresabschluss (*Berichte › Jahresabschluss*), Stichtag wählbar, CSV unter `/api/berichte/offene-posten?stichtag=…`. Logik in `src/lib/open-items.ts`.
 
 ## Feinschliff an den Berichten
 
