@@ -48,6 +48,7 @@ Korrekturen aus zwei Nutzertests (eine KI ohne Vorwissen hat die Demo mit sieben
 - **Statusfarben bleiben:** Überfällig, offen, bezahlt und Entwurf sehen aus wie bisher und sind mit Limette auf Kontrast geprüft.
 - **Farbschema für Rechnungen und Angebote:** „Schwarz & Limette“ steht in den Vorlagen an erster Stelle und ist die Vorgabe für neue Vorlagen. Im PDF trägt das dunkle Limettengrün den Gesamtbetrag, weil Limette selbst auf Weiß als Schrift zu hell wäre. Bestehende Vorlagen behalten ihre Farben.
 - **Webseite:** gleiche Farben und neues Logo. Neue Screenshots.
+- **Letzte Reste der alten Farben:** Das Logo in der README auf GitHub, das Browser-Symbol (favicon) und die Farbe der Browserleiste auf dem Handy zeigen jetzt Schwarz und Limette. Ein Test prüft, dass alle Kopien des Logos gleich sind.
 
 **Gut zu wissen**
 - Die Datenbank bekommt beim Start eine kleine neue Tabelle (Migration `running_timer`), vorher sichert quittiert sie wie immer.
