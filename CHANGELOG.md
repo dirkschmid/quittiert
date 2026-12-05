@@ -2,16 +2,7 @@
 
 Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist, was sich geändert hat, was behoben wurde und was du dazu wissen solltest. Den Funktionsumfang im Überblick findest du in [`FEATURES.md`](./FEATURES.md).
 
-## Unveröffentlicht
-
-**Neu**
-- **Budget in der Zeiterfassung:** Filterst du auf ein Projekt, steht sein Budget über den Zeiten, mit Warnung ab 80 %. Die Warnung sagt jetzt schon ab 80 % deutlich, dass es Zeit ist, dem Kunden Bescheid zu geben, und nicht erst, wenn das Budget überschritten ist. „Budget festlegen“ führt direkt zum Projekt.
-
-**Geändert**
-- **Projekte leichter zu finden:** In der Zeiterfassung gibt es oben „Projekte und Budgets“, in der Auswahl „Kunde / Projekt“ unten „Projekte und Budgets verwalten“ bzw. „Projekt anlegen“. Projekte selbst liegen weiter unter *Kunden › Projekte*.
-- Versionen gibt es ab jetzt erst beim Release, nicht mehr bei jeder Änderung. Bis dahin sammeln sich Änderungen hier. Ein Release fasst mehrere zusammen, die Version zählt dadurch langsamer.
-
-## 0.95.0 · 05.12.2026 · Auswertungen
+## 0.95.0 · 05.12.2026 · Auswertungen und Projektbudgets
 
 **Neu**
 - **Auswertungen** als dritter Reiter unter *Berichte*, für Monat, Quartal oder Jahr, auch auf dem Handy gut lesbar:
@@ -20,6 +11,11 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
   - **Projekte** mit dem effektiven Stundensatz: Was abgerechnet ist, geteilt durch alle erfassten Stunden, auch die nicht abrechenbaren. Enthält eine Rechnung Zeiten aus zwei Projekten, teilt sich der Betrag nach Minuten auf.
   - **Angebote:** Angebotssumme gegen das daraus Abgerechnete, auch bei Teilrechnungen. Dazu das Jahr je Quartal: gesendet, Annahmequote, offene, Tage bis zur Antwort und die Absagegründe.
 - Jede Zeile öffnet die einzelnen Rechnungen oder Belege dahinter.
+- **Budget in der Zeiterfassung:** Filterst du auf ein Projekt, steht sein Budget über den Zeiten. Schon ab 80 % sagt die Warnung deutlich, dass es Zeit ist, dem Kunden Bescheid zu geben, nicht erst, wenn das Budget überschritten ist. „Budget festlegen“ führt direkt zum Projekt.
+
+**Geändert**
+- **Projekte leichter zu finden:** In der Zeiterfassung gibt es oben „Projekte und Budgets“, in der Auswahl „Kunde / Projekt“ unten „Projekte und Budgets verwalten“ bzw. „Projekt anlegen“. Projekte selbst liegen weiter unter *Kunden › Projekte*.
+- **Versionen erst beim Release:** Eine neue Nummer gibt es nicht mehr bei jeder Änderung, sondern nur, wenn ein Release erscheint. Die Version zählt dadurch langsamer und sagt nichts über die Nähe zu 1.0.
 
 **Gut zu wissen**
 - Die Auswertungen rechnen nach Rechnungs- bzw. Belegdatum. Die EÜR rechnet weiter nach Zahlungseingang, deshalb weichen die Summen voneinander ab.
