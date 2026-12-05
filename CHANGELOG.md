@@ -5,7 +5,7 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 ## Unveröffentlicht
 
 **Neu**
-- **Budget in der Zeiterfassung:** Filterst du auf ein Projekt, steht sein Budget über den Zeiten, mit Warnung ab 80 % und dem Hinweis, wenn es überschritten ist. „Budget festlegen“ führt direkt zum Projekt.
+- **Budget in der Zeiterfassung:** Filterst du auf ein Projekt, steht sein Budget über den Zeiten, mit Warnung ab 80 %. Die Warnung sagt jetzt schon ab 80 % deutlich, dass es Zeit ist, dem Kunden Bescheid zu geben, und nicht erst, wenn das Budget überschritten ist. „Budget festlegen“ führt direkt zum Projekt.
 
 **Geändert**
 - **Projekte leichter zu finden:** In der Zeiterfassung gibt es oben „Projekte und Budgets“, in der Auswahl „Kunde / Projekt“ unten „Projekte und Budgets verwalten“ bzw. „Projekt anlegen“. Projekte selbst liegen weiter unter *Kunden › Projekte*.
