@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { Building2, Check, ChevronsUpDown, FolderKanban } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
@@ -108,6 +109,16 @@ export function CustomerProjectPicker({
             })}
           </CommandList>
         </Command>
+        {/* Projekte liegen unter Kunden › Projekte; von hier aus führt ein Weg dorthin */}
+        <div className="border-t p-1">
+          <Link
+            href="/kunden?tab=projekte"
+            onClick={() => setOpen(false)}
+            className="flex items-center gap-2 rounded-sm px-2 py-1.5 text-sm text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <FolderKanban className="size-4" /> {ctx.projects.length ? "Projekte und Budgets verwalten" : "Projekt anlegen"}
+          </Link>
+        </div>
       </PopoverContent>
     </Popover>
   );

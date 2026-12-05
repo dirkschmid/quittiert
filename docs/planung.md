@@ -33,6 +33,16 @@ Seit 0.95 umgesetzt (Logik in `src/lib/analytics.ts`). Unter *Berichte* ein drit
 
 Keine Datenbankänderung. *Prüfen:* Storno, Teilrechnungen aus einem Angebot, Rechnung ohne Angebot, Zeitraum über den Jahreswechsel, Rechnung mit Zeiten aus zwei Projekten.
 
+## Projekte ausbauen
+
+Heute hängen Projekte nur an Zeiten: Stundensatz, Budget (Stunden oder Euro) mit Warnung ab 80 %, „Nach Projekt“ beim Abrechnen, effektiver Stundensatz in den Auswertungen. Zu finden unter *Kunden › Projekte*, im Kundenfenster und seit dem Projektfilter auch in der Zeiterfassung samt Budget. Drei Ausbaustufen, jede einzeln sinnvoll, und erst, wenn Projekte im Alltag wirklich genutzt werden:
+
+1. **Projektseite:** Ein Klick auf ein Projekt zeigt alles an einem Ort: Stunden gesamt und je Monat, Budget, abgerechnet und noch offen, effektiver Stundensatz, die Zeiten, zugehörige Rechnungen und Angebote. Keine Datenbankänderung für den ersten Schritt (Rechnungen über die Zeiten). Etwa 1 Tag.
+2. **Projekt an Angebot und Rechnung:** optionales Feld `projectId` an `Document`, im Editor neben dem Kunden wählbar (nur Projekte dieses Kunden), beim Umwandeln Angebot → Rechnung und bei Teilrechnungen übernommen. Damit zählen auch Festpreis-Rechnungen ohne Zeiten zum Projekt. Datenbankänderung: eine Spalte; nicht im GoBD-Trigger, weil es die Zuordnung und nicht den Inhalt betrifft. Etwa 1 Tag.
+3. **Stundenbudget je Angebotsposition:** Für Angebote nach Aufwand („Konzeption 12 h“, „Umsetzung 40 h“) wird aus dem angenommenen Angebot ein Projekt mit einem Budget je Position. Beim Erfassen wählst du optional die Position, die Zeiterfassung zeigt je Position „9 von 12 h“ und warnt ab 80 %. Für das Gespräch mit dem Kunden gibt es eine kurze Übersicht als PDF oder Text: geplant, erfasst, Rest, je Position. Datenbankänderung: Positionsbudgets am Projekt und ein optionaler Positionsbezug am Zeiteintrag. Etwa 2 Tage.
+
+*Prüfen:* Teilrechnungen aus einem Angebot, Projektwechsel eines Zeiteintrags, Angebotsfassungen (Budget aus der angenommenen Fassung), Position ohne Stundeneinheit.
+
 ## Offene Posten zum Stichtag (CSV)
 
 Seit 0.94 erledigt: im Jahresabschluss (*Berichte › Jahresabschluss*), Stichtag wählbar, CSV unter `/api/berichte/offene-posten?stichtag=…`. Logik in `src/lib/open-items.ts`.
