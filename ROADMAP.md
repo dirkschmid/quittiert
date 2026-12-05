@@ -56,6 +56,7 @@ Wünsche und Fehler gern als [Issue](https://github.com/dirkschmid/quittiert/iss
 
 | Version | Meilenstein |
 |---|---|
+| 0.96 | Neues Aussehen in Schwarz und Limette, aufgeräumtes Menü mit eigenem Punkt für Projekte, Bereichsreiter statt Filteroptik, Stoppuhr auf allen Geräten, ich oder wir in Kundentexten nach Rechtsform, „Alle Belege da“ im Monats- und Jahresabschluss |
 | 0.95 | Auswertungen: Kunden mit Zahlungsmoral, Ausgaben, effektiver Stundensatz, Angebote im Verlauf. Kunden- und Projektseiten, Budget in der Zeiterfassung |
 | 0.94 | Jahresabschluss mit Checkliste, Offene Posten zum Stichtag als CSV |
 | 0.93 | Besser lesbar auf dem Handy: Aktionsleiste unten, PDF statt Mini-Vorschau, kompakte Listen, größere Schrift und Tippflächen |
