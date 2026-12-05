@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { loadAnalytics } from "@/features/reports/analytics";
 import { Reveal } from "@/components/reveal";
 import { connection } from "next/server";
 import { PageHeader } from "@/components/page-header";
@@ -17,7 +18,7 @@ type Search = { bericht?: string; jahr?: string; zeitraum?: string };
 async function Content({ searchParams }: { searchParams: Promise<Search> }) {
   await connection();
   const sp = await searchParams;
-  const tab: ReportTab = sp.bericht === "euer" ? "euer" : "ustva";
+  const tab: ReportTab = sp.bericht === "euer" ? "euer" : sp.bericht === "auswertungen" ? "auswertungen" : "ustva";
   let year = Number(sp.jahr) || new Date().getFullYear();
   let code = sp.zeitraum ?? "J";
   // Ohne Angabe öffnet die Voranmeldung den zuletzt abgeschlossenen Zeitraum (Monat oder Quartal laut Einstellungen)
@@ -29,13 +30,14 @@ async function Content({ searchParams }: { searchParams: Promise<Search> }) {
     code = periodCode(last);
   }
   const data = await loadReports(year, code);
-  return <ReportsView data={data} tab={tab} />;
+  const analytics = tab === "auswertungen" ? await loadAnalytics(data.period, data.profile.smallBusiness) : null;
+  return <ReportsView data={data} tab={tab} analytics={analytics} />;
 }
 
 export default function Page({ searchParams }: { searchParams: Promise<Search> }) {
   return (
     <>
-      <PageHeader title="Berichte" description="Umsatzsteuer und Einnahmenüberschussrechnung aus deinen Rechnungen, Zahlungen und Belegen." />
+      <PageHeader title="Berichte" description="Umsatzsteuer, Einnahmenüberschussrechnung und Auswertungen aus deinen Rechnungen, Zahlungen und Belegen." />
       <Reveal
         fallback={
           <div className="space-y-6">

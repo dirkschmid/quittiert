@@ -29,7 +29,6 @@ Wünsche und Fehler gern als [Issue](https://github.com/dirkschmid/quittiert/iss
 ## Als Nächstes
 
 - **quittiert als Mac-App.** Herunterladen, öffnen, loslegen: die Daten liegen auf dem eigenen Mac, gesichert in einen Ordner wie iCloud Drive. Zuerst ein Prototyp zum Testen, danach signiert und mit automatischen Updates. Windows später. [Details](./docs/planung.md#quittiert-als-mac-app)
-- **Auswertungen nach Kunden und Projekten.** Umsatz je Kunde, Projekt und Angebot im gewählten Zeitraum, mit Vorjahr und Hinweis, wenn ein Kunde einen großen Teil ausmacht. [Details](./docs/planung.md#auswertungen-kunden-und-projekte)
 - **Abschlagsrechnungen nach Zahlungsplan.** Im Angebot festlegen, wann welcher Anteil fällig wird, daraus Abschlags- und Schlussrechnung mit einem Klick. [Details](./docs/planung.md#abschlagsrechnungen-und-zahlungsplan-im-angebot)
 
 ## Später
@@ -37,7 +36,6 @@ Wünsche und Fehler gern als [Issue](https://github.com/dirkschmid/quittiert/iss
 - **Bankumsätze automatisch abrufen**, zuerst über die Schnittstelle einzelner Banken, FinTS nur bei großer Nachfrage. [Details](./docs/planung.md#bankumsätze-automatisch-abrufen)
 - **Privatanteile berechnen:** private Nutzung von Auto, Telefon und Internet als Entnahme in der EÜR, statt sie nur im Jahresabschluss abzuhaken.
 - **Wiederkehrende Ausgaben** wie Miete, Hosting und Abos als Vorlage, die jeden Monat einen Beleg erwartet, danach eine **Liquiditätsvorschau**.
-- **Effektiver Stundensatz** je Projekt: abgerechnete Beträge gegen erfasste Zeiten.
 - **Berichte verfeinern:** Vorjahr je EÜR-Zeile, Monatsbalken im Dashboard bis zu den einzelnen Buchungen. [Details](./docs/planung.md#feinschliff-an-den-berichten)
 - **Benachrichtigungen** per E-Mail oder Push: zuerst, wenn eine Sicherung fehlschlägt oder ausbleibt, danach zu überfälligen Rechnungen, Voranmeldung und auslaufenden Angeboten. [Details](./docs/planung.md#benachrichtigungen)
 - **Belege per „Teilen“** vom iPhone oder Mac direkt in die App, Upload ganzer Ordner.
@@ -57,6 +55,7 @@ Wünsche und Fehler gern als [Issue](https://github.com/dirkschmid/quittiert/iss
 
 | Version | Meilenstein |
 |---|---|
+| 0.95 | Auswertungen: Kunden mit Zahlungsmoral, Ausgaben nach Kategorie und Lieferant, effektiver Stundensatz je Projekt, Angebote im Verlauf |
 | 0.94 | Jahresabschluss mit Checkliste, Offene Posten zum Stichtag als CSV |
 | 0.93 | Besser lesbar auf dem Handy: Aktionsleiste unten, PDF statt Mini-Vorschau, kompakte Listen, größere Schrift und Tippflächen |
 | 0.92 | Bankimport für jede Bank: Spalten selbst zuordnen, Bankprofile, neun weitere Banken fest eingebaut |

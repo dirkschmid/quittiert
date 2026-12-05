@@ -2,6 +2,20 @@
 
 Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist, was sich geändert hat, was behoben wurde und was du dazu wissen solltest. Den Funktionsumfang im Überblick findest du in [`FEATURES.md`](./FEATURES.md).
 
+## 0.95.0 · 05.12.2026 · Auswertungen
+
+**Neu**
+- **Auswertungen** als dritter Reiter unter *Berichte*, für Monat, Quartal oder Jahr, auch auf dem Handy gut lesbar:
+  - **Kunden:** Umsatz je Kunde (in Rechnung gestellt, netto, Stornos gegengerechnet) mit Anteil und Vorjahr. Dazu die Zahlungsmoral: nach wie vielen Tagen der Kunde im Schnitt zahlt, wie viel davon pünktlich, was gerade überfällig ist. Ein ruhiger Hinweis, wenn die Hälfte des Umsatzes oder mehr von einem Kunden kommt.
+  - **Ausgaben** nach Kategorie oder Lieferant, mit Anteil und Vorjahr. Schreibweisen wie „Adobe“ und „adobe“ zählen zusammen.
+  - **Projekte** mit dem effektiven Stundensatz: Was abgerechnet ist, geteilt durch alle erfassten Stunden, auch die nicht abrechenbaren. Enthält eine Rechnung Zeiten aus zwei Projekten, teilt sich der Betrag nach Minuten auf.
+  - **Angebote:** Angebotssumme gegen das daraus Abgerechnete, auch bei Teilrechnungen. Dazu das Jahr je Quartal: gesendet, Annahmequote, offene, Tage bis zur Antwort und die Absagegründe.
+- Jede Zeile öffnet die einzelnen Rechnungen oder Belege dahinter.
+
+**Gut zu wissen**
+- Die Auswertungen rechnen nach Rechnungs- bzw. Belegdatum. Die EÜR rechnet weiter nach Zahlungseingang, deshalb weichen die Summen voneinander ab.
+- Keine Datenbankänderung.
+
 ## 0.94.0 · 05.12.2026 · Jahresabschluss und Offene Posten
 
 **Neu**

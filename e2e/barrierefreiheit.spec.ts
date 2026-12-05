@@ -20,6 +20,7 @@ const PAGES = [
   "/bankabgleich",
   "/berichte",
   "/berichte/jahresabschluss",
+  "/berichte?bericht=auswertungen&jahr=2026&zeitraum=J",
   "/anlagen",
   "/kunden",
   "/zeiterfassung",
