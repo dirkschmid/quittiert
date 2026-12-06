@@ -66,7 +66,7 @@ Was quittiert heute kann, nach Bereichen. Wann etwas dazukam und was dabei zu be
 - Upload von PDF und Bildern, Texterkennung offline; Fotos werden vorher aufbereitet (Zettel ausschneiden, Tisch daneben weg, Schatten ausgleichen, lange Kassenzettel in lesbarer Größe), das Vorschaubild zeigt nur den Zettel; Vorschläge für Lieferant, Datum, Beträge und Kategorie, mit Begründung („weil der Lieferant ‚Adobe‘ enthält“).
 - **Lieferanten-Gedächtnis:** Kategorie (und Steuersatz, wenn der Beleg keinen hat) wie bei den letzten Belegen desselben Lieferanten, Namen tolerant verglichen; bei Geschäftsessen der letzte Anlass per Klick.
 - **Kategorien in Alltagssprache** mit Beispielsatz: 12 häufige zuerst, der Rest unter „Weitere“; SKR03-Konten bleiben im Hintergrund.
-- **Hinweise zu Stolpersteinen:** Reverse Charge auf ausländischen Rechnungen, Geräte über 800 € (Abschreibung), Tanken neben der Kilometerpauschale, private Versicherungen, Privatanteil bei Telefon und Internet, Geschäftsessen mit Pflichtangaben Anlass und Gäste.
+- **Hinweise zu Stolpersteinen:** Reverse Charge auf ausländischen Rechnungen, Geräte über 800 € (Abschreibung), Tanken neben der Kilometerpauschale, private Versicherungen, Privatanteil bei Telefon und Internet, Geschäftsessen mit Pflichtangaben, Geschenke an Kunden (eigene Kategorie, Grenze 50 € je Person und Jahr, Empfänger notieren) Anlass und Gäste.
 - **Klärungsbedarf:** unsichere Belege mit Notiz parken, ohne Kategorie; eigener Filter und Hinweis im Dashboard.
 - **E-Rechnungen** (XRechnung als XML in UBL oder CII, ZUGFeRD/Factur-X als PDF) werden exakt aus der Struktur gelesen, mit Prüfung der Summen, lesbarer Ansicht und XML-Quelltext.
 - Netto/Vorsteuer-Aufteilung, mehrere Steuersätze pro Beleg, als bezahlt markieren.
@@ -109,7 +109,7 @@ Was quittiert heute kann, nach Bereichen. Wann etwas dazukam und was dabei zu be
 - **DATEV-Export** (EXTF 700) für Rechnungen und Belege.
 
 - **Auswertungen** (*Berichte › Auswertungen*): Kunden mit Anteil, Vorjahr und Zahlungsmoral (Tage bis zur Zahlung, pünktlich, überfällig) samt Hinweis auf Klumpenrisiko; Ausgaben nach Kategorie oder Lieferant mit Vorjahr; effektiver Stundensatz je Projekt; Angebotssumme gegen Abgerechnetes und Angebote je Quartal mit Annahmequote, Antwortzeit und Absagegründen. Jede Zeile öffnet die Belege dahinter.
-- **Jahresabschluss** (Reiter *Berichte › Jahresabschluss*): Checkliste aus den Daten (Belege, Klärung, Bank, Entwürfe, Zeiten, alle Voranmeldungen) plus drei Punkte zum Abhaken (alle Belege des Jahres da, mit Lücken monatlicher Lieferanten; Privatanteile; Offene Posten), „Jahr abschließen“ und wieder öffnen; das Jahr in Zahlen; Steuer-Paket, EÜR als PDF und DATEV-Export an einem Ort; Karte im Dashboard vom 1. Dezember bis Ende Juli.
+- **Jahresabschluss** (Reiter *Berichte › Jahresabschluss*): Checkliste aus den Daten (Belege, Klärung, Bank, Entwürfe, Zeiten, alle Voranmeldungen) plus Punkte zum Abhaken (alle Belege des Jahres da, mit Lücken monatlicher Lieferanten; im ersten Jahr Geräte aus Privatbesitz eingelegt, mit Knopf direkt zur Einlage; Privatanteile; Offene Posten), „Jahr abschließen“ und wieder öffnen; das Jahr in Zahlen; Steuer-Paket, EÜR als PDF und DATEV-Export an einem Ort; Karte im Dashboard vom 1. Dezember bis Ende Juli.
 - **Offene Posten zum Stichtag** als CSV: offene Forderungen (mit Teilzahlungen und Stornos bis zum Stichtag) und unbezahlte Belege, für Excel und die Steuerberatung.
 
 ## Einstellungen

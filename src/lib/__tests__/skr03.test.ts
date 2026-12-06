@@ -28,6 +28,9 @@ describe("Vorschlag mit Begründung", () => {
   it("nennt Lieferant oder Wort im Belegtext", () => {
     expect(suggestAccountWithReason("Rechnung Creative Cloud", "Adobe Systems Software Ireland")).toEqual({ code: "4964", term: "Adobe", source: "supplier" });
     expect(suggestAccountWithReason("2 Nächte Hotel am Markt", "Am Markt GmbH")).toEqual({ code: "4670", term: "Hotel", source: "text" });
+    expect(suggestAccount("Präsentkorb Weihnachten", "Feinkost Müller")).toBe("4630");
+    // „Präsentation“ ist kein Geschenk
+    expect(suggestAccount("Präsentationsmappe A4", "Druckerei Weber")).not.toBe("4630");
   });
 
   it("„apple“ allein schlägt keine Geräte mehr vor", () => {

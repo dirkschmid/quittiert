@@ -1,4 +1,4 @@
-import { GWG_ACCOUNT, GWG_LIMIT, PRIVATE_INSURANCE } from "./skr03";
+import { GIFT_ACCOUNT, GIFT_LIMIT, GWG_ACCOUNT, GWG_LIMIT, PRIVATE_INSURANCE } from "./skr03";
 import type { HelpId } from "./help";
 
 /**
@@ -6,7 +6,7 @@ import type { HelpId } from "./help";
  * Reine Funktion, damit sie im Formular live mitläuft und sich testen lässt. Die App entscheidet nichts,
  * sie sagt nur, was zu prüfen ist.
  */
-export type ReceiptHintId = "reverse-charge" | "gwg-over-limit" | "fuel-with-trips" | "fuel-private-car" | "private-insurance" | "insurance" | "private-share" | "entertainment";
+export type ReceiptHintId = "reverse-charge" | "gwg-over-limit" | "fuel-with-trips" | "fuel-private-car" | "private-insurance" | "insurance" | "private-share" | "entertainment" | "gift";
 
 export type ReceiptHint = {
   id: ReceiptHintId;
@@ -118,6 +118,25 @@ export function receiptHints(input: ReceiptHintInput): ReceiptHint[] {
       text: "Nur Essen mit Geschäftspartnern, dein eigenes Essen allein zählt nicht. Anlass und Gäste sind Pflicht; 70 % sind absetzbar.",
       help: "bewirtung",
     });
+
+  if (account === GIFT_ACCOUNT)
+    hints.push(
+      cost > GIFT_LIMIT
+        ? {
+            id: "gift",
+            tone: "warn",
+            title: "Über 50 €: je Person prüfen",
+            text: "Absetzbar ist ein Geschenk nur, wenn die Person im Jahr insgesamt höchstens 50 € bekommt. Ist der Beleg für mehrere Empfänger, notier sie mit Betrag. Bekommt eine Person mehr, zählt ihr Geschenk gar nicht, auch nicht die ersten 50 €.",
+            help: "geschenke",
+          }
+        : {
+            id: "gift",
+            tone: "info",
+            title: "Geschenk an Kunden",
+            text: "Absetzbar bis 50 € je Person und Jahr. Notier, wer das Geschenk bekommen hat: Das Finanzamt will den Empfänger sehen.",
+            help: "geschenke",
+          },
+    );
 
   return hints;
 }

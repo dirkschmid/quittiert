@@ -20,6 +20,10 @@ export type ExpenseAccount = {
   legacy?: boolean;
 };
 
+/** Geschenke an Geschäftspartner: absetzbar nur bis 50 € je Empfänger und Jahr (§ 4 Abs. 5 Nr. 1 EStG). */
+export const GIFT_LIMIT = 50;
+export const GIFT_ACCOUNT = "4630";
+
 /** Grenze für geringwertige Wirtschaftsgüter (§ 6 Abs. 2 EStG): bis 800 € netto sofort als Ausgabe. */
 export const GWG_LIMIT = 800;
 export const GWG_ACCOUNT = "0480";
@@ -39,6 +43,7 @@ export const EXPENSE_ACCOUNTS: ExpenseAccount[] = [
   { code: "4210", label: "Miete & Coworking", example: "Büro, Atelier, Coworking-Platz", group: "Räume", common: true, vat: 19, keywords: /miete|coworking|wework|büroraum/i },
   { code: "4360", label: "Betriebliche Versicherungen", example: "Berufshaftpflicht, Inhaltsversicherung Büro", group: "Räume", vat: 0, keywords: /versicherung|haftpflicht|allianz|axa|hiscox/i },
   { code: "4600", label: "Werbung & Marketing", example: "Anzeigen, Visitenkarten, Social-Media-Werbung", group: "Marketing", common: true, vat: 19, keywords: /werbung|anzeige|google ads|meta ads|facebook ads|linkedin|flyer|druckerei|visitenkarten/i },
+  { code: "4630", label: "Geschenke an Kunden", example: "Präsente bis 50 € je Person und Jahr", group: "Marketing", vat: 19, keywords: /geschenk|präsentkorb|weihnachtspräsent|kundenpräsent/i },
   { code: "4945", label: "Weiterbildung", example: "Kurse, Workshops, Konferenzen", group: "Marketing", common: true, vat: 19, keywords: /seminar|schulung|konferenz|workshop|fortbildung|udemy|kurs/i },
   { code: "4806", label: "Wartung & Reparatur", example: "Reparatur von Geräten, Wartungsverträge", group: "Büro", vat: 19, keywords: /wartung|reparatur|service-vertrag/i },
   { code: "4970", label: "Bankgebühren", example: "Kontoführung, PayPal- und Stripe-Gebühren", group: "Geld", common: true, vat: 0, keywords: /kontoführung|bankgebühr|paypal gebühr|stripe fee/i },

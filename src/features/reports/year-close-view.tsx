@@ -216,11 +216,16 @@ function CheckRow({ c, onToggle, disabled }: { c: YearCloseCheck; onToggle: (id:
   );
   if (c.manual)
     return (
-      <li>
-        <Label className="-mx-2 flex cursor-pointer items-start gap-2.5 rounded-md px-2 py-1.5 font-normal hover:bg-accent/60">
+      <li className="flex items-start gap-2">
+        <Label className="-mx-2 flex min-w-0 flex-1 cursor-pointer items-start gap-2.5 rounded-md px-2 py-1.5 font-normal hover:bg-accent/60">
           <Checkbox checked={c.done} onCheckedChange={(v) => onToggle(c.id as ManualCheckId, v === true)} disabled={disabled} className="mt-0.5" />
           {text}
         </Label>
+        {c.action && !c.done && (
+          <Button asChild variant="outline" size="sm" className="mt-1 shrink-0">
+            <Link href={c.action.href}>{c.action.label}</Link>
+          </Button>
+        )}
       </li>
     );
   const icon = c.done ? <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-status-paid" aria-hidden /> : <Circle className="mt-0.5 size-4 shrink-0 text-muted-foreground/60" aria-hidden />;

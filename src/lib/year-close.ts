@@ -1,15 +1,24 @@
 /**
- * Jahresabschluss als geführter Ablauf, wie der Monatsabschluss: Häkchen aus den vorhandenen Daten, zwei Punkte zum
+ * Jahresabschluss als geführter Ablauf, wie der Monatsabschluss: Häkchen aus den vorhandenen Daten, einige Punkte zum
  * Abhaken (was quittiert nicht selbst wissen kann) und am Ende „Jahr abgeschlossen“. Nicht Zutreffendes entfällt
  * (Kleinunternehmer ohne Voranmeldung, keine Bank-Importe, keine Zeiten). Rein und testbar.
  */
 import type { MissingReceipt } from "./expected-receipts";
 
-export type YearCloseCheckId = "complete" | "receipts" | "clarify" | "bank" | "drafts" | "time" | "vat" | "private" | "open-items";
-export type YearCloseCheck = { id: YearCloseCheckId; label: string; done: boolean; detail: string | null; href: string | null; manual?: boolean };
+export type YearCloseCheckId = "complete" | "receipts" | "clarify" | "bank" | "drafts" | "time" | "vat" | "contribution" | "private" | "open-items";
+export type YearCloseCheck = {
+  id: YearCloseCheckId;
+  label: string;
+  done: boolean;
+  detail: string | null;
+  href: string | null;
+  manual?: boolean;
+  /** Bei Punkten zum Abhaken: Weg dorthin, wo man es erledigt */
+  action?: { label: string; href: string };
+};
 
 /** Punkte, die du selbst abhakst */
-export const MANUAL_CHECKS = ["complete", "private", "open-items"] as const satisfies readonly YearCloseCheckId[];
+export const MANUAL_CHECKS = ["complete", "contribution", "private", "open-items"] as const satisfies readonly YearCloseCheckId[];
 export type ManualCheckId = (typeof MANUAL_CHECKS)[number];
 
 export type YearCloseInput = {
@@ -29,6 +38,8 @@ export type YearCloseInput = {
   manual: ManualCheckId[];
   /** Monatliche Lieferanten mit Lücken im Jahr */
   missing?: MissingReceipt[];
+  /** Nur im ersten Jahr der Selbstständigkeit: Anzahl der Einlagen im Jahr. Sonst null, der Punkt entfällt */
+  firstYear?: { contributions: number } | null;
 };
 
 export type YearClose = { year: number; checks: YearCloseCheck[]; done: number; allDone: boolean };
@@ -90,6 +101,18 @@ export function buildYearClose(i: YearCloseInput): YearClose {
     const code = first ? (first.includes("-Q") ? first.slice(5) : `M${first.slice(5, 7)}`) : null;
     checks.push({ id: "vat", label: "Alle Voranmeldungen abgegeben", done: !missing.length && !deviating.length, detail, href: code ? `/berichte?bericht=ustva&jahr=${y}&zeitraum=${code}` : null });
   }
+  if (i.firstYear)
+    checks.push({
+      id: "contribution",
+      label: "Geräte aus Privatbesitz eingelegt",
+      done: i.manual.includes("contribution"),
+      detail: i.firstYear.contributions
+        ? `${n(i.firstYear.contributions, "Gerät", "Geräte")} eingelegt. Noch weitere, die du schon vorher hattest und jetzt beruflich nutzt?`
+        : "Dein erstes Jahr: Laptop, Handy oder Monitor, die du schon vorher hattest und jetzt beruflich nutzt, kannst du einlegen und den Restwert abschreiben.",
+      href: null,
+      manual: true,
+      action: { label: "Gerät einlegen", href: "/anlagen?einlage" },
+    });
   checks.push(
     {
       id: "private",
