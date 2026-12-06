@@ -105,6 +105,19 @@ Seit 0.90 schreibt quittiert die Voranmeldung als Datei für den XML-Import von 
 2. **Jahreserklärungen:** Mein ELSTER bietet den XML-Import nur für die Voranmeldung an. Für die Umsatzsteuer-Jahreserklärung und die Anlage EÜR bleibt es beim Übertragen der Werte.
 3. **Nicht geplant: direkte Übermittlung über ERiC.** Braucht eine Hersteller-ID bei ELSTER, eine native Bibliothek je Plattform (Lizenz für ein öffentliches Projekt unklar), das Zertifikat des Nutzers in der App und jedes Jahr ein Pflicht-Update. Mehrere Wochen Aufwand plus dauerhafte Pflege, zu viel für vier bis zwölf Meldungen im Jahr.
 
+## Steuern über die Voranmeldung hinaus
+
+Was Selbstständige mit Umsatzsteuer erwarten würden und quittiert noch nicht oder nur als Hinweis kann. Umgesetzt wird nach Rückmeldung; die ersten beiden Punkte betreffen auch Kleinunternehmer.
+
+- **Einkommensteuer-Vorauszahlungen:** Quartalsbetrag aus dem Bescheid hinterlegen (10.3., 10.6., 10.9., 10.12.), im Kalender und auf dem Dashboard wie die Voranmeldung. Die Rücklage zieht bereits Gezahltes ab und vergleicht mit dem Prozentsatz, damit eine Nachzahlung früh sichtbar wird.
+- **Fremde Währung:** Belege mit Betrag und Währung, umgerechnet zum Kurs des Zahltags (Referenzkurse der EZB, änderbar); der Bankimport überspringt solche Umsätze heute. In EÜR, Voranmeldung und DATEV-Export nur der Euro-Betrag.
+- **Zusammenfassende Meldung:** Umsätze mit Reverse Charge an Firmen in der EU je USt-IdNr. und Zeitraum, als CSV für den Import im Portal des Bundeszentralamts für Steuern. Frist am 25. des Folgemonats im Kalender. Heute nur ein Hinweis in der Hilfe.
+- **Umsatzsteuer-Jahreserklärung:** Jahreswerte je Kennziffer, Summe der abgegebenen Voranmeldungen, Abweichungen dazwischen, Verrechnung der Sondervorauszahlung und die erwartete Nachzahlung oder Erstattung. Übertragen von Hand (siehe Voranmeldung an ELSTER).
+- **Gewerbesteuer:** Im Steuerprofil Freiberuf oder Gewerbe. Bei Gewerbe Hebesatz der Gemeinde, Freibetrag 24.500 € und Anrechnung auf die Einkommensteuer (§ 35 EStG) in der Rücklage; Vorauszahlungstermine im Kalender.
+- **Umsatzsteuer auf private Nutzung:** Gehört zu den Privatanteilen. Wo Vorsteuer gezogen wurde, entsteht auf die private Nutzung Umsatzsteuer, die in die Voranmeldung gehört.
+- **Forderungsausfall:** Rechnung als uneinbringlich ausbuchen; die Umsatzsteuer wird in der Voranmeldung korrigiert (§ 17 UStG), vor allem bei Soll-Versteuerung.
+- **Hinweise am Beleg:** Geschenke über 50 € je Person und Jahr ohne Abzug und ohne Vorsteuer, wie der Bewirtungshinweis. Bei Rechnungen über 250 € ein leiser Hinweis, wenn Steuernummer oder USt-IdNr. des Lieferanten fehlen, weil sonst die Vorsteuer wackelt.
+
 ## Technik
 
 - **Barrierefreiheitsprüfung mit mehreren Workern:** Öffentliche Repositorys bekommen in GitHub Actions Maschinen mit 4 Kernen; mit 2 Kernen brachte das nur etwa 30 Sekunden. Nur in der CI versuchen, weil lokal mit Chrome die Worker beim Beenden hängen.

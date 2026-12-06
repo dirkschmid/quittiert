@@ -45,6 +45,9 @@ Wünsche und Fehler gern als [Issue](https://github.com/dirkschmid/quittiert/iss
 - **Umzug aus anderer Buchhaltungssoftware:** Rechnungen, Belege und Kontakte übernehmen, je Jahr mit Abgleich.
 - **Vollständiger Export in offenem Format**, damit ein Wechsel jederzeit möglich ist.
 - **Lesezugang für die Steuerberatung**, der nur lesen und exportieren kann. Braucht mehrere Benutzer und ist deshalb ein eigenes Vorhaben.
+- **Einkommensteuer-Vorauszahlungen:** Beträge aus dem Bescheid hinterlegen, die vier Termine in Kalender und Dashboard, die Rücklage rechnet damit statt nur mit einem Prozentsatz. [Details](./docs/planung.md#steuern-über-die-voranmeldung-hinaus)
+- **Belege in fremder Währung**, etwa Abos in US-Dollar: Betrag in Euro zum Kurs des Zahltags, auch im Bankimport. [Details](./docs/planung.md#steuern-über-die-voranmeldung-hinaus)
+- **Mehr für Selbstständige mit Umsatzsteuer**, je nach Rückmeldung: Zusammenfassende Meldung als Datei für das Bundeszentralamt für Steuern, Übersicht für die Umsatzsteuer-Jahreserklärung, Gewerbesteuer für Gewerbetreibende, Umsatzsteuer auf private Nutzung, Forderungsausfall, Hinweise zu Geschenken und zu fehlenden Pflichtangaben in Eingangsrechnungen. [Details](./docs/planung.md#steuern-über-die-voranmeldung-hinaus)
 
 ## Nicht geplant
 
