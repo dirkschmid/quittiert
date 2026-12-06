@@ -4,6 +4,10 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+## 0.97.0 · 06.12.2026 · Erstes Jahr und Geschenke
+
+Zwei kleine Helfer für den ersten Jahresabschluss und die Weihnachtszeit, dazu zwei Korrekturen am Aussehen.
+
 **Neu**
 - **Erstes Jahr: Geräte aus Privatbesitz:** Im ersten Jahr der Selbstständigkeit fragt der Jahresabschluss, ob du Laptop, Handy oder Monitor eingelegt hast, die du schon vorher hattest. Gerade im ersten Jahr ist der Restwert oft der größte Posten. „Gerät einlegen“ öffnet das Formular unter Anlagen direkt.
 - **Geschenke an Kunden:** eigene Kategorie mit Hinweis wie beim Geschäftsessen. Absetzbar bis 50 € je Person und Jahr; darüber zählt das ganze Geschenk nicht. Am Beleg erinnert die App daran, den Empfänger zu notieren, und warnt über 50 €, die Beträge je Person zu prüfen.
