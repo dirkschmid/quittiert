@@ -78,8 +78,20 @@ Für Freundinnen und Freunde ohne Server: eine App für den Mac, die den Server 
 2. **Bauen bei jedem Release** für Apple Silicon und Intel, Dateien am Release.
 3. **Signieren und automatische Updates:** Apple-Entwicklerkonto (99 $ im Jahr), Notarisierung, Updates über die Releases.
 4. **Sicherung** gleich beim Einrichten in einen Ordner wie iCloud Drive vorschlagen, weil die Daten nur auf einem Gerät liegen.
+5. **Belege vom Handy** (siehe unten).
 
-Grenzen: kein direkter Zugriff vom Handy (Belegfotos unterwegs), nur ein Rechner. Windows später, wenn der Mac-Weg trägt.
+Grenzen: nur ein Rechner, Rechnungen und Angebote nur am Mac. Windows später, wenn der Mac-Weg trägt.
+
+### Belege vom Handy zur Mac-App
+
+Die Mac-App ist von außen nicht erreichbar, und einen eigenen Dienst zum Weiterreichen soll es nicht geben. Deshalb zwei Wege, die ohne Server auskommen:
+
+- **Eingangsordner (Standard):** Die App beobachtet einen Ordner, etwa `iCloud Drive/quittiert/Eingang`, übernimmt jede Datei als Beleg „zu prüfen“ und verschiebt sie danach nach `Übernommen`. Auf dem iPhone über „Teilen › In Dateien sichern“ aus jeder App. Dazu ein fertiger Kurzbefehl „Beleg scannen“ (Dokumentenscanner, PDF in den Eingang) für den Home-Bildschirm. Funktioniert unterwegs und bei ausgeschaltetem Mac; übernommen wird beim nächsten Start. Android und andere Ordner (Google Drive, Dropbox, Syncthing) genauso. Doppelte Dateien erkennt die App am Prüfwert.
+- **Im WLAN per QR-Code (Ergänzung):** Die App zeigt einen QR-Code mit Adresse und einmaligem Schlüssel; das Handy öffnet eine schlanke Upload-Seite mit „Foto aufnehmen“ und „Datei wählen“. Nur im selben Netz und solange der Mac wach ist, dafür sofort sichtbar.
+
+Nicht geplant: eigener Server zum Weiterreichen (wäre ein gehosteter Dienst mit fremden Belegen), eigene iPhone-App (App Store und Pflege für etwas, das Kurzbefehl und Ordner leisten). Später denkbar: Abruf aus einem Postfach per IMAP für Rechnungen, die ohnehin per Mail kommen.
+
+Der Eingangsordner erledigt auch „Belege per Teilen“ und „Upload ganzer Ordner“ aus der Roadmap, und er nützt der Server-Version genauso (Ordner auf dem NAS).
 
 ## Abschlagsrechnungen und Zahlungsplan im Angebot
 
