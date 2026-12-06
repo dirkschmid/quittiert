@@ -4,6 +4,10 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+**Neu**
+- **Erstes Jahr: Geräte aus Privatbesitz:** Im ersten Jahr der Selbstständigkeit fragt der Jahresabschluss, ob du Laptop, Handy oder Monitor eingelegt hast, die du schon vorher hattest. Gerade im ersten Jahr ist der Restwert oft der größte Posten. „Gerät einlegen“ öffnet das Formular unter Anlagen direkt.
+- **Geschenke an Kunden:** eigene Kategorie mit Hinweis wie beim Geschäftsessen. Absetzbar bis 50 € je Person und Jahr; darüber zählt das ganze Geschenk nicht. Am Beleg erinnert die App daran, den Empfänger zu notieren, und warnt über 50 €, die Beträge je Person zu prüfen.
+
 **Behoben**
 - **Eingeklappte Seitenleiste:** Die roten Zähler (etwa überfällige Rechnungen) wurden am runden Menüknopf abgeschnitten. Jetzt sitzen sie ganz sichtbar an der Ecke des Symbols, mit einem schmalen Rand zur Leiste.
 - **Altes Browser-Symbol:** Browser hielten das alte Indigo-Favicon im eigenen Speicher fest, obwohl der Server längst das neue auslieferte. Die Symbole haben jetzt neue Adressen und werden frisch geladen, in der App und auf der Webseite. Der Startbildschirm der installierten App nutzt den neuen hellen Grund.

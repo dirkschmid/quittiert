@@ -11,7 +11,7 @@ import { getCompanySettings } from "@/features/settings/queries";
 
 export const metadata: Metadata = { title: "Anlagen" };
 
-type Search = { beleg?: string };
+type Search = { beleg?: string; einlage?: string };
 
 async function Content({ searchParams }: { searchParams: Promise<Search> }) {
   await connection();
@@ -29,7 +29,7 @@ async function Content({ searchParams }: { searchParams: Promise<Search> }) {
           label: [r.supplierName, r.receiptNumber].filter(Boolean).join(" · ") || "Beleg",
         }
       : null;
-  return <AssetsManager assets={assets} fromReceipt={fromReceipt} smallBusiness={smallBusiness} year={new Date().getFullYear()} />;
+  return <AssetsManager assets={assets} fromReceipt={fromReceipt} startContribution={!fromReceipt && sp.einlage !== undefined} smallBusiness={smallBusiness} year={new Date().getFullYear()} />;
 }
 
 export default function Page({ searchParams }: { searchParams: Promise<Search> }) {

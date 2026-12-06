@@ -41,6 +41,21 @@ describe("Jahresabschluss", () => {
     expect(c.checks.find((x) => x.id === "receipts")?.label).toBe("Hochgeladene Belege verbucht");
   });
 
+  it("Erstes Jahr: Einlage von Geräten zum Abhaken, mit Weg zu den Anlagen; sonst entfällt der Punkt", () => {
+    expect(buildYearClose(base).checks.some((x) => x.id === "contribution")).toBe(false);
+    const first = buildYearClose({ ...base, firstYear: { contributions: 0 } });
+    const c = first.checks.find((x) => x.id === "contribution")!;
+    expect(c).toMatchObject({ label: "Geräte aus Privatbesitz eingelegt", done: false, manual: true, action: { href: "/anlagen?einlage" } });
+    expect(c.detail).toContain("erstes Jahr");
+    expect(first.allDone).toBe(false);
+    // steht vor den Privatanteilen
+    const order = first.checks.map((x) => x.id);
+    expect(order.indexOf("contribution")).toBe(order.indexOf("private") - 1);
+    const counted = buildYearClose({ ...base, manual: [...base.manual, "contribution"], firstYear: { contributions: 2 } });
+    expect(counted.checks.find((x) => x.id === "contribution")?.detail).toMatch(/^2 Geräte eingelegt/);
+    expect(counted.allDone).toBe(true);
+  });
+
   it("Zeitfenster: Dezember das laufende Jahr, bis Juli das Vorjahr", () => {
     expect(yearCloseDue(new Date(2026, 11, 5))).toBe(2026);
     expect(yearCloseDue(new Date(2027, 0, 10))).toBe(2026);

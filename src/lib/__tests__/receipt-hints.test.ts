@@ -49,4 +49,11 @@ describe("Hinweise beim Zuordnen", () => {
     expect(entertainmentProblems("4650", "Projektbesprechung", "Anna Muster")).toEqual({});
     expect(entertainmentProblems("4930", "", "")).toEqual({});
   });
+
+  it("Geschenke: bis 50 € Hinweis auf den Empfänger, darüber Warnung je Person", () => {
+    const small = receiptHints({ ...base, account: "4630", cost: 50 });
+    expect(small).toMatchObject([{ id: "gift", tone: "info", help: "geschenke" }]);
+    expect(small[0].text).toContain("Empfänger");
+    expect(receiptHints({ ...base, account: "4630", cost: 50.01 })).toMatchObject([{ id: "gift", tone: "warn", title: "Über 50 €: je Person prüfen" }]);
+  });
 });

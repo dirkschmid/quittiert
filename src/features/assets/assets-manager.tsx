@@ -74,10 +74,10 @@ function LifeFields({ category, setCategory, years, setYears }: { category: stri
   );
 }
 
-export function AssetsManager({ assets, fromReceipt, smallBusiness, year }: { assets: AssetRow[]; fromReceipt: FromReceipt | null; smallBusiness: boolean; year: number }) {
+export function AssetsManager({ assets, fromReceipt, startContribution = false, smallBusiness, year }: { assets: AssetRow[]; fromReceipt: FromReceipt | null; startContribution?: boolean; smallBusiness: boolean; year: number }) {
   const router = useRouter();
   const [pending, start] = useTransition();
-  const [open, setOpen] = useState<"receipt" | "contribution" | null>(fromReceipt ? "receipt" : null);
+  const [open, setOpen] = useState<"receipt" | "contribution" | null>(fromReceipt ? "receipt" : startContribution ? "contribution" : null);
   const [expanded, setExpanded] = useState<string | null>(null);
   // Abgang erfassen
   const [disposing, setDisposing] = useState<AssetRow | null>(null);
@@ -125,7 +125,7 @@ export function AssetsManager({ assets, fromReceipt, smallBusiness, year }: { as
 
   const close = () => {
     setOpen(null);
-    if (fromReceipt) router.replace("/anlagen");
+    if (fromReceipt || startContribution) router.replace("/anlagen");
   };
 
   const life = { category, usefulLifeYears: Number(years) || null };

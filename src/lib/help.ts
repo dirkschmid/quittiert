@@ -169,6 +169,23 @@ export const HELP = {
     app: "Die App fragt Anlass und Gäste ab und rechnet in der EÜR 70 % als Ausgabe; die Umsatzsteuer ziehst du bei Regelbesteuerung voll ab.",
     law: "§ 4 Abs. 5 Nr. 2 EStG.",
   },
+  geschenke: {
+    title: "Geschenke an Kunden",
+    short: "Geschenke an Kunden und Geschäftspartner: absetzbar bis 50 € je Person und Jahr.",
+    what: "Präsente an Menschen außerhalb deines Betriebs, etwa Wein oder ein Buch zu Weihnachten. Bewirtung beim Geschäftsessen zählt nicht dazu.",
+    when: "Zählen alle Geschenke an dieselbe Person im Jahr zusammen höchstens 50 € (netto, als Kleinunternehmer brutto), sind sie Ausgabe. Darüber zählt das ganze Geschenk nicht, und bei Regelbesteuerung entfällt auch die Vorsteuer.",
+    app: "Die App weist am Beleg auf die Grenze hin. Notier in der Notiz, wer das Geschenk bekommen hat; bei mehreren Empfängern auch den Betrag je Person. Geschenke über der Grenze verbuchst du nicht als Ausgabe.",
+    law: "§ 4 Abs. 5 Satz 1 Nr. 1 und Abs. 7 EStG, § 15 Abs. 1a UStG.",
+  },
+  einlage: {
+    title: "Geräte aus Privatbesitz",
+    short: "Was du vor der Selbstständigkeit gekauft hast und jetzt beruflich nutzt, kannst du einlegen und abschreiben.",
+    what: "Eine Einlage bringt ein privates Gerät in den Betrieb, etwa Laptop, Handy, Monitor oder Schreibtisch. Abgesetzt wird der Restwert, nicht der damalige Kaufpreis.",
+    when: "Vor allem im ersten Jahr, wenn du mit Geräten startest, die du schon hattest. Sie sollten überwiegend beruflich genutzt werden; bei gemischter Nutzung frag im Zweifel deine Steuerberatung.",
+    app: "Unter Anlagen gibst du Kaufdatum und Kaufpreis an. Die App rechnet den Restwert zum Tag der Einlage aus und verteilt ihn auf die verbleibende Nutzungsdauer. Computer und Software setzt sie wie beim Kauf im Jahr der Einlage ganz ab.",
+    law: "§ 6 Abs. 1 Nr. 5 EStG, § 7 Abs. 1 Satz 5 EStG.",
+    link: { label: "Zu den Anlagen", href: "/anlagen?einlage" },
+  },
   klaerungsbedarf: {
     title: "Klärungsbedarf",
     short: "Für Belege, bei denen du noch unsicher bist: Notiz dran, später klären.",

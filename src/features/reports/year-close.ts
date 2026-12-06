@@ -69,7 +69,7 @@ export async function loadYearClose(year: number): Promise<YearCloseData> {
   const inYear = { gte: start, lte: end };
   const receiptInYear = { OR: [{ receiptDate: inYear }, { receiptDate: null, createdAt: inYear }] };
   const lookback = new Date(year, -STREAK, 1);
-  const [company, stored, inbox, clarify, imports, unmatched, drafts, timeTotal, timeOpen, filings, yearReceipts] = await Promise.all([
+  const [company, stored, inbox, clarify, imports, unmatched, drafts, timeTotal, timeOpen, filings, yearReceipts, earlierDoc, earlierReceipt, contributions] = await Promise.all([
     getCompanySettings(),
     db.yearClose.findUnique({ where: { year } }),
     db.receipt.count({ where: { status: "INBOX", ...receiptInYear } }),
@@ -81,6 +81,10 @@ export async function loadYearClose(year: number): Promise<YearCloseData> {
     db.timeEntry.aggregate({ where: { billable: true, invoiced: false, date: inYear }, _sum: { durationMinutes: true } }),
     db.vatFiling.findMany({ where: { periodKey: { startsWith: `${year}-` } }, select: { periodKey: true }, distinct: ["periodKey"] }),
     db.receipt.findMany({ where: { receiptDate: { gte: lookback, lte: end } }, select: { supplierName: true, receiptDate: true } }),
+    // Erstes Jahr: nichts Geschäftliches aus den Jahren davor
+    db.document.findFirst({ where: { issueDate: { lt: start } }, select: { id: true } }),
+    db.receipt.findFirst({ where: { receiptDate: { lt: start } }, select: { id: true } }),
+    db.asset.count({ where: { kind: "CONTRIBUTION", acquiredAt: inYear } }),
   ]);
   // Monate des Jahres bis einschließlich Vormonat (der laufende Monat ist noch nicht vorbei)
   const now = new Date();
@@ -105,6 +109,7 @@ export async function loadYearClose(year: number): Promise<YearCloseData> {
       : { expected: vatPeriodKeys(year, company?.vatPeriod === "QUARTERLY" ? "QUARTERLY" : "MONTHLY"), filed: filings.map((f) => f.periodKey), deviating: deviations.map((d) => d.period.key) },
     manual: parseManual(stored?.manual),
     missing,
+    firstYear: earlierDoc || earlierReceipt ? null : { contributions },
   });
   return {
     ...close,
