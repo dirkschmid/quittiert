@@ -4,8 +4,15 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+## 0.97.1 · 07.12.2026 · Läuft auch bei Anbietern mit eigener Datenbank
+
+Eine Korrektur für das Hosting: quittiert startet jetzt auch dort, wo der Anbieter von sich aus eine PostgreSQL-Datenbank einträgt, etwa bei blitz.cloud.
+
 **Behoben**
 - **Hosting-Anbieter mit eigener Datenbank:** Manche Anbieter erkennen die Variable `DATABASE_URL` im Image, verlangen eine PostgreSQL-Datenbank und tragen deren Adresse von selbst ein. quittiert startete dann nicht, weil die Migration eine SQLite-Datei erwartet. Jetzt zählt `DATABASE_URL` nur, wenn sie auf eine SQLite-Datei zeigt (`file:…`); sonst liegt die Datenbank wie gewohnt im Speicherordner, mit einem Hinweis im Protokoll. Das Image setzt `DATABASE_URL` nicht mehr, die Datenbank liegt weiter unter `/app/storage/db/database.db`. Bestehende Installationen merken davon nichts.
+
+**Intern**
+- **Schnellere Prüfung der Barrierefreiheit:** Die vier Durchgänge (hell, dunkel, Desktop, Smartphone) laufen in der CI gleichzeitig, der Job braucht rund 4 statt gut 5 Minuten. Lokal bleibt es bei einem Durchgang nach dem anderen.
 
 ## 0.97.0 · 06.12.2026 · Erstes Jahr und Geschenke
 
