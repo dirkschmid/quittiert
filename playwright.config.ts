@@ -29,7 +29,10 @@ export default defineConfig({
   timeout: 90_000,
   expect: { timeout: 10_000 },
   fullyParallel: false,
-  workers: 1,
+  // Die meisten Tests teilen sich eine Datenbank und laufen nacheinander. Dateien, die nur lesen, erlauben selbst
+  // parallele Läufe (barrierefreiheit.spec.ts); die CI gibt ihnen mit E2E_WORKERS=4 mehrere Worker. Lokal bleibt es
+  // bei einem, weil mit Chrome mehrere Worker beim Beenden hängen.
+  workers: Number(process.env.E2E_WORKERS) || 1,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : [["list"]],
   use: {
