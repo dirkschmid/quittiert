@@ -4,6 +4,9 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+**Behoben**
+- **Hosting-Anbieter mit eigener Datenbank:** Manche Anbieter erkennen die Variable `DATABASE_URL` im Image, verlangen eine PostgreSQL-Datenbank und tragen deren Adresse von selbst ein. quittiert startete dann nicht, weil die Migration eine SQLite-Datei erwartet. Jetzt zählt `DATABASE_URL` nur, wenn sie auf eine SQLite-Datei zeigt (`file:…`); sonst liegt die Datenbank wie gewohnt im Speicherordner, mit einem Hinweis im Protokoll. Das Image setzt `DATABASE_URL` nicht mehr, die Datenbank liegt weiter unter `/app/storage/db/database.db`. Bestehende Installationen merken davon nichts.
+
 ## 0.97.0 · 06.12.2026 · Erstes Jahr und Geschenke
 
 Zwei kleine Helfer für den ersten Jahresabschluss und die Weihnachtszeit, dazu zwei Korrekturen am Aussehen.

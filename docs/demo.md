@@ -16,7 +16,7 @@ Mit `DEMO=1` wird aus dem normalen Docker-Image eine Demo zum Ausprobieren: Beis
   - Einrichtungs-Code und Passwort
 - **Erlaubt** bleibt alles andere, auch Belege hochladen mit Texterkennung, Bankimport, Festschreiben und das Herunterladen einer Sicherung.
 
-**Nie mit echten Daten:** Der Demo-Modus leert die Datenbank, auf die `DATABASE_URL` zeigt. Als Schutz startet er nur mit einer leeren Datenbank oder einer, die schon eine Demo war (Datei `DEMO` im Speicherordner). Findet er Daten ohne diese Datei, bricht der Start mit einer Meldung ab und löscht nichts. Trotzdem: den Schalter nur in einer eigenen, leeren Umgebung setzen.
+**Nie mit echten Daten:** Der Demo-Modus leert die Datenbank im Speicherordner (oder die, auf die `DATABASE_URL` zeigt). Als Schutz startet er nur mit einer leeren Datenbank oder einer, die schon eine Demo war (Datei `DEMO` im Speicherordner). Findet er Daten ohne diese Datei, bricht der Start mit einer Meldung ab und löscht nichts. Trotzdem: den Schalter nur in einer eigenen, leeren Umgebung setzen.
 
 ## Lokal ausprobieren
 

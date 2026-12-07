@@ -19,13 +19,19 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const KEEP = Number(process.env.AUTO_BACKUP_KEEP) || 10;
-const url = process.env.DATABASE_URL || "file:./storage/db/database.db";
 const log = (msg) => console.log(`[safe-migrate] ${msg}`);
+
+// Dieselbe Regel wie databaseUrl() in src/lib/server/storage-root.ts: nur eine SQLite-Datei (`file:`) zählt,
+// sonst die Datei im Speicherordner. Manche Anbieter tragen von selbst eine PostgreSQL-Adresse ein.
+const given = (process.env.DATABASE_URL || "").trim();
+const storage = (process.env.STORAGE_DIR || "").trim();
+const fallback = storage ? `file:${path.join(path.resolve(storage), "db", "database.db")}` : "file:./storage/db/database.db";
+const url = given.startsWith("file:") ? given : fallback;
+if (given && !given.startsWith("file:")) log(`DATABASE_URL zeigt nicht auf eine SQLite-Datei und wird ignoriert. quittiert nutzt ${url}.`);
 /** Pfade im Projektordner relativ anzeigen, sonst absolut */
 const show = (p) => (p.startsWith(process.cwd() + path.sep) ? path.relative(process.cwd(), p) : p);
 
 function dbFile() {
-  if (!url.startsWith("file:")) return null; // z. B. PostgreSQL: Sicherung über den Datenbankdienst
   return path.resolve(process.cwd(), url.slice("file:".length).split("?")[0]);
 }
 
@@ -94,8 +100,7 @@ async function main() {
     log("Datenbank ist aktuell, nichts zu tun.");
     return;
   }
-  if (!file) log("Keine SQLite-Datenbank – Sicherung übersprungen.");
-  else if (!fs.existsSync(file)) {
+  if (!fs.existsSync(file)) {
     log(`Noch keine Datenbank unter ${show(file)} – erste Installation, nichts zu sichern.`);
     fs.mkdirSync(path.dirname(file), { recursive: true });
   } else await backup(file);
@@ -103,7 +108,8 @@ async function main() {
   log("Migrationen einspielen …");
   // PRISMA_CONFIG: eigene Konfiguration, z. B. auf dem NAS (runtime/prisma.config.mjs)
   const args = ["prisma", "migrate", "deploy", ...(process.env.PRISMA_CONFIG ? ["--config", process.env.PRISMA_CONFIG] : [])];
-  const r = spawnSync("npx", args, { stdio: "inherit", env: process.env, shell: process.platform === "win32" });
+  // Die Prisma-CLI bekommt dieselbe Datenbank wie die App, auch wenn DATABASE_URL fehlte oder ignoriert wurde
+  const r = spawnSync("npx", args, { stdio: "inherit", env: { ...process.env, DATABASE_URL: url }, shell: process.platform === "win32" });
   if (r.status !== 0) {
     log("Migration fehlgeschlagen. Die Datenbank vor dem Update liegt in storage/db/backups/.");
     process.exit(r.status ?? 1);
