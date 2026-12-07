@@ -132,5 +132,5 @@ Was Selbstständige mit Umsatzsteuer erwarten würden und quittiert noch nicht o
 
 ## Technik
 
-- **Barrierefreiheitsprüfung mit mehreren Workern:** Öffentliche Repositorys bekommen in GitHub Actions Maschinen mit 4 Kernen; mit 2 Kernen brachte das nur etwa 30 Sekunden. Nur in der CI versuchen, weil lokal mit Chrome die Worker beim Beenden hängen.
+- **Barrierefreiheitsprüfung mit mehreren Workern:** Seit Dezember 2026 laufen die vier Durchgänge in der CI mit 4 Workern parallel (`E2E_WORKERS=4`), lokal weiter nacheinander. Vorher brauchte der Job gut 5 Minuten und bestimmte die Dauer der CI. Offen: Laufzeit über einige Läufe beobachten; wenn es stabil ist, auch andere nur lesende E2E-Dateien parallel laufen lassen.
 - **Vorlagen für Issues:** Fehler mit Version und Betriebsart (Docker, NAS, Fly.io, lokal), Wunsch mit Anwendungsfall, damit Meldungen ohne Rückfrage verständlich sind.

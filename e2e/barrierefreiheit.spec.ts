@@ -10,6 +10,10 @@ import { E2E_PASSWORD } from "../playwright.config";
  * Oberfläche an (siehe durchlauf.spec.ts) oder läuft danach. Leere Zustände sind trotzdem geprüft.
  */
 
+// Nur lesen und anmelden: Die vier Läufe (hell, dunkel, Desktop, Smartphone) kommen sich nicht in die Quere und dürfen
+// parallel laufen, sobald es mehrere Worker gibt (CI: E2E_WORKERS=4). Mit einem Worker bleibt alles nacheinander.
+test.describe.configure({ mode: "parallel" });
+
 const PAGES = [
   "/",
   "/rechnungen",
