@@ -4,4 +4,4 @@ import { STORAGE_ROOT, sqliteFilePath } from "../src/lib/server/storage-root";
 
 ensureStorage();
 console.log(`storage/ bereit: ${STORAGE_ROOT}`);
-console.log(`Datenbank:       ${sqliteFilePath() ?? process.env.DATABASE_URL}`);
+console.log(`Datenbank:       ${sqliteFilePath()}`);

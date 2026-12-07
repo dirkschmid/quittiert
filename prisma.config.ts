@@ -1,5 +1,6 @@
 import "dotenv/config";
 import { defineConfig } from "prisma/config";
+import { databaseUrl } from "./src/lib/server/storage-root";
 
 export default defineConfig({
   schema: "prisma/schema.prisma",
@@ -8,7 +9,7 @@ export default defineConfig({
     seed: "tsx prisma/seed.ts",
   },
   datasource: {
-    // Ohne .env läuft alles gegen storage/db/database.db (siehe src/lib/server/storage-root.ts)
-    url: process.env["DATABASE_URL"] ?? "file:./storage/db/database.db",
+    // Ohne .env läuft alles gegen storage/db/database.db; nur eine SQLite-Datei zählt (siehe src/lib/server/storage-root.ts)
+    url: databaseUrl(),
   },
 });
