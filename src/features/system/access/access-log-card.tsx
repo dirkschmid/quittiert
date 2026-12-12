@@ -1,17 +1,14 @@
 import { Ban, CircleCheck, ShieldAlert } from "lucide-react";
 import { connection } from "next/server";
+import { HelpHint } from "@/components/help/help-hint";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ACCESS_KIND_LABEL, KEEP_DAYS } from "@/lib/auth/access-log";
 import { loadAccessLog, RECENT_DAYS, type AccessEntry } from "@/lib/auth/access-log-queries";
-import { ALL_ADDRESSES, PER_ADDRESS } from "@/lib/auth/brake";
 import { isDemo } from "@/lib/demo";
 import { formatCount, formatDateTimeShort } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 const UNKNOWN = "unbekannt";
-const MINUTE_MS = 60_000;
-/** Zeitfenster der Bremse als Text: „je Minute“, „in 10 Minuten“ */
-const per = (windowMs: number) => (windowMs === MINUTE_MS ? "je Minute" : `in ${formatCount(windowMs / MINUTE_MS, "Minute", "Minuten")}`);
 
 /** Ergebnis eines Versuchs, immer mit Symbol und Text, nie nur über die Farbe (DESIGN_PRINCIPLES §5) */
 function Outcome({ entry }: { entry: AccessEntry }) {
@@ -50,14 +47,15 @@ export async function AccessLogCard() {
   return (
     <Card id="anmeldungen" className="scroll-mt-20 shadow-none lg:col-span-2">
       <CardHeader>
-        <CardTitle>Anmeldungen</CardTitle>
-        <CardDescription>
-          Jeder Versuch, mit Passwort, Einrichtungs-Code, KI-Schlüssel oder Kalender-Abo hereinzukommen. Erfolgreiche Abrufe von KI-Assistenten und Kalendern stehen nicht
-          hier, nur deren Fehlversuche. Einträge bleiben {KEEP_DAYS} Tage, die letzte Anmeldung immer.
-        </CardDescription>
+        {/* Einzelheiten (welche Zugänge, Bremse, Server-Protokoll) im Hilfe-Panel statt als Textblock (DESIGN_PRINCIPLES §6a) */}
+        <CardTitle className="flex items-center gap-1.5">
+          Anmeldungen <HelpHint id="anmeldungen" />
+        </CardTitle>
+        <CardDescription>Wer wann versucht hat, in deine Buchhaltung zu kommen. Einträge bleiben {KEEP_DAYS} Tage, die letzte Anmeldung immer.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <p className={cn("flex items-start gap-2 text-sm", failures ? "text-status-overdue" : "text-muted-foreground")}>
+        {/* Zusammenfassung in Amber wie „zu prüfen“; die einzelnen Fehlversuche darunter bleiben rose */}
+        <p className={cn("flex items-start gap-2 text-sm", failures ? "text-status-open" : "text-muted-foreground")}>
           {failures ? <ShieldAlert className="mt-0.5 size-4 shrink-0" aria-hidden /> : <CircleCheck className="mt-0.5 size-4 shrink-0 text-status-paid" aria-hidden />}
           <span>
             Letzte {RECENT_DAYS} Tage: {formatCount(logins, "Anmeldung", "Anmeldungen")},{" "}
@@ -123,11 +121,6 @@ export async function AccessLogCard() {
             </div>
           </>
         )}
-        <p className="text-xs text-muted-foreground">
-          Bei vielen Fehlversuchen bremst quittiert: höchstens {PER_ADDRESS.max} {per(PER_ADDRESS.windowMs)} von einer Adresse und {ALL_ADDRESSES.max}{" "}
-          {per(ALL_ADDRESSES.windowMs)} insgesamt. „Gebremst“ heißt: abgewiesen, ohne das Passwort zu
-          prüfen. Fehlversuche stehen auch im Protokoll des Servers (bei Fly.io: <code>fly logs</code>), dort zusätzlich die mit falschem Sicherungs-Schlüssel.
-        </p>
       </CardContent>
     </Card>
   );
