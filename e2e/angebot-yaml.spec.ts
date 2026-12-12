@@ -55,9 +55,9 @@ test("YAML-Angebot: Import → Abschluss → PDF → Teilrechnung B1 + C1", asyn
   for (const key of ["A1", "A2", "B1", "B2", "C1"]) await expect(page.getByRole("textbox", { name: `Titel von Abschnitt ${key}` })).toBeVisible();
   await shot("yaml-editor");
 
-  // ── Abschließen ──
-  await page.getByRole("button", { name: /Abschließen & senden/ }).click();
-  await page.getByRole("alertdialog").getByRole("button", { name: "Abschließen" }).click();
+  // ── Festschreiben ──
+  await page.getByRole("button", { name: /Festschreiben & senden/ }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Festschreiben" }).click();
   await expect(page.getByRole("heading", { name: /Angebot ETG-A-\d{8}-\d{4}/ })).toBeVisible();
   await shot("yaml-angebot");
 
@@ -72,11 +72,11 @@ test("YAML-Angebot: Import → Abschluss → PDF → Teilrechnung B1 + C1", asyn
   }
 
   // ── Teilrechnung ──
-  await page.getByRole("button", { name: "In Rechnung umwandeln" }).click();
+  await page.getByRole("button", { name: "Abrechnen", exact: true }).click();
   const convert = page.getByRole("dialog");
   // Vorauswahl: alle Abschnitte → A1, A2 und B2 abwählen, B1 und C1 als Pauschale abrechnen
   for (const key of ["A1", "A2", "B2"]) await convert.locator("label", { hasText: key }).getByRole("checkbox").click();
-  await convert.getByRole("button", { name: /Rechnung erstellen \(2\)/ }).click();
+  await convert.getByRole("button", { name: /Rechnungsentwurf erstellen \(2\)/ }).click();
   await expect(page).toHaveURL(/\/rechnungen\/[a-z0-9]+$/);
   await expect(page.getByText("1.300,00 €").first()).toBeVisible(); // Pauschalen B1 500 € + C1 800 €
   await expect(page.locator("input[aria-label='Bezeichnung Position 1']:visible")).toHaveValue("B1 Klärung und Konzept – Pauschale");
@@ -84,7 +84,7 @@ test("YAML-Angebot: Import → Abschluss → PDF → Teilrechnung B1 + C1", asyn
 
   // Zurück zum Angebot: B1 und C1 gelten als abgerechnet
   await page.goto(`/angebote/${quoteId}`);
-  await page.getByRole("button", { name: "Weitere Teilrechnung" }).click();
+  await page.getByRole("button", { name: "Abrechnen", exact: true }).click();
   await expect(page.getByRole("dialog").getByText(/abgerechnet in/).first()).toBeVisible();
 
   expect(problems).toEqual([]);

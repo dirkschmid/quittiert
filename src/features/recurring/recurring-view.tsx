@@ -50,7 +50,7 @@ export function RecurringView({ rows }: { rows: RecurringRow[] }) {
               <Repeat />
             </EmptyMedia>
             <EmptyTitle>Einmal einrichten, jeden Monat abrechnen</EmptyTitle>
-            <EmptyDescription>Schreib die Rechnung wie gewohnt und wähle im ⋯-Menü „Als wiederkehrende Rechnung speichern“.</EmptyDescription>
+            <EmptyDescription>Schreib die Rechnung wie gewohnt und wähle im ⋯-Menü „Als Abo speichern“.</EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
             <Button variant="outline" asChild>

@@ -34,7 +34,7 @@ const hm = (min: number) => `${Math.floor(min / 60)}:${String(min % 60).padStart
  * Zeiterfassung: Abgerechnete öffnen ihre Rechnung, alle anderen den Dialog „Zeiteintrag bearbeiten“.
  * Abgerechnet wird direkt hier: oben alles Offene, an jedem Monat nur dieser Monat. Ganz abgerechnete Monate sind
  * eingeklappt, damit das Offene oben steht. Hat das Projekt ein angenommenes Angebot mit Abschnitten, öffnen dieselben
- * Knöpfe dessen Teilabrechnung (wie auf der Angebotsseite), sonst „Offene Zeiten abrechnen“.
+ * Knöpfe dessen Teilabrechnung (wie auf der Angebotsseite), sonst die Abrechnung nach Zeiten. Beide heißen „Abrechnen“.
  */
 export function ProjectDetailView({
   data,
@@ -75,7 +75,8 @@ export function ProjectDetailView({
       <BillTimeDialog ctx={billCtx} initialCustomerId={p.customerId} initialProjectId={p.id} initialMonth={month} defaultOpen={defaultOpen} smallBusiness={smallBusiness} trigger={trigger} />
     );
   // Eine Handlung, ein Name (DESIGN_PRINCIPLES §1a): mit Angebot heißt der Knopf wie auf der Angebotsseite
-  const billLabel = billingQuote ? (billingQuote.invoices.length ? "Weitere Teilrechnung" : "In Rechnung umwandeln") : "Offene Zeiten abrechnen";
+  // Ein Name für dieselbe Handlung (DESIGN_PRINCIPLES §1a); welcher Dialog kommt, ergibt sich aus dem Angebot
+  const billLabel = "Abrechnen";
 
   const facts = [
     { label: "Erfasst", value: formatHours(p.minutes), hint: p.minutes ? `${Math.round((p.billableMinutes / p.minutes) * 100)} % abrechenbar` : null },
@@ -283,7 +284,7 @@ export function ProjectDetailView({
             </CardHeader>
             <CardContent>
               {data.invoices.length === 0 ? (
-                <p className="text-sm text-muted-foreground">Noch keine Zeiten aus diesem Projekt abgerechnet. {data.openMinutes > 0 ? "Oben mit „Offene Zeiten abrechnen“ oder je Monat mit „Abrechnen“." : "Sobald es offene Zeiten gibt, rechnest du sie hier ab."}</p>
+                <p className="text-sm text-muted-foreground">Noch keine Zeiten aus diesem Projekt abgerechnet. {data.openMinutes > 0 ? "Oben oder je Monat mit „Abrechnen“." : "Sobald es offene Zeiten gibt, rechnest du sie hier ab."}</p>
               ) : (
                 <ul className="divide-y rounded-lg border">
                   {data.invoices.map((i) => (

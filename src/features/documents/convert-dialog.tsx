@@ -41,7 +41,7 @@ const lastMonth = () => {
 };
 
 /**
- * In Rechnung umwandeln, für mehrteilige Angebote in zwei Arten:
+ * Abrechnen nach dem Angebot (früher „In Rechnung umwandeln“), für mehrteilige Angebote in zwei Arten:
  * – „Abschnitte“: Abschnitte wählen (Gesamt- oder Teilrechnung), Pauschalen ganz oder anteilig.
  * – „Monat“: erfasste Zeiten eines Monats den Aufwand-Abschnitten zuordnen (je Projekt, gemerkt pro Angebot),
  *   dazu Pauschalen ganz oder anteilig. Der Abrechnungsstand (Kontingent, Anteil) steht an jedem Abschnitt.
@@ -229,7 +229,7 @@ export function ConvertDialog({
               {s.cycle === "YEAR" ? "jährlich" : "monatlich"}
             </Badge>
           </span>
-          <span className="block text-xs text-muted-foreground">Wiederkehrender Betrag, nicht Teil der einmaligen Rechnung</span>
+          <span className="block text-xs text-muted-foreground">Laufende Kosten, nicht Teil der einmaligen Rechnung</span>
         </span>
         <span className="flex shrink-0 flex-col items-end gap-1">
           <span className="num text-sm">{formatCurrency(s.net)}</span>
@@ -311,11 +311,12 @@ export function ConvertDialog({
       <DialogTrigger asChild>{trigger}</DialogTrigger>
       <DialogContent className="sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>In Rechnung umwandeln</DialogTitle>
+          {/* Ein Name für dieselbe Handlung, wo immer sie beginnt (DESIGN_PRINCIPLES §1a): Abrechnen */}
+          <DialogTitle>Abrechnen</DialogTitle>
           <DialogDescription>
             {mode === "sections"
-              ? "Wähle die Abschnitte, die du jetzt abrechnest. Richtwerte werden mit der unteren Menge übernommen; die tatsächliche Menge trägst du im Entwurf ein."
-              : "Rechne einen Monat ab: Erfasste Zeiten ordnest du den Aufwand-Abschnitten zu, Pauschalen ganz oder anteilig."}
+              ? "Nach dem Angebot: Wähle die Abschnitte, die du jetzt abrechnest. Richtwerte werden mit der unteren Menge übernommen; die tatsächliche Menge trägst du im Entwurf ein."
+              : "Nach dem Angebot, ein Monat: Erfasste Zeiten ordnest du den Aufwand-Abschnitten zu, Pauschalen ganz oder anteilig."}
           </DialogDescription>
         </DialogHeader>
 
@@ -495,12 +496,12 @@ export function ConvertDialog({
         <DialogFooter>
           {mode === "sections" ? (
             <Button onClick={create} disabled={pending || selected.size === 0}>
-              {pending ? <Spinner /> : <ArrowRightLeft />} Rechnung erstellen
+              {pending ? <Spinner /> : <ArrowRightLeft />} Rechnungsentwurf erstellen
               {selected.size > 0 && <span className="num">({selected.size})</span>}
             </Button>
           ) : (
             <Button onClick={create} disabled={pending || loading || monthCount === 0}>
-              {pending ? <Spinner /> : <ArrowRightLeft />} Monat abrechnen
+              {pending ? <Spinner /> : <ArrowRightLeft />} Rechnungsentwurf erstellen
               {monthCount > 0 && <span className="num">({monthCount})</span>}
             </Button>
           )}

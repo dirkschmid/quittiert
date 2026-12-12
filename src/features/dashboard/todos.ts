@@ -90,7 +90,7 @@ export function buildTodos({ overdue, drafts, inboxCount, clarifyCount = 0, recu
     todos.push({
       id: "recurring",
       tone: "open",
-      title: recurringDue === 1 ? "Eine wiederkehrende Rechnung ist fällig" : `${recurringDue} wiederkehrende Rechnungen sind fällig`,
+      title: recurringDue === 1 ? "Eine Abo-Rechnung ist fällig" : `${recurringDue} Abo-Rechnungen sind fällig`,
       detail: "Erzeugen, prüfen und festschreiben.",
       amount: null,
       actionLabel: "Ansehen",

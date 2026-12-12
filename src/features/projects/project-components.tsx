@@ -224,7 +224,7 @@ export function ProjectCard({
                 <DropdownMenuItem asChild>
                   {/* Die Projektseite öffnet mit „?abrechnen“ gleich den Dialog */}
                   <Link href={`/projekte/${project.id}?abrechnen`}>
-                    <Receipt /> Offene Zeiten abrechnen
+                    <Receipt /> Abrechnen
                   </Link>
                 </DropdownMenuItem>
               )}

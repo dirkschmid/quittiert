@@ -367,9 +367,9 @@ function SuggestionCard({
           {s.ambiguous && <li className="text-xs text-status-open">Es gibt mehrere gleich gute Kandidaten. Schau kurz, welcher passt.</li>}
         </ul>
         <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">
-          {/* Zeilenaktion bewusst als Outline – gefüllt ist nur die Sammelbestätigung oben */}
+          {/* Zeilenaktion bewusst als Outline, gefüllt ist nur die Sammelbestätigung oben */}
           <Button variant="outline" size="sm" className={cn(s.confidence >= 100 && "border-status-paid/50 text-status-paid hover:bg-status-paid-bg hover:text-status-paid")} onClick={onConfirm} disabled={pending}>
-            {pending ? <Spinner /> : <Check />} {s.kind === "PARTIAL" ? "Als Teilzahlung bestätigen" : "Match bestätigen"}
+            {pending ? <Spinner /> : <Check />} {s.kind === "PARTIAL" ? "Als Teilzahlung zuordnen" : "Zuordnen"}
           </Button>
           {alternatives.length > 1 && (
             <Popover>

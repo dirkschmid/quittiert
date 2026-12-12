@@ -37,7 +37,7 @@ async function resolveReference(q: YamlQuote): Promise<
     where: { type: "QUOTE", number: q.quoteRef },
     include: { items: { orderBy: { position: "asc" } } },
   });
-  if (!quote) return { ok: false, message: `Angebot ${q.quoteRef} nicht gefunden. Bezug bitte mit der Nummer eines abgeschlossenen Angebots angeben.` };
+  if (!quote) return { ok: false, message: `Angebot ${q.quoteRef} nicht gefunden. Bezug bitte mit der Nummer eines festgeschriebenen Angebots angeben.` };
   const qs = parseStructure(quote.structure);
   const sections = allSections(qs).map((x) => x.section);
   const errors: string[] = [];

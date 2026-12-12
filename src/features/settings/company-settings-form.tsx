@@ -12,6 +12,7 @@ import { formatIban } from "@/lib/validation";
 import { saveCompanySettings } from "./actions";
 import { TaxProfileField } from "./tax-profile-field";
 import { TaxReserveField } from "./tax-reserve-field";
+import { WorkProfileFields, type WorkProfile } from "@/features/setup/work-profile-fields";
 import { HelpHint } from "@/components/help/help-hint";
 import { Switch } from "@/components/ui/switch";
 import { NumberingFields } from "./numbering-fields";
@@ -31,6 +32,7 @@ export function CompanySettingsForm({ settings }: { settings: CompanySettingsDat
   const [pending, startTransition] = useTransition();
   const s = settings;
   const [advanced, setAdvanced] = useState(!!s?.advancedFeatures);
+  const [work, setWork] = useState<WorkProfile>({ usesTime: s?.usesTime ?? true, usesProjects: s?.usesProjects ?? true, usesTrips: s?.usesTrips ?? true, usesRecurring: s?.usesRecurring ?? true });
   const [structured, setStructured] = useState(!!s?.quoteStartStructured);
   const [english, setEnglish] = useState(!!s?.documentsEnglish);
   const [companyName, setCompanyName] = useState(s?.companyName ?? "");
@@ -218,6 +220,19 @@ export function CompanySettingsForm({ settings }: { settings: CompanySettingsDat
             <p className="text-xs text-muted-foreground sm:col-span-6">Die Zahlungserinnerung ist immer kostenlos. Mahngebühren sind nur in Höhe tatsächlicher Kosten durchsetzbar, üblich sind 1 bis 5 €.</p>
           </div>
         </Disclosure>
+      </FormSection>
+
+      {/* Arbeitsweise (Entscheidung E5): blendet Bereiche ein oder aus, Daten bleiben erhalten */}
+      <FormSection title="Wie du arbeitest" description="Was du hier ausschaltest, verschwindet aus Menü und Seiten. Deine Daten bleiben erhalten, und du kannst es jederzeit wieder einschalten.">
+        <div className="sm:col-span-6">
+          <WorkProfileFields
+            value={work}
+            onChange={(next) => {
+              setWork(next);
+              setDirty(true);
+            }}
+          />
+        </div>
       </FormSection>
 
       <FormSection title="Erweiterte Funktionen" description="Spezialfunktionen, die die meisten nicht brauchen. Ausgeschaltet bleiben sie unsichtbar, deine Daten bleiben erhalten.">

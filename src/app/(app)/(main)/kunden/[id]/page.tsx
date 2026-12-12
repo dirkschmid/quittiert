@@ -5,6 +5,7 @@ import { Reveal } from "@/components/reveal";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CustomerDetail } from "@/features/customers/customer-detail";
 import { getCustomerHistory } from "@/features/customers/history";
+import { getWorkProfile } from "@/features/setup/work-profile";
 import { listCustomers } from "@/features/customers/queries";
 import { listProjects } from "@/features/projects/queries";
 
@@ -16,7 +17,9 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
   const [customers, projects, history] = await Promise.all([listCustomers(), listProjects(id), getCustomerHistory(id)]);
   const customer = customers.find((c) => c.id === id);
   if (!customer) notFound();
-  return <CustomerDetail customer={customer} projects={projects} history={history} />;
+  // Projekte nur zeigen, wenn sie zur Arbeitsweise gehören oder der Kunde schon welche hat (Entscheidung E5)
+  const showProjects = (await getWorkProfile()).usesProjects || projects.length > 0;
+  return <CustomerDetail customer={customer} projects={projects} history={history} showProjects={showProjects} />;
 }
 
 export default function Page({ params }: { params: Promise<{ id: string }> }) {

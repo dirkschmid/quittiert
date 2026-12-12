@@ -67,7 +67,7 @@ export function ConditionBlocksManager({ blocks, english = false }: { blocks: Co
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="max-w-2xl space-y-1 text-sm text-muted-foreground">
           <p>
-            Feste Konditionen für Angebote und Rechnungen{english ? ", auf Deutsch und Englisch" : ""}. Im Editor hakst du sie unter „Konditionen“ an{english ? ", eingefügt wird die Sprache des Dokuments" : ""}; im YAML nennst du sie über ihr Kürzel
+            Textbausteine für die Konditionen in Angeboten und Rechnungen{english ? ", auf Deutsch und Englisch" : ""}. Im Editor hakst du sie unter „Konditionen“ an{english ? ", eingefügt wird die Sprache des Dokuments" : ""}; im YAML nennst du sie über ihr Kürzel
             (<code className="rounded bg-muted px-1">konditionen: bausteine: [zahlung, mitwirkung]</code>).
           </p>
           <p>
@@ -92,7 +92,7 @@ export function ConditionBlocksManager({ blocks, english = false }: { blocks: Co
               <ScrollText />
             </EmptyMedia>
             <EmptyTitle>Noch keine Textbausteine</EmptyTitle>
-            <EmptyDescription>Lege Konditionen an, die du immer wieder brauchst, z. B. Zahlung, Mitwirkung oder Abnahme.</EmptyDescription>
+            <EmptyDescription>Lege Textbausteine an, die du immer wieder brauchst, z. B. Zahlung, Mitwirkung oder Abnahme.</EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
             <Button variant="outline" onClick={() => open(null)}>

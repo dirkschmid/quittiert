@@ -264,7 +264,7 @@ const DOCS_OUTRO = `
 
 ## Rechnung aus dem Angebot
 
-- **In Rechnung umwandeln** wählt Abschnitte. Optionen sind vorab abgewählt, du wählst sie bei Beauftragung. Abgerechnete sind markiert.
+- **Abrechnen** wählt Abschnitte. Optionen sind vorab abgewählt, du wählst sie bei Beauftragung. Abgerechnete sind markiert.
 - **Monat** im selben Dialog: erfasste Zeiten eines Monats je Projekt einem Aufwand-Abschnitt zuordnen, Pauschalen ganz oder anteilig; der Abrechnungsstand steht an jedem Abschnitt.
 - pauschale wird eine Rechnungsposition, die Leistungen erscheinen als Aufzählung. aufwand bleibt einzelne Stunden oder Tage, die Menge trägst du im Rechnungsentwurf ein.
 - Richtwerte werden mit der unteren Menge bzw. dem unteren Betrag übernommen, im Entwurf trägst du den tatsächlichen Wert ein. Rechnungen enthalten nie Richtwerte als Spanne.

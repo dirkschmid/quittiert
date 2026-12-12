@@ -10,7 +10,7 @@ import { NewTemplateButton } from "@/features/templates/new-template-button";
 import { listTemplates } from "@/features/templates/queries";
 import { TemplateGallery } from "@/features/templates/template-gallery";
 
-export const metadata: Metadata = { title: "Vorlagen" };
+export const metadata: Metadata = { title: "Layouts" };
 
 async function Gallery() {
   await connection();
@@ -22,7 +22,7 @@ export default function Page() {
   return (
     <>
       <PageHeader
-        title="Vorlagen"
+        title="Layouts"
         description="So sehen deine Angebote und Rechnungen aus. Mit Live-Vorschau im Briefformat."
         actions={<NewTemplateButton />}
       />

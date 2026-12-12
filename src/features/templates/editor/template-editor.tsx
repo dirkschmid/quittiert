@@ -111,7 +111,7 @@ export function TemplateEditor({ template, company }: { template: TemplateRecord
           value={config.name}
           onChange={(e) => set("name", e.target.value)}
           className="h-8 w-auto min-w-28 max-w-64 flex-1 border-transparent bg-transparent px-2 text-sm font-semibold shadow-none hover:border-input focus-visible:border-ring"
-          aria-label="Name der Vorlage"
+          aria-label="Name des Layouts"
         />
         {template.isDefault && (
           <Badge variant="secondary" className="hidden gap-1 sm:inline-flex">
@@ -189,11 +189,11 @@ export function TemplateEditor({ template, company }: { template: TemplateRecord
       <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Vorlage „{saved.name}“ löschen?</AlertDialogTitle>
+            <AlertDialogTitle>Layout „{saved.name}“ löschen?</AlertDialogTitle>
             <AlertDialogDescription>
               {template.documentCount > 0
                 ? `Diese Vorlage wird von ${template.documentCount} Dokument(en) verwendet und kann nicht gelöscht werden.`
-                : "Die Vorlage wird dauerhaft entfernt. Dies kann nicht rückgängig gemacht werden."}
+                : "Das Layout wird dauerhaft entfernt. Das lässt sich nicht rückgängig machen."}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

@@ -7,7 +7,7 @@ import { getCompanySettings } from "@/features/settings/queries";
 import { TemplateEditor } from "@/features/templates/editor/template-editor";
 import { getTemplate } from "@/features/templates/queries";
 
-export const metadata: Metadata = { title: "Vorlagen-Editor" };
+export const metadata: Metadata = { title: "Layout bearbeiten" };
 
 async function Editor({ params }: { params: PageProps<"/vorlagen/[id]">["params"] }) {
   await connection();
