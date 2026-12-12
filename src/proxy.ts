@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { BACKUP_PATH, isValidBackupToken } from "@/lib/auth/backup-token";
+import { clientIp } from "@/lib/auth/client-ip";
 
 const CALENDAR_PATH = "/api/kalender/";
 const MCP_PATH = "/api/mcp";
@@ -32,7 +33,12 @@ export async function proxy(req: NextRequest) {
   // KI-Assistenten (MCP): melden sich mit eigenem Schlüssel an, den die Route prüft (ohne Schlüssel 401)
   if (pathname === MCP_PATH || pathname.startsWith(`${MCP_PATH}/`)) return NextResponse.next();
   // Automatischer Backup-Abruf mit Schlüssel – nur dieser eine Endpunkt, nur lesend
-  if (pathname === BACKUP_PATH && req.method === "GET" && isValidBackupToken(req.headers.get("authorization"))) return NextResponse.next();
+  if (pathname === BACKUP_PATH && req.method === "GET") {
+    const authorization = req.headers.get("authorization");
+    if (isValidBackupToken(authorization)) return NextResponse.next();
+    // Falscher Sicherungs-Schlüssel: nur ins Server-Log (der Proxy schreibt nicht in die Datenbank)
+    if (authorization) console.warn(`[anmeldung] Fehlversuch (Sicherungs-Schlüssel) von ${clientIp(req.headers)}`);
+  }
   const ok = mode === "on" && (await verifySessionToken(req.cookies.get(SESSION_COOKIE)?.value));
   if (ok) return NextResponse.next();
   if (pathname.startsWith("/api/")) {

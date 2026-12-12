@@ -17,6 +17,7 @@ import { APP_BUILT_AT, APP_COMMIT, APP_VERSION } from "@/lib/version";
 import { LICENSE_NAME, SOURCE_URL } from "@/lib/brand";
 import { availableUpdate } from "@/lib/server/update-check-server";
 import { hosting } from "@/lib/hosting";
+import { AccessLogCard } from "@/features/system/access/access-log-card";
 
 export const metadata: Metadata = { title: "Datensicherung & System" };
 
@@ -203,6 +204,9 @@ export default function Page() {
       </Reveal>
       <Reveal fallback={null}>
         <UpdateCard />
+      </Reveal>
+      <Reveal fallback={<Skeleton className="h-64 rounded-xl lg:col-span-2" />}>
+        <AccessLogCard />
       </Reveal>
 
       <Card className="shadow-none">

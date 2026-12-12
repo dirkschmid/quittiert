@@ -941,3 +941,19 @@ model RunningTimer {
   projectId   String?
   updatedAt   DateTime  @updatedAt
 }
+
+/// Anmeldeprotokoll: jeder Versuch, von außen hereinzukommen (Passwort, Einrichtungs-Code, KI-Schlüssel, Kalender-Abo).
+/// Nach 90 Tagen gelöscht, weil IP-Adressen personenbezogen sind.
+model LoginEvent {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  /// "password" | "setup" | "ai-key" | "calendar"
+  kind      String
+  success   Boolean
+  /// Adresse, von der der Versuch kam (bei Fly aus Fly-Client-IP)
+  ip        String?
+  /// Kurzbeschreibung des Programms, z. B. „Safari auf iPhone“ oder „curl“
+  client    String?
+
+  @@index([createdAt])
+}

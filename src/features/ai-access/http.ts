@@ -1,6 +1,7 @@
 import "server-only";
 import { createMcpHandler } from "@modelcontextprotocol/server";
 import { buildMcpServer } from "./tools";
+import { recordAccess } from "@/lib/auth/access-log";
 import { bearerKey, verifyAiKey } from "./keys";
 
 /**
@@ -20,6 +21,8 @@ function baseUrlOf(req: Request) {
 export async function handleMcp(req: Request, pathKey?: string): Promise<Response> {
   const access = await verifyAiKey(pathKey ?? bearerKey(req.headers.get("authorization")));
   if (!access) {
+    // Nur Fehlversuche ins Anmeldeprotokoll; erfolgreiche Abrufe kommen ständig und würden es füllen
+    await recordAccess("ai-key", false, req.headers);
     return Response.json(
       { error: "Kein gültiger Schlüssel. Einen KI-Zugang legst du in der App unter Einstellungen › KI-Assistenten an." },
       { status: 401, headers: { "WWW-Authenticate": 'Bearer realm="mcp"', "Cache-Control": "no-store" } },
