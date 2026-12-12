@@ -31,6 +31,7 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 **Behoben**
 - **Stundensatz aus dem Angebot:** Wer Zeit auf einen Abschnitt des Angebots erfasst, bekommt jetzt den Satz aus dem Angebot (Stundenpreis, bei Tagessätzen Tagessatz ÷ 8) statt des Projekt- oder Standardsatzes, beim Erfassen, mit der Stoppuhr und in der Vorschau des Betrags. Ein von Hand eingetragener Satz geht weiter vor.
+- **„Zeit erfassen“ auf dem Handy:** Bei langen Projekt- oder Abschnittsnamen wurde der Dialog breiter als der Bildschirm, rechts waren Felder und „Speichern“ abgeschnitten. Lange Namen werden jetzt gekürzt, der Dialog bleibt in der Bildschirmbreite.
 
 ## 0.98.0 · 12.12.2026 · Anmeldungen im Blick
 

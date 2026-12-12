@@ -1,6 +1,7 @@
 /**
  * Testdaten für e2e/angebot-komplex.spec.ts: Kunde, Projekt, angenommenes mehrteiliges Angebot (complex-quote.ts,
- * dieselbe Gliederung wie in der Demo) und 12 h im aktuellen Monat. Gibt die Ids als JSON aus. Eigenes Skript, weil
+ * dieselbe Gliederung wie in der Demo) und 12 h im aktuellen Monat. Namen so lang wie in der Demo, damit zu breite
+ * Felder auf dem Handy auffallen. Gibt die Ids als JSON aus. Eigenes Skript, weil
  * der Prisma-Client ein ES-Modul ist, das Playwright in Testdateien nicht laden kann.
  */
 import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
@@ -12,8 +13,8 @@ import { E2E_DB_URL } from "../src/test/test-db";
 
 const run = process.argv[2] ?? String(Date.now()).slice(-6);
 const db = new PrismaClient({ adapter: new PrismaBetterSqlite3({ url: E2E_DB_URL }) });
-const customer = await db.customer.create({ data: { customerNumber: `K-KQ${run}`, companyName: `Stadt Komplex ${run}`, street: "Rathausplatz 1", zip: "12345", city: "Musterstadt" } });
-const project = await db.project.create({ data: { customerId: customer.id, name: `Portal ${run}` } });
+const customer = await db.customer.create({ data: { customerNumber: `K-KQ${run}`, companyName: `Stadtverwaltung Stadt Komplex ${run}`, street: "Rathausplatz 1", zip: "12345", city: "Musterstadt" } });
+const project = await db.project.create({ data: { customerId: customer.id, name: `Bürgerportal Konzeption ${run}` } });
 const { structure, lines } = complexQuote(100);
 const calc = calculate(lines);
 const quote = await db.document.create({

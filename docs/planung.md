@@ -14,6 +14,15 @@ Warum: Artefakte in öffentlichen Repositorys kann jeder mit GitHub-Konto herunt
 
 **Stand: erledigt mit 0.81.0.** Zeitplan, Ordner als Ziel, Verschlüsselung, Aufbewahrung, „Verbindung prüfen“ und „Jetzt sichern“ seit 0.80.0 (`src/features/system/scheduled-backup`), SFTP (mit gemerktem Server-Schlüssel), WebDAV und S3 seit 0.81.0 (`targets/`), getestet gegen kleine Gegenstellen in `src/test/fake-backup-servers.ts`. Einstellungen und Zugangsdaten liegen in `storage/config/sicherung.json`, nicht in der Datenbank. Die Meldung per E-Mail ist zurückgestellt und steht unter [Benachrichtigungen](#benachrichtigungen). Noch offen, ohne festen Termin: Weckzeitplan auf Fly.io (bis dahin weckt der nächtliche GitHub-Abruf oder jeder Aufruf die App, die verpasste Termine nachholt) und ein Test gegen echte Anbieter.
 
+## Sicherung in Clouds
+
+**Dezember 2026:** Gefragt waren Dropbox, iCloud und Co. Stand und Plan:
+
+- **iCloud, erledigt als Anleitung:** Kurzbefehl auf dem iPhone holt `/api/system/backup` mit dem Backup-Schlüssel täglich ab und legt die Datei in iCloud Drive (`docs/backup.md`). Heute ein unverschlüsseltes ZIP, deshalb nur mit erweitertem Datenschutz. Mit der Mac-App geht es direkt über einen Ordner in iCloud Drive.
+- **Als Nächstes, klein (etwa ½ Tag):** verschlüsselte Variante des Abrufs (Format wie die Sicherung nach Zeitplan, `scripts/backup-crypt.sh`), damit in der Cloud nur Verschlüsseltes liegt, egal wie sie eingestellt ist. Dazu in den Einstellungen bei der Sicherung ein Abschnitt „In iCloud Drive (per Kurzbefehl)“ mit fertiger Adresse.
+- **WebDAV-Anbieter beim Namen nennen:** MagentaCLOUD, GMX und WEB.DE Online-Speicher, HiDrive, pCloud, Koofr, Nextcloud funktionieren heute schon über WebDAV; in den Einstellungen mit vorbelegter Adresse anbieten, je Anbieter vorher mit Testkonto prüfen.
+- **Dropbox** (OAuth mit PKCE, App-Ordner, etwa 1 bis 2 Tage) erst bei Nachfrage. **Google Drive** braucht eine Prüfung durch Google, **OneDrive** liegt dazwischen.
+
 ## Benachrichtigungen
 
 **Zuerst die Sicherung:** eine Mail, wenn eine Sicherung nach Zeitplan fehlschlägt (einmal je Ausfall, nicht bei jeder Wiederholung), wenn es zu lange gar keine Sicherung gibt (dieselbe Regel wie der rote Hinweis im Dashboard) und eine Entwarnung, sobald es wieder klappt. Wählbar eine wöchentliche Mail „alles in Ordnung“, standardmäßig aus. Ohne Beträge, Kundennamen und Zugangsdaten in der Nachricht.
