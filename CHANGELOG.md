@@ -2,7 +2,9 @@
 
 Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist, was sich geändert hat, was behoben wurde und was du dazu wissen solltest. Den Funktionsumfang im Überblick findest du in [`FEATURES.md`](./FEATURES.md).
 
-## Unveröffentlicht
+## 0.98.0 · 12.12.2026 · Anmeldungen im Blick
+
+Du siehst jetzt, wer versucht hat, in deine Buchhaltung zu kommen. Dazu eine reparierte Bremse gegen das Durchprobieren von Passwörtern und ein Knopf, mit dem quittiert bei blitz.cloud mit einem Klick startet.
 
 **Neu**
 - **Anmeldungen im Blick:** Unter *Einstellungen › System › Anmeldungen* steht jeder Versuch, mit Passwort oder Einrichtungs-Code hereinzukommen, dazu Fehlversuche mit KI-Schlüssel oder Kalender-Abo: Zeitpunkt, Ergebnis, Adresse und Programm (etwa „Safari auf iPhone“ oder „curl“), oben eine Zusammenfassung der letzten 30 Tage. Einträge bleiben 90 Tage, die letzte Anmeldung immer. Gab es seit deiner letzten Anmeldung Fehlversuche, zeigt ein Hinweis nach dem Anmelden, wie viele und von wie vielen Adressen. Fehlversuche stehen außerdem im Protokoll des Servers (bei Fly.io `fly logs`), dort auch die mit falschem Sicherungs-Schlüssel. Die öffentliche Demo hält nichts fest.
@@ -12,6 +14,9 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 **Sicherheit**
 - **Bremse gegen Durchprobieren repariert:** Die Adresse für die Bremse kam aus einem Header, den Besucher selbst mitschicken können; wer bei jedem Versuch eine andere Adresse angab, konnte beliebig oft probieren. Jetzt zählt die Adresse, die der eigene Proxy anhängt (bei Fly.io `Fly-Client-IP`). Zusätzlich bremst quittiert alle Adressen zusammen: höchstens 5 Fehlversuche je Minute von einer Adresse und 20 in 10 Minuten insgesamt. Abgewiesene Versuche stehen als „Gebremst“ im Protokoll.
+
+**Intern**
+- **Docker-Image in jedem PR:** Die CI baut das Image jetzt bei jedem Pull Request mit. Fehler wie beim ersten Anlauf von 0.97.1, als dem Image eine Datei fehlte, fallen so vor dem Release auf und nicht erst beim Tag.
 
 ## 0.97.1 · 07.12.2026 · Läuft auch bei Anbietern mit eigener Datenbank
 
