@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import { Reveal } from "@/components/reveal";
-import Link from "next/link";
 import { connection } from "next/server";
-import { ArrowLeft } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
-import { Button } from "@/components/ui/button";
+import { INVOICE_SECTIONS } from "@/config/navigation";
 import { Skeleton } from "@/components/ui/skeleton";
 import { RecurringDueBanner } from "@/features/recurring/due-banner";
 import { countDueRecurring, listRecurring } from "@/features/recurring/queries";
@@ -28,14 +26,8 @@ export default function Page() {
     <>
       <PageHeader
         title="Abos"
+        sections={{ label: "Rechnungen und Abos", items: INVOICE_SECTIONS }}
         description="Rechnungen, die regelmäßig entstehen: Zum Stichtag gibt es die Rechnung mit eigener Nummer, als Entwurf oder direkt festgeschrieben."
-        actions={
-          <Button variant="ghost" asChild>
-            <Link href="/rechnungen">
-              <ArrowLeft /> Alle Rechnungen
-            </Link>
-          </Button>
-        }
       />
       <Reveal fallback={<Skeleton className="h-72 rounded-xl" />}>
         <Content />

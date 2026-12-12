@@ -1,6 +1,8 @@
 import {
   BarChart3,
   FileText,
+  Laptop,
+  Repeat,
   LayoutDashboard,
   LifeBuoy,
   Palette,
@@ -41,7 +43,7 @@ const invoices: NavItem = {
   keywords: ["invoice", "xrechnung", "e-rechnung"],
   badge: "overdue",
 };
-const receipts: NavItem = { title: "Belege", href: "/belege", icon: Receipt, keywords: ["ausgaben", "ocr", "quittung", "fahrten"], badge: "inbox", also: ["/fahrten"] };
+const receipts: NavItem = { title: "Belege", href: "/belege", icon: Receipt, keywords: ["ausgaben", "ocr", "quittung", "fahrten"], badge: "inbox", also: ["/fahrten", "/anlagen"] };
 const bank: NavItem = {
   title: "Bankabgleich",
   href: "/bankabgleich",
@@ -68,6 +70,9 @@ const trips: NavItem = {
   icon: Car,
   keywords: ["kilometer", "km", "pauschale", "fahrtkosten", "eigenbeleg", "auto", "reisekosten"],
 };
+// Reiter ohne eigenen Menüpunkt (Entscheidung E3): über die Bereichsreiter und die Befehlspalette erreichbar
+const assets: NavItem = { title: "Anlagen", href: "/anlagen", icon: Laptop, keywords: ["afa", "abschreibung", "gerät", "laptop", "einlage", "möbel"] };
+const subscriptions: NavItem = { title: "Abos", href: "/rechnungen/abos", icon: Repeat, keywords: ["wiederkehrend", "retainer", "monatlich", "abo"] };
 const customers: NavItem = { title: "Kunden", href: "/kunden", icon: Users, keywords: ["kontakte", "debitoren"] };
 const templates: NavItem = { title: "Layouts", href: "/vorlagen", icon: Palette, keywords: ["template", "vorlagen", "design", "aussehen"] };
 const help: NavItem = {
@@ -93,10 +98,18 @@ export const navGroups: NavGroupConfig[] = [
 export const RECEIPT_SECTIONS = [
   { href: "/belege", label: "Belege" },
   { href: "/fahrten", label: "Fahrten" },
+  { href: "/anlagen", label: "Anlagen" },
+];
+export const RECEIPT_SECTIONS_LABEL = "Belege, Fahrten und Anlagen";
+
+/** Bereichsreiter der Rechnungen: Abos gehören dazu, statt nur als Link erreichbar zu sein (Entscheidung E3) */
+export const INVOICE_SECTIONS = [
+  { href: "/rechnungen", label: "Rechnungen" },
+  { href: "/rechnungen/abos", label: "Abos" },
 ];
 
 /** Alles, was die Befehlspalette findet: das Menü plus Seiten ohne eigenen Menüpunkt. */
-export const allNav: NavItem[] = [...navGroups.flatMap((g) => g.items), trips, templates];
+export const allNav: NavItem[] = [...navGroups.flatMap((g) => g.items), trips, assets, subscriptions, templates];
 
 /** Gilt ein Menüpunkt auf dieser Seite als aktiv? Startseite nur exakt, sonst auch Unterseiten und `also`. */
 export function isNavActive(pathname: string, item: Pick<NavItem, "href" | "also">) {
