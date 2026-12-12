@@ -17,6 +17,7 @@ test.describe.configure({ mode: "parallel" });
 const PAGES = [
   "/",
   "/rechnungen",
+  "/rechnungen/abos",
   "/rechnungen/neu",
   "/angebote",
   "/angebote/neu",

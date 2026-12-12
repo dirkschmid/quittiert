@@ -6,7 +6,7 @@ import { Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PageHeader } from "@/components/page-header";
-import { RECEIPT_SECTIONS } from "@/config/navigation";
+import { RECEIPT_SECTIONS, RECEIPT_SECTIONS_LABEL } from "@/config/navigation";
 import { listReceipts } from "@/features/receipts/queries";
 import { ReceiptsList } from "@/features/receipts/receipts-list";
 import { getCompanySettings } from "@/features/settings/queries";
@@ -30,7 +30,7 @@ export default function Page() {
     <>
       <PageHeader
         title="Belege"
-        sections={{ label: "Belege und Fahrten", items: RECEIPT_SECTIONS }}
+        sections={{ label: RECEIPT_SECTIONS_LABEL, items: RECEIPT_SECTIONS }}
         description="Reinziehen, kurz prüfen, fertig. Das Original wird sicher archiviert."
         actions={
           <Button asChild>

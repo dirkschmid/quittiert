@@ -13,9 +13,11 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { createActions } from "@/config/navigation";
+import { useVisible } from "./work-profile";
 
 export function CreateMenu() {
-  const [primary, ...rest] = createActions;
+  const visible = useVisible();
+  const [primary, ...rest] = createActions.filter(visible);
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>

@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { E2E_PASSWORD } from "../playwright.config";
 
 /**
- * Navigation sieht anders aus als Filter: Belege und Fahrten sowie die Berichte wechselt man über unterstrichene
+ * Navigation sieht anders aus als Filter: Belege, Fahrten und Anlagen, Rechnungen und Abos sowie die Berichte wechselt man über unterstrichene
  * Bereichsreiter, die Einstellungen haben ein Seitenmenü (Handy: Auswahl „Bereich“). Der Menüpunkt darüber bleibt markiert.
  */
 async function login(page: Page) {
@@ -14,10 +14,10 @@ async function login(page: Page) {
 
 const activeMenu = (page: Page) => page.locator("[data-sidebar=menu-button][data-active=true]");
 
-test("Belege und Fahrten: Bereichsreiter, Belege bleibt im Menü und in den Brotkrumen", async ({ page }) => {
+test("Belege, Fahrten und Anlagen: Bereichsreiter, Belege bleibt im Menü und in den Brotkrumen", async ({ page }) => {
   await login(page);
   await page.goto("/belege");
-  const tabs = page.getByRole("navigation", { name: "Belege und Fahrten" });
+  const tabs = page.getByRole("navigation", { name: "Belege, Fahrten und Anlagen" });
   await expect(tabs.locator("a[aria-current=page]")).toHaveText("Belege");
   await tabs.getByRole("link", { name: "Fahrten" }).click();
   await expect(page).toHaveURL(/\/fahrten$/);
@@ -25,6 +25,22 @@ test("Belege und Fahrten: Bereichsreiter, Belege bleibt im Menü und in den Brot
   await expect(tabs.locator("a[aria-current=page]")).toHaveText("Fahrten");
   await expect(activeMenu(page)).toHaveText(/Belege/);
   await expect(page.getByRole("navigation", { name: "breadcrumb" }).getByRole("link", { name: "Belege" })).toBeVisible();
+  // Anlagen sind ein Reiter (Entscheidung E3), Belege bleibt im Menü markiert
+  await tabs.getByRole("link", { name: "Anlagen" }).click();
+  await expect(page).toHaveURL(/\/anlagen$/);
+  await expect(tabs.locator("a[aria-current=page]")).toHaveText("Anlagen");
+  await expect(activeMenu(page)).toHaveText(/Belege/);
+});
+
+test("Rechnungen und Abos: Bereichsreiter, Rechnungen bleibt im Menü", async ({ page }) => {
+  await login(page);
+  await page.goto("/rechnungen");
+  const tabs = page.getByRole("navigation", { name: "Rechnungen und Abos" });
+  await tabs.getByRole("link", { name: "Abos" }).click();
+  await expect(page).toHaveURL(/\/rechnungen\/abos$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Abos" })).toBeVisible();
+  await expect(tabs.locator("a[aria-current=page]")).toHaveText("Abos");
+  await expect(activeMenu(page)).toHaveText(/Rechnungen/);
 });
 
 test("Berichte: Reiter behalten den Zeitraum, Jahresabschluss ist einer davon", async ({ page }) => {

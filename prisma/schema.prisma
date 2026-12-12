@@ -173,6 +173,16 @@ model CompanySettings {
   taxReservePercent          Decimal @default(35)
   /// Spezialfunktionen (YAML-Angebote, Altbelege, Wochenlimit) einblenden
   advancedFeatures           Boolean @default(false)
+  /// Arbeitsweise (Einrichtung Schritt 4, Einstellungen): blendet Bereiche ein oder aus. Standard an, damit
+  /// bestehende Installationen alles behalten, bis sie gefragt wurden.
+  usesTime                   Boolean @default(true)
+  usesProjects               Boolean @default(true)
+  usesTrips                  Boolean @default(true)
+  usesRecurring              Boolean @default(true)
+  /// Wann die Arbeitsweise beantwortet wurde; leer = noch fragen (bestehende Installationen einmal im Dashboard)
+  workProfileAt              DateTime?
+  /// Einrichtungsassistent abgeschlossen
+  setupCompletedAt           DateTime?
 
   logoPath  String?
   createdAt DateTime @default(now())

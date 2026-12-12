@@ -11,6 +11,7 @@ import { openShortcuts } from "./shortcuts-dialog";
 import { Spinner } from "@/components/ui/spinner";
 import { StatusBadge, type DocumentStatusKey } from "@/components/status-badge";
 import { allNav } from "@/config/navigation";
+import { useVisible } from "./work-profile";
 import { useTimer } from "@/features/time/top-bar-timer";
 import { formatCurrency } from "@/lib/format";
 import { matchesWords, normalizeQuery, type SearchHit, type SearchHitKind, type SearchResponse } from "@/lib/search";
@@ -41,6 +42,7 @@ const noop = () => () => {};
 const isMac = () => /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent);
 
 export function CommandSearch() {
+  const visible = useVisible();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [result, setResult] = useState<SearchResponse | null>(null);
@@ -149,7 +151,7 @@ export function CommandSearch() {
     [go, onOpenChange, running, timer.startedAt, updateTimer],
   );
 
-  const pages = allNav.map((n) => ({ ...n, haystack: [n.title, ...(n.keywords ?? [])].join(" ") }));
+  const pages = allNav.filter(visible).map((n) => ({ ...n, haystack: [n.title, ...(n.keywords ?? [])].join(" ") }));
   const matchedActions = q ? actions.filter((a) => matchesWords(`${a.title} ${a.keywords}`, q)) : actions;
   const matchedPages = q ? pages.filter((p) => matchesWords(p.haystack, q)) : pages;
   const hits = current ? [...current.documents, ...current.contacts, ...current.receipts].length : 0;

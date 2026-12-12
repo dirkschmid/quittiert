@@ -1,6 +1,8 @@
 import {
   BarChart3,
   FileText,
+  Laptop,
+  Repeat,
   LayoutDashboard,
   LifeBuoy,
   Palette,
@@ -28,8 +30,11 @@ export type NavItem = {
   badge?: NavBadgeKey;
   /** Weitere Seiten ohne eigenen Menüpunkt, auf denen dieser Punkt als aktiv gilt (z. B. Fahrten unter Belege) */
   also?: string[];
+  /** Bereich der Arbeitsweise (Entscheidung E5): ohne ihn ist der Punkt immer sichtbar */
+  module?: WorkModule;
 };
 
+export type WorkModule = "time" | "projects" | "trips" | "recurring";
 export type NavGroupConfig = { label: string; items: NavItem[] };
 
 const dashboard: NavItem = { title: "Dashboard", href: "/", icon: LayoutDashboard, keywords: ["übersicht", "kpi", "heute"] };
@@ -41,7 +46,7 @@ const invoices: NavItem = {
   keywords: ["invoice", "xrechnung", "e-rechnung"],
   badge: "overdue",
 };
-const receipts: NavItem = { title: "Belege", href: "/belege", icon: Receipt, keywords: ["ausgaben", "ocr", "quittung", "fahrten"], badge: "inbox", also: ["/fahrten"] };
+const receipts: NavItem = { title: "Belege", href: "/belege", icon: Receipt, keywords: ["ausgaben", "ocr", "quittung", "fahrten"], badge: "inbox", also: ["/fahrten", "/anlagen"] };
 const bank: NavItem = {
   title: "Bankabgleich",
   href: "/bankabgleich",
@@ -60,14 +65,19 @@ const time: NavItem = {
   href: "/zeiterfassung",
   icon: Timer,
   keywords: ["zeit", "stunden", "stoppuhr", "tracking"],
+  module: "time",
 };
-const projects: NavItem = { title: "Projekte", href: "/projekte", icon: FolderKanban, keywords: ["budget", "stundensatz", "aufwand"] };
+const projects: NavItem = { title: "Projekte", href: "/projekte", icon: FolderKanban, keywords: ["budget", "stundensatz", "aufwand"], module: "projects" };
 const trips: NavItem = {
   title: "Fahrten",
   href: "/fahrten",
   icon: Car,
   keywords: ["kilometer", "km", "pauschale", "fahrtkosten", "eigenbeleg", "auto", "reisekosten"],
+  module: "trips",
 };
+// Reiter ohne eigenen Menüpunkt (Entscheidung E3): über die Bereichsreiter und die Befehlspalette erreichbar
+const assets: NavItem = { title: "Anlagen", href: "/anlagen", icon: Laptop, keywords: ["afa", "abschreibung", "gerät", "laptop", "einlage", "möbel"] };
+const subscriptions: NavItem = { title: "Abos", href: "/rechnungen/abos", icon: Repeat, keywords: ["wiederkehrend", "retainer", "monatlich", "abo"], module: "recurring" };
 const customers: NavItem = { title: "Kunden", href: "/kunden", icon: Users, keywords: ["kontakte", "debitoren"] };
 const templates: NavItem = { title: "Layouts", href: "/vorlagen", icon: Palette, keywords: ["template", "vorlagen", "design", "aussehen"] };
 const help: NavItem = {
@@ -92,11 +102,19 @@ export const navGroups: NavGroupConfig[] = [
 /** Belege und Fahrten gehören zusammen (Fahrten erzeugen Eigenbelege): Umschalter im Seitentitel beider Seiten. */
 export const RECEIPT_SECTIONS = [
   { href: "/belege", label: "Belege" },
-  { href: "/fahrten", label: "Fahrten" },
+  { href: "/fahrten", label: "Fahrten", module: "trips" as WorkModule },
+  { href: "/anlagen", label: "Anlagen" },
+];
+export const RECEIPT_SECTIONS_LABEL = "Belege, Fahrten und Anlagen";
+
+/** Bereichsreiter der Rechnungen: Abos gehören dazu, statt nur als Link erreichbar zu sein (Entscheidung E3) */
+export const INVOICE_SECTIONS = [
+  { href: "/rechnungen", label: "Rechnungen" },
+  { href: "/rechnungen/abos", label: "Abos", module: "recurring" as WorkModule },
 ];
 
 /** Alles, was die Befehlspalette findet: das Menü plus Seiten ohne eigenen Menüpunkt. */
-export const allNav: NavItem[] = [...navGroups.flatMap((g) => g.items), trips, templates];
+export const allNav: NavItem[] = [...navGroups.flatMap((g) => g.items), trips, assets, subscriptions, templates];
 
 /** Gilt ein Menüpunkt auf dieser Seite als aktiv? Startseite nur exakt, sonst auch Unterseiten und `also`. */
 export function isNavActive(pathname: string, item: Pick<NavItem, "href" | "also">) {
@@ -147,12 +165,13 @@ export const segmentLabels: Record<string, string> = {
   projekte: "Projekte",
 };
 
-export const createActions = [
+export type CreateAction = { title: string; href: string; icon: NavItem["icon"]; shortcut: string; module?: WorkModule };
+export const createActions: CreateAction[] = [
   { title: "Rechnung", href: "/rechnungen/neu", icon: FileText, shortcut: "R" },
   { title: "Angebot", href: "/angebote/neu", icon: ScrollText, shortcut: "A" },
   { title: "Beleg hochladen", href: "/belege/neu", icon: Receipt, shortcut: "B" },
-  { title: "Fahrt", href: "/fahrten?neu", icon: Car, shortcut: "F" },
-  { title: "Zeit erfassen", href: "/zeiterfassung", icon: Timer, shortcut: "Z" },
+  { title: "Fahrt", href: "/fahrten?neu", icon: Car, shortcut: "F", module: "trips" },
+  { title: "Zeit erfassen", href: "/zeiterfassung", icon: Timer, shortcut: "Z", module: "time" },
   { title: "Kunde", href: "/kunden?neu", icon: Users, shortcut: "K" },
-  { title: "Projekt", href: "/projekte?neu", icon: FolderKanban, shortcut: "P" },
-] as const;
+  { title: "Projekt", href: "/projekte?neu", icon: FolderKanban, shortcut: "P", module: "projects" },
+];
