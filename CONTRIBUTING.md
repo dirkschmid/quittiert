@@ -21,7 +21,7 @@ Schön, dass du helfen möchtest. quittiert ist ein Projekt, das neben einer Sel
 
 ## Herkunft deines Beitrags (DCO)
 
-Jeder Commit trägt eine Zeile `Signed-off-by`. Damit bestätigst du das [Developer Certificate of Origin](https://developercertificate.org/): Du darfst den Code beitragen, und er darf unter der Lizenz des Projekts veröffentlicht werden. Git setzt die Zeile mit `-s`:
+Jeder Commit eines Beitrags von außen trägt eine Zeile `Signed-off-by`. Commits des Maintainers brauchen sie nicht, er ist ohnehin Urheber. Mit der Zeile bestätigst du das [Developer Certificate of Origin](https://developercertificate.org/): Du darfst den Code beitragen, und er darf unter der Lizenz des Projekts veröffentlicht werden. Git setzt die Zeile mit `-s`:
 
 ```bash
 git commit -s -m "Beschreibung der Änderung"

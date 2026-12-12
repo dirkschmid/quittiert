@@ -11,6 +11,7 @@ import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { LogoutSlot } from "@/components/layout/logout-slot";
 import { DemoBanner } from "@/components/layout/demo-banner";
 import { SampleDataBanner } from "@/features/sample-data/sample-data-banner";
+import { LoginNoticeBanner } from "@/features/system/access/login-notice-banner";
 import { UpdateSlot } from "@/components/layout/update-slot";
 import { TimerSlot } from "@/features/time/timer-slot";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
@@ -58,6 +59,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           </Suspense>
           <Suspense fallback={null}>
             <SampleDataBanner />
+          </Suspense>
+          <Suspense fallback={null}>
+            <LoginNoticeBanner />
           </Suspense>
           <TopBar
             timer={
