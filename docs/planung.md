@@ -70,6 +70,10 @@ Die Zielgruppe sind Selbstständige, die mit Servern nichts zu tun haben wollen.
 
 **Stand:** Seit 0.87.0 Anleitung `docs/einrichten-ohne-technik.md` für Sliplane (Sliplane GmbH, Berlin; Server in Deutschland; Starter 9 € netto mit 1 GB RAM, Volume mit täglicher Sicherung 7 Tage; Anmeldung per GitHub; Demo-Server 48 Stunden ohne Zahlungsdaten). Nur europäische Anbieter: Render (USA) bewusst nicht. Sliplane setzt `SLIPLANE_SERVICE_ID`; daran erkennt die App die Betriebsart (`src/lib/hosting.ts`) für die Hinweise zu Einrichtungs-Code und Update. Verglichen: Nodion (Stuttgart, günstiger, keine Anbieter-Sicherung beschrieben), PikaPods (Malta, Hetzner; nimmt Apps auf Anfrage in den Katalog, 20 % Umsatzbeteiligung), Koyeb (zu teuer), Clever Cloud und Scalingo (kein fester Speicher für Docker-Apps). Offen: Durchlauf mit echten Nutzern auf dem Demo-Server, Anfrage bei PikaPods für eine Ein-Klick-Installation.
 
+**Dezember 2026, blitz.cloud:** In der Anleitung jetzt erste Empfehlung (BlitzWorks UG, Regensburg; Server bei Hetzner in Deutschland; Pro-App 3 € mit 512 MB oder 5 € mit 1 GB inkl. MwSt.). Getestet: fertiges Image direkt, Port und `/app/storage` aus `EXPOSE`/`VOLUME` erkannt, Daten überstehen Neustarts, `:latest` kommt nachts von selbst. Kostenloser Tarif: App schläft nach 30 Minuten, Leiste oben verschiebt die Kopfzeile, keine Sicherung der Dateien. blitz.cloud erkannte `DATABASE_URL` im Image als Bedarf für PostgreSQL; seit 0.97.1 setzt das Image die Variable nicht mehr, und quittiert ignoriert Adressen ohne `file:`. Offen: Deploy-Button (baut aus einem Repo, deshalb über `dirkschmid/quittiert-deploy` mit `FROM ghcr.io/dirkschmid/quittiert:latest`), Affiliate-Programm (15 % für 12 Monate, auf Einladung), eigenes Mail-Relay `smtp.bltz.sh` für spätere Benachrichtigungen.
+
+**Verworfen: apply.build** (Codebite Oy, Helsinki): baut nur aus Git, der Build aus dem Quellcode scheitert im kostenlosen Paket am Speicher, und im Test überstand der Speicher keinen Redeploy.
+
 ## quittiert als Mac-App
 
 Für Freundinnen und Freunde ohne Server: eine App für den Mac, die den Server im Hintergrund startet und die Daten im eigenen App-Ordner hält.
