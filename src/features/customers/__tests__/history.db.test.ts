@@ -40,9 +40,12 @@ describe("Kundenverlauf", () => {
     expect(h.avgPayDays).toBe(10);
     expect(h.invoiceCount).toBe(3);
     expect(h.quoteCount).toBe(0);
-    expect(h.recent).toHaveLength(4);
-    expect(h.recent[0].type).toBe("QUOTE");
-    expect(h.recent.find((d) => d.number === `VL-${RUN}-b`)?.status).toBe("PARTIALLY_PAID");
+    // Nach Stand: Entwurf und offene Rechnungen oben, die bezahlte unter „Erledigt“
+    expect(h.groups.map((g) => [g.key, g.rows.length])).toEqual([
+      ["todo", 3],
+      ["done", 1],
+    ]);
+    expect(h.groups[0].rows.find((d) => d.number === `VL-${RUN}-b`)?.status).toBe("PARTIALLY_PAID");
     expect(h.search).toBe(`Verlauf ${RUN} GmbH`);
     // Umsatz des laufenden Jahres: nur, was in diesem Jahr gestellt wurde (Anfang Januar liegen a oder b im Vorjahr)
     expect(h.netThisYear).toBe([a, b, cc].filter((d) => d.issueDate.getFullYear() === Y).reduce((s, d) => s + d.netTotal.toNumber(), 0));
