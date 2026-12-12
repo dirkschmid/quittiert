@@ -484,7 +484,8 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
                   <ArrowRightLeft /> Abrechnen
                 </DropdownMenuItem>
               )}
-              {isInvoice && (
+              {/* Abos nur, wenn sie zur Arbeitsweise gehören (Entscheidung E5) */}
+              {isInvoice && company?.usesRecurring !== false && (
                 <DropdownMenuItem onSelect={() => setRecurringOpen(true)}>
                   <Repeat /> Als Abo speichern
                 </DropdownMenuItem>

@@ -18,7 +18,7 @@ import type { CustomerRow } from "./queries";
  * Kundenseite: was mit dem Kunden läuft (Verlauf, Projekte) und wie er zu erreichen ist. Bearbeitet wird im bekannten
  * Seitenfenster; so bleibt ein Klick in der Kundenliste ein Blick und kein versehentliches Bearbeiten.
  */
-export function CustomerDetail({ customer: c, projects, history }: { customer: CustomerRow; projects: ProjectRow[]; history: CustomerHistory | null }) {
+export function CustomerDetail({ customer: c, projects, history, showProjects = true }: { customer: CustomerRow; projects: ProjectRow[]; history: CustomerHistory | null; showProjects?: boolean }) {
   const [editOpen, setEditOpen] = useState(false);
   const [projectDialog, setProjectDialog] = useState<ProjectDialogState>(null);
   const name = c.companyName ?? c.contactName ?? c.customerNumber;
@@ -68,6 +68,7 @@ export function CustomerDetail({ customer: c, projects, history }: { customer: C
         </Card>
 
         <div className="space-y-6">
+          {showProjects && (
           <Card className="shadow-none">
             <CardHeader>
               <CardTitle>
@@ -100,6 +101,7 @@ export function CustomerDetail({ customer: c, projects, history }: { customer: C
               )}
             </CardContent>
           </Card>
+          )}
 
           <Card className="shadow-none">
             <CardHeader>

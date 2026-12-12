@@ -5,8 +5,8 @@ import { E2E_FRESH_STORAGE_DIR } from "../src/test/test-db";
 
 /**
  * Erste zehn Minuten mit einer wirklich frischen Installation (eigener Server ohne Passwort und ohne Daten, siehe
- * playwright.config.ts): Einrichtung mit Code, Dashboard ohne falsche Annahmen, erste Rechnung vor und nach den
- * Firmendaten, Nummer mit dem Kürzel aus dem Firmennamen, ruhiger E-Rechnung-Check für normale Kunden.
+ * playwright.config.ts): Einrichtung mit Code, Einrichtungsassistent in vier Schritten, Bereiche nach Arbeitsweise,
+ * Nummer mit dem Kürzel aus dem Firmennamen, ruhiger E-Rechnung-Check für normale Kunden.
  * Mit SHOT_DIR entstehen Bildschirmfotos jeder Station.
  */
 let n = 0;
@@ -33,44 +33,50 @@ test("Erste zehn Minuten: Einrichtung bis zur ersten Rechnung", async ({ page })
   await page.getByLabel("Passwort wiederholen").fill("Frisch-Passwort-2026");
   await page.getByRole("button", { name: "Passwort festlegen und loslegen" }).click();
 
-  // ── Dashboard ohne Firmendaten: Erste Schritte, keine Voranmeldung, Besteuerung offen, Stoppuhr klein ──
-  await expect(page.getByText("Willkommen bei quittiert")).toBeVisible();
-  await expect(page.getByText("0 von 5 erledigt")).toBeVisible();
-  await expect(page.getByText(/USt-Voranmeldung/)).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "Besteuerung noch festlegen" })).toBeVisible();
-  await expect(page.getByRole("textbox", { name: "Tätigkeit" })).toBeHidden();
-  await expect(page.getByRole("button", { name: "Stoppuhr starten" })).toBeVisible();
-  await shot(page, "dashboard-leer");
-
-  // ── Rechnung vor den Firmendaten: klarer Hinweis, keine ausgedachte Nummer ──
+  // ── Einrichtungsassistent (E5): alles führt dorthin, bis Firmendaten da sind ──
+  await expect(page).toHaveURL(/\/einrichten$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Einrichten" })).toBeVisible();
   await page.goto("/rechnungen/neu");
-  await expect(page.getByText("Erst noch deine Firmendaten.")).toBeVisible();
-  await expect(page.getByText(/voraussichtlich/)).toHaveCount(0);
-  await shot(page, "rechnung-ohne-firmendaten");
-  await page.getByRole("link", { name: "Firmendaten eintragen" }).click();
-  await expect(page).toHaveURL(/\/einstellungen$/);
-
-  // ── Firmendaten als Kleinunternehmerin (vorausgewählt) ──
+  await expect(page).toHaveURL(/\/einrichten$/);
+  await shot(page, "einrichten-firma");
   const field = (name: string) => page.locator(`input[name="${name}"]`);
+  // Pflichtfelder fehlen: Fehler am Feld, kein Weiter
+  await page.getByRole("button", { name: "Weiter" }).click();
+  await expect(page.getByText(/Firmenname/).first()).toBeVisible();
+  await expect(page.getByText("Schritt 1 von 4")).toBeVisible();
   await field("companyName").fill("Studio Lina Berg");
-  // Kürzel folgt dem Namen, solange es niemand selbst setzt
-  await expect(field("companyShortCode")).toHaveAttribute("placeholder", "SLB");
-  await expect(page.getByText(/SLB-R-\d{8}-0001/)).toBeVisible();
-  await field("ownerName").fill("Lina Berg");
   await field("street").fill("Gartenweg 4");
   await field("zip").fill("04109");
   await field("city").fill("Leipzig");
   await field("email").fill("hallo@lina-berg.de");
   await field("taxNumber").fill("231/456/78901");
+  await page.getByRole("button", { name: "Weiter" }).click();
+  // Steuern: Kleinunternehmer ist vorausgewählt
+  await expect(page.getByText("Schritt 2 von 4")).toBeVisible();
+  await shot(page, "einrichten-steuern");
+  await page.getByRole("button", { name: "Weiter" }).click();
+  // Bank: ausfüllen (ließe sich mit „Später“ überspringen)
+  await expect(page.getByText("Schritt 3 von 4")).toBeVisible();
   await field("iban").fill("DE89 3704 0044 0532 0130 00");
-  await page.getByRole("button", { name: "Speichern", exact: true }).click();
-  await expect(page.getByText(/Firmeneinstellungen gespeichert/)).toBeVisible();
+  await page.getByRole("button", { name: "Weiter" }).click();
+  // Arbeitsweise: kein Auto, keine Abos
+  await expect(page.getByText("Schritt 4 von 4")).toBeVisible();
+  await page.getByRole("switch", { name: "Ich fahre mit dem eigenen Auto zu Kunden" }).click();
+  await page.getByRole("switch", { name: "Ich stelle regelmäßig gleiche Rechnungen" }).click();
+  await shot(page, "einrichten-arbeitsweise");
+  await page.getByRole("button", { name: "Fertig" }).click();
 
-  await page.goto("/");
-  await expect(page.getByText("3 von 5 erledigt")).toBeVisible();
+  // ── Dashboard: eingerichtet, Kleinunternehmer, keine Voranmeldung; Fahrten und Abos ausgeblendet ──
+  await expect(page).toHaveURL(/\/(\?willkommen=1)?$/);
   await expect(page.getByText(/Kleinunternehmer · ohne/)).toBeVisible();
   await expect(page.getByText(/USt-Voranmeldung/)).toHaveCount(0);
-  await shot(page, "dashboard-mit-firmendaten");
+  await expect(page.getByText("3 von 5 erledigt")).toBeVisible();
+  await shot(page, "dashboard-eingerichtet");
+  await page.goto("/belege");
+  await expect(page.getByRole("navigation", { name: "Belege, Fahrten und Anlagen" }).getByRole("link", { name: "Fahrten" })).toHaveCount(0);
+  await page.goto("/rechnungen");
+  // Nur noch ein Reiter übrig: die Reiterzeile entfällt
+  await expect(page.getByRole("navigation", { name: "Rechnungen und Abos" })).toHaveCount(0);
 
   // ── Erste Rechnung: ohne USt, Nummer mit SLB, E-Rechnung-Check ruhig ──
   await page.goto("/rechnungen/neu");
