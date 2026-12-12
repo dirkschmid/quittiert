@@ -29,6 +29,7 @@ Wünsche und Fehler gern als [Issue](https://github.com/dirkschmid/quittiert/iss
 
 ## Als Nächstes
 
+- **Anleitungen „So geht's“.** Kurze Anleitungen nach Aufgaben (erste Rechnung, Projekt in Teilen abrechnen, Beleg verbuchen, Voranmeldung …) mit Bildern, die ein automatischer Durchlauf auf den Demo-Daten bei jedem Release neu macht, damit sie nie veralten. In der App unter Hilfe, auf der Webseite und über die Suche. [Details](./docs/planung.md#anleitungen-so-gehts)
 - **quittiert als Mac-App.** Herunterladen, öffnen, loslegen: die Daten liegen auf dem eigenen Mac, gesichert in einen Ordner wie iCloud Drive. Belege vom Handy kommen über einen Eingangsordner in iCloud Drive mit fertigem Kurzbefehl zum Scannen, im WLAN auch per QR-Code. Zuerst ein Prototyp zum Testen, danach signiert und mit automatischen Updates. Windows später. [Details](./docs/planung.md#quittiert-als-mac-app)
 - **Abschlagsrechnungen nach Zahlungsplan.** Im Angebot festlegen, wann welcher Anteil fällig wird, daraus Abschlags- und Schlussrechnung mit einem Klick. Baut auf der Verbindung von Projekt und Angebot auf, die Abschläge hängen dann am Projekt. Erst nach dem Aufräumen. [Details](./docs/planung.md#abschlagsrechnungen-und-zahlungsplan-im-angebot)
 

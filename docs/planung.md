@@ -64,6 +64,16 @@ Heute hängen Projekte nur an Zeiten: Stundensatz, Budget (Stunden oder Euro) mi
 
 Bis E3 bis E5 erledigt sind, keine neuen Funktionen (Zeitleiste, Abschlagsrechnungen zurückgestellt).
 
+## Anleitungen „So geht's“
+
+**Ziel:** Die Vereinfachung (Landkarte) sorgt dafür, dass man sich weniger verirrt; sie erklärt nicht, wie die Teile zusammenhängen. Dafür kurze Anleitungen nach Aufgaben, mit Bildern, die sich selbst erneuern.
+
+- **Inhalt:** 10 bis 15 Anleitungen, je 4 bis 6 Schritte, jeder Schritt ein Satz und ein Bild, die Stelle zum Klicken markiert. Zuerst: erste Rechnung schreiben, Angebot schreiben und nachfassen, Projekt aus einem Angebot, Zeiten erfassen und abrechnen, Angebot in Teilen abrechnen, Stand für den Kunden, Beleg fotografieren und verbuchen, Kontoauszug abgleichen, Voranmeldung abgeben, Monats- und Jahresabschluss, Sicherung einrichten.
+- **Bilder automatisch:** Ein Playwright-Durchlauf auf den Demo-Daten (wie die E2E-Tests mit `SHOT_DIR`) erzeugt die Bilder beim Release neu. Scheitert ein Schritt, weil ein Knopf anders heißt, fällt die Anleitung sofort auf statt bei einem Leser. Keine handgemachten Screenshots, keine Videos (veralten, nicht durchsuchbar).
+- **Ort:** in der App unter *Hilfe › So geht's*, auf der Webseite, in der Suche (⌘K: „Teilrechnung“ findet die Anleitung). Verlinkt an der passenden Stelle, etwa im leeren Zustand der Projekte oder im Dialog „Abrechnen“ (DESIGN_PRINCIPLES §6a: kurzer Text in der Oberfläche, der Rest einen Klick entfernt).
+- **Reihenfolge:** Nutzertest davor oder parallel; Aufgaben, bei denen Leute hängen bleiben, bekommen zuerst eine Anleitung.
+- **Aufwand:** etwa 2 bis 3 Tage für Gerüst, automatisches Fotografieren und die ersten sechs Anleitungen, jede weitere klein.
+
 ## Kundenseite
 
 **Dezember 2026:** Mit Projekten und Fassungen wurde der Verlauf (letzte zehn Dokumente nach Datum) unübersichtlich; ersetzte Fassungen verdrängten das Wichtige, Zeilen nannten nur die Nummer.
