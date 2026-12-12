@@ -498,7 +498,7 @@ function Stat({ label, value, previous, icon: Icon }: { label: string; value: nu
   return (
     <Card className="shadow-none">
       <CardHeader>
-        <CardDescription className="flex items-center gap-2 text-[0.6875rem] font-semibold tracking-[0.09em] uppercase">
+        <CardDescription className="flex items-center gap-2 text-xs font-medium">
           <Icon className="size-4" aria-hidden /> {label}
         </CardDescription>
         <CardTitle className="num text-[1.65rem] font-bold tracking-[-0.03em]">{formatCurrency(value)}</CardTitle>

@@ -279,7 +279,7 @@ function Metric({
 }) {
   return (
     <div>
-      <p className="text-[0.6875rem] font-semibold tracking-[0.09em] text-muted-foreground uppercase">{label}</p>
+      <p className="text-xs font-medium text-muted-foreground">{label}</p>
       <p className={cn("num font-heading mt-0.5 text-base font-semibold tracking-tight", highlight && "text-status-open")}>
         {value}
       </p>

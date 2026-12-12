@@ -150,7 +150,7 @@ export function PaymentsCard({ documentId, gross, paid, open, overpaid, overdue,
             ))}
           </ul>
         ) : (
-          <p className="text-xs text-muted-foreground">Noch kein Geld eingegangen. Sobald etwas kommt, trägst du es hier ein – auch in Teilbeträgen.</p>
+          <p className="text-xs text-muted-foreground">Noch kein Geld eingegangen. Sobald etwas kommt, trägst du es hier ein, auch in Teilbeträgen.</p>
         )}
 
         {open <= 0 && (
