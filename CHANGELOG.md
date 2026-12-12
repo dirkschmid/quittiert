@@ -7,6 +7,7 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 **Neu**
 - **Projekt und Angebot verbunden:** Angebote und Rechnungen lassen sich einem Projekt des Kunden zuordnen, im Editor oder nachträglich auf der Seite des Dokuments, auch nach dem Festschreiben (am Dokument selbst ändert sich nichts, die Zuordnung steht im Verlauf). Aus einem Angebot entsteht mit einem Klick ein neues Projekt. Rechnungen aus dem Angebot, Teilrechnungen, neue Fassungen und korrigierte Rechnungen übernehmen das Projekt.
 - **Ein Budget statt zwei:** Hat ein Projekt ein angenommenes Angebot, kommt sein Budget von dort (Stunden aus den Aufwand-Abschnitten, Tage mit 8 Stunden, sonst die Angebotssumme) und steht als „laut Angebot“ dabei. Die Projektseite zeigt die Kontingente je Abschnitt wie die Karte „Laufende Projekte“ im Dashboard, und „In Rechnung umwandeln“ öffnet dort dieselbe Teilabrechnung wie im Angebot, je Monat gleich mit dem richtigen Monat.
+- **Mehrteiliges Beispiel-Angebot in der Demo:** Das Bürgerportal hat jetzt ein angenommenes Angebot in drei Teilen mit allen Abschnittsarten (Stunden, Tagessatz, Pauschale, Richtwert, Option, laufende Kosten). Daran lassen sich Teil- und Monatsabrechnung ausprobieren; automatische Tests wandeln dieselbe Gliederung um.
 - **Festpreis-Rechnungen zählen beim Projekt:** Eine dem Projekt zugeordnete Rechnung zählt bei „Berechnet“ ganz mit, auch ohne erfasste Zeiten.
 
 **Verbessert**

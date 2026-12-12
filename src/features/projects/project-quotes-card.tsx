@@ -52,7 +52,7 @@ export function ProjectQuotesCard({ projectId, quotes, linkable }: { projectId: 
               <DropdownMenuContent align="start">
                 {linkable.map((q) => (
                   <DropdownMenuItem key={q.id} onSelect={() => link(q.id)}>
-                    <span className="num">{q.number}</span> <span className="truncate text-muted-foreground">{q.title}</span>
+                    <span className="num">{q.number}</span> {q.title !== q.number && <span className="truncate text-muted-foreground">{q.title}</span>}
                   </DropdownMenuItem>
                 ))}
               </DropdownMenuContent>
@@ -73,7 +73,7 @@ export function ProjectQuotesCard({ projectId, quotes, linkable }: { projectId: 
             <div className="flex items-start gap-3">
               <Link href={`/angebote/${q.id}`} className="min-w-0 flex-1 text-sm hover:underline">
                 <span className="num block font-medium">{q.number}</span>
-                <span className="block text-muted-foreground">{q.title}</span>
+                {q.title !== q.number && <span className="block text-muted-foreground">{q.title}</span>}
               </Link>
               <StatusBadge status={q.status as DocumentStatusValue} kind="QUOTE" />
             </div>

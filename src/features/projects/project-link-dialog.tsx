@@ -85,24 +85,25 @@ export function ProjectLinkDialog({
         ) : (
           <p className="text-sm text-muted-foreground">Dieser Kunde hat noch kein Projekt.</p>
         )}
-        <DialogFooter className="gap-2 sm:justify-between">
-          {isQuote && !current ? (
-            <Button variant="outline" onClick={createNew} disabled={pending}>
+        {/* Neues Projekt als eigene Zeile im Inhalt, nicht in der Fußzeile: drei Knöpfe passen dort nicht nebeneinander */}
+        {isQuote && !current && (
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-lg border px-3 py-2.5 text-sm">
+            <span className="text-muted-foreground">{projects.length > 0 ? "Kein passendes dabei?" : "Name und Kunde kommen aus dem Angebot."}</span>
+            {/* Ohne Projekte des Kunden ist das die einzige Handlung und damit die Hauptaktion (DESIGN_PRINCIPLES §1) */}
+            <Button variant={projects.length > 0 ? "outline" : "default"} size="sm" onClick={createNew} disabled={pending}>
               Neues Projekt aus dem Angebot
             </Button>
-          ) : (
-            <span />
-          )}
-          <div className="flex gap-2 max-sm:flex-col-reverse">
-            <Button variant="ghost" onClick={() => onOpenChange(false)}>
-              Abbrechen
-            </Button>
-            {projects.length > 0 && (
-              <Button onClick={save} disabled={pending}>
-                {pending && <Spinner />} Speichern
-              </Button>
-            )}
           </div>
+        )}
+        <DialogFooter>
+          <Button variant="ghost" onClick={() => onOpenChange(false)}>
+            Abbrechen
+          </Button>
+          {projects.length > 0 && (
+            <Button onClick={save} disabled={pending}>
+              {pending && <Spinner />} Speichern
+            </Button>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>
