@@ -48,6 +48,23 @@ Danach unter **Actions, Backup, Run workflow** einmal von Hand starten. Nach ein
 
 Fehlt ein Secret oder schlägt der Abruf fehl, wird der Job rot und GitHub schickt eine E-Mail. Zusätzlich warnt die App nach 3 Tagen ohne Sicherung.
 
+## Kopie in iCloud Drive per Kurzbefehl (iPhone)
+
+iCloud hat keine Schnittstelle, über die ein Server hineinschreiben kann. Dein iPhone kann die Sicherung aber jeden Tag abholen und in iCloud Drive ablegen. Du brauchst dafür den Backup-Schlüssel (`BACKUP_TOKEN`, siehe oben).
+
+**Wichtig:** Der Abruf liefert die Sicherung als **unverschlüsseltes ZIP**. Nutze diesen Weg nur mit eingeschaltetem **erweitertem Datenschutz** für iCloud (Einstellungen, dein Name, iCloud, Erweiterter Datenschutz); dann ist iCloud Drive Ende-zu-Ende-verschlüsselt. Der Kurzbefehl enthält den Schlüssel zu deiner ganzen Buchhaltung: nie teilen.
+
+1. In der App **Kurzbefehle** einen neuen Kurzbefehl anlegen, etwa „quittiert sichern“, mit diesen Aktionen:
+   1. **Inhalte von URL abrufen**: `https://<deine-app>/manifest.webmanifest`. Weckt die App, falls sie schläft.
+   2. **Warten**: 20 Sekunden.
+   3. **Inhalte von URL abrufen**: `https://<deine-app>/api/system/backup`, unter den Optionen ein **Header** `Authorization` mit dem Wert `Bearer ` und dahinter dein Schlüssel.
+   4. **Details von Dateien abrufen**: Dateigröße. Dann **Wenn** sie kleiner als 100 KB ist: **Mitteilung anzeigen** („quittiert-Sicherung fehlgeschlagen“) und **Kurzbefehl beenden**. Eine echte Sicherung ist immer größer, eine Fehlermeldung nur ein paar Byte.
+   5. **Datei sichern** nach *iCloud Drive, quittiert*, „Fragen, wohin“ aus. Der Dateiname mit Datum (`buchhaltung-backup-JJJJ-MM-TT.zip`) kommt vom Server; einen eigenen setzt **Name konfigurieren** davor.
+2. Einmal von Hand starten und prüfen, ob die ZIP-Datei in der Dateien-App liegt und einen Ordner `db` enthält.
+3. Unter **Automation**, **+**, **Tageszeit**: Uhrzeit (etwa 4:00), **Wiederholen: Täglich**, **Sofort ausführen**, dann den Kurzbefehl wählen. Auf iOS 16 und älter stattdessen „Vor dem Ausführen fragen“ ausschalten. Auf dem Mac gibt es Automationen erst ab macOS 15.
+
+Alte Dateien löscht der Kurzbefehl nicht; die letzten paar reichen. quittiert zeigt unter Einstellungen, System, wann zuletzt abgeholt wurde, und warnt im Dashboard, wenn der Abruf ausbleibt.
+
 ## Sicherung herunterladen und entschlüsseln
 
 1. Repository, **Actions, Backup**, einen Lauf öffnen, unten bei **Artifacts** `buchhaltung-backup` herunterladen und entpacken. Darin liegt `buchhaltung-backup-JJJJ-MM-TT.zip.enc`.
