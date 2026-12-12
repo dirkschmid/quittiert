@@ -33,7 +33,9 @@ Alles im Detail: [`FEATURES.md`](./FEATURES.md)
 
 ## Ohne Technik einrichten
 
-Nur mit dem Browser, in etwa 20 Minuten: quittiert läuft dann bei [Sliplane](https://sliplane.io?utm_source=ref_ucqh9g0g1ipi) (Empfehlungslink) aus Berlin in deinem eigenen Konto, auf einem Server in Deutschland, mit täglicher Sicherung, für rund 11 € im Monat. 48 Stunden lang kostenlos ausprobieren. Schritt für Schritt: [`docs/einrichten-ohne-technik.md`](./docs/einrichten-ohne-technik.md)
+Nur mit dem Browser, in etwa 15 Minuten, in deinem eigenen Konto auf einem Server in Deutschland: bei [blitz.cloud](https://blitz.cloud/de/) aus Regensburg ab 3 € im Monat, kostenlos ausprobierbar, oder bei [Sliplane](https://sliplane.io?utm_source=ref_ucqh9g0g1ipi) (Empfehlungslink) aus Berlin für rund 11 € im Monat mit täglicher Sicherung. Schritt für Schritt: [`docs/einrichten-ohne-technik.md`](./docs/einrichten-ohne-technik.md)
+
+Lieber einrichten lassen? [Ich richte dir quittiert ein](https://www.dirkschmid.de/quittiert-einrichten/), zum Festpreis.
 
 Noch einfacher wäre ein Klick bei PikaPods (EU, wenige Euro im Monat). Aufgenommen wird nach Nachfrage: [Stimm dort für quittiert ab](https://feedback.pikapods.com/posts/1306/quittiert-self-hosted-bookkeeping-for-freelancers-in-germany).
 
@@ -75,7 +77,7 @@ Docker, Fly.io (unter 5 $ im Monat), Synology NAS, Updates und Sicherungen: [`do
 | [`FEATURES.md`](./FEATURES.md) | Was die App kann |
 | [`CHANGELOG.md`](./CHANGELOG.md) | Was sich wann geändert hat |
 | [`ROADMAP.md`](./ROADMAP.md) | Was als Nächstes kommt |
-| [`docs/einrichten-ohne-technik.md`](./docs/einrichten-ohne-technik.md) | Ohne Technik einrichten, nur im Browser (Sliplane, Deutschland) |
+| [`docs/einrichten-ohne-technik.md`](./docs/einrichten-ohne-technik.md) | Ohne Technik einrichten, nur im Browser (blitz.cloud oder Sliplane, Deutschland) |
 | [`docs/selbst-hosten.md`](./docs/selbst-hosten.md) | Selbst betreiben mit Docker, Schritt für Schritt |
 | [`docs/betrieb.md`](./docs/betrieb.md) | Server, Docker, Fly.io, NAS, Updates, Datenablage |
 | [`docs/backup.md`](./docs/backup.md) | Sicherung einrichten, entschlüsseln, wiederherstellen |
@@ -93,7 +95,7 @@ Next.js 16, React 19, TypeScript, Tailwind CSS 4, Prisma 7 mit SQLite, Vitest un
 
 ## Wie quittiert entsteht
 
-quittiert wird mit KI-Unterstützung entwickelt (Claude Code). Jede Änderung ist getestet, im [`CHANGELOG.md`](./CHANGELOG.md) beschrieben und läuft seit November 2026 in meiner eigenen Selbstständigkeit. Die Entscheidungen, was die App tut und wie sie rechnet, trifft nicht die KI; sie sind in der App unter **Hilfe › Wie die App rechnet** begründet.
+quittiert entwickle ich, [Dirk Schmid](https://www.dirkschmid.de), Designer, Frontend-Entwickler und Projektmanager aus Berlin, mit KI-Unterstützung (Claude Code). Jede Änderung ist getestet, im [`CHANGELOG.md`](./CHANGELOG.md) beschrieben und läuft seit November 2026 in meiner eigenen Selbstständigkeit. Die Entscheidungen, was die App tut und wie sie rechnet, trifft nicht die KI; sie sind in der App unter **Hilfe › Wie die App rechnet** begründet.
 
 ## Mitmachen und Lizenz
 
