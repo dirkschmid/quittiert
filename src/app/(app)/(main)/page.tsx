@@ -17,6 +17,8 @@ import { getCompanySettings } from "@/features/settings/queries";
 import { checklistHidden, setupSteps } from "@/features/setup/checklist";
 import { SetupChecklist } from "@/features/setup/setup-checklist";
 import { canLoadSampleData, hasSampleData } from "@/features/sample-data/sample-data";
+import { WorkProfileCard } from "@/features/setup/work-profile-card";
+import { isDemo } from "@/lib/demo";
 
 async function DashboardContent({ searchParams }: { searchParams: Promise<{ willkommen?: string }> }) {
   await connection();
@@ -46,6 +48,10 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<{ will
       />
       <div className="space-y-8">
         {showSetup && <SetupChecklist steps={steps} welcome={params.willkommen === "1"} sampleOffer={sampleOffer} />}
+        {/* Installationen von vor dem Einrichtungsassistenten: einmal nach der Arbeitsweise fragen (E5) */}
+        {company && !company.workProfileAt && !isDemo() && !hasSampleData() && (
+          <WorkProfileCard initial={{ usesTime: company.usesTime, usesProjects: company.usesProjects, usesTrips: company.usesTrips, usesRecurring: company.usesRecurring }} />
+        )}
         <KpiBar data={data} />
         {data.smallBusinessLimits && <SmallBusinessLimits limits={data.smallBusinessLimits} />}
         {data.monthClose && <MonthCloseCard close={data.monthClose} />}

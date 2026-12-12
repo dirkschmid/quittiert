@@ -11,16 +11,18 @@ export async function saveCompanySettings(formData: FormData): Promise<ActionRes
   const parsed = companySettingsSchema.safeParse(formDataToObject(formData));
   if (!parsed.success) return validationFailed(parsed.error);
 
+  // Wer die Einstellungen speichert, hat die Arbeitsweise gesehen: Die Frage im Dashboard entfällt
+  const answered = { workProfileAt: new Date() };
   await db.companySettings.upsert({
     where: { id: 1 },
-    update: parsed.data,
-    create: { id: 1, ...parsed.data },
+    update: { ...parsed.data, ...answered },
+    create: { id: 1, ...parsed.data, ...answered },
   });
   // Textbausteine des Grundbestands in die Ich- oder Wir-Form der Rechtsform bringen (angepasste bleiben)
   const switched = await syncBlockVoice(parsed.data.legalForm);
 
   refresh();
-  return { ok: true, message: switched ? `Firmeneinstellungen gespeichert, ${switched} ${switched === 1 ? "Text" : "Texte"} (Bausteine und Vorlagen) in die ${usesFirstPerson(parsed.data.legalForm) ? "Ich" : "Wir"}-Form gebracht` : "Firmeneinstellungen gespeichert" };
+  return { ok: true, message: switched ? `Firmeneinstellungen gespeichert, ${switched} ${switched === 1 ? "Text" : "Texte"} (Textbausteine und Texte im Layout) in die ${usesFirstPerson(parsed.data.legalForm) ? "Ich" : "Wir"}-Form gebracht` : "Firmeneinstellungen gespeichert" };
 }
 
 /**

@@ -3,13 +3,15 @@ import Link from "next/link";
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { MobileTabBar } from "@/components/layout/mobile-tab-bar";
 import { NavCountsProvider } from "@/components/layout/nav-counts";
-import { NavCountsSlot } from "@/components/layout/nav-slots";
+import { NavCountsSlot, WorkProfileSlot } from "@/components/layout/nav-slots";
+import { WorkProfileProvider } from "@/components/layout/work-profile";
 import { APP_VERSION } from "@/lib/version";
 import { CompanyBrand, CompanyBrandFallback, TaxProfile } from "@/components/layout/company-brand";
 import { TopBar } from "@/components/layout/top-bar";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { LogoutSlot } from "@/components/layout/logout-slot";
 import { DemoBanner } from "@/components/layout/demo-banner";
+import { SetupGate } from "@/features/setup/setup-gate";
 import { SampleDataBanner } from "@/features/sample-data/sample-data-banner";
 import { LoginNoticeBanner } from "@/features/system/access/login-notice-banner";
 import { UpdateSlot } from "@/components/layout/update-slot";
@@ -45,6 +47,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     <SidebarProvider>
       <HelpProvider>
       <NavCountsProvider>
+      <WorkProfileProvider>
         <AppSidebar {...slots} />
         {/* Vom Homescreen: PDFs und andere Dateien in eigenem Fenster, sonst gibt es keinen Weg zurück */}
         <StandaloneFileLinks />
@@ -52,8 +55,15 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <Suspense fallback={null}>
           <NavCountsSlot />
         </Suspense>
+        <Suspense fallback={null}>
+          <WorkProfileSlot />
+        </Suspense>
         {/* Handy: Platz für die untere Tab-Leiste */}
         <SidebarInset className="min-w-0 bg-background max-md:pb-[calc(4.75rem+env(safe-area-inset-bottom))]">
+          {/* Neue Installation: zuerst der Einrichtungsassistent */}
+          <Suspense fallback={null}>
+            <SetupGate />
+          </Suspense>
           <Suspense fallback={null}>
             <DemoBanner />
           </Suspense>
@@ -83,6 +93,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             </div>
           }
         />
+      </WorkProfileProvider>
       </NavCountsProvider>
       </HelpProvider>
     </SidebarProvider>

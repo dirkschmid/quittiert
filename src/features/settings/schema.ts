@@ -24,7 +24,8 @@ const optionalRate = z.preprocess(
   z.number().min(0, "Mindestens 0").max(100000, "Unplausibel hoch").nullable(),
 );
 
-export const companySettingsSchema = z.object({
+/** Felder der Firmeneinstellungen; der Einrichtungsassistent nimmt daraus je Schritt die passenden (`pick`). */
+export const companySettingsFields = z.object({
   companyName: requiredText("Firmenname"),
   legalForm: optionalText(60),
   ownerName: optionalText(120),
@@ -43,6 +44,11 @@ export const companySettingsSchema = z.object({
   vatId: normalizedOptional(isValidVatId, "Ungültige USt-IdNr. (z. B. DE123456789)"),
   isSmallBusiness: formBoolean,
   advancedFeatures: formBoolean,
+  // Arbeitsweise: blendet Bereiche ein oder aus (Entscheidung E5)
+  usesTime: formBoolean,
+  usesProjects: formBoolean,
+  usesTrips: formBoolean,
+  usesRecurring: formBoolean,
   quoteStartStructured: formBoolean,
   documentsEnglish: formBoolean,
   registerCourt: optionalText(120),
@@ -91,10 +97,11 @@ export const companySettingsSchema = z.object({
   invoiceNumberTemplate: numberTemplate,
   quoteNumberTemplate: numberTemplate,
   cancellationNumberTemplate: numberTemplate,
-}).refine((d) => d.isSmallBusiness || d.vatId || d.taxNumber, {
-  path: ["taxNumber"],
-  message: "Steuernummer oder USt-IdNr. ist Pflichtangabe (§ 14 Abs. 4 Nr. 2 UStG)",
-}).superRefine((d, ctx) => {
+});
+
+// Steuernummer oder USt-IdNr. sind hier optional (Entscheidung E5): Pflicht sind sie auf jeder Rechnung, das prüft das
+// Festschreiben (requirements.ts) und führt dann in die Einstellungen.
+export const companySettingsSchema = companySettingsFields.superRefine((d, ctx) => {
   // Alle Dokumentarten teilen sich die Spalte „Nummer“: Vorlagen dürfen nie dieselbe Nummer ergeben
   const sample = { company: d.companyShortCode ?? "XX", customer: "KD", date: new Date(2026, 0, 1, 12) };
   const stems = new Map<string, string>();

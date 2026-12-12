@@ -30,7 +30,7 @@ Beim ersten Mal lädt Docker die App herunter, das dauert ein paar Minuten. Dana
    ```
    Dort steht eine Zeile wie „Einrichtungs-Code: K7QM-4XPA“. Der Code schützt eine neue Installation davor, dass jemand anderes sie zuerst einrichtet. Lieber einen eigenen Code? Dann in der `docker-compose.yml` bei `SETUP_CODE` einen mit mindestens 8 Buchstaben oder Ziffern eintragen und neu starten.
 3. Lege ein **Passwort** fest (mindestens 12 Zeichen; ein Satz aus mehreren Wörtern ist leicht zu merken und sicher).
-4. Danach zeigt die Übersicht **Erste Schritte**: Firmendaten, Steuern, Bankverbindung, Rechnungsvorlage und Sicherung. Jeder Punkt führt direkt an die richtige Stelle und hakt sich selbst ab, sobald er erledigt ist.
+4. Danach führt ein Assistent in vier Schritten durch die Einrichtung: Firma, Steuern, Bankverbindung (überspringbar) und Arbeitsweise, die Bereiche wie Zeiterfassung, Projekte, Fahrten und Abos ein- oder ausblendet. Was offen bleibt (Layout, Sicherung), steht danach unter **Erste Schritte** in der Übersicht.
 
    Erst ausprobieren? Unter den ersten Schritten lädt **Mit Beispieldaten starten** eine ausgedachte Firma. Ein Hinweisband erinnert daran, und **Beispieldaten entfernen** macht die App wieder leer, damit du mit deinen eigenen Daten beginnst. Dein Passwort bleibt dabei erhalten.
 

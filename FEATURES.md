@@ -20,6 +20,10 @@ Was quittiert heute kann, nach Bereichen. Wann etwas dazukam und was dabei zu be
 - **Hell- und Dunkelmodus** in Schwarz und Limette: Hauptaktionen in Fast-Schwarz (dunkel: Limette), Limette als Fläche für die aktive Navigation und die wichtigste Kennzahl; Umschalter als Segmented Control. Einheitliche Fortschrittsbalken (Indigo, ab 80 % Amber, ab 100 % Rose, fertig Emerald), Status als weiche Pillen, Tipps in Sky. Alle Seiten funktionieren ab 390 px Breite; auf dem Smartphone liegt die Navigation in einer unteren Tab-Leiste (Heute, Rechnungen, „+“, Belege, Mehr), Belege fotografierst du direkt mit der Kamera.
 - Entwürfe lassen sich direkt in der Übersicht löschen (mit Rückfrage); versendete Angebote werden als abgelehnt markiert, nicht gelöscht.
 
+## Einrichtung und Arbeitsweise
+- **Einrichtungsassistent** (`/einrichten`) nach dem Passwort: Firma, Steuern (Kleinunternehmer oder Umsatzsteuer, Ist oder Soll, Voranmeldungszeitraum, je mit „Woher weiß ich das?“), Bankverbindung (überspringbar), Arbeitsweise. Jeder Schritt speichert sofort; ohne Firmendaten führt jede Seite dorthin. Nicht in der Demo und nicht mit Beispieldaten.
+- **Arbeitsweise** (Einstellungen › Wie du arbeitest): Zeiterfassung, Projekte, Fahrten und Abos ein- oder ausblenden, in Menü, Neu-Menü, Handy-Menü, Suche, Reitern und Kopfzeile; Daten bleiben erhalten. Ältere Installationen fragt das Dashboard einmal.
+
 ## Kunden & Projekte
 - Kunden (Firma oder Privat) mit Kundennummer, Kürzel, Zahlungsziel, USt-IdNr. und Leitweg-ID für Behörden. Archivieren statt Löschen.
 - **Kundenseite** (`/kunden/[id]`): im Jahr in Rechnung gestellt (netto), Offenes und Überfälliges, Zahlungsdauer im Schnitt, die letzten zehn Angebote und Rechnungen, Projekte mit Budget, Kontakt und Notiz; Verlauf nach Stand gruppiert (Offen, Angenommen, Erledigt eingeklappt), ersetzte Fassungen an der aktuellen zusammengefasst, je Zeile Betreff, Projekt und Fälligkeit; Links zu den nach dem Kunden gesuchten Listen (mit Summe der Treffer). Bearbeiten im Dialog.
