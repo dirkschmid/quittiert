@@ -70,7 +70,9 @@ export function EntryForm({ ctx, initial, entryId, onDone, layout = "row" }: { c
   const minutes = fromTo ?? parseDuration(v.duration);
   const project = ctx.projects.find((p) => p.id === v.projectId) ?? null;
   const service = ctx.services.find((s) => s.id === v.serviceItemId) ?? null;
-  const autoRate = resolveRate({ project, service, fallback: ctx.defaultHourlyRate });
+  // Gewählter Abschnitt im Angebot: dessen Satz gilt (wie beim Speichern und Abrechnen)
+  const section = project?.sections.find((x) => `${x.quoteId}|${x.key}` === v.section) ?? null;
+  const autoRate = resolveRate({ section, project, service, fallback: ctx.defaultHourlyRate });
   const rate = v.rate.trim() ? parseDecimal(v.rate) : autoRate;
   const value = minutes ? (minutes / 60) * rate : 0;
 

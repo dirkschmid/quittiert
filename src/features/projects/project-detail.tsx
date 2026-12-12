@@ -58,7 +58,7 @@ export function ProjectDetailView({
   const rowById = useMemo(() => new Map(rows.map((r) => [r.id, r])), [rows]);
   // Auch abgeschlossene Projekte müssen im Dialog auswählbar bleiben, sonst wäre das Projektfeld leer
   const editCtx = useMemo(
-    () => (ctx.projects.some((x) => x.id === p.id) ? ctx : { ...ctx, projects: [...ctx.projects, { id: p.id, name: p.name, color: p.color, customerId: p.customerId, hourlyRate: p.hourlyRate, status: p.status, lastSection: null, sections: data.quotes.filter((q) => q.binding).flatMap((q) => q.sections.map((x) => ({ quoteId: q.id, quoteNumber: q.number, key: x.key, title: x.title }))) }] }),
+    () => (ctx.projects.some((x) => x.id === p.id) ? ctx : { ...ctx, projects: [...ctx.projects, { id: p.id, name: p.name, color: p.color, customerId: p.customerId, hourlyRate: p.hourlyRate, status: p.status, lastSection: null, sections: data.quotes.filter((q) => q.binding).flatMap((q) => q.sections.map((x) => ({ quoteId: q.id, quoteNumber: q.number, key: x.key, title: x.title, rate: x.rate }))) }] }),
     [ctx, p, data.quotes],
   );
   const discount = data.invoicedEntryValue - data.invoicedNet;

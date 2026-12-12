@@ -24,6 +24,22 @@ export type SectionProgress = {
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
+/**
+ * Stundensatz eines Aufwand-Abschnitts laut Angebot, für das Erfassen von Zeiten: Preis der ersten Stundenposition,
+ * sonst Tagessatz ÷ 8. Dieselbe Regel wie beim Abrechnen nach Abschnitten, damit Erfassung und Rechnung übereinstimmen.
+ * Ohne Stunden- oder Tagesposition (Pauschale) `null`.
+ */
+export function sectionHourlyRate(items: { section: string | null; unitCode: string; unitPrice: { toString(): string } }[], key: string): number | null {
+  const own = items.filter((it) => it.section === key);
+  const hour = own.find((it) => it.unitCode === "HUR");
+  const day = hour ? undefined : own.find((it) => it.unitCode === "DAY");
+  const price = hour ?? day;
+  if (!price) return null;
+  const n = Number(String(price.unitPrice).replace(/\./g, "").replace(",", "."));
+  if (!Number.isFinite(n)) return null;
+  return r2(day ? n / 8 : n);
+}
+
 export function sectionProgress(structure: DocumentStructure, items: DraftItem[], invoices: { lines: InvoiceLine[] }[]): Map<string, SectionProgress> {
   const lines = calculate(draftItemsToCalc(items).map((it) => ({ ...it, estimate: false }))).lines;
   const billedLines = invoices.flatMap((inv) => inv.lines);
