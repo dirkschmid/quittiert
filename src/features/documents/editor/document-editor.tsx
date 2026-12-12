@@ -481,7 +481,7 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
               )}
               {!isInvoice && (
                 <DropdownMenuItem onSelect={convert} disabled={pending}>
-                  <ArrowRightLeft /> In Rechnung umwandeln
+                  <ArrowRightLeft /> Abrechnen
                 </DropdownMenuItem>
               )}
               {isInvoice && (
@@ -696,7 +696,7 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
                         onInsert={insertTime}
                         trigger={
                           <Button type="button" variant="ghost" size="sm">
-                            <Timer /> Offene Zeiten übernehmen <span className="num text-muted-foreground">{formatHours(openMinutes, 1)}</span>
+                            <Timer /> Zeiten übernehmen <span className="num text-muted-foreground">{formatHours(openMinutes, 1)}</span>
                           </Button>
                         }
                       />
@@ -722,7 +722,7 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
                   onInsert={insertTime}
                   trigger={
                     <Button type="button" variant="ghost" size="sm">
-                      <Timer /> Offene Zeiten übernehmen <span className="num text-muted-foreground">{formatHours(openMinutes, 1)}</span>
+                      <Timer /> Zeiten übernehmen <span className="num text-muted-foreground">{formatHours(openMinutes, 1)}</span>
                     </Button>
                   }
                 />

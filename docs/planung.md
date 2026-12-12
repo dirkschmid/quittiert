@@ -51,6 +51,19 @@ Heute hängen Projekte nur an Zeiten: Stundensatz, Budget (Stunden oder Euro) mi
 
 *Prüfen:* Teilrechnungen aus einem Angebot, Projektwechsel eines Zeiteintrags, Angebotsfassungen (Budget aus der angenommenen Fassung), Position ohne Stundeneinheit.
 
+## Übersicht und Bedienung (Landkarte)
+
+**Dezember 2026:** Die App war so gewachsen, dass selbst der Autor nicht mehr sah, was wo geht. Bestandsaufnahme aller Aufgaben, Wege und Begriffe (Landkarte, 13 Aufgaben). Befunde: Zeiten abrechnen über fünf Stellen mit zwei Dialogen, sieben Beschriftungen fürs Abrechnen, fünf Namen für Abos, Anlagen und Abos ohne Menüpunkt, fast alles für alle sichtbar. Belege, Bankabgleich, Voranmeldung, Jahresabschluss und Nachfassen waren klar. Entscheidungen:
+
+- **E1, erledigt:** ein Verb „Abrechnen“ auf Projekt, Angebot, Zeiterfassung und Dashboard; Dialogtitel „Abrechnen“, Knopf „Rechnungsentwurf erstellen“, im Editor „Zeiten übernehmen“. Der Dialog ergibt sich aus dem Kontext (Angebot mit Abschnitten oder Zeiten); intern bleiben `ConvertDialog` und `BillTimeDialog`.
+- **E2, erledigt:** Hauptort fürs Abrechnen ist das Projekt. Die Zeiterfassung weist bei Zeiten aus Projekten mit Angebot darauf hin („Im Projekt abrechnen“), Dashboard und Monatsabschluss führen ins Projekt.
+- **E3:** Abos als Reiter in Rechnungen, Anlagen als Reiter in Belegen (neben Fahrten).
+- **E4:** Begriffe vereinheitlichen: Dokumente „festschreiben“, Zeiträume „abschließen“; „Zahlung erfassen“ statt „Als bezahlt buchen/markieren“; „Abo“ als einziger Name, im Angebot „laufende Kosten“, Kalender „verbinden“; „Textbausteine“ auch im Angebot; „Layout“ für das Aussehen der PDFs; „Budget“ fürs Projekt, „Kontingent“ je Abschnitt.
+- **E5:** Einrichtungsassistent in vier Schritten, jeder speichert sofort, Fortschritt und Zurück: 1. Firma (Pflicht: Name, Anschrift, Rechtsform; Steuernummer oder USt-IdNr. optional mit Hinweis, das Festschreiben prüft sie ohnehin), 2. Steuern (Pflicht: Kleinunternehmer oder Umsatzsteuer, Ist oder Soll, Zeitraum der Voranmeldung, je mit ⓘ), 3. Bank (überspringbar, Erinnerung vor der ersten Rechnung), 4. Wie arbeitest du (Pflicht: Stunden, Projekte, Auto, regelmäßige Rechnungen; blendet Bereiche ein oder aus, in den Einstellungen änderbar). „Mit Beispieldaten ausprobieren“ überspringt alles, die Demo bleibt ohne Assistenten, bestehende Installationen bekommen nur Schritt 4 einmal.
+- **E6, erledigt:** „Laufende Projekte“ im Dashboard zeigt „erfasst“ je Abschnitt wie die Projektseite.
+
+Bis E3 bis E5 erledigt sind, keine neuen Funktionen (Zeitleiste, Abschlagsrechnungen zurückgestellt).
+
 ## Kundenseite
 
 **Dezember 2026:** Mit Projekten und Fassungen wurde der Verlauf (letzte zehn Dokumente nach Datum) unübersichtlich; ersetzte Fassungen verdrängten das Wichtige, Zeilen nannten nur die Nummer.

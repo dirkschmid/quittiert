@@ -75,8 +75,8 @@ test("Durchlauf: Kunde → Angebot → Rechnung → XRechnung → Storno → EÜ
   await page.getByRole("alertdialog").getByRole("button", { name: "Abschließen" }).click();
   await expect(page.getByRole("heading", { name: /Angebot ETG-A-\d{8}-\d{4}/ })).toBeVisible();
 
-  // ── In Rechnung umwandeln und festschreiben ──
-  await page.getByRole("button", { name: /In Rechnung umwandeln/ }).click();
+  // ── Abrechnen und festschreiben ──
+  await page.getByRole("button", { name: "Abrechnen", exact: true }).click();
   await expect(page).toHaveURL(/\/rechnungen\/[a-z0-9]+$/);
   await expect(page.getByLabel("Bezeichnung Position 1").first()).toHaveValue("Konzeption Website");
   await page.getByRole("button", { name: "Festschreiben" }).first().click();

@@ -230,9 +230,10 @@ export function TimeTrackingView({ entries, ctx, smallBusiness, projects = [] }:
             ctx={{ customers: ctx.customers.filter((c) => openCustomers.has(c.id)) }}
             initialCustomerId={customerId !== ALL ? customerId : null}
             smallBusiness={smallBusiness}
+            quoteProjects={ctx.projects.filter((p) => p.sections.length > 0).map((p) => ({ projectId: p.id, name: p.name, quoteNumber: p.sections[0].quoteNumber }))}
             trigger={
               <Button variant="outline" className="h-9 bg-card" disabled={openCustomers.size === 0}>
-                <Receipt /> Offene Zeiten abrechnen
+                <Receipt /> Abrechnen
               </Button>
             }
           />

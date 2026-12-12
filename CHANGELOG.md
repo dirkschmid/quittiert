@@ -4,6 +4,10 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+**Geändert**
+- **Ein Knopf zum Abrechnen:** Wo du bisher „In Rechnung umwandeln“, „Weitere Teilrechnung“, „Offene Zeiten abrechnen“ oder „Monat abrechnen“ gesucht hast, steht jetzt überall „Abrechnen“: auf Projekt, Angebot, Zeiterfassung und im Dashboard. Welcher Dialog kommt, ergibt sich von selbst: mit angenommenem Angebot nach dessen Abschnitten, sonst nach erfassten Zeiten. Der Dialog heißt ebenfalls „Abrechnen“, sein Knopf immer „Rechnungsentwurf erstellen“. Im Rechnungseditor heißt es „Zeiten übernehmen“.
+- **Abrechnen gehört ins Projekt:** Gehören offene Zeiten in der Zeiterfassung zu einem Projekt mit Angebot, sagt der Dialog das und führt mit „Im Projekt abrechnen“ dorthin. Auch „Laufende Projekte“ im Dashboard führt zum Projekt und zeigt je Abschnitt „erfasst“ wie die Projektseite.
+
 **Neu**
 - **Projekt und Angebot verbunden:** Angebote und Rechnungen lassen sich einem Projekt des Kunden zuordnen, im Editor oder nachträglich auf der Seite des Dokuments, auch nach dem Festschreiben (am Dokument selbst ändert sich nichts, die Zuordnung steht im Verlauf). Aus einem Angebot entsteht mit einem Klick ein neues Projekt. Rechnungen aus dem Angebot, Teilrechnungen, neue Fassungen und korrigierte Rechnungen übernehmen das Projekt.
 - **Ein Budget statt zwei:** Hat ein Projekt ein angenommenes Angebot, kommt sein Budget von dort (Stunden aus den Aufwand-Abschnitten, Tage mit 8 Stunden, sonst die Angebotssumme) und steht als „laut Angebot“ dabei. Die Projektseite zeigt die Kontingente je Abschnitt wie die Karte „Laufende Projekte“ im Dashboard, und „In Rechnung umwandeln“ öffnet dort dieselbe Teilabrechnung wie im Angebot, je Monat gleich mit dem richtigen Monat.

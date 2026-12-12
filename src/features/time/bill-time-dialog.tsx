@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Clock, Receipt } from "lucide-react";
 import { toast } from "sonner";
@@ -31,6 +32,11 @@ type Props = {
   /** Von der Projektseite: nur dieses Projekt zeigen, optional nur einen Monat (JJJJ-MM) vorauswählen */
   initialProjectId?: string;
   initialMonth?: string;
+  /**
+   * Projekte mit verbindlichem Angebot mit Abschnitten: Deren Zeiten rechnest du nach dem Angebot ab, auf der
+   * Projektseite (Hauptort fürs Abrechnen). Der Dialog weist darauf hin, statt nach Leistung zu gruppieren.
+   */
+  quoteProjects?: { projectId: string; name: string; quoteNumber: string | null }[];
   /** Gleich geöffnet (etwa über „?abrechnen“ von der Projektkarte); beim Schließen verschwindet der Parameter aus der Adresse */
   defaultOpen?: boolean;
 };
@@ -38,7 +44,7 @@ type Props = {
 const ALL = "__all__";
 const NONE = "__none__";
 
-export function BillTimeDialog({ ctx, initialCustomerId, smallBusiness, onInsert, trigger, language, initialProjectId, initialMonth, defaultOpen }: Props) {
+export function BillTimeDialog({ ctx, initialCustomerId, smallBusiness, onInsert, trigger, language, initialProjectId, initialMonth, defaultOpen, quoteProjects = [] }: Props) {
   const router = useRouter();
   const [open, setOpen] = useState(!!defaultOpen);
   const [customerId, setCustomerId] = useState<string | null>(initialCustomerId ?? null);
@@ -77,6 +83,8 @@ export function BillTimeDialog({ ctx, initialCustomerId, smallBusiness, onInsert
     lang,
   );
   const minutes = chosen.reduce((s, e) => s + e.durationMinutes, 0);
+  // Zeiten aus Projekten mit Angebot gehören in dessen Abrechnung (Abschnitte statt Leistungen)
+  const quoteHints = quoteProjects.filter((q) => visible.some((e) => e.projectId === q.projectId));
   const net = lines.reduce((s, l) => s + Math.round(l.quantity * l.unitPrice * 100) / 100, 0);
 
   const toggle = (id: string) =>
@@ -120,15 +128,15 @@ export function BillTimeDialog({ ctx, initialCustomerId, smallBusiness, onInsert
       <DialogTrigger asChild>
         {trigger ?? (
           <Button size="sm">
-            <Receipt /> Offene Zeiten abrechnen
+            <Receipt /> Abrechnen
           </Button>
         )}
       </DialogTrigger>
       <DialogContent className="flex max-h-[90svh] flex-col gap-4 sm:max-w-3xl">
         <DialogHeader>
-          <DialogTitle>Offene Zeiten abrechnen</DialogTitle>
+          <DialogTitle>{onInsert ? "Zeiten übernehmen" : "Abrechnen"}</DialogTitle>
           <DialogDescription>
-            Abrechenbare, noch nicht abgerechnete Zeiten werden als Positionen (Einheit Stunde · HUR) {onInsert ? "in diese Rechnung übernommen" : "in einen neuen Rechnungsentwurf übernommen"}.
+            Nach erfassten Zeiten: Offene, abrechenbare Zeiten werden zu Positionen (Einheit Stunde) {onInsert ? "in dieser Rechnung" : "in einem neuen Rechnungsentwurf"}.
           </DialogDescription>
         </DialogHeader>
 
@@ -158,6 +166,20 @@ export function BillTimeDialog({ ctx, initialCustomerId, smallBusiness, onInsert
           </Field>
         </div>
 
+        {/* Hauptort fürs Abrechnen nach Angebot ist das Projekt (Entscheidung E2); dorthin führt ein Knopf statt einer zweiten Logik */}
+        {!onInsert &&
+          quoteHints.map((q) => (
+            <div key={q.projectId} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-lg border bg-muted/40 px-3 py-2.5 text-sm">
+              <span className="min-w-0 flex-1 basis-60">
+                Zeiten aus <b className="font-medium">{q.name}</b> gehören zum Angebot <span className="num">{q.quoteNumber}</span>. Dort rechnest du nach Abschnitten ab.
+              </span>
+              <Button variant="outline" size="sm" asChild>
+                <Link href={`/projekte/${q.projectId}?abrechnen`} onClick={() => setOpen(false)}>
+                  Im Projekt abrechnen
+                </Link>
+              </Button>
+            </div>
+          ))}
         {!customerId ? (
           <p className="py-10 text-center text-sm text-muted-foreground">Bitte zuerst einen Kunden wählen.</p>
         ) : loading || entries === null ? (

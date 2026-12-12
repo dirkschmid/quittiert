@@ -35,11 +35,11 @@ test("Komplexes Angebot: Budget, Teilrechnung über zwei Teile, Monat im Tagessa
   for (const label of ["A1", "A2", "B1", "B3"]) await expect(page.getByRole("progressbar", { name: new RegExp(`^${label} `) })).toBeVisible();
 
   // ── Teilrechnung: A1 (Stunden) und B2 (Pauschale) ──
-  await page.getByRole("button", { name: "In Rechnung umwandeln" }).click();
+  await page.getByRole("button", { name: "Abrechnen", exact: true }).click();
   const convert = page.getByRole("dialog");
   // Vorausgewählt ist alles Einmalige ohne Option: A2, B1 und B3 abwählen
   for (const key of ["A2", "B1", "B3"]) await convert.locator("label", { hasText: key }).getByRole("checkbox").click();
-  await convert.getByRole("button", { name: /Rechnung erstellen \(2\)/ }).click();
+  await convert.getByRole("button", { name: /Rechnungsentwurf erstellen \(2\)/ }).click();
   await expect(page).toHaveURL(/\/rechnungen\/[a-z0-9]+$/);
   await expect(page.locator("input[aria-label='Bezeichnung Position 1']:visible")).toHaveValue("Anforderungsworkshops mit dem Fachamt");
   await expect(page.locator("input[aria-label='Bezeichnung Position 3']:visible")).toHaveValue("B2 Barrierefreiheitsgutachten – Pauschale");
@@ -49,7 +49,7 @@ test("Komplexes Angebot: Budget, Teilrechnung über zwei Teile, Monat im Tagessa
 
   // ── Stufe 3: Zeit auf einen Abschnitt erfassen, erscheint als „erfasst“ ──
   await page.goto(`/projekte/${projectId}`);
-  await expect(page.getByRole("button", { name: "Weitere Teilrechnung" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Abrechnen", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Zeit erfassen" }).click();
   const entry = page.getByRole("dialog");
   await entry.getByLabel("Tätigkeit").fill("Workshop vorbereiten");
@@ -68,12 +68,24 @@ test("Komplexes Angebot: Budget, Teilrechnung über zwei Teile, Monat im Tagessa
   expect(pdf.headers()["content-type"]).toBe("application/pdf");
   await page.keyboard.press("Escape");
 
+  // ── Zeiterfassung: Zeiten eines Projekts mit Angebot führen zum Abrechnen ins Projekt (E2) ──
+  await page.goto("/zeiterfassung");
+  await page.getByRole("button", { name: "Abrechnen", exact: true }).click();
+  const bill = page.getByRole("dialog");
+  await bill.getByRole("combobox").first().click();
+  await page.getByRole("option", { name: /Stadt Komplex/ }).click();
+  await expect(bill.getByText(/gehören zum Angebot/)).toBeVisible();
+  await bill.getByRole("link", { name: "Im Projekt abrechnen" }).click();
+  await expect(page).toHaveURL(new RegExp(`/projekte/${projectId}`));
+  await expect(page.getByRole("dialog").getByRole("heading", { name: "Abrechnen" })).toBeVisible();
+  await page.keyboard.press("Escape");
+
   // ── Monat: Die Zeiten mit Abschnitt B1 sind schon zugeordnet ──
   await page.getByRole("button", { name: / abrechnen$/ }).first().click();
   const month = page.getByRole("dialog");
   // Ohne Zutun zwei Abschnitte belegt: A1 (die eben erfasste Zeit) und B1
-  await expect(month.getByRole("button", { name: /Monat abrechnen \(2\)/ })).toBeEnabled();
-  await month.getByRole("button", { name: /Monat abrechnen/ }).click();
+  await expect(month.getByRole("button", { name: /Rechnungsentwurf erstellen \(2\)/ })).toBeEnabled();
+  await month.getByRole("button", { name: /Rechnungsentwurf erstellen/ }).click();
   await expect(page).toHaveURL(/\/rechnungen\/[a-z0-9]+$/);
   await expect(page.locator("input[aria-label='Bezeichnung Position 1']:visible")).toHaveValue("Anforderungen und Workshops");
   await expect(page.locator("input[aria-label='Bezeichnung Position 2']:visible")).toHaveValue("Klickbarer Prototyp");

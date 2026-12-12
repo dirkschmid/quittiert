@@ -211,12 +211,13 @@ export async function getDashboardData(now = new Date()): Promise<DashboardData>
       db.monthClose.findUnique({ where: { month: prevMonth } }),
     ]);
     const missing = missingReceipts(recentReceipts.map((r) => ({ supplier: r.supplierName, date: iso(r.receiptDate)! })), [prevMonth]);
-    // Offene Zeiten: gehören sie zu genau einem laufenden Projekt, führt der Link direkt in „Monat abrechnen“
+    // Offene Zeiten: gehören sie zu genau einem laufenden Projekt, führt der Link direkt ins Abrechnen (Projekt, sonst Angebot)
     const openMinutes = timeOpen.reduce((s, t) => s + (t._sum.durationMinutes ?? 0), 0);
     const openCustomers = new Set(timeOpen.map((t) => t.customerId));
     const watchQuotes = projects.filter((p) => openCustomers.size === 1 && p.openMinutes > 0);
     const prevMonthParam = `${prevStart.getFullYear()}-${String(prevStart.getMonth() + 1).padStart(2, "0")}`;
-    const timeHref = watchQuotes.length === 1 ? `/angebote/${watchQuotes[0].quoteId}?abrechnen=${prevMonthParam}` : "/zeiterfassung";
+    const watched = watchQuotes.length === 1 ? watchQuotes[0] : null;
+    const timeHref = watched ? (watched.project ? `/projekte/${watched.project.id}?abrechnen` : `/angebote/${watched.quoteId}?abrechnen=${prevMonthParam}`) : "/zeiterfassung";
     const quarterEnd = prevStart.getMonth() % 3 === 2;
     const vatPeriodPrev = !smallBusiness && (company?.vatPeriod !== "QUARTERLY" || quarterEnd)
       ? company?.vatPeriod === "QUARTERLY"

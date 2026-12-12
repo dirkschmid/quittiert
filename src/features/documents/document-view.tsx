@@ -361,7 +361,7 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
             invoices={partialInvoices}
             trigger={
               <Button data-primary variant={partialInvoices.length ? "outline" : "default"} className="max-md:min-w-0 max-md:flex-1">
-                <ArrowRightLeft /> <span className="truncate">{partialInvoices.length ? "Weitere Teilrechnung" : "In Rechnung umwandeln"}</span>
+                <ArrowRightLeft /> <span className="truncate">Abrechnen</span>
               </Button>
             }
           />
@@ -385,7 +385,7 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
             </Button>
           ) : (
             <Button onClick={convert} disabled={pending} data-primary className="max-md:min-w-0 max-md:flex-1">
-              {pending ? <Spinner /> : <ArrowRightLeft />} <span className="truncate">In Rechnung umwandeln</span>
+              {pending ? <Spinner /> : <ArrowRightLeft />} <span className="truncate">Abrechnen</span>
             </Button>
           ))}
 

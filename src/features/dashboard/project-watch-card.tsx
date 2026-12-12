@@ -10,7 +10,7 @@ const num = (n: number) => n.toLocaleString("de-DE", { maximumFractionDigits: 1 
 
 /**
  * Abrechnungs-Wächter: laufende Angebote mit Stunden- oder Tageskontingent. Balken je Abschnitt (Akzent, ab 80 %
- * Amber, über 100 % Rose, immer mit Text), offene Zeiten des Kunden mit Direktweg in „Monat abrechnen“.
+ * Amber, über 100 % Rose, immer mit Text), erfasst je Abschnitt wie auf der Projektseite, „Abrechnen“ führt ins Projekt (sonst ins Angebot).
  */
 export function ProjectWatchCard({ projects }: { projects: ProjectWatch[] }) {
   if (!projects.length) return null;
@@ -21,7 +21,7 @@ export function ProjectWatchCard({ projects }: { projects: ProjectWatch[] }) {
           <IconChip icon={FolderKanban} />
           Laufende Projekte
         </CardTitle>
-        <CardDescription>Kontingente aus deinen Angeboten: was schon abgerechnet ist und was noch offen liegt.</CardDescription>
+        <CardDescription>Kontingente aus deinen Angeboten: was erfasst ist und was davon schon abgerechnet.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
         {projects.map((p) => (
@@ -37,16 +37,17 @@ export function ProjectWatchCard({ projects }: { projects: ProjectWatch[] }) {
                 </p>
               </div>
               {p.openMinutes > 0 && (
+                // Hauptort fürs Abrechnen ist das Projekt (E2); ohne Projekt das Angebot
                 <Button asChild variant="outline" size="sm" className="h-7 text-xs">
-                  <Link href={`/angebote/${p.quoteId}?abrechnen=monat`}>
-                    <ArrowRightLeft className="size-3.5" /> <span className="num">{num(p.openMinutes / 60)} h</span> offen abrechnen
+                  <Link href={p.project ? `/projekte/${p.project.id}?abrechnen` : `/angebote/${p.quoteId}?abrechnen=monat`}>
+                    <ArrowRightLeft className="size-3.5" /> Abrechnen <span className="num text-muted-foreground">{num(p.openMinutes / 60)} h offen</span>
                   </Link>
                 </Button>
               )}
             </div>
-            <QuoteSectionMeters sections={p.sections} />
+            <QuoteSectionMeters sections={p.sections} tracked />
             {p.tone === "over" && (
-              <p className="rounded-lg bg-status-overdue-bg px-3 py-2 text-xs text-status-overdue">Mehr abgerechnet als angeboten: kurz mit dem Kunden sprechen?</p>
+              <p className="rounded-lg bg-status-overdue-bg px-3 py-2 text-xs text-status-overdue">Mehr erfasst oder abgerechnet als angeboten: kurz mit dem Kunden sprechen?</p>
             )}
           </div>
         ))}
