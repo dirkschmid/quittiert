@@ -349,6 +349,7 @@ export function TimeTrackingView({ entries, ctx, smallBusiness, projects = [] }:
                         <span className="truncate">
                           {e.projectName ? `${e.projectName} · ` : ""}
                           {e.customerName}
+                          {e.quoteSection ? ` · ${e.quoteSection}` : ""}
                         </span>
                       </p>
                     </div>

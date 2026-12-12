@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { Plus, SlidersHorizontal } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -28,11 +28,13 @@ export type EntryFormValue = {
   customerId: string | null;
   projectId: string | null;
   serviceItemId: string | null;
+  /** Abschnitt eines Angebots des Projekts als „angebotId|A1“, "" = ohne */
+  section: string;
   billable: boolean;
   rate: string;
 };
 
-export const emptyEntry = (): EntryFormValue => ({ description: "", date: todayInput(), from: "", to: "", duration: "", customerId: null, projectId: null, serviceItemId: null, billable: true, rate: "" });
+export const emptyEntry = (): EntryFormValue => ({ description: "", date: todayInput(), from: "", to: "", duration: "", customerId: null, projectId: null, serviceItemId: null, section: "", billable: true, rate: "" });
 
 export function entryToForm(e: TimeEntryRow): EntryFormValue {
   const hhmm = (iso: string | null) => (iso ? new Date(iso).toTimeString().slice(0, 5) : "");
@@ -45,18 +47,23 @@ export function entryToForm(e: TimeEntryRow): EntryFormValue {
     customerId: e.customerId,
     projectId: e.projectId,
     serviceItemId: e.serviceItemId,
+    section: e.quoteId && e.quoteSection ? `${e.quoteId}|${e.quoteSection}` : "",
     billable: e.billable,
     rate: e.hourlyRate.toLocaleString("de-DE", { minimumFractionDigits: 2 }),
   };
 }
 
 const NO_SERVICE = "__none__";
+const NO_SECTION = "__none__";
 
 /** Zeit erfassen oder bearbeiten. Dauer akzeptiert „2,5h“, „02:30“, „90m“ – oder Von/Bis. */
 export function EntryForm({ ctx, initial, entryId, onDone, layout = "row" }: { ctx: TrackerContext; initial?: EntryFormValue; entryId?: string; onDone?: () => void; layout?: "row" | "stack" }) {
   const [v, setV] = useState<EntryFormValue>(initial ?? emptyEntry());
   const [pending, startTransition] = useTransition();
   const set = (patch: Partial<EntryFormValue>) => setV((s) => ({ ...s, ...patch }));
+  // Projektwechsel: Abschnitt des neuen Projekts vorbelegen (zuletzt genutzt), sonst ohne
+  const setCustomerProject = (cp: Pick<EntryFormValue, "customerId" | "projectId">) =>
+    setV((s) => ({ ...s, ...cp, section: cp.projectId === s.projectId ? s.section : (ctx.projects.find((p) => p.id === cp.projectId)?.lastSection ?? "") }));
 
   // Von = Bis (Eintrag unter einer Minute, Sekunden fallen weg) ist keine Angabe: dann gilt die gespeicherte Dauer
   const fromTo = (v.from && v.to ? minutesBetween(v.from, v.to) : null) || null;
@@ -65,7 +72,7 @@ export function EntryForm({ ctx, initial, entryId, onDone, layout = "row" }: { c
   const service = ctx.services.find((s) => s.id === v.serviceItemId) ?? null;
   const autoRate = resolveRate({ project, service, fallback: ctx.defaultHourlyRate });
   const rate = v.rate.trim() ? parseDecimal(v.rate) : autoRate;
-  const value = useMemo(() => (minutes ? (minutes / 60) * rate : 0), [minutes, rate]);
+  const value = minutes ? (minutes / 60) * rate : 0;
 
   const submit = (e?: React.FormEvent) => {
     e?.preventDefault();
@@ -88,6 +95,8 @@ export function EntryForm({ ctx, initial, entryId, onDone, layout = "row" }: { c
       customerId: v.customerId,
       projectId: v.projectId,
       serviceItemId: v.serviceItemId,
+      quoteId: v.section ? v.section.split("|")[0] : null,
+      quoteSection: v.section ? v.section.split("|")[1] : null,
       billable: v.billable,
       hourlyRate: v.rate.trim() ? parseDecimal(v.rate) : null,
     };
@@ -98,7 +107,7 @@ export function EntryForm({ ctx, initial, entryId, onDone, layout = "row" }: { c
         return;
       }
       toast.success(entryId ? res.message : `${formatDuration(minutes)} h erfasst`);
-      if (!entryId) setV((s) => ({ ...emptyEntry(), date: s.date, customerId: s.customerId, projectId: s.projectId, serviceItemId: s.serviceItemId }));
+      if (!entryId) setV((s) => ({ ...emptyEntry(), date: s.date, customerId: s.customerId, projectId: s.projectId, serviceItemId: s.serviceItemId, section: s.section }));
       onDone?.();
     });
   };
@@ -131,6 +140,27 @@ export function EntryForm({ ctx, initial, entryId, onDone, layout = "row" }: { c
       className={cn("num h-9 text-right", v.duration && !minutes && "border-destructive")}
       aria-label="Dauer"
     />
+  );
+  // Stufe 3: nur, wenn das Projekt ein verbindliches Angebot mit Stundenabschnitten hat (DESIGN_PRINCIPLES §2)
+  const sections = project?.sections ?? [];
+  const multipleQuotes = new Set(sections.map((x) => x.quoteId)).size > 1;
+  const sectionField = sections.length > 0 && (
+    <LabeledField label="Abschnitt im Angebot">
+      <Select value={v.section || NO_SECTION} onValueChange={(x) => set({ section: x === NO_SECTION ? "" : x })}>
+        <SelectTrigger className="h-9 w-full" aria-label="Abschnitt im Angebot">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value={NO_SECTION}>Ohne Abschnitt</SelectItem>
+          {sections.map((x) => (
+            <SelectItem key={`${x.quoteId}|${x.key}`} value={`${x.quoteId}|${x.key}`}>
+              <span className="num text-muted-foreground">{x.key}</span> {x.title}
+              {multipleQuotes && <span className="num text-muted-foreground"> · {x.quoteNumber}</span>}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </LabeledField>
   );
   const dateField = <Input type="date" value={v.date} onChange={(e) => set({ date: e.target.value })} className="num h-9" aria-label="Datum" />;
 
@@ -181,8 +211,9 @@ export function EntryForm({ ctx, initial, entryId, onDone, layout = "row" }: { c
       <form onSubmit={submit} className="grid gap-4">
         <LabeledField label="Tätigkeit">{descriptionField}</LabeledField>
         <LabeledField label="Kunde / Projekt">
-          <CustomerProjectPicker ctx={ctx} value={v} onChange={(cp) => set(cp)} />
+          <CustomerProjectPicker ctx={ctx} value={v} onChange={setCustomerProject} />
         </LabeledField>
+        {sectionField}
         <div className="grid grid-cols-2 gap-3">
           <LabeledField label="Dauer">{durationField}</LabeledField>
           <LabeledField label="Datum">{dateField}</LabeledField>
@@ -207,7 +238,7 @@ export function EntryForm({ ctx, initial, entryId, onDone, layout = "row" }: { c
       {/* Eine Zeile ab xl; darunter Tätigkeit oben, Rest darunter – nichts wird auf 0 px gequetscht */}
       <div className="grid grid-cols-2 items-center gap-2 lg:grid-cols-[minmax(0,1fr)_8.5rem_9.5rem_auto_auto] xl:grid-cols-[minmax(0,1fr)_13rem_8.5rem_9.5rem_auto_auto]">
         <div className="col-span-2 lg:col-span-5 xl:col-span-1">{descriptionField}</div>
-        <CustomerProjectPicker ctx={ctx} value={v} onChange={(cp) => set(cp)} className="col-span-2 lg:col-span-1" />
+        <CustomerProjectPicker ctx={ctx} value={v} onChange={setCustomerProject} className="col-span-2 lg:col-span-1" />
         {durationField}
         {dateField}
         <Tooltip>
@@ -223,6 +254,8 @@ export function EntryForm({ ctx, initial, entryId, onDone, layout = "row" }: { c
           {pending ? <Spinner /> : <Plus />} Erfassen
         </Button>
       </div>
+      {/* Abschnitt sichtbar, sobald das Projekt welche hat: Er bestimmt, wo die Zeit im Angebot zählt */}
+      {sectionField && <div className="mt-3 sm:max-w-sm">{sectionField}</div>}
       {showDetails && <div className="mt-4 border-t pt-4">{details}</div>}
     </form>
   );

@@ -4,7 +4,16 @@ import { db } from "@/lib/db";
 import type { ActionResult } from "@/lib/action-result";
 import { fromDateInput } from "@/lib/dates";
 
-export type OpenTimeEntry = { id: string; date: string; description: string; minutes: number; projectId: string | null; projectName: string | null };
+export type OpenTimeEntry = {
+  id: string;
+  date: string;
+  description: string;
+  minutes: number;
+  projectId: string | null;
+  projectName: string | null;
+  /** Beim Erfassen gewählter Abschnitt dieses Angebots (Stufe 3): belegt die Zuordnung vor */
+  section: string | null;
+};
 
 /** Monat „2026-11“ → erster und letzter Tag (YYYY-MM-DD) */
 function monthRange(month: string) {
@@ -37,7 +46,15 @@ export async function openTimeForQuote(quoteId: string, month: string): Promise<
     message: "",
     data: {
       period: range,
-      entries: rows.map((r) => ({ id: r.id, date: r.date.toISOString(), description: r.description, minutes: r.durationMinutes, projectId: r.projectId, projectName: r.project?.name ?? null })),
+      entries: rows.map((r) => ({
+        id: r.id,
+        date: r.date.toISOString(),
+        description: r.description,
+        minutes: r.durationMinutes,
+        projectId: r.projectId,
+        projectName: r.project?.name ?? null,
+        section: r.quoteId === quoteId ? r.quoteSection : null,
+      })),
     },
   };
 }

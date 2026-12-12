@@ -144,9 +144,10 @@ export function ConvertDialog({
       if (!r.ok || !r.data) return void toast.error(r.message);
       setEntries(r.data.entries);
       setPeriod(r.data.period);
-      // Vorbelegung: gemerkte Zuordnung je Projekt, sonst der einzige Aufwand-Abschnitt
+      // Vorbelegung: beim Erfassen gewählter Abschnitt, sonst gemerkte Zuordnung je Projekt, sonst der einzige Aufwand-Abschnitt
       const fallback = timeSections.length === 1 ? timeSections[0].key : SKIP;
-      setAssign(Object.fromEntries(r.data.entries.map((e) => [e.id, projectMap[e.projectId ?? "_none"] ?? fallback])));
+      const known = new Set(timeSections.map((s) => s.key));
+      setAssign(Object.fromEntries(r.data.entries.map((e) => [e.id, e.section && known.has(e.section) ? e.section : (projectMap[e.projectId ?? "_none"] ?? fallback)])));
     });
   // Über den Direktlink geöffnet: Zeiten des Monats gleich laden
   const autoLoaded = useRef(false);

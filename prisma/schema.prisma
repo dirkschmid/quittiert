@@ -377,7 +377,9 @@ model Document {
 
   items            DocumentItem[]
   /// Über „Offene Zeiten abrechnen“ übernommene Zeiteinträge
-  timeEntries      TimeEntry[]
+  timeEntries      TimeEntry[] @relation("TimeEntryInvoice")
+  /// Angebote: Zeiten, die auf einen Abschnitt dieses Angebots erfasst sind
+  sectionEntries   TimeEntry[] @relation("TimeEntryQuote")
   /// Zahlungseingänge (Voll- und Teilzahlungen). paidAmount/paidAt sind daraus abgeleitet.
   payments         Payment[]
   /// Zugeordnete Bankumsätze (Bankabgleich)
@@ -604,7 +606,12 @@ model TimeEntry {
   serviceItemId String?
   serviceItem   ServiceItem? @relation(fields: [serviceItemId], references: [id], onDelete: SetNull)
   invoiceId     String?
-  invoice       Document?    @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+  invoice       Document?    @relation("TimeEntryInvoice", fields: [invoiceId], references: [id], onDelete: SetNull)
+  /// Abschnitt eines Angebots, auf den die Zeit läuft (optional): Angebot und Kennung, etwa „A1“. Zeigt „12 von 16 h
+  /// erfasst“ und belegt die Monatsabrechnung vor.
+  quoteId       String?
+  quote         Document?    @relation("TimeEntryQuote", fields: [quoteId], references: [id], onDelete: SetNull)
+  quoteSection  String?
 
   description     String
   date            DateTime // Leistungstag (12:00 Uhr lokal)
@@ -619,6 +626,7 @@ model TimeEntry {
   updatedAt DateTime @updatedAt
 
   @@index([customerId, invoiced])
+  @@index([quoteId])
   @@index([projectId])
   @@index([date])
 }

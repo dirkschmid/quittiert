@@ -43,7 +43,7 @@ export async function seedTimeTracking(db: PrismaClient) {
   const projectDefs = [
     { customer: "K-10001", name: "Website-Relaunch", color: "#6366F1", hourlyRate: 110, budgetType: "HOURS", budget: 120, status: "ACTIVE", tasks: [["Konzeption", "Wireframes Startseite"], ["Webdesign", "Designsystem: Farben & Typografie"], ["Entwicklung", "Komponentenbibliothek"], ["Entwicklung", "CMS-Anbindung"], ["Projektmanagement", "Abstimmung mit Marketing"]] },
     { customer: "K-10001", name: "Wartung 2026", color: "#0EA5E9", hourlyRate: null, budgetType: "AMOUNT", budget: 4000, status: "ACTIVE", tasks: [["Entwicklung", "Sicherheitsupdates"], ["Entwicklung", "Hotfix Kontaktformular"], ["Beratung", "Performance-Analyse"]] },
-    { customer: "K-10003", name: "Bürgerportal Konzeption", color: "#059669", hourlyRate: 125, budgetType: null, budget: null, status: "ACTIVE", quote: "Bürgerportal Konzeption", tasks: [["Konzeption", "Barrierefreiheit (BITV 2.0) prüfen"], ["Beratung", "Anforderungsworkshop Fachamt"], ["Konzeption", "Nutzerflüsse Antragsstrecke"]] },
+    { customer: "K-10003", name: "Bürgerportal Konzeption", color: "#059669", hourlyRate: 125, budgetType: null, budget: null, status: "ACTIVE", quote: "Bürgerportal Konzeption", sections: { "Anforderungsworkshop Fachamt": "A1", "Nutzerflüsse Antragsstrecke": "A2", "Barrierefreiheit (BITV 2.0) prüfen": "A2" }, tasks: [["Konzeption", "Barrierefreiheit (BITV 2.0) prüfen"], ["Beratung", "Anforderungsworkshop Fachamt"], ["Konzeption", "Nutzerflüsse Antragsstrecke"]] },
     { customer: "K-10002", name: "SEO-Kampagne", color: "#D97706", hourlyRate: 95, budgetType: "AMOUNT", budget: 2500, status: "PAUSED", tasks: [["Beratung", "Keyword-Recherche"], ["Webdesign", "Landingpage Herbstaktion"]] },
     { customer: "K-10005", name: "Intranet", color: "#7C3AED", hourlyRate: null, budgetType: null, budget: null, status: "COMPLETED", tasks: [["Entwicklung", "Suchfunktion"], ["Projektmanagement", "Abnahme"]] },
   ] as const;
@@ -67,6 +67,9 @@ export async function seedTimeTracking(db: PrismaClient) {
     });
     // Projekt mit Angebot: Das Budget kommt aus dem gegliederten Angebot (seed-demo)
     if ("quote" in def) await db.document.updateMany({ where: { type: "QUOTE", customerId: c.id, subject: def.quote }, data: { projectId: project.id } });
+    // Stufe 3: Zeiten laufen auf Abschnitte des Angebots
+    const quote = "quote" in def ? await db.document.findFirst({ where: { type: "QUOTE", projectId: project.id }, select: { id: true } }) : null;
+    const sectionOf = (description: string) => ("sections" in def ? ((def.sections as Record<string, string>)[description] ?? null) : null);
     const days = def.status === "COMPLETED" ? [60, 40] : def.status === "PAUSED" ? [35, 21] : [42, 0];
     for (let back = days[0]; back >= days[1]; back--) {
       const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() - back, 12);
@@ -86,6 +89,8 @@ export async function seedTimeTracking(db: PrismaClient) {
             customerId: c.id,
             projectId: project.id,
             serviceItemId: service.id,
+            quoteId: quote && billable && sectionOf(description) ? quote.id : null,
+            quoteSection: quote && billable ? sectionOf(description) : null,
             description: billable ? description : "Interne Abstimmung",
             date,
             startTime: start,

@@ -161,8 +161,12 @@ export function TopBarTimer({ ctx }: { ctx: TrackerContext }) {
     const startedAt = new Date(state.startedAt!);
     const endedAt = new Date();
     const minutes = Math.max(1, Math.round((endedAt.getTime() - startedAt.getTime()) / 60000));
+    // Keine eigene Auswahl in der Kopfzeile (DESIGN_PRINCIPLES §1): der zuletzt genutzte Abschnitt des Projekts, im Eintrag änderbar
+    const [quoteId, quoteSection] = ctx.projects.find((p) => p.id === projectId)?.lastSection?.split("|") ?? [null, null];
     startTransition(async () => {
       const res = await createTimeEntry({
+        quoteId,
+        quoteSection,
         description: state.description.trim(),
         date: toDateInput(startedAt),
         startTime: startedAt.toISOString(),
@@ -175,7 +179,7 @@ export function TopBarTimer({ ctx }: { ctx: TrackerContext }) {
       if (res.ok) {
         const who = ctx.projects.find((p) => p.id === projectId)?.name ?? ctx.customers.find((c) => c.id === customerId)?.name;
         toast.success(`${formatDuration(minutes)} h erfasst`, {
-          description: `${state.description || "Tätigkeit"} · ${who}`,
+          description: `${state.description || "Tätigkeit"} · ${who}${quoteSection ? ` · ${quoteSection}` : ""}`,
           action: { label: "Anzeigen", onClick: () => router.push("/zeiterfassung") },
         });
         write(IDLE);
