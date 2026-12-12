@@ -12,7 +12,7 @@ export function Stat({ label, value, sub, tone, href }: { label: string; value: 
   const body = (
     <Card className={cn("py-0 shadow-none", href && "transition-colors hover:bg-accent/40")}>
       <CardContent className="p-3 sm:p-6">
-        <p className="truncate text-[0.6875rem] font-semibold tracking-[0.09em] text-muted-foreground uppercase">{label}</p>
+        <p className="truncate text-xs font-medium text-muted-foreground">{label}</p>
         <p className={cn("num font-heading mt-1.5 text-lg font-medium tracking-[-0.04em] sm:mt-2 sm:text-[1.65rem]", tone && TONES[tone])}>{value}</p>
         {sub && <p className="num mt-1 truncate text-xs text-muted-foreground">{sub}</p>}
       </CardContent>

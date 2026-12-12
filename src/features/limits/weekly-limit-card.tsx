@@ -19,7 +19,7 @@ export function WeeklyLimitCard({ overview }: { overview: WeeklyLimitOverview })
     <Card className="mb-6 shadow-none">
       <CardContent className="flex flex-wrap items-stretch gap-x-10 gap-y-5">
         <div className="min-w-56 flex-1 basis-64">
-          <div className="flex items-center gap-1.5 text-xs font-bold tracking-wider text-muted-foreground uppercase">
+          <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
             <Gauge className="size-3.5" aria-hidden /> Wochenlimit · KW {isoWeek(currentWeek)}
           </div>
           <p className={cn("num mt-1 font-heading text-3xl font-medium tracking-[-0.04em]", TEXT[current.level])}>
@@ -47,7 +47,7 @@ export function WeeklyLimitCard({ overview }: { overview: WeeklyLimitOverview })
         </div>
 
         <figure className="shrink-0 max-sm:w-full">
-          <figcaption className="mb-2 text-xs font-bold tracking-wider text-muted-foreground uppercase">Letzte Wochen</figcaption>
+          <figcaption className="mb-2 text-xs font-medium text-muted-foreground">Letzte Wochen</figcaption>
           <div className="relative flex h-24 items-end gap-1.5" role="img" aria-label={`Abgerechnete Stunden pro Woche, Limit ${formatLimitHours(limit)} h`}>
             <div className="pointer-events-none absolute inset-x-0 border-t border-dashed border-foreground/30" style={{ bottom: `${(limit / scale) * 100}%` }} aria-hidden />
             {weeks.map((w) => (
@@ -58,7 +58,7 @@ export function WeeklyLimitCard({ overview }: { overview: WeeklyLimitOverview })
           </div>
           <div className="mt-1 flex gap-1.5">
             {weeks.map((w) => (
-              <span key={w.week} className={cn("num w-7 text-center text-[10px] text-muted-foreground", w.week === currentWeek && "font-bold text-foreground")}>
+              <span key={w.week} className={cn("num w-7 text-center text-xs text-muted-foreground", w.week === currentWeek && "font-bold text-foreground")}>
                 {isoWeek(w.week)}
               </span>
             ))}
