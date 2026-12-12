@@ -2,6 +2,12 @@
 
 Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist, was sich geändert hat, was behoben wurde und was du dazu wissen solltest. Den Funktionsumfang im Überblick findest du in [`FEATURES.md`](./FEATURES.md).
 
+## Unveröffentlicht
+
+**Verbessert**
+- **Projekte direkt abrechnen:** Auf der Projektseite steht „Offene Zeiten abrechnen“, ebenso im Menü jeder Projektkarte. Der Dialog zeigt gleich nur die Zeiten dieses Projekts, der Umweg über die Zeiterfassung entfällt.
+- **Zeiten im Projekt übersichtlicher:** Jeder Monat zeigt, was noch offen ist, und lässt sich mit „Abrechnen“ einzeln in Rechnung stellen. Ganz abgerechnete Monate sind eingeklappt. Daneben zeigt „Wofür die Zeit ging“ die Stunden je Tätigkeit, mit dem jeweils offenen Betrag.
+
 ## 0.98.0 · 12.12.2026 · Anmeldungen im Blick
 
 Du siehst jetzt, wer versucht hat, in deine Buchhaltung zu kommen. Dazu eine reparierte Bremse gegen das Durchprobieren von Passwörtern und ein Knopf, mit dem quittiert bei blitz.cloud mit einem Klick startet.

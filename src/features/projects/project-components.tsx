@@ -9,6 +9,7 @@ import {
   MoreHorizontal,
   Pencil,
   Plus,
+  Receipt,
   Timer,
   Trash2,
 } from "lucide-react";
@@ -217,6 +218,14 @@ export function ProjectCard({
                   <Timer /> Zeiten ansehen
                 </Link>
               </DropdownMenuItem>
+              {project.value - project.invoicedValue > 0 && (
+                <DropdownMenuItem asChild>
+                  {/* Die Projektseite öffnet mit „?abrechnen“ gleich den Dialog */}
+                  <Link href={`/projekte/${project.id}?abrechnen`}>
+                    <Receipt /> Offene Zeiten abrechnen
+                  </Link>
+                </DropdownMenuItem>
+              )}
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 variant="destructive"
