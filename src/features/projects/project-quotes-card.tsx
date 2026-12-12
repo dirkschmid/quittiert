@@ -12,6 +12,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { QuoteSectionMeters } from "@/features/documents/quote-section-meters";
 import type { DocumentStatusValue } from "@/features/documents/types";
 import { setDocumentProject } from "./document-link-actions";
+import { StatusDialog } from "./status-dialog";
 import type { ProjectDetail } from "./detail";
 
 /**
@@ -19,7 +20,19 @@ import type { ProjectDetail } from "./detail";
  * Angeboten des Kunden: ein Satz und genau eine Aktion „Angebot zuordnen“ (DESIGN_PRINCIPLES §6). Gibt es nichts
  * zuzuordnen, erscheint die Karte nicht.
  */
-export function ProjectQuotesCard({ projectId, quotes, linkable }: { projectId: string; quotes: ProjectDetail["quotes"]; linkable: ProjectDetail["linkable"] }) {
+export function ProjectQuotesCard({
+  projectId,
+  projectName,
+  customerName,
+  quotes,
+  linkable,
+}: {
+  projectId: string;
+  projectName: string;
+  customerName: string;
+  quotes: ProjectDetail["quotes"];
+  linkable: ProjectDetail["linkable"];
+}) {
   const [pending, start] = useTransition();
   if (quotes.length === 0 && linkable.length === 0) return null;
 
@@ -78,12 +91,14 @@ export function ProjectQuotesCard({ projectId, quotes, linkable }: { projectId: 
               <StatusBadge status={q.status as DocumentStatusValue} kind="QUOTE" />
             </div>
             {q.sections.length > 0 ? (
-              <QuoteSectionMeters sections={q.sections} />
+              <QuoteSectionMeters sections={q.sections} tracked />
             ) : (
               !q.binding && <p className="text-sm text-muted-foreground">Noch nicht angenommen. Sobald es angenommen ist, kommt das Budget des Projekts von hier.</p>
             )}
           </div>
         ))}
+        {/* Zwischenstand für den Kunden, sobald es Stunden- oder Tagesabschnitte gibt */}
+        {quotes.some((q) => q.binding && q.sections.length > 0) && <StatusDialog projectId={projectId} project={projectName} customer={customerName} quotes={quotes} />}
       </CardContent>
     </Card>
   );

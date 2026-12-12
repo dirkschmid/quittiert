@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { BudgetProgress, newProjectState, ProjectDialog, type ProjectDialogState, ProjectStatusBadge } from "@/features/projects/project-components";
 import type { ProjectRow } from "@/features/projects/queries";
-import { CustomerHistoryView } from "./customer-history";
+import { CustomerFacts, CustomerHistoryView } from "./customer-history";
 import { CustomerDialog } from "./customer-dialog";
 import type { CustomerHistory } from "./history";
 import type { CustomerRow } from "./queries";
@@ -52,11 +52,19 @@ export function CustomerDetail({ customer: c, projects, history }: { customer: C
       )}
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
-        <Card className="shadow-none lg:col-span-2">
-          <CardHeader>
+        {/* Listen in der Karte ohne Innenabstand (DESIGN_PRINCIPLES §5), Kennzahlen darüber mit */}
+        <Card className="gap-0 overflow-hidden py-0 shadow-none lg:col-span-2">
+          <CardHeader className="pt-(--card-spacing)">
             <CardTitle>Verlauf</CardTitle>
           </CardHeader>
-          <CardContent>{history ? <CustomerHistoryView data={history} /> : null}</CardContent>
+          {history && (
+            <>
+              <CardContent className="pt-4 pb-(--card-spacing)">
+                <CustomerFacts data={history} />
+              </CardContent>
+              <CustomerHistoryView data={history} />
+            </>
+          )}
         </Card>
 
         <div className="space-y-6">

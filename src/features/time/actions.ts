@@ -9,6 +9,7 @@ import { addDays, fromDateInput, toDateInput, todayInput } from "@/lib/dates";
 import { groupEntries, type Grouping } from "@/lib/time-billing";
 import { asLang } from "@/lib/doc-i18n";
 import { getCompanySettings } from "@/features/settings/queries";
+import { allSections, parseStructure } from "@/features/documents/structure";
 import { resolveRate } from "./rates";
 
 const entrySchema = z
@@ -21,6 +22,9 @@ const entrySchema = z
     customerId: z.string().min(1, "Kunde auswählen"),
     projectId: z.string().nullable().optional(),
     serviceItemId: z.string().nullable().optional(),
+    /** Abschnitt eines Angebots des Projekts (Stufe 3), etwa A1 */
+    quoteId: z.string().nullable().optional(),
+    quoteSection: z.string().trim().max(12).nullable().optional(),
     billable: z.boolean().default(true),
     hourlyRate: z.number().min(0).max(10000).nullable().optional(),
   })
@@ -32,11 +36,14 @@ async function prepare(input: TimeEntryInput) {
   const parsed = entrySchema.safeParse(input);
   if (!parsed.success) return { error: validationFailed(parsed.error) };
   const d = parsed.data;
-  const [project, service, company] = await Promise.all([
+  const [project, service, company, quote] = await Promise.all([
     d.projectId ? db.project.findUnique({ where: { id: d.projectId } }) : null,
     d.serviceItemId ? db.serviceItem.findUnique({ where: { id: d.serviceItemId } }) : null,
     getCompanySettings(),
+    // Ein Abschnitt zählt nur, wenn das Angebot zum gewählten Projekt gehört und den Abschnitt hat; sonst ohne Abschnitt
+    d.quoteId && d.quoteSection && d.projectId ? db.document.findFirst({ where: { id: d.quoteId, type: "QUOTE", projectId: d.projectId }, select: { id: true, structure: true } }) : null,
   ]);
+  const section = quote && allSections(parseStructure(quote.structure)).some((s) => s.section.key === d.quoteSection) ? { quoteId: quote.id, quoteSection: d.quoteSection! } : { quoteId: null, quoteSection: null };
   if (project && project.customerId !== d.customerId)
     return { error: { ok: false as const, message: "Projekt gehört zu einem anderen Kunden", fieldErrors: { projectId: ["Projekt passt nicht zum Kunden"] } } };
   const hourlyRate = resolveRate({
@@ -55,6 +62,7 @@ async function prepare(input: TimeEntryInput) {
       customerId: d.customerId,
       projectId: d.projectId || null,
       serviceItemId: d.serviceItemId || null,
+      ...section,
       billable: d.billable,
       hourlyRate,
     },

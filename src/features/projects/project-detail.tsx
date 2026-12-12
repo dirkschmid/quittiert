@@ -58,8 +58,8 @@ export function ProjectDetailView({
   const rowById = useMemo(() => new Map(rows.map((r) => [r.id, r])), [rows]);
   // Auch abgeschlossene Projekte müssen im Dialog auswählbar bleiben, sonst wäre das Projektfeld leer
   const editCtx = useMemo(
-    () => (ctx.projects.some((x) => x.id === p.id) ? ctx : { ...ctx, projects: [...ctx.projects, { id: p.id, name: p.name, color: p.color, customerId: p.customerId, hourlyRate: p.hourlyRate, status: p.status }] }),
-    [ctx, p],
+    () => (ctx.projects.some((x) => x.id === p.id) ? ctx : { ...ctx, projects: [...ctx.projects, { id: p.id, name: p.name, color: p.color, customerId: p.customerId, hourlyRate: p.hourlyRate, status: p.status, lastSection: null, sections: data.quotes.filter((q) => q.binding).flatMap((q) => q.sections.map((x) => ({ quoteId: q.id, quoteNumber: q.number, key: x.key, title: x.title }))) }] }),
+    [ctx, p, data.quotes],
   );
   const discount = data.invoicedEntryValue - data.invoicedNet;
   const [allMonths, setAllMonths] = useState(false);
@@ -227,6 +227,7 @@ export function ProjectDetailView({
                                   <span className="block text-sm font-medium">{title}</span>
                                 )}
                                 <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+                                  {row?.quoteSection && <span className="num font-medium text-foreground">{row.quoteSection}</span>}
                                   {row?.serviceTitle && <span>{row.serviceTitle}</span>}
                                   {/* Auf dem Handy fehlt die Spalte, der Stand steht dann hier */}
                                   <span className="md:hidden">{status}</span>
@@ -253,7 +254,7 @@ export function ProjectDetailView({
 
           {/* Auf dem Handy die Übersicht (Angebot, Tätigkeiten, Rechnungen) vor der langen Zeitenliste */}
           <div className="space-y-6 max-lg:order-first">
-          <ProjectQuotesCard projectId={p.id} quotes={data.quotes} linkable={data.linkable} />
+          <ProjectQuotesCard projectId={p.id} projectName={p.name} customerName={p.customerName} quotes={data.quotes} linkable={data.linkable} />
           {activities.length > 1 && (
             <Card className="shadow-none">
               <CardHeader>
@@ -326,7 +327,7 @@ export function ProjectDetailView({
             <DialogTitle>Zeit erfassen</DialogTitle>
             <DialogDescription>Für {p.name}. Kunde und Projekt sind schon gewählt.</DialogDescription>
           </DialogHeader>
-          {adding && <EntryForm ctx={editCtx} initial={{ ...emptyEntry(), customerId: p.customerId, projectId: p.id }} onDone={() => setAdding(false)} layout="stack" />}
+          {adding && <EntryForm ctx={editCtx} initial={{ ...emptyEntry(), customerId: p.customerId, projectId: p.id, section: ctx.projects.find((x) => x.id === p.id)?.lastSection ?? "" }} onDone={() => setAdding(false)} layout="stack" />}
         </DialogContent>
       </Dialog>
 
