@@ -54,6 +54,8 @@ export type BuyerSnapshot = {
 export type DocumentDraft = {
   type: DocumentKind;
   customerId: string | null;
+  /** Projekt des Kunden, zu dem das Dokument gehört (optional) */
+  projectId?: string | null;
   buyer: BuyerSnapshot;
   templateId: string | null;
   issueDate: string;

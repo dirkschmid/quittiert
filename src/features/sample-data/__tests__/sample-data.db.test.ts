@@ -23,6 +23,10 @@ import { CONFIG_DIR } from "@/lib/auth/local-auth";
 import { STORAGE_PATHS } from "@/lib/server/storage-root";
 import { CHECKLIST_FILE } from "@/features/setup/checklist";
 import { canLoadSampleData, hasSampleData, loadSampleData, removeSampleData, SAMPLE_MARKER } from "../sample-data";
+import { convertQuoteToInvoice } from "@/features/documents/actions";
+import { listProjects } from "@/features/projects/queries";
+
+vi.mock("next/cache", () => ({ refresh: () => {}, revalidatePath: () => {}, revalidateTag: () => {} }));
 
 beforeAll(() => {
   freshTestDatabase(T.url, T.dir);
@@ -55,6 +59,23 @@ describe("Beispieldaten in der eigenen Installation", () => {
     expect((await db.companySettings.findUniqueOrThrow({ where: { id: 1 } })).companyName).toBe("Muster Digital GmbH");
     expect(await db.document.count({ where: { finalizedAt: { not: null } } })).toBeGreaterThan(0);
     expect(await canLoadSampleData()).toBe(false);
+  });
+
+  it("enthalten ein mehrteiliges Angebot am Projekt, das sich über mehrere Teile umwandeln lässt", async () => {
+    // Gliederung aus complex-quote.ts: drei Teile, Stunden, Tagessatz, Pauschale, Richtwert, Option, laufende Kosten
+    const quote = await db.document.findFirstOrThrow({ where: { type: "QUOTE", subject: "Bürgerportal Konzeption" }, include: { items: true, project: true } });
+    expect(quote).toMatchObject({ status: "ACCEPTED", project: { name: "Bürgerportal Konzeption" } });
+    expect(JSON.parse(quote.structure!).parts.map((p: { key: string }) => p.key)).toEqual(["A", "B", "C"]);
+    expect(new Set(quote.items.map((it) => it.section))).toEqual(new Set(["A1", "A2", "B1", "B2", "B3", "C1", "C2"]));
+
+    const project = (await listProjects()).find((p) => p.id === quote.projectId)!;
+    expect(project).toMatchObject({ budgetType: "HOURS", budget: 104 });
+
+    const res = await convertQuoteToInvoice(quote.id, ["A1", "B2"]);
+    expect(res.ok, res.message).toBe(true);
+    const invoice = await db.document.findUniqueOrThrow({ where: { id: res.ok ? res.data!.id : "" }, include: { items: true } });
+    expect(invoice.projectId).toBe(quote.projectId);
+    expect(invoice.items.map((it) => it.section).sort()).toEqual(["A1", "A1", "B2"]);
   });
 
   it("entfernen alles, auch Festgeschriebenes, behalten aber Passwort und Sicherungseinstellungen", async () => {

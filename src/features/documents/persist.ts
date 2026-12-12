@@ -17,10 +17,13 @@ async function toPersistence(d: DocumentDraft) {
   const company = await getCompanySettings();
   const items = draftItemsToCalc(d.items);
   const totals = calculate(items, { smallBusiness: company?.isSmallBusiness });
+  // Ein Projekt gehört zu genau einem Kunden; passt es nicht (mehr), bleibt das Dokument ohne Projekt
+  const projectId = d.projectId && d.customerId ? ((await db.project.findFirst({ where: { id: d.projectId, customerId: d.customerId }, select: { id: true } }))?.id ?? null) : null;
   return {
     data: {
       type: d.type,
       customerId: d.customerId,
+      projectId,
       templateId: d.templateId,
       issueDate: fromDateInput(d.issueDate) ?? new Date(),
       serviceDateStart: fromDateInput(d.serviceDateStart),

@@ -1,6 +1,8 @@
 import { DEFAULT_NUMBER_TEMPLATES, renderNumber, suggestCompanyCode } from "../src/lib/number-format";
 import type { PrismaClient } from "../src/generated/prisma/client";
 import { calculate } from "../src/lib/calc";
+import { serializeStructure } from "../src/features/documents/structure";
+import { complexQuote } from "../src/features/documents/complex-quote";
 
 /**
  * Demo-Daten: ~12 Monate Rechnungen (lückenlos nummeriert je Jahr), Angebote in allen Status
@@ -194,6 +196,61 @@ export async function seedDemo(db: PrismaClient) {
     }
   }
 
+  // Mehrteiliges, angenommenes Angebot mit allen Abschnittsarten (complex-quote.ts). Das Projekt „Bürgerportal
+  // Konzeption“ (seed-time) wird ihm zugeordnet und bekommt sein Budget von hier. Zum Ausprobieren von Teil- und
+  // Monatsabrechnung; dieselbe Gliederung prüfen convert-complex.db.test.ts und e2e/angebot-komplex.spec.ts.
+  const portal = customers.find((c) => c.customerNumber === "K-10003");
+  if (portal) {
+    const issue = addDays(today, -50);
+    const number = nextNumber("QUOTE", issue);
+    const { structure, lines } = complexQuote(125);
+    const calc = calculate(lines);
+    const created = await db.document.create({
+      data: {
+        type: "QUOTE",
+        status: "ACCEPTED",
+        number,
+        issueDate: issue,
+        validUntil: addDays(issue, 30),
+        subject: "Bürgerportal Konzeption",
+        introText: "vielen Dank für das Gespräch. Das Angebot besteht aus drei Teilen, die wir nacheinander umsetzen und getrennt abrechnen.",
+        structure: serializeStructure(structure),
+        customerId: portal.id,
+        templateId: template?.id,
+        buyerName: portal.companyName ?? portal.contactName,
+        buyerContact: portal.type === "COMPANY" ? portal.contactName : null,
+        buyerStreet: portal.street,
+        buyerZip: portal.zip,
+        buyerCity: portal.city,
+        buyerCountryCode: portal.countryCode,
+        buyerEmail: portal.email,
+        buyerCustomerNumber: portal.customerNumber,
+        leitwegId: portal.leitwegId,
+        netTotal: calc.net,
+        taxTotal: calc.tax,
+        grossTotal: calc.gross,
+        sentAt: issue,
+        acceptedAt: addDays(issue, 6),
+        items: {
+          create: lines.map((it, i) => ({
+            position: i + 1,
+            title: it.title,
+            quantity: it.quantity,
+            quantityMax: it.quantityMax ?? null,
+            estimate: !!it.estimate,
+            unitCode: it.unitCode,
+            unitPrice: it.unitPrice,
+            taxRate: it.taxRate,
+            taxCategory: "S",
+            lineNet: calc.lines[i].net,
+            section: it.section,
+          })),
+        },
+      },
+    });
+    await db.document.update({ where: { id: created.id }, data: { finalizedAt: issue } });
+  }
+
   for (const [key, lastNumber] of counters) {
     await db.numberSequence.upsert({ where: { key }, update: { lastNumber }, create: { key, lastNumber } });
   }
@@ -231,5 +288,5 @@ export async function seedDemo(db: PrismaClient) {
     }
   }
 
-  console.log(`Demo-Daten angelegt: ${plan.length} Rechnungen, ${quotes.length} Angebote.`);
+  console.log(`Demo-Daten angelegt: ${plan.length} Rechnungen, ${quotes.length + (portal ? 1 : 0)} Angebote.`);
 }

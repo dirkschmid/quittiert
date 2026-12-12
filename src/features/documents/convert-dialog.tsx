@@ -52,6 +52,8 @@ export function ConvertDialog({
   items,
   invoices,
   trigger,
+  month: presetMonth,
+  defaultOpen = false,
 }: {
   quoteId: string;
   structure: DocumentStructure;
@@ -59,15 +61,20 @@ export function ConvertDialog({
   /** Rechnungen aus diesem Angebot (ohne stornierte) */
   invoices: InvoiceRef[];
   trigger: React.ReactNode;
+  /** Gleich im Modus „Monat“ mit diesem Monat (JJJJ-MM) öffnen, etwa von der Projektseite */
+  month?: string;
+  /** Beim Laden schon offen (Projektkarte mit „?abrechnen“) */
+  defaultOpen?: boolean;
 }) {
   const router = useRouter();
   // Direktlink aus Dashboard oder Monatsabschluss: ?abrechnen=monat (Vormonat) oder ?abrechnen=2026-10
   const deepLink = useSearchParams().get("abrechnen");
-  const linkedMonth = deepLink && /^\d{4}-\d{2}$/.test(deepLink) ? deepLink : null;
-  const [open, setOpen] = useState(!!deepLink);
+  const linkedMonth = presetMonth ?? (deepLink && /^\d{4}-\d{2}$/.test(deepLink) ? deepLink : null);
+  const [open, setOpen] = useState(!!deepLink || defaultOpen);
   const [pending, startTransition] = useTransition();
   const [recurring, setRecurring] = useState<QuoteSection | null>(null);
-  const [mode, setMode] = useState<"sections" | "month">(deepLink ? "month" : "sections");
+  const startMode = (): "sections" | "month" => (deepLink || presetMonth ? "month" : "sections");
+  const [mode, setMode] = useState<"sections" | "month">(startMode);
   const progress = useMemo(() => sectionProgress(structure, items, invoices), [structure, items, invoices]);
 
   const groups = useMemo(() => {
@@ -285,14 +292,19 @@ export function ConvertDialog({
         setOpen(next);
         if (!next) {
           // Direktlink nur einmal: danach öffnet der Dialog wieder normal
-          if (deepLink) router.replace(window.location.pathname, { scroll: false });
+          if (deepLink !== null || defaultOpen) router.replace(window.location.pathname, { scroll: false });
           return;
         }
         setSelected(initial());
         setShares({});
-        setMode("sections");
+        setMode(startMode());
         setEntries(null);
         setMonthFlats(new Set());
+        // Mit vorgegebenem Monat geöffnet: Zeiten gleich laden
+        if (presetMonth) {
+          setMonth(presetMonth);
+          loadMonth(presetMonth);
+        }
       }}
     >
       <DialogTrigger asChild>{trigger}</DialogTrigger>

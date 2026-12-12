@@ -43,6 +43,7 @@ export const documentDraftSchema = z
   .object({
   type: z.enum(["QUOTE", "INVOICE"]),
   customerId: z.string().nullable(),
+  projectId: z.string().nullable().optional(),
   buyer: z.object({
     name: str(200),
     contact: str(200),

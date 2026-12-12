@@ -22,6 +22,7 @@ export type DocumentRow = {
   introText: string | null;
   closingText: string | null;
   customerId: string | null;
+  projectId?: string | null;
   buyerName: string | null;
   buyerContact: string | null;
   buyerStreet: string | null;
@@ -73,6 +74,7 @@ export function rowToDraft(d: DocumentRow): DocumentDraft {
   return {
     type: (d.type === "QUOTE" ? "QUOTE" : "INVOICE") as DocumentKind,
     customerId: d.customerId,
+    projectId: d.projectId ?? null,
     buyer: {
       name: d.buyerName ?? "",
       contact: d.buyerContact ?? "",

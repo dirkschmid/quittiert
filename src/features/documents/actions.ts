@@ -350,6 +350,8 @@ export async function convertQuoteToInvoice(quoteId: string, sections?: string[]
         type: "INVOICE",
         status: "DRAFT",
         customerId: quote.customerId,
+        // Teil- und Gesamtrechnungen gehören zum Projekt des Angebots
+        projectId: quote.projectId,
         templateId: quote.templateId,
         issueDate: fromDateInput(today)!,
         dueDate: fromDateInput(addDays(today, termDays)),
@@ -447,6 +449,7 @@ export async function createCorrectedInvoice(cancelledId: string): Promise<Actio
       type: "INVOICE",
       status: "DRAFT",
       customerId: original.customerId,
+      projectId: original.projectId,
       templateId: original.templateId,
       issueDate: fromDateInput(today)!,
       dueDate: fromDateInput(addDays(today, termDays)),

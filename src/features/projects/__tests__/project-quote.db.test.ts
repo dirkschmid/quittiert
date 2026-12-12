@@ -1,0 +1,80 @@
+import { describe, expect, it, vi } from "vitest";
+import { db } from "@/lib/db";
+import { assertTestDatabase } from "@/test/test-db";
+import { createProjectFromQuote, setDocumentProject } from "../document-link-actions";
+import { listProjects } from "../queries";
+
+vi.mock("next/cache", () => ({ refresh: () => {}, revalidatePath: () => {}, revalidateTag: () => {} }));
+
+/**
+ * Projekt und Angebot: Die Zuordnung geht auch nach dem Festschreiben (nicht im GoBD-Trigger), das Budget kommt aus dem
+ * angenommenen Angebot statt aus dem Projekt, und eine zugeordnete Rechnung zählt beim Projekt ganz, aber nicht doppelt.
+ */
+assertTestDatabase(process.env.DATABASE_URL!);
+const RUN = Date.now();
+
+describe("Projekt und Angebot", () => {
+  it("ordnet ein festgeschriebenes Angebot zu, Budget und Berechnetes kommen von dort", async () => {
+    const c = await db.customer.create({ data: { customerNumber: `PQ-${RUN}`, companyName: `Projektangebot ${RUN}` } });
+    const other = await db.customer.create({ data: { customerNumber: `PQX-${RUN}`, companyName: `Anderer ${RUN}` } });
+    const project = await db.project.create({ data: { customerId: c.id, name: `Portal ${RUN}`, budgetType: "AMOUNT", budget: 999 } });
+    const foreign = await db.project.create({ data: { customerId: other.id, name: `Fremd ${RUN}` } });
+
+    // Angebot mit zwei Stundenabschnitten (10 h und 2 Tage = 16 h), angenommen und festgeschrieben
+    const structure = JSON.stringify({
+      salutation: "",
+      parts: [{ key: "A", title: "", summary: "", period: "", description: "", sections: [{ key: "A1", title: "Konzept" }, { key: "A2", title: "Umsetzung" }] }],
+      costNotes: [],
+      conditions: [],
+      notIncluded: [],
+      notIncludedIntro: "",
+    });
+    const quote = await db.document.create({
+      data: {
+        type: "QUOTE",
+        status: "ACCEPTED",
+        customerId: c.id,
+        buyerName: "x",
+        netTotal: 2600,
+        taxTotal: 0,
+        grossTotal: 2600,
+        structure,
+        items: {
+          create: [
+            { position: 1, title: "Konzept", quantity: 10, unitCode: "HUR", unitPrice: 100, taxRate: 0, taxCategory: "S", lineNet: 1000, section: "A1" },
+            { position: 2, title: "Umsetzung", quantity: 2, unitCode: "DAY", unitPrice: 800, taxRate: 0, taxCategory: "S", lineNet: 1600, section: "A2" },
+          ],
+        },
+      },
+    });
+    await db.document.update({ where: { id: quote.id }, data: { number: `PQ-A-${RUN}`, finalizedAt: new Date() } });
+    // Festpreis-Rechnung aus dem Angebot, ohne Zeiten
+    const invoice = await db.document.create({
+      data: { type: "INVOICE", status: "OPEN", number: `PQ-R-${RUN}`, finalizedAt: new Date(), customerId: c.id, buyerName: "x", sourceDocumentId: quote.id, netTotal: 500, taxTotal: 0, grossTotal: 500 },
+    });
+
+    expect((await setDocumentProject(quote.id, foreign.id)).ok).toBe(false);
+    expect((await setDocumentProject(quote.id, project.id)).ok).toBe(true);
+
+    expect((await db.document.findUnique({ where: { id: invoice.id } }))?.projectId).toBe(project.id);
+    const row = (await listProjects(c.id)).find((p) => p.id === project.id)!;
+    expect(row.budgetType).toBe("HOURS");
+    expect(row.budget).toBe(26);
+    expect(row.budgetFrom).toEqual([`PQ-A-${RUN}`]);
+    expect(row.ownBudget).toEqual({ type: "AMOUNT", value: 999 });
+
+    // Rechnung zugeordnet und zugleich mit Zeiten des Projekts: zählt einmal ganz, nicht zusätzlich anteilig
+    await db.timeEntry.create({ data: { customerId: c.id, projectId: project.id, description: "Arbeit", date: new Date(), durationMinutes: 120, hourlyRate: 100, invoiced: true, invoiceId: invoice.id } });
+    expect((await listProjects(c.id)).find((p) => p.id === project.id)!.invoicedNet).toBe(500);
+  });
+
+  it("legt aus einem Angebot ein Projekt an und ordnet es zu", async () => {
+    const c = await db.customer.create({ data: { customerNumber: `PN-${RUN}`, companyName: `Neues Projekt ${RUN}` } });
+    const quote = await db.document.create({ data: { type: "QUOTE", status: "OPEN", number: `PN-A-${RUN}`, finalizedAt: new Date(), customerId: c.id, buyerName: "x", subject: `Relaunch ${RUN}`, netTotal: 0, taxTotal: 0, grossTotal: 0 } });
+    const r = await createProjectFromQuote(quote.id);
+    if (!r.ok || !r.data) throw new Error(r.message);
+    const project = await db.project.findUnique({ where: { id: r.data.id } });
+    expect(project?.name).toBe(`Relaunch ${RUN}`);
+    expect((await db.document.findUnique({ where: { id: quote.id } }))?.projectId).toBe(project?.id);
+  });
+});

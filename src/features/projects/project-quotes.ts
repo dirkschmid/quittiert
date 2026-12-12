@@ -1,0 +1,72 @@
+import "server-only";
+import { db } from "@/lib/db";
+import { rowToDraft, type DocumentRow } from "@/features/documents/mappers";
+import { allSections } from "@/features/documents/structure";
+import { sectionProgress, watchTone, type WatchTone } from "@/features/documents/billing-progress";
+
+/** Ein Tag im Angebot zählt für das Stundenbudget mit 8 Stunden (wie beim Umrechnen in der Teilabrechnung). */
+export const HOURS_PER_DAY = 8;
+
+export type QuoteSectionState = { key: string; title: string; unit: "HUR" | "DAY"; planned: number; billed: number; tone: WatchTone };
+
+export type ProjectQuote = {
+  id: string;
+  number: string | null;
+  title: string;
+  status: string;
+  /** Angenommen oder schon (teilweise) abgerechnet: Erst dann zählt das Angebot als Budget */
+  binding: boolean;
+  /** Kontingente der Aufwand-Abschnitte (ohne laufende Kosten) mit Abrechnungsstand */
+  sections: QuoteSectionState[];
+  budget: { type: "HOURS" | "AMOUNT"; value: number } | null;
+};
+
+/**
+ * Angebote, die einem Projekt zugeordnet sind und noch gelten (festgeschrieben, nicht abgelehnt, storniert oder
+ * ersetzt), je Projekt. Das Budget eines Angebots: Stunden aus den Aufwand-Abschnitten (Tage × 8), sonst das Netto
+ * der Angebotssumme. Ersetzte Fassungen fallen heraus, damit nur die angenommene Fassung zählt.
+ */
+export async function quotesByProject(projectIds: string[]): Promise<Map<string, ProjectQuote[]>> {
+  const out = new Map<string, ProjectQuote[]>();
+  if (projectIds.length === 0) return out;
+  const quotes = await db.document.findMany({
+    where: { type: "QUOTE", projectId: { in: projectIds }, finalizedAt: { not: null }, status: { notIn: ["DRAFT", "REJECTED", "CANCELLED", "SUPERSEDED"] } },
+    include: {
+      items: { orderBy: { position: "asc" } },
+      derivedDocuments: { where: { type: "INVOICE", status: { not: "CANCELLED" } }, select: { items: { select: { section: true, quantity: true, unitCode: true, lineNet: true } } } },
+    },
+    orderBy: { issueDate: "desc" },
+  });
+  for (const q of quotes) {
+    const draft = rowToDraft(q as unknown as DocumentRow);
+    const invoices = q.derivedDocuments.map((inv) => ({ lines: inv.items.map((i) => ({ section: i.section ?? "", quantity: i.quantity.toNumber(), unitCode: i.unitCode, net: i.lineNet.toNumber() })) }));
+    const progress = draft.structure ? sectionProgress(draft.structure, draft.items, invoices) : new Map();
+    const sections: QuoteSectionState[] = draft.structure
+      ? allSections(draft.structure)
+          .filter(({ section }) => !section.cycle && !section.option)
+          .map(({ section }) => ({ section, p: progress.get(section.key) }))
+          .filter(({ p }) => p?.unit && p.planned > 0)
+          .map(({ section, p }) => ({ key: section.key, title: section.title || section.key, unit: p!.unit as "HUR" | "DAY", planned: p!.planned, billed: p!.billed, tone: watchTone(p!.billed, p!.planned) }))
+      : [];
+    const hours = sections.reduce((s, x) => s + (x.unit === "DAY" ? x.planned * HOURS_PER_DAY : x.planned), 0);
+    const net = q.netTotal.toNumber();
+    const binding = q.status === "ACCEPTED" || q.derivedDocuments.length > 0;
+    const budget = !binding ? null : hours > 0 ? { type: "HOURS" as const, value: hours } : net > 0 ? { type: "AMOUNT" as const, value: net } : null;
+    const list = out.get(q.projectId!) ?? [];
+    list.push({ id: q.id, number: q.number, title: q.subject || q.number || "Angebot", status: q.status, binding, sections, budget });
+    out.set(q.projectId!, list);
+  }
+  return out;
+}
+
+/**
+ * Budget aus den verbindlichen Angeboten eines Projekts. Mehrere Angebote (etwa ein Nachtrag) zählen zusammen, solange
+ * sie dieselbe Art haben; sonst gilt das jüngste.
+ */
+export function budgetFromQuotes(quotes: ProjectQuote[]): { type: "HOURS" | "AMOUNT"; value: number; numbers: string[] } | null {
+  const binding = quotes.filter((q) => q.budget);
+  if (binding.length === 0) return null;
+  const type = binding[0].budget!.type;
+  const same = binding.filter((q) => q.budget!.type === type);
+  return { type, value: Math.round(same.reduce((s, q) => s + q.budget!.value, 0) * 100) / 100, numbers: same.map((q) => q.number ?? "Angebot") };
+}

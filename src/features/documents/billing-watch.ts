@@ -9,6 +9,8 @@ export type ProjectWatch = {
   number: string | null;
   title: string;
   customer: string;
+  /** Zugeordnetes Projekt: Dann führt der Titel auf die Projektseite, wo dieselben Kontingente stehen */
+  project: { id: string; name: string } | null;
   /** Aufwand-Abschnitte mit Kontingent: abgerechnet gegen geplant (Stunden oder Tage) */
   sections: { key: string; title: string; unit: "HUR" | "DAY"; planned: number; billed: number; tone: WatchTone }[];
   /** Offene, abrechenbare Zeiten des Kunden in Minuten (alle Monate) */
@@ -31,6 +33,7 @@ export async function getBillingWatch(limit = 6): Promise<ProjectWatch[]> {
     },
     include: {
       items: { orderBy: { position: "asc" } },
+      project: { select: { id: true, name: true } },
       derivedDocuments: { where: { type: "INVOICE", status: { not: "CANCELLED" } }, select: { items: { select: { section: true, quantity: true, unitCode: true, lineNet: true } } } },
     },
     orderBy: { issueDate: "desc" },
@@ -59,7 +62,7 @@ export async function getBillingWatch(limit = 6): Promise<ProjectWatch[]> {
     const finished = sections.every((s) => s.billed >= s.planned) && openMinutes === 0 && sections.every((s) => s.tone !== "over");
     if (finished) continue;
     const tone = sections.reduce<WatchTone>((t, s) => (rank[s.tone] > rank[t] ? s.tone : t), "ok");
-    out.push({ quoteId: q.id, number: q.number, title: q.subject || q.buyerName || "Angebot", customer: q.buyerName ?? "", sections, openMinutes, tone });
+    out.push({ quoteId: q.id, number: q.number, title: q.subject || q.buyerName || "Angebot", customer: q.buyerName ?? "", project: q.project, sections, openMinutes, tone });
   }
   return out.sort((a, b) => rank[b.tone] - rank[a.tone]).slice(0, limit);
 }
