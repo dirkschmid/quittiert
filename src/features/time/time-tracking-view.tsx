@@ -171,7 +171,7 @@ export function TimeTrackingView({ entries, ctx, smallBusiness, projects = [] }:
             <PopoverTrigger asChild>
               <Button variant="outline" className="h-9 bg-card">
                 <ListFilter /> Filter
-                {activeFilters > 0 && <span className="num flex size-4.5 items-center justify-center rounded-full bg-primary text-[0.65rem] font-semibold text-primary-foreground">{activeFilters}</span>}
+                {activeFilters > 0 && <span className="num flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-xs font-semibold text-primary-foreground">{activeFilters}</span>}
               </Button>
             </PopoverTrigger>
             <PopoverContent align="end" className="w-72 space-y-3">

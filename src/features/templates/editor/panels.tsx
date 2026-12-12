@@ -100,7 +100,7 @@ export function DesignPanel({ config: t, set }: PanelProps) {
                     </span>
                     <span
                       className={cn(
-                        "w-full truncate text-center text-[11px] leading-tight",
+                        "w-full truncate text-center text-xs leading-tight",
                         active
                           ? "font-medium text-foreground"
                           : "text-muted-foreground",

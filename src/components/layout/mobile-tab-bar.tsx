@@ -140,7 +140,7 @@ function TabBarView({ footer, pathname }: Props & { pathname: string }) {
           </SheetHeader>
           {moreNavGroups.map((g) => (
             <section key={g.label} aria-label={g.label}>
-              <h3 className="mb-2 text-xs font-bold tracking-wider text-muted-foreground uppercase">{g.label}</h3>
+              <h3 className="mb-2 text-xs font-medium text-muted-foreground">{g.label}</h3>
               <ul className="grid grid-cols-2 gap-2">
                 {g.items.map((item) => {
                   const active = isNavActive(pathname, item);

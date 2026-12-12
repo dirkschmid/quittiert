@@ -48,7 +48,7 @@ export function ShortcutsDialog() {
         <div className="space-y-5">
           {shortcutGroups.map((g) => (
             <section key={g.title} aria-label={g.title}>
-              <h3 className="mb-1.5 text-xs font-medium tracking-wide text-muted-foreground uppercase">{g.title}</h3>
+              <h3 className="mb-1.5 text-xs font-medium text-muted-foreground">{g.title}</h3>
               <ul className="divide-y rounded-lg border">
                 {g.items.map((s) => (
                   <li key={s.label} className="flex items-center justify-between gap-4 px-3 py-2 text-sm">

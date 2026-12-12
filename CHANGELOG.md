@@ -2,6 +2,12 @@
 
 Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist, was sich geändert hat, was behoben wurde und was du dazu wissen solltest. Den Funktionsumfang im Überblick findest du in [`FEATURES.md`](./FEATURES.md).
 
+## Unveröffentlicht
+
+**Verbessert**
+- **Besser lesbare Kleinschrift:** Beschriftungen von Kennzahlen (etwa „Erfasst“, „Offen“, „Ausgaben netto“) stehen in normaler Schrift statt in kleinen Großbuchstaben, nirgends mehr unter 12 Pixel. Ebenso die Wochen im Wochenlimit, der Filterzähler in der Zeiterfassung und die Namen in der Vorlagen-Auswahl.
+- **Hinweise im Beleg einheitlich:** „erkannt“ (Vorschlag der Texterkennung) ist ein Hinweis in Hellblau statt Violett, „aus E-Rechnung“ grün, beide in lesbarer Größe.
+
 ## 0.98.0 · 12.12.2026 · Anmeldungen im Blick
 
 Du siehst jetzt, wer versucht hat, in deine Buchhaltung zu kommen. Dazu eine reparierte Bremse gegen das Durchprobieren von Passwörtern und ein Knopf, mit dem quittiert bei blitz.cloud mit einem Klick startet.

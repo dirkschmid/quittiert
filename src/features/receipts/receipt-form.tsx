@@ -47,20 +47,21 @@ import type { ReceiptDraft, TaxRateOption } from "./types";
 const r2 = (v: number) => Math.round((v + Number.EPSILON) * 100) / 100;
 const CLARIFY_PRESETS = ["Privatanteil prüfen", "Kategorie unklar", "Abschreibung nötig?", "Mit Steuerberatung klären"];
 
-/** Kleines Badge für automatisch erkannte Felder – verschwindet, sobald der Nutzer den Wert ändert. */
+/** Kleines Badge für automatisch erkannte Felder; verschwindet, sobald du den Wert änderst. Töne aus den Badge-Varianten (DESIGN_PRINCIPLES §5). */
 function OcrBadge({ show, exact }: { show: boolean; exact?: boolean }) {
   if (!show) return null;
   // Aus einer E-Rechnung übernommene Werte sind nicht „erkannt“, sondern exakt gelesen
   if (exact)
     return (
-      <span className="inline-flex items-center gap-0.5 rounded-full bg-status-paid-bg px-1.5 py-px text-[10px] font-medium text-status-paid">
-        <BadgeCheck className="size-2.5" /> aus E-Rechnung
-      </span>
+      <Badge variant="success">
+        <BadgeCheck aria-hidden /> aus E-Rechnung
+      </Badge>
     );
   return (
-    <span className="inline-flex items-center gap-0.5 rounded-md bg-violet-500/10 px-1.5 py-px text-[10px] font-medium text-violet-700 dark:text-violet-300">
-      <Sparkles className="size-2.5" /> erkannt
-    </span>
+    // Ein Vorschlag der Texterkennung ist ein Hinweis: Sky (info), keine eigene Farbe
+    <Badge variant="info">
+      <Sparkles aria-hidden /> erkannt
+    </Badge>
   );
 }
 
