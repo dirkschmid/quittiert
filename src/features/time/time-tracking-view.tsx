@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Meter } from "@/components/ui/meter";
 import { ListGroup } from "@/components/list/list-group";
+import { TimeStatus } from "./time-status";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
@@ -356,15 +357,7 @@ export function TimeTrackingView({ entries, ctx, smallBusiness, projects = [] }:
                     <span className="num text-right text-sm font-bold">{formatDuration(e.durationMinutes)}</span>
                     <span className={cn("num hidden text-right text-sm md:block", !e.billable && "text-muted-foreground line-through")}>{formatCurrency(value(e))}</span>
                     <span className="hidden md:block">
-                      {e.invoiced && e.invoice ? (
-                        <Link href={`/rechnungen/${e.invoice.id}`} className="relative z-10 inline-flex items-center gap-1 rounded-full bg-status-paid-bg px-2 py-0.5 text-xs font-medium text-status-paid hover:underline">
-                          <Receipt className="size-3" /> {e.invoice.number ?? "Entwurf"}
-                        </Link>
-                      ) : e.billable ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-status-open-bg px-2 py-0.5 text-xs font-medium text-status-open">Offen</span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-status-draft-bg px-2 py-0.5 text-xs font-medium text-status-draft">Intern</span>
-                      )}
+                      <TimeStatus billable={e.billable} invoice={e.invoiced ? e.invoice : null} />
                     </span>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>

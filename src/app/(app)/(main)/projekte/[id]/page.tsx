@@ -5,19 +5,24 @@ import { Reveal } from "@/components/reveal";
 import { Skeleton } from "@/components/ui/skeleton";
 import { loadProjectDetail } from "@/features/projects/detail";
 import { ProjectDetailView } from "@/features/projects/project-detail";
+import { getCompanySettings } from "@/features/settings/queries";
 import { getTrackerContext, listTimeEntries } from "@/features/time/queries";
 
 export const metadata: Metadata = { title: "Projekt" };
 
-async function Content({ params }: { params: Promise<{ id: string }> }) {
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+async function Content({ params, searchParams }: Props) {
   await connection();
   const { id } = await params;
-  const [data, rows, ctx] = await Promise.all([loadProjectDetail(id), listTimeEntries({ projectId: id }), getTrackerContext()]);
+  // „?abrechnen“ kommt von der Projektkarte und öffnet gleich den Abrechnungsdialog
+  const openBilling = "abrechnen" in (await searchParams);
+  const [data, rows, ctx, company] = await Promise.all([loadProjectDetail(id), listTimeEntries({ projectId: id }), getTrackerContext(), getCompanySettings()]);
   if (!data) notFound();
-  return <ProjectDetailView data={data} rows={rows} ctx={ctx} />;
+  return <ProjectDetailView data={data} rows={rows} ctx={ctx} smallBusiness={!!company?.isSmallBusiness} openBilling={openBilling} />;
 }
 
-export default function Page({ params }: { params: Promise<{ id: string }> }) {
+export default function Page({ params, searchParams }: Props) {
   return (
     <Reveal
       fallback={
@@ -27,7 +32,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
         </div>
       }
     >
-      <Content params={params} />
+      <Content params={params} searchParams={searchParams} />
     </Reveal>
   );
 }

@@ -7,6 +7,10 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 **Verbessert**
 - **Besser lesbare Kleinschrift:** Beschriftungen von Kennzahlen (etwa „Erfasst“, „Offen“, „Ausgaben netto“) stehen in normaler Schrift statt in kleinen Großbuchstaben, nirgends mehr unter 12 Pixel. Ebenso die Wochen im Wochenlimit, der Filterzähler in der Zeiterfassung und die Namen in der Vorlagen-Auswahl.
 - **Hinweise im Beleg einheitlich:** „erkannt“ (Vorschlag der Texterkennung) ist ein Hinweis in Hellblau statt Violett, „aus E-Rechnung“ grün, beide in lesbarer Größe.
+- **Projekte direkt abrechnen:** Auf der Projektseite steht „Offene Zeiten abrechnen“, ebenso im Menü jeder Projektkarte. Der Dialog zeigt gleich nur die Zeiten dieses Projekts, der Umweg über die Zeiterfassung entfällt.
+- **Zeiten im Projekt übersichtlicher:** Jeder Monat zeigt, was noch offen ist, und lässt sich mit „Abrechnen“ einzeln in Rechnung stellen. Ganz abgerechnete Monate sind eingeklappt. Daneben fasst „Stunden nach Tätigkeit“ gleiche Einträge zusammen, mit dem jeweils offenen Betrag.
+- **Zeiten im Projekt wie in der Zeiterfassung:** Jede Zeile zeigt Leistung, Dauer, Wert und Stand mit denselben Plaketten („Offen“, „Intern“, Rechnungsnummer); interne Zeiten sind durchgestrichen. „Zeit erfassen“ öffnet einen Dialog direkt auf der Projektseite, Kunde und Projekt sind schon gewählt.
+- **Anmeldungen ruhiger:** Der Hinweis auf Fehlversuche nach dem Anmelden ist amber mit Schild-Symbol statt rot, weil er etwas zum Ansehen ist und kein Fehler. Die Karte unter *Einstellungen › System* ist kürzer, Einzelheiten zu Bremse und Server-Protokoll stehen im ⓘ.
 
 ## 0.98.0 · 12.12.2026 · Anmeldungen im Blick
 

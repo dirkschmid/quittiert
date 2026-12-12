@@ -28,14 +28,19 @@ type Props = {
   trigger?: React.ReactNode;
   /** Sprache des offenen Dokuments; ohne: Sprache des Kunden */
   language?: DocLang;
+  /** Von der Projektseite: nur dieses Projekt zeigen, optional nur einen Monat (JJJJ-MM) vorauswählen */
+  initialProjectId?: string;
+  initialMonth?: string;
+  /** Gleich geöffnet (etwa über „?abrechnen“ von der Projektkarte); beim Schließen verschwindet der Parameter aus der Adresse */
+  defaultOpen?: boolean;
 };
 
 const ALL = "__all__";
 const NONE = "__none__";
 
-export function BillTimeDialog({ ctx, initialCustomerId, smallBusiness, onInsert, trigger, language }: Props) {
+export function BillTimeDialog({ ctx, initialCustomerId, smallBusiness, onInsert, trigger, language, initialProjectId, initialMonth, defaultOpen }: Props) {
   const router = useRouter();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(!!defaultOpen);
   const [customerId, setCustomerId] = useState<string | null>(initialCustomerId ?? null);
   const [entries, setEntries] = useState<UnbilledEntry[] | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -49,11 +54,12 @@ export function BillTimeDialog({ ctx, initialCustomerId, smallBusiness, onInsert
     if (!open || !customerId) return;
     startLoading(async () => {
       const rows = await getUnbilledEntries(customerId);
+      const project = initialProjectId && rows.some((r) => r.projectId === initialProjectId) ? initialProjectId : ALL;
       setEntries(rows);
-      setSelected(new Set(rows.map((r) => r.id)));
-      setProjectFilter(ALL);
+      setSelected(new Set(rows.filter((r) => !initialMonth || r.date.startsWith(initialMonth)).map((r) => r.id)));
+      setProjectFilter(project);
     });
-  }, [open, customerId]);
+  }, [open, customerId, initialProjectId, initialMonth]);
 
   const projects = useMemo(() => {
     const m = new Map<string, { name: string; color: string | null }>();
@@ -107,6 +113,8 @@ export function BillTimeDialog({ ctx, initialCustomerId, smallBusiness, onInsert
       onOpenChange={(o) => {
         setOpen(o);
         if (o && initialCustomerId) setCustomerId(initialCustomerId);
+        // Sonst öffnet Neuladen den Dialog wieder
+        if (!o && defaultOpen) router.replace(window.location.pathname, { scroll: false });
       }}
     >
       <DialogTrigger asChild>
