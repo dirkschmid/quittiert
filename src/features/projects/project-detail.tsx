@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { ChevronRight, Pencil, Receipt, Timer } from "lucide-react";
+import { CalendarDays, Pencil, Receipt, Timer } from "lucide-react";
+import { ListGroup } from "@/components/list/list-group";
 import { PageHeader } from "@/components/page-header";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
@@ -43,14 +44,6 @@ export function ProjectDetailView({ data, rows, ctx, smallBusiness, openBilling 
   const [allMonths, setAllMonths] = useState(false);
   const months = useMemo(() => groupByMonth(data.entries), [data]);
   const activities = useMemo(() => groupByActivity(data.entries), [data]);
-  const [toggled, setToggled] = useState<Set<string>>(new Set());
-  const toggleMonth = (key: string) =>
-    setToggled((s) => {
-      const n = new Set(s);
-      if (n.has(key)) n.delete(key);
-      else n.add(key);
-      return n;
-    });
   const monthName = (key: string) => `${MONTHS[Number(key.slice(5, 7)) - 1]} ${key.slice(0, 4)}`;
   // Archivierte Kunden fehlen in der Auswahl der Zeiterfassung; für den Dialog reicht dieser eine Kunde
   const billCtx = { customers: [ctx.customers.find((c) => c.id === p.customerId) ?? { id: p.customerId, name: p.customerName, shortCode: null }] };
@@ -146,49 +139,50 @@ export function ProjectDetailView({ data, rows, ctx, smallBusiness, openBilling 
               <CardContent className="py-6 text-sm text-muted-foreground">Noch keine Zeiten auf diesem Projekt. Wähle es beim Erfassen unter „Kunde / Projekt“.</CardContent>
             ) : (
               (allMonths ? months : months.slice(0, 3)).map((m) => {
-                // Monate mit Offenem sind aufgeklappt, ganz abgerechnete eingeklappt; ein Klick kehrt das um
-                const expanded = (m.openMinutes > 0) !== toggled.has(m.key);
-                const listId = `monat-${m.key}`;
+                const open = m.openMinutes > 0;
                 return (
-                  <section key={m.key} aria-label={monthName(m.key)}>
-                    <div className="flex items-center gap-3 bg-muted/40 px-4 py-1.5 text-sm">
-                      <h3 className="min-w-0 flex-1 font-medium whitespace-nowrap">
-                        <button type="button" onClick={() => toggleMonth(m.key)} aria-expanded={expanded} aria-controls={listId} className="tap-target flex items-center gap-1.5 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                          <ChevronRight className={cn("size-4 text-muted-foreground transition-transform motion-reduce:transition-none", expanded && "rotate-90")} aria-hidden />
-                          {/* Auf dem Handy kurz, damit Betrag und „Abrechnen“ in die Zeile passen */}
-                          <span className="sm:hidden">
-                            {MONTHS_SHORT[Number(m.key.slice(5, 7)) - 1]} {m.key.slice(0, 4)}
-                          </span>
-                          <span className="max-sm:hidden">{monthName(m.key)}</span>
-                        </button>
-                      </h3>
-                      {/* Auf dem Handy reicht der offene Betrag; die Stunden stehen dann nur bei abgerechneten Monaten */}
-                      <span className="num shrink-0 text-muted-foreground">
-                        <span className={cn(m.openValue > 0 && "max-sm:hidden")}>{formatHours(m.minutes)}</span>
-                        {m.openValue > 0 ? (
-                          <span className="font-medium text-status-open">
-                            <span className="max-sm:hidden"> · </span>offen {formatCurrency(m.openValue)}
-                          </span>
-                        ) : (
-                          m.openMinutes === 0 && " · abgerechnet"
-                        )}
-                      </span>
-                      {m.openMinutes > 0 &&
-                        billDialog(
-                          // Wiederholte Zeilenaktion: outline, damit sie sich als Knopf vom Betrag abhebt (DESIGN_PRINCIPLES 1)
-                          <Button variant="outline" size="sm" className="bg-card" aria-label={`${monthName(m.key)} abrechnen`}>
-                            <Receipt /> Abrechnen
-                          </Button>,
-                          m.key,
-                        )}
-                    </div>
-                    {expanded && (
-                      <ul id={listId} className="divide-y">
+                  // Wie die Tage in der Zeiterfassung eine ListGroup; Monate mit Offenem amber und offen, ganz abgerechnete eingeklappt (DESIGN_PRINCIPLES §5)
+                  <ListGroup
+                    key={m.key}
+                    tone={open ? "open" : "paid"}
+                    icon={CalendarDays}
+                    count={m.entries.length}
+                    defaultOpen={open}
+                    title={
+                      <>
+                        {/* Auf dem Handy kurz, damit Betrag und „Abrechnen“ in die Zeile passen */}
+                        <span className="sm:hidden">
+                          {MONTHS_SHORT[Number(m.key.slice(5, 7)) - 1]} {m.key.slice(0, 4)}
+                        </span>
+                        <span className="max-sm:hidden">{monthName(m.key)}</span>
+                      </>
+                    }
+                    sum={
+                      open && m.openValue > 0 ? (
+                        <>
+                          <span className="max-sm:hidden">{formatHours(m.minutes)} · </span>
+                          {formatCurrency(m.openValue)} offen
+                        </>
+                      ) : (
+                        `${formatHours(m.minutes)}${open ? "" : " · abgerechnet"}`
+                      )
+                    }
+                    action={
+                      open &&
+                      billDialog(
+                        // Wiederholte Aktion je Gruppe: outline (DESIGN_PRINCIPLES §1); auf dem Handy nur das Symbol (§7a)
+                        <Button variant="outline" size="sm" className="bg-card max-sm:px-2" aria-label={`${monthName(m.key)} abrechnen`}>
+                          <Receipt /> <span className="max-sm:sr-only">Abrechnen</span>
+                        </Button>,
+                        m.key,
+                      )
+                    }
+                  >
                         {m.entries.map((e) => {
                           const row = rowById.get(e.id);
                           const title = e.description || "Ohne Beschreibung";
                           return (
-                            <li key={e.id} className="relative flex items-start gap-3 px-4 py-2.5 text-sm hover:bg-accent/40">
+                            <li key={e.id} className="relative flex items-start gap-3 border-t px-4 py-2.5 text-sm first:border-t-0 hover:bg-accent/40 sm:px-6">
                               <span className="num w-12 shrink-0 text-muted-foreground">{formatDate(e.date).slice(0, 6)}</span>
                               <span className="min-w-0 flex-1">
                                 {/* Ganze Zeile klickbar, wie in der Zeiterfassung */}
@@ -218,9 +212,7 @@ export function ProjectDetailView({ data, rows, ctx, smallBusiness, openBilling 
                             </li>
                           );
                         })}
-                      </ul>
-                    )}
-                  </section>
+                  </ListGroup>
                 );
               })
             )}
@@ -243,7 +235,7 @@ export function ProjectDetailView({ data, rows, ctx, smallBusiness, openBilling 
                 <ul className="space-y-2 text-sm">
                   {activities.map((a) => (
                     <li key={a.title} className="flex items-baseline gap-3">
-                      <span className="min-w-0 flex-1 truncate" title={a.title}>
+                      <span className="min-w-0 flex-1 break-words">
                         {a.title}
                       </span>
                       <span className="num shrink-0 text-right">
