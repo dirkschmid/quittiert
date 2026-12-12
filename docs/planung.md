@@ -51,6 +51,15 @@ Heute hängen Projekte nur an Zeiten: Stundensatz, Budget (Stunden oder Euro) mi
 
 *Prüfen:* Teilrechnungen aus einem Angebot, Projektwechsel eines Zeiteintrags, Angebotsfassungen (Budget aus der angenommenen Fassung), Position ohne Stundeneinheit.
 
+## Kundenseite
+
+**Dezember 2026:** Mit Projekten und Fassungen wurde der Verlauf (letzte zehn Dokumente nach Datum) unübersichtlich; ersetzte Fassungen verdrängten das Wichtige, Zeilen nannten nur die Nummer.
+
+- **A, erledigt:** Fassungen an der aktuellen zusammengefasst („2 ältere Fassungen“), je Zeile Betreff, Projekt, Fälligkeit (`history-groups.ts`).
+- **B, erledigt:** nach Stand gruppiert mit `ListGroup`/`ListRow`: Offen, Angenommen, Erledigt (eingeklappt, höchstens 15, der Rest über „Alle Rechnungen“/„Alle Angebote“).
+- **C, zurückgestellt:** Filter nach Projekt als Pillen über der Liste. Bei vielen Projekten wird die Reihe lang; die Dokumente eines Projekts stehen ohnehin auf der Projektseite, die Zeilen nennen das Projekt.
+- **D, offen:** Zeitleiste dessen, was beim Kunden passiert ist (gesendet, angenommen, Stand erstellt, Mahnung, Zahlung). Vollständig erst mit dem E-Mail-Versand aus der App; bis dahin kennt quittiert nur „als gesendet markiert“ und erstellte PDFs.
+
 ## Offene Posten zum Stichtag (CSV)
 
 Seit 0.94 erledigt: im Jahresabschluss (*Berichte › Jahresabschluss*), Stichtag wählbar, CSV unter `/api/berichte/offene-posten?stichtag=…`. Logik in `src/lib/open-items.ts`.

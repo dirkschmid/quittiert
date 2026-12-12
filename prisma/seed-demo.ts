@@ -87,6 +87,8 @@ export async function seedDemo(db: PrismaClient) {
     paidAt?: Date | null;
     sourceId?: string;
     salesOrderReference?: string | null;
+    subject?: string;
+    supersedesId?: string;
   }) => {
     const calc = calculate(opts.items);
     const c = opts.customer;
@@ -129,6 +131,8 @@ export async function seedDemo(db: PrismaClient) {
         sellerAccountName: opts.number ? (company?.accountHolder ?? company?.companyName) : null,
         paymentReference: opts.number,
         sourceDocumentId: opts.sourceId,
+        subject: opts.subject ?? null,
+        supersedesId: opts.supersedesId ?? null,
         // Zahlung als eigener Datensatz (Status/paidAmount sind daraus abgeleitet)
         payments: opts.paidAt ? { create: [{ amount: calc.gross, paymentDate: opts.paidAt, method: "BANK_TRANSFER" }] } : undefined,
         items: {
@@ -193,6 +197,18 @@ export async function seedDemo(db: PrismaClient) {
     const quote = await createDoc({ type: "QUOTE", issue, status: q.status, customer, items, number });
     if (q.convert) {
       await createDoc({ type: "INVOICE", issue: addDays(issue, 2), status: "DRAFT", customer, items, number: null, sourceId: quote.id, salesOrderReference: number });
+    }
+  }
+
+  // Angebot in drei Fassungen (zwei ersetzt): Die Kundenseite fasst sie an der aktuellen zusammen
+  const lumen = customers.find((c) => c.customerNumber === "K-10005");
+  if (lumen) {
+    let previous: string | undefined;
+    for (const [i, back] of [34, 21, 6].entries()) {
+      const issue = addDays(today, -back);
+      const last = i === 2;
+      const created = await createDoc({ type: "QUOTE", issue, status: last ? "OPEN" : "SUPERSEDED", customer: lumen, items: buildItems(), number: nextNumber("QUOTE", issue), subject: "Neue Website für das Büro", supersedesId: previous });
+      previous = created.id;
     }
   }
 
@@ -288,5 +304,5 @@ export async function seedDemo(db: PrismaClient) {
     }
   }
 
-  console.log(`Demo-Daten angelegt: ${plan.length} Rechnungen, ${quotes.length + (portal ? 1 : 0)} Angebote.`);
+  console.log(`Demo-Daten angelegt: ${plan.length} Rechnungen, ${quotes.length + (portal ? 1 : 0) + (lumen ? 3 : 0)} Angebote.`);
 }

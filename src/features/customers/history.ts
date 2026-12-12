@@ -6,15 +6,7 @@ import { toDateInput, todayInput } from "@/lib/dates";
 import { effectiveStatus, isOverdue } from "@/features/documents/status";
 import type { DocumentStatusValue } from "@/features/documents/types";
 
-export type CustomerHistoryDoc = {
-  id: string;
-  type: "QUOTE" | "INVOICE" | "CANCELLATION";
-  href: string;
-  number: string | null;
-  issueDate: string;
-  gross: number;
-  status: DocumentStatusValue;
-};
+import { groupHistory, type HistoryGroup } from "./history-groups";
 
 export type CustomerHistory = {
   /** In Rechnung gestellt (netto) im laufenden Jahr, Stornos gegengerechnet */
@@ -25,15 +17,15 @@ export type CustomerHistory = {
   avgPayDays: number | null;
   invoiceCount: number;
   quoteCount: number;
-  recent: CustomerHistoryDoc[];
+  /** Dokumente nach Stand gruppiert, ersetzte Fassungen zusammengefasst */
+  groups: HistoryGroup[];
   /** Suchbegriff für die Listen (Rechnungen, Angebote), dort nach diesem Kunden vorbelegt */
   search: string;
 };
 
-const RECENT = 10;
 const r2 = (v: number) => Math.round((v + Number.EPSILON) * 100) / 100;
 
-/** Verlauf für die Kundenseite: ein paar Zahlen und die letzten Angebote und Rechnungen. */
+/** Verlauf für die Kundenseite: ein paar Zahlen und die Angebote und Rechnungen nach Stand (history-groups.ts). */
 export async function getCustomerHistory(customerId: string): Promise<CustomerHistory | null> {
   if (typeof customerId !== "string" || !customerId) return null;
   const customer = await db.customer.findUnique({ where: { id: customerId }, select: { companyName: true, contactName: true } });
@@ -43,7 +35,8 @@ export async function getCustomerHistory(customerId: string): Promise<CustomerHi
     orderBy: [{ issueDate: "desc" }, { createdAt: "desc" }],
     select: {
       id: true, type: true, number: true, status: true, issueDate: true, dueDate: true, finalizedAt: true,
-      grossTotal: true, netTotal: true, paidAmount: true, buyerName: true,
+      grossTotal: true, netTotal: true, paidAmount: true, buyerName: true, subject: true, validUntil: true, supersedesId: true,
+      project: { select: { name: true } },
       payments: { select: { paymentDate: true, amount: true } },
     },
   });
@@ -83,15 +76,21 @@ export async function getCustomerHistory(customerId: string): Promise<CustomerHi
     avgPayDays: behaviour?.avgDays ?? null,
     invoiceCount: finalized.filter((d) => d.type === "INVOICE").length,
     quoteCount: finalized.filter((d) => d.type === "QUOTE").length,
-    recent: docs.slice(0, RECENT).map((d) => ({
-      id: d.id,
-      type: d.type as CustomerHistoryDoc["type"],
-      href: `${d.type === "QUOTE" ? "/angebote" : "/rechnungen"}/${d.id}`,
-      number: d.number,
-      issueDate: d.issueDate.toISOString(),
-      gross: d.grossTotal.toNumber(),
-      status: effectiveStatus(d.type, d.status as DocumentStatusValue, d.dueDate, now),
-    })),
+    groups: groupHistory(
+      docs.map((d) => ({
+        id: d.id,
+        type: d.type as "QUOTE" | "INVOICE" | "CANCELLATION",
+        status: effectiveStatus(d.type, d.status as DocumentStatusValue, d.dueDate, now),
+        number: d.number,
+        subject: d.subject,
+        issueDate: d.issueDate.toISOString(),
+        dueDate: d.dueDate?.toISOString() ?? null,
+        validUntil: d.validUntil?.toISOString() ?? null,
+        gross: d.grossTotal.toNumber(),
+        project: d.project?.name ?? null,
+        supersedesId: d.supersedesId,
+      })),
+    ),
     search: customer.companyName ?? customer.contactName ?? docs[0]?.buyerName ?? "",
   };
 }
