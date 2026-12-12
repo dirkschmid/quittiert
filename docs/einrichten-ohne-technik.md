@@ -30,8 +30,8 @@ quittiert läuft als **Pro-App** für 3 € im Monat mit 512 MB Arbeitsspeicher,
 
 ### 2. quittiert hinzufügen
 
-1. **App online stellen** wählen und als Quelle **Docker-Image**.
-2. Als Image eintragen: `ghcr.io/dirkschmid/quittiert:latest`
+1. Am einfachsten über [diesen Link](https://dashboard.blitz.cloud/new?repo=https://github.com/dirkschmid/quittiert&src=anleitung). blitz.cloud zeigt dann „Dieses Projekt hat schon ein fertiges Image“; wähl dort `ghcr.io/dirkschmid/quittiert:latest`, damit die App ohne eigenen Build startet. Ohne den Link: **App online stellen** wählen, als Quelle **Docker-Image** und als Image `ghcr.io/dirkschmid/quittiert:latest` eintragen.
+2. Lässt du blitz.cloud stattdessen aus dem Code bauen, reicht der Arbeitsspeicher kleiner Pakete meist nicht und der Build bricht ab.
 3. blitz.cloud erkennt den Port (3000) und den Ordner für deine Daten (`/app/storage`) selbst. Prüf unter **Erweiterte Einstellungen**, dass `/app/storage` als dauerhafter Ordner aufgeführt ist. Ohne ihn sind deine Daten nach einem Neustart weg.
 4. Unter **Umgebung** eine Variable anlegen: Name `SETUP_CODE`, Wert ein Einrichtungs-Code, den du dir ausdenkst, mindestens 8 Buchstaben oder Ziffern, etwa `SOMMER-RABE-42`.
 5. Eine Datenbank brauchst du nicht, quittiert bringt seine eigene mit. Bietet blitz.cloud trotzdem eine an, kannst du sie weglassen oder später löschen. quittiert nutzt sie nicht.

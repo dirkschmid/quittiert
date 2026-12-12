@@ -35,6 +35,10 @@ Alles im Detail: [`FEATURES.md`](./FEATURES.md)
 
 Nur mit dem Browser, in etwa 15 Minuten, in deinem eigenen Konto auf einem Server in Deutschland: bei [blitz.cloud](https://blitz.cloud/de/) aus Regensburg ab 3 € im Monat, kostenlos ausprobierbar, oder bei [Sliplane](https://sliplane.io?utm_source=ref_ucqh9g0g1ipi) (Empfehlungslink) aus Berlin für rund 11 € im Monat mit täglicher Sicherung. Schritt für Schritt: [`docs/einrichten-ohne-technik.md`](./docs/einrichten-ohne-technik.md)
 
+[![Bei blitz.cloud starten](https://blitz.cloud/badge/deploy.svg)](https://dashboard.blitz.cloud/new?repo=https://github.com/dirkschmid/quittiert&src=readme)
+
+Der Knopf öffnet blitz.cloud mit quittiert. Wähl dort das fertige Image `ghcr.io/dirkschmid/quittiert:latest`, dann startet die App ohne eigenen Build. Was danach noch einzustellen ist, steht in der Anleitung.
+
 Lieber einrichten lassen? [Ich richte dir quittiert ein](https://www.dirkschmid.de/quittiert-einrichten/), zum Festpreis.
 
 Noch einfacher wäre ein Klick bei PikaPods (EU, wenige Euro im Monat). Aufgenommen wird nach Nachfrage: [Stimm dort für quittiert ab](https://feedback.pikapods.com/posts/1306/quittiert-self-hosted-bookkeeping-for-freelancers-in-germany).

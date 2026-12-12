@@ -7,6 +7,9 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 **Neu**
 - **Anmeldungen im Blick:** Unter *Einstellungen › System › Anmeldungen* steht jeder Versuch, mit Passwort oder Einrichtungs-Code hereinzukommen, dazu Fehlversuche mit KI-Schlüssel oder Kalender-Abo: Zeitpunkt, Ergebnis, Adresse und Programm (etwa „Safari auf iPhone“ oder „curl“), oben eine Zusammenfassung der letzten 30 Tage. Einträge bleiben 90 Tage, die letzte Anmeldung immer. Gab es seit deiner letzten Anmeldung Fehlversuche, zeigt ein Hinweis nach dem Anmelden, wie viele und von wie vielen Adressen. Fehlversuche stehen außerdem im Protokoll des Servers (bei Fly.io `fly logs`), dort auch die mit falschem Sicherungs-Schlüssel. Die öffentliche Demo hält nichts fest.
 
+**Verbessert**
+- **Mit einem Klick zu blitz.cloud:** README, Webseite und die Anleitung „Einrichten ohne Technik“ haben einen Knopf, der quittiert direkt bei blitz.cloud anlegt, mit dem fertigen Image ohne eigenen Build.
+
 **Sicherheit**
 - **Bremse gegen Durchprobieren repariert:** Die Adresse für die Bremse kam aus einem Header, den Besucher selbst mitschicken können; wer bei jedem Versuch eine andere Adresse angab, konnte beliebig oft probieren. Jetzt zählt die Adresse, die der eigene Proxy anhängt (bei Fly.io `Fly-Client-IP`). Zusätzlich bremst quittiert alle Adressen zusammen: höchstens 5 Fehlversuche je Minute von einer Adresse und 20 in 10 Minuten insgesamt. Abgewiesene Versuche stehen als „Gebremst“ im Protokoll.
 
