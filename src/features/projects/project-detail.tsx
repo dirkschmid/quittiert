@@ -10,7 +10,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { BillTimeDialog } from "@/features/time/bill-time-dialog";
-import { EntryForm, entryToForm } from "@/features/time/entry-form";
+import { emptyEntry, EntryForm, entryToForm } from "@/features/time/entry-form";
+import { TimeStatus } from "@/features/time/time-status";
 import type { TimeEntryRow, TrackerContext } from "@/features/time/queries";
 import { formatHours } from "@/lib/duration";
 import { formatCurrency, formatDate } from "@/lib/format";
@@ -34,6 +35,7 @@ export function ProjectDetailView({ data, rows, ctx, smallBusiness, openBilling 
   const p = data.project;
   const [dialog, setDialog] = useState<ProjectDialogState>(null);
   const [editing, setEditing] = useState<TimeEntryRow | null>(null);
+  const [adding, setAdding] = useState(false);
   const rowById = useMemo(() => new Map(rows.map((r) => [r.id, r])), [rows]);
   // Auch abgeschlossene Projekte müssen im Dialog auswählbar bleiben, sonst wäre das Projektfeld leer
   const editCtx = useMemo(
@@ -128,10 +130,9 @@ export function ProjectDetailView({ data, rows, ctx, smallBusiness, openBilling 
             <CardHeader className="border-b pt-(--card-spacing)">
               <CardTitle>Zeiten</CardTitle>
               <CardAction>
-                <Button variant="ghost" size="sm" asChild>
-                  <Link href="/zeiterfassung">
-                    <Timer /> Zeit erfassen
-                  </Link>
+                {/* Direkt hier mit diesem Projekt, statt Umweg über die Zeiterfassung (DESIGN_PRINCIPLES §3); Nebenaktion: outline */}
+                <Button variant="outline" size="sm" onClick={() => setAdding(true)}>
+                  <Timer /> Zeit erfassen
                 </Button>
               </CardAction>
             </CardHeader>
@@ -181,34 +182,35 @@ export function ProjectDetailView({ data, rows, ctx, smallBusiness, openBilling 
                         {m.entries.map((e) => {
                           const row = rowById.get(e.id);
                           const title = e.description || "Ohne Beschreibung";
+                          // Wert der Zeit (Stunden × Satz); bei internen Zeiten durchgestrichen wie in der Zeiterfassung
+                          const worth = row ? Math.round((row.durationMinutes / 60) * row.hourlyRate * 100) / 100 : e.amount;
+                          const status = <TimeStatus billable={e.billable} invoice={e.invoice} />;
                           return (
-                            <li key={e.id} className="relative flex items-start gap-3 border-t px-4 py-2.5 text-sm first:border-t-0 hover:bg-accent/40 sm:px-6">
-                              <span className="num w-12 shrink-0 text-muted-foreground">{formatDate(e.date).slice(0, 6)}</span>
-                              <span className="min-w-0 flex-1">
-                                {/* Ganze Zeile klickbar, wie in der Zeiterfassung */}
+                            // Aufbau wie die Zeilen der Zeiterfassung (DESIGN_PRINCIPLES §1a): Titel, Dauer, Wert, Stand
+                            <li key={e.id} className="relative grid grid-cols-[2.75rem_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 border-t px-4 py-3 first:border-t-0 hover:bg-accent/40 sm:px-6 md:grid-cols-[2.75rem_minmax(0,1fr)_3.5rem_5.5rem_7rem]">
+                              <span className="num text-sm text-muted-foreground">{formatDate(e.date).slice(0, 6)}</span>
+                              <div className="min-w-0">
+                                {/* Ganze Zeile klickbar: offene Einträge bearbeiten, abgerechnete führen zur Rechnung */}
                                 {e.invoice ? (
-                                  <Link href={`/rechnungen/${e.invoice.id}`} className="block outline-none after:absolute after:inset-0 focus-visible:underline">
+                                  <Link href={`/rechnungen/${e.invoice.id}`} className="block text-sm font-medium outline-none after:absolute after:inset-0 focus-visible:underline md:truncate">
                                     {title}
                                   </Link>
                                 ) : row ? (
-                                  <button type="button" onClick={() => setEditing(row)} className="block w-full text-left outline-none after:absolute after:inset-0 focus-visible:underline">
+                                  <button type="button" onClick={() => setEditing(row)} className="block w-full text-left text-sm font-medium outline-none after:absolute after:inset-0 focus-visible:underline md:truncate">
                                     {title}
                                   </button>
                                 ) : (
-                                  <span className="block">{title}</span>
+                                  <span className="block text-sm font-medium">{title}</span>
                                 )}
-                                <span className="block text-xs text-muted-foreground">
-                                  {!e.billable ? "nicht abrechenbar" : e.invoice ? (e.invoice.draft ? "im Rechnungsentwurf" : `abgerechnet mit ${e.invoice.number}`) : "noch nicht abgerechnet"}
-                                </span>
-                              </span>
-                              <span className="num shrink-0 text-right">
-                                <span className="block font-medium">{hm(e.minutes)}</span>
-                                {e.amount > 0 && (
-                                  <span className="block text-xs text-muted-foreground" title="Wert: Stunden × Satz">
-                                    {formatCurrency(e.amount)}
-                                  </span>
-                                )}
-                              </span>
+                                <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+                                  {row?.serviceTitle && <span>{row.serviceTitle}</span>}
+                                  {/* Auf dem Handy fehlt die Spalte, der Stand steht dann hier */}
+                                  <span className="md:hidden">{status}</span>
+                                </p>
+                              </div>
+                              <span className="num text-right text-sm font-bold">{hm(e.minutes)}</span>
+                              <span className={cn("num hidden text-right text-sm md:block", !e.billable && "text-muted-foreground line-through")}>{formatCurrency(worth)}</span>
+                              <span className="hidden md:block">{status}</span>
                             </li>
                           );
                         })}
@@ -289,6 +291,16 @@ export function ProjectDetailView({ data, rows, ctx, smallBusiness, openBilling 
             <DialogDescription>Änderungen gelten sofort. Bereits abgerechnete Einträge bleiben gesperrt.</DialogDescription>
           </DialogHeader>
           {editing && <EntryForm key={editing.id} ctx={editCtx} entryId={editing.id} initial={entryToForm(editing)} onDone={() => setEditing(null)} layout="stack" />}
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={adding} onOpenChange={setAdding}>
+        <DialogContent className="sm:max-w-xl">
+          <DialogHeader>
+            <DialogTitle>Zeit erfassen</DialogTitle>
+            <DialogDescription>Für {p.name}. Kunde und Projekt sind schon gewählt.</DialogDescription>
+          </DialogHeader>
+          {adding && <EntryForm ctx={editCtx} initial={{ ...emptyEntry(), customerId: p.customerId, projectId: p.id }} onDone={() => setAdding(false)} layout="stack" />}
         </DialogContent>
       </Dialog>
 
