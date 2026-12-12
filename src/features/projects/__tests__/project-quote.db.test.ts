@@ -72,12 +72,19 @@ describe("Projekt und Angebot", () => {
 
     // Stufe 3: Zeit auf einen Abschnitt erfassen; ein Abschnitt, den das Angebot nicht hat, fällt weg
     const day = new Date().toISOString().slice(0, 10);
+    // Projekt mit eigenem Satz: Auf einem Abschnitt gilt trotzdem der Satz aus dem Angebot
+    await db.project.update({ where: { id: project.id }, data: { hourlyRate: 70 } });
     const base = { customerId: c.id, projectId: project.id, date: day, durationMinutes: 180, description: "Konzept" };
     const ok = await createTimeEntry({ ...base, quoteId: quote.id, quoteSection: "A1" });
     const unknown = await createTimeEntry({ ...base, quoteId: quote.id, quoteSection: "Z9" });
     const foreignQuote = await createTimeEntry({ ...base, projectId: null, quoteId: quote.id, quoteSection: "A1" });
     const [a, b, f] = await Promise.all([ok, unknown, foreignQuote].map((r) => db.timeEntry.findUniqueOrThrow({ where: { id: r.ok ? r.data!.id : "" } })));
     expect([a.quoteSection, b.quoteSection, f.quoteSection]).toEqual(["A1", null, null]);
+    // Satz: A1 Stundenpreis 100, ohne gültigen Abschnitt der Satz des Projekts, A2 Tagessatz 800 ÷ 8
+    expect([a.hourlyRate.toNumber(), b.hourlyRate.toNumber()]).toEqual([100, 70]);
+    const daily = await createTimeEntry({ ...base, quoteId: quote.id, quoteSection: "A2" });
+    expect((await db.timeEntry.findUniqueOrThrow({ where: { id: daily.ok ? daily.data!.id : "" } })).hourlyRate.toNumber()).toBe(100);
+    expect((await quotesByProject([project.id])).get(project.id)![0].sections.map((s) => s.rate)).toEqual([100, 100]);
     const a1 = (await quotesByProject([project.id])).get(project.id)![0].sections.find((s) => s.key === "A1")!;
     expect(a1).toMatchObject({ planned: 10, tracked: 3 });
     // Die Monatsabrechnung bekommt den Abschnitt zur Vorbelegung

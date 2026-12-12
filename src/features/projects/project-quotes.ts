@@ -2,7 +2,7 @@ import "server-only";
 import { db } from "@/lib/db";
 import { rowToDraft, type DocumentRow } from "@/features/documents/mappers";
 import { allSections } from "@/features/documents/structure";
-import { sectionProgress, watchTone, type WatchTone } from "@/features/documents/billing-progress";
+import { sectionHourlyRate, sectionProgress, watchTone, type WatchTone } from "@/features/documents/billing-progress";
 
 /** Ein Tag im Angebot zählt für das Stundenbudget mit 8 Stunden (wie beim Umrechnen in der Teilabrechnung). */
 export const HOURS_PER_DAY = 8;
@@ -19,6 +19,8 @@ export type QuoteSectionState = {
   trackedTone: WatchTone;
   /** Richtwert: angeboten ist die Obergrenze, nicht verbindlich */
   estimate: boolean;
+  /** Stundensatz laut Angebot (Tagessatz ÷ 8), Vorgabe beim Erfassen */
+  rate: number | null;
 };
 
 export type ProjectQuote = {
@@ -67,7 +69,7 @@ export async function quotesByProject(projectIds: string[]): Promise<Map<string,
           .map(({ section, p }) => {
             const hours = minutesOf(q.id, section.key) / 60;
             const done = Math.round((p!.unit === "DAY" ? hours / HOURS_PER_DAY : hours) * 100) / 100;
-            return { key: section.key, title: section.title || section.key, unit: p!.unit as "HUR" | "DAY", planned: p!.planned, billed: p!.billed, tone: watchTone(p!.billed, p!.planned), tracked: done, trackedTone: watchTone(done, p!.planned), estimate: section.estimate };
+            return { key: section.key, title: section.title || section.key, unit: p!.unit as "HUR" | "DAY", planned: p!.planned, billed: p!.billed, tone: watchTone(p!.billed, p!.planned), tracked: done, trackedTone: watchTone(done, p!.planned), estimate: section.estimate, rate: sectionHourlyRate(draft.items, section.key) };
           })
       : [];
     const hours = sections.reduce((s, x) => s + (x.unit === "DAY" ? x.planned * HOURS_PER_DAY : x.planned), 0);

@@ -11,9 +11,9 @@ const quote = (over: Partial<ProjectQuote> = {}): ProjectQuote => ({
   binding: true,
   budget: null,
   sections: [
-    { key: "A1", title: "Workshops", unit: "HUR", planned: 16, billed: 8, tone: "ok", tracked: 14, trackedTone: "near", estimate: false },
-    { key: "A2", title: "Nutzerflüsse", unit: "HUR", planned: 44, billed: 0, tone: "ok", tracked: 47, trackedTone: "over", estimate: false },
-    { key: "B1", title: "Prototyp", unit: "DAY", planned: 4, billed: 0, tone: "ok", tracked: 1.5, trackedTone: "ok", estimate: true },
+    { key: "A1", title: "Workshops", unit: "HUR", planned: 16, billed: 8, tone: "ok", tracked: 14, trackedTone: "near", estimate: false, rate: null },
+    { key: "A2", title: "Nutzerflüsse", unit: "HUR", planned: 44, billed: 0, tone: "ok", tracked: 47, trackedTone: "over", estimate: false, rate: null },
+    { key: "B1", title: "Prototyp", unit: "DAY", planned: 4, billed: 0, tone: "ok", tracked: 1.5, trackedTone: "ok", estimate: true, rate: null },
   ],
   ...over,
 });
