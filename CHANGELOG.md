@@ -29,6 +29,9 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 - **Zeiten im Projekt wie in der Zeiterfassung:** Jede Zeile zeigt Leistung, Dauer, Wert und Stand mit denselben Plaketten („Offen“, „Intern“, Rechnungsnummer); interne Zeiten sind durchgestrichen. „Zeit erfassen“ öffnet einen Dialog direkt auf der Projektseite, Kunde und Projekt sind schon gewählt.
 - **Anmeldungen ruhiger:** Der Hinweis auf Fehlversuche nach dem Anmelden ist amber mit Schild-Symbol statt rot, weil er etwas zum Ansehen ist und kein Fehler. Die Karte unter *Einstellungen › System* ist kürzer, Einzelheiten zu Bremse und Server-Protokoll stehen im ⓘ.
 
+**Behoben**
+- **„Zeit erfassen“ auf dem Handy:** Bei langen Projekt- oder Abschnittsnamen wurde der Dialog breiter als der Bildschirm, rechts waren Felder und „Speichern“ abgeschnitten. Lange Namen werden jetzt gekürzt, der Dialog bleibt in der Bildschirmbreite.
+
 ## 0.98.0 · 12.12.2026 · Anmeldungen im Blick
 
 Du siehst jetzt, wer versucht hat, in deine Buchhaltung zu kommen. Dazu eine reparierte Bremse gegen das Durchprobieren von Passwörtern und ein Knopf, mit dem quittiert bei blitz.cloud mit einem Klick startet.

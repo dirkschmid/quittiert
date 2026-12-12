@@ -50,8 +50,15 @@ test("Komplexes Angebot: Budget, Teilrechnung über zwei Teile, Monat im Tagessa
   // ── Stufe 3: Zeit auf einen Abschnitt erfassen, erscheint als „erfasst“ ──
   await page.goto(`/projekte/${projectId}`);
   await expect(page.getByRole("button", { name: "Abrechnen", exact: true })).toBeVisible();
+  // In Handy-Breite: Das Feld „Abschnitt im Angebot“ mit langem Titel darf den Dialog nicht verbreitern
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole("button", { name: "Zeit erfassen" }).click();
   const entry = page.getByRole("dialog");
+  await entry.getByRole("combobox", { name: "Abschnitt im Angebot" }).click();
+  await page.getByRole("option", { name: /A2 Nutzerflüsse und Barrierefreiheit/ }).click();
+  expect(await entry.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  await expect(entry.getByRole("button", { name: "Speichern" })).toBeInViewport({ ratio: 1 });
+  await page.setViewportSize({ width: 1440, height: 900 });
   await entry.getByLabel("Tätigkeit").fill("Workshop vorbereiten");
   await entry.getByLabel("Dauer").fill("2h");
   await entry.getByRole("combobox", { name: "Abschnitt im Angebot" }).click();

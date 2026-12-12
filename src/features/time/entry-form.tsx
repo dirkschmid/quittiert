@@ -147,7 +147,7 @@ export function EntryForm({ ctx, initial, entryId, onDone, layout = "row" }: { c
   const sectionField = sections.length > 0 && (
     <LabeledField label="Abschnitt im Angebot">
       <Select value={v.section || NO_SECTION} onValueChange={(x) => set({ section: x === NO_SECTION ? "" : x })}>
-        <SelectTrigger className="h-9 w-full" aria-label="Abschnitt im Angebot">
+        <SelectTrigger className="h-9 w-full min-w-0 [&>span]:truncate" aria-label="Abschnitt im Angebot">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -208,7 +208,8 @@ export function EntryForm({ ctx, initial, entryId, onDone, layout = "row" }: { c
 
   if (stack)
     return (
-      <form onSubmit={submit} className="grid gap-4">
+      <form onSubmit={submit} className="grid grid-cols-1 gap-4">
+        {/* grid-cols-1 statt automatischer Spalte: sonst macht ein langer Text (Abschnitt, Projekt) die Spalte breiter als den Dialog (DESIGN_PRINCIPLES §7) */}
         <LabeledField label="Tätigkeit">{descriptionField}</LabeledField>
         <LabeledField label="Kunde / Projekt">
           <CustomerProjectPicker ctx={ctx} value={v} onChange={setCustomerProject} />
@@ -263,7 +264,8 @@ export function EntryForm({ ctx, initial, entryId, onDone, layout = "row" }: { c
 
 function LabeledField({ label, className, children }: { label: string; className?: string; children: React.ReactNode }) {
   return (
-    <div className={cn("grid gap-1.5", className)}>
+    // grid-cols-1: Die Spalte darf nicht mit dem längsten Text wachsen (Projektnamen, Abschnittstitel)
+    <div className={cn("grid min-w-0 grid-cols-1 gap-1.5", className)}>
       <span className="text-xs font-medium text-muted-foreground">{label}</span>
       {children}
     </div>
