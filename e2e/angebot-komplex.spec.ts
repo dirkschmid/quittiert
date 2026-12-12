@@ -5,7 +5,8 @@ import { E2E_PASSWORD } from "../playwright.config";
 /**
  * Mehrteiliges Angebot mit allen Abschnittsarten (dieselbe Gliederung wie in der Demo, complex-quote.ts) über die
  * Projektseite umwandeln: Budget aus dem Angebot, Teilrechnung über zwei Teile (Stunden einzeln, Pauschale als eine
- * Position), danach ein Monat mit Zeiten im Tagessatz-Abschnitt. Angebot, Projekt und Zeiten legt komplex-anlegen.mts
+ * Position), Zeit auf einen Abschnitt erfassen (Stufe 3), Projektstand für den Kunden, danach ein Monat, dessen
+ * Zeiten über den beim Erfassen gewählten Abschnitt schon zugeordnet sind (A1-Zeit und B1-Zeiten zusammen). Angebot, Projekt und Zeiten legt komplex-anlegen.mts
  * direkt in der E2E-Datenbank an, damit der Test nicht vom Editor abhängt (den prüfen angebot-yaml und durchlauf).
  */
 let projectId = "";
@@ -46,17 +47,37 @@ test("Komplexes Angebot: Budget, Teilrechnung über zwei Teile, Monat im Tagessa
   // Die Rechnung gehört zum Projekt des Angebots
   await expect(page.getByRole("combobox", { name: "Projekt", exact: true })).toContainText(projectName);
 
-  // ── Monat: Zeiten in den Tagessatz-Abschnitt B1 ──
+  // ── Stufe 3: Zeit auf einen Abschnitt erfassen, erscheint als „erfasst“ ──
   await page.goto(`/projekte/${projectId}`);
   await expect(page.getByRole("button", { name: "Weitere Teilrechnung" })).toBeVisible();
+  await page.getByRole("button", { name: "Zeit erfassen" }).click();
+  const entry = page.getByRole("dialog");
+  await entry.getByLabel("Tätigkeit").fill("Workshop vorbereiten");
+  await entry.getByLabel("Dauer").fill("2h");
+  await entry.getByRole("combobox", { name: "Abschnitt im Angebot" }).click();
+  await page.getByRole("option", { name: /A1/ }).click();
+  await entry.getByRole("button", { name: "Speichern" }).click();
+  await expect(page.getByText("2 von 16 h erfasst")).toBeVisible();
+
+  // ── Kundenübersicht als Text und PDF ──
+  await page.getByRole("button", { name: "Stand für den Kunden" }).click();
+  const status = page.getByRole("dialog");
+  await expect(status.getByLabel("Vorschau des Projektstands")).toContainText("B1 Klickbarer Prototyp: 4 Tage angeboten, 1,5 Tage erfasst, noch 2,5 Tage");
+  const pdf = await page.request.get(`/api/projekte/${projectId}/stand`);
+  expect(pdf.status()).toBe(200);
+  expect(pdf.headers()["content-type"]).toBe("application/pdf");
+  await page.keyboard.press("Escape");
+
+  // ── Monat: Die Zeiten mit Abschnitt B1 sind schon zugeordnet ──
   await page.getByRole("button", { name: / abrechnen$/ }).first().click();
   const month = page.getByRole("dialog");
-  await month.getByRole("combobox", { name: `Abschnitt für ${projectName}` }).click();
-  await page.getByRole("option", { name: /B1/ }).click();
+  // Ohne Zutun zwei Abschnitte belegt: A1 (die eben erfasste Zeit) und B1
+  await expect(month.getByRole("button", { name: /Monat abrechnen \(2\)/ })).toBeEnabled();
   await month.getByRole("button", { name: /Monat abrechnen/ }).click();
   await expect(page).toHaveURL(/\/rechnungen\/[a-z0-9]+$/);
-  await expect(page.locator("input[aria-label='Bezeichnung Position 1']:visible")).toHaveValue("Klickbarer Prototyp");
-  await expect(page.getByText("1.500,00 €").first()).toBeVisible(); // 1,5 Tage × 1.000 €
+  await expect(page.locator("input[aria-label='Bezeichnung Position 1']:visible")).toHaveValue("Anforderungen und Workshops");
+  await expect(page.locator("input[aria-label='Bezeichnung Position 2']:visible")).toHaveValue("Klickbarer Prototyp");
+  await expect(page.getByText("1.700,00 €").first()).toBeVisible(); // 2 h × 100 € + 1,5 Tage × 1.000 €
 
   expect(problems).toEqual([]);
 });

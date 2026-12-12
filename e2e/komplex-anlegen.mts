@@ -34,9 +34,9 @@ const quote = await db.document.create({
   },
 });
 await db.document.update({ where: { id: quote.id }, data: { number: `KQ-A-${run}`, finalizedAt: new Date() } });
-// 12 h im aktuellen Monat: im Tagessatz-Abschnitt B1 sind das 1,5 Tage
+// 12 h im aktuellen Monat, beim Erfassen auf B1 gebucht (Stufe 3): im Tagessatz-Abschnitt sind das 1,5 Tage
 const today = new Date();
 for (const minutes of [480, 240])
-  await db.timeEntry.create({ data: { customerId: customer.id, projectId: project.id, description: "Prototyp", date: new Date(today.getFullYear(), today.getMonth(), 1, 12), durationMinutes: minutes, hourlyRate: 100 } });
+  await db.timeEntry.create({ data: { customerId: customer.id, projectId: project.id, quoteId: quote.id, quoteSection: "B1", description: "Prototyp", date: new Date(today.getFullYear(), today.getMonth(), 1, 12), durationMinutes: minutes, hourlyRate: 100 } });
 await db.$disconnect();
 console.log(JSON.stringify({ projectId: project.id, projectName: project.name }));

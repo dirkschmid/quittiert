@@ -7,16 +7,16 @@ import type { ExportRow } from "./export";
 
 const fontFile = (w: number) => path.join(/* turbopackIgnore: true */ process.cwd(), "node_modules", "@fontsource", "inter", "files", `inter-latin-${w}-normal.woff`);
 let registered = false;
-function registerFonts() {
+export function registerFonts() {
   if (registered) return;
   Font.register({ family: "InterReport", fonts: [400, 600].map((w) => ({ src: fontFile(w), fontWeight: w })) });
   Font.registerHyphenationCallback((w) => [w]);
   registered = true;
 }
 
-const INK = "#0f172a";
-const MUTED = "#64748b";
-const LINE = "#e2e8f0";
+export const INK = "#0f172a";
+export const MUTED = "#64748b";
+export const LINE = "#e2e8f0";
 const s = StyleSheet.create({
   page: { fontFamily: "InterReport", fontSize: 9, color: INK, padding: "18mm 18mm 20mm" },
   row: { flexDirection: "row", borderBottomWidth: 0.5, borderBottomColor: LINE, paddingVertical: 4 },

@@ -3,6 +3,9 @@ import { db } from "@/lib/db";
 import { assertTestDatabase } from "@/test/test-db";
 import { createProjectFromQuote, setDocumentProject } from "../document-link-actions";
 import { listProjects } from "../queries";
+import { quotesByProject } from "../project-quotes";
+import { createTimeEntry } from "@/features/time/actions";
+import { openTimeForQuote } from "@/features/documents/billing-actions";
 
 vi.mock("next/cache", () => ({ refresh: () => {}, revalidatePath: () => {}, revalidateTag: () => {} }));
 
@@ -66,6 +69,20 @@ describe("Projekt und Angebot", () => {
     // Rechnung zugeordnet und zugleich mit Zeiten des Projekts: zählt einmal ganz, nicht zusätzlich anteilig
     await db.timeEntry.create({ data: { customerId: c.id, projectId: project.id, description: "Arbeit", date: new Date(), durationMinutes: 120, hourlyRate: 100, invoiced: true, invoiceId: invoice.id } });
     expect((await listProjects(c.id)).find((p) => p.id === project.id)!.invoicedNet).toBe(500);
+
+    // Stufe 3: Zeit auf einen Abschnitt erfassen; ein Abschnitt, den das Angebot nicht hat, fällt weg
+    const day = new Date().toISOString().slice(0, 10);
+    const base = { customerId: c.id, projectId: project.id, date: day, durationMinutes: 180, description: "Konzept" };
+    const ok = await createTimeEntry({ ...base, quoteId: quote.id, quoteSection: "A1" });
+    const unknown = await createTimeEntry({ ...base, quoteId: quote.id, quoteSection: "Z9" });
+    const foreignQuote = await createTimeEntry({ ...base, projectId: null, quoteId: quote.id, quoteSection: "A1" });
+    const [a, b, f] = await Promise.all([ok, unknown, foreignQuote].map((r) => db.timeEntry.findUniqueOrThrow({ where: { id: r.ok ? r.data!.id : "" } })));
+    expect([a.quoteSection, b.quoteSection, f.quoteSection]).toEqual(["A1", null, null]);
+    const a1 = (await quotesByProject([project.id])).get(project.id)![0].sections.find((s) => s.key === "A1")!;
+    expect(a1).toMatchObject({ planned: 10, tracked: 3 });
+    // Die Monatsabrechnung bekommt den Abschnitt zur Vorbelegung
+    const open = await openTimeForQuote(quote.id, day.slice(0, 7));
+    expect(open.ok && open.data!.entries.find((e) => e.id === a.id)?.section).toBe("A1");
   });
 
   it("legt aus einem Angebot ein Projekt an und ordnet es zu", async () => {

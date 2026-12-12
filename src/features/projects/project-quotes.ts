@@ -7,13 +7,27 @@ import { sectionProgress, watchTone, type WatchTone } from "@/features/documents
 /** Ein Tag im Angebot zählt für das Stundenbudget mit 8 Stunden (wie beim Umrechnen in der Teilabrechnung). */
 export const HOURS_PER_DAY = 8;
 
-export type QuoteSectionState = { key: string; title: string; unit: "HUR" | "DAY"; planned: number; billed: number; tone: WatchTone };
+export type QuoteSectionState = {
+  key: string;
+  title: string;
+  unit: "HUR" | "DAY";
+  planned: number;
+  billed: number;
+  tone: WatchTone;
+  /** Auf diesen Abschnitt erfasste Zeit in der Einheit des Abschnitts (Stufe 3), abgerechnet oder nicht */
+  tracked: number;
+  trackedTone: WatchTone;
+  /** Richtwert: angeboten ist die Obergrenze, nicht verbindlich */
+  estimate: boolean;
+};
 
 export type ProjectQuote = {
   id: string;
   number: string | null;
   title: string;
   status: string;
+  /** Angebotsdatum (JJJJ-MM-TT) für die Kundenübersicht */
+  issueDate: string;
   /** Angenommen oder schon (teilweise) abgerechnet: Erst dann zählt das Angebot als Budget */
   binding: boolean;
   /** Kontingente der Aufwand-Abschnitte (ohne laufende Kosten) mit Abrechnungsstand */
@@ -37,6 +51,10 @@ export async function quotesByProject(projectIds: string[]): Promise<Map<string,
     },
     orderBy: { issueDate: "desc" },
   });
+  const tracked = quotes.length
+    ? await db.timeEntry.groupBy({ by: ["quoteId", "quoteSection"], where: { quoteId: { in: quotes.map((q) => q.id) } }, _sum: { durationMinutes: true } })
+    : [];
+  const minutesOf = (quoteId: string, key: string) => tracked.find((t) => t.quoteId === quoteId && t.quoteSection === key)?._sum.durationMinutes ?? 0;
   for (const q of quotes) {
     const draft = rowToDraft(q as unknown as DocumentRow);
     const invoices = q.derivedDocuments.map((inv) => ({ lines: inv.items.map((i) => ({ section: i.section ?? "", quantity: i.quantity.toNumber(), unitCode: i.unitCode, net: i.lineNet.toNumber() })) }));
@@ -46,14 +64,18 @@ export async function quotesByProject(projectIds: string[]): Promise<Map<string,
           .filter(({ section }) => !section.cycle && !section.option)
           .map(({ section }) => ({ section, p: progress.get(section.key) }))
           .filter(({ p }) => p?.unit && p.planned > 0)
-          .map(({ section, p }) => ({ key: section.key, title: section.title || section.key, unit: p!.unit as "HUR" | "DAY", planned: p!.planned, billed: p!.billed, tone: watchTone(p!.billed, p!.planned) }))
+          .map(({ section, p }) => {
+            const hours = minutesOf(q.id, section.key) / 60;
+            const done = Math.round((p!.unit === "DAY" ? hours / HOURS_PER_DAY : hours) * 100) / 100;
+            return { key: section.key, title: section.title || section.key, unit: p!.unit as "HUR" | "DAY", planned: p!.planned, billed: p!.billed, tone: watchTone(p!.billed, p!.planned), tracked: done, trackedTone: watchTone(done, p!.planned), estimate: section.estimate };
+          })
       : [];
     const hours = sections.reduce((s, x) => s + (x.unit === "DAY" ? x.planned * HOURS_PER_DAY : x.planned), 0);
     const net = q.netTotal.toNumber();
     const binding = q.status === "ACCEPTED" || q.derivedDocuments.length > 0;
     const budget = !binding ? null : hours > 0 ? { type: "HOURS" as const, value: hours } : net > 0 ? { type: "AMOUNT" as const, value: net } : null;
     const list = out.get(q.projectId!) ?? [];
-    list.push({ id: q.id, number: q.number, title: q.subject || q.number || "Angebot", status: q.status, binding, sections, budget });
+    list.push({ id: q.id, number: q.number, title: q.subject || q.number || "Angebot", status: q.status, issueDate: q.issueDate.toISOString().slice(0, 10), binding, sections, budget });
     out.set(q.projectId!, list);
   }
   return out;
