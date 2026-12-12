@@ -27,6 +27,8 @@ export const formatCurrency = (value: number) => eur.format(value);
 export const formatCurrencyAxis = (value: number) => eurAxis.format(value);
 export const formatDate = (value: Date | string) => dateFmt.format(new Date(value));
 export const formatPercentChange = (value: number) => pct.format(value);
+/** Anzahl mit Einzahl oder Mehrzahl, etwa „1 Fehlversuch“, „3 Fehlversuche“ */
+export const formatCount = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
 
 const dateTimeShort = new Intl.DateTimeFormat("de-DE", {
   day: "2-digit",

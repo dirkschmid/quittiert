@@ -9,7 +9,7 @@ export function DismissLoginNotice() {
   return (
     <button
       type="button"
-      className="ml-auto font-medium underline underline-offset-2"
+      className="tap-target ml-auto font-medium underline underline-offset-2"
       onClick={() => {
         document.cookie = `${LOGIN_NOTICE_COOKIE}=; Max-Age=0; Path=/; SameSite=Lax`;
         router.refresh();

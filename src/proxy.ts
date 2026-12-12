@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { BACKUP_PATH, isValidBackupToken } from "@/lib/auth/backup-token";
-import { clientIp } from "@/lib/auth/client-ip";
+import { clientIp } from "@/lib/auth/request-origin";
 
 const CALENDAR_PATH = "/api/kalender/";
 const MCP_PATH = "/api/mcp";

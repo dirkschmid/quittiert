@@ -1,21 +1,25 @@
 import { describe, expect, it } from "vitest";
-import { clientIp, describeClient } from "../client-ip";
+import { clientIp, describeClient } from "../request-origin";
 
-const h = (o: Record<string, string>) => new Headers(o);
+const headers = (o: Record<string, string>) => new Headers(o);
+const ON_FLY = { FLY_APP_NAME: "quittiert" };
 
 describe("Echte Adresse", () => {
-  it("Fly-Client-IP geht vor", () => {
-    expect(clientIp(h({ "fly-client-ip": "203.0.113.7", "x-forwarded-for": "1.1.1.1, 203.0.113.7" }))).toBe("203.0.113.7");
+  it("auf Fly geht Fly-Client-IP vor", () => {
+    expect(clientIp(headers({ "fly-client-ip": "203.0.113.7", "x-forwarded-for": "1.1.1.1, 203.0.113.7" }), ON_FLY)).toBe("203.0.113.7");
+  });
+
+  it("außerhalb von Fly zählt ein mitgeschicktes Fly-Client-IP nicht", () => {
+    expect(clientIp(headers({ "fly-client-ip": "6.6.6.6", "x-forwarded-for": "198.51.100.9" }), {})).toBe("198.51.100.9");
   });
 
   it("selbst mitgeschickte Adresse vorn in X-Forwarded-For zählt nicht, nur die vom Proxy angehängte", () => {
-    expect(clientIp(h({ "x-forwarded-for": "1.2.3.4, 198.51.100.9" }))).toBe("198.51.100.9");
-    expect(clientIp(h({ "x-forwarded-for": "198.51.100.9" }))).toBe("198.51.100.9");
+    expect(clientIp(headers({ "x-forwarded-for": "1.2.3.4, 198.51.100.9" }), {})).toBe("198.51.100.9");
   });
 
   it("X-Real-IP, sonst lokal", () => {
-    expect(clientIp(h({ "x-real-ip": "192.0.2.4" }))).toBe("192.0.2.4");
-    expect(clientIp(h({}))).toBe("lokal");
+    expect(clientIp(headers({ "x-real-ip": "192.0.2.4" }), {})).toBe("192.0.2.4");
+    expect(clientIp(headers({}), {})).toBe("lokal");
   });
 });
 

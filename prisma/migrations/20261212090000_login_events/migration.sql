@@ -4,6 +4,7 @@ CREATE TABLE "LoginEvent" (
     "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "kind" TEXT NOT NULL,
     "success" BOOLEAN NOT NULL,
+    "blocked" BOOLEAN NOT NULL DEFAULT false,
     "ip" TEXT,
     "client" TEXT
 );

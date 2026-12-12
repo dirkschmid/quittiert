@@ -11,7 +11,7 @@ import { recordAccess } from "@/lib/auth/access-log";
 export async function GET(req: NextRequest, { params }: { params: Promise<{ token: string }> }) {
   const token = (await params).token.replace(/\.ics$/i, "");
   if (!isCalendarToken(token)) {
-    await recordAccess("calendar", false, req.headers);
+    await recordAccess("calendar", { success: false }, req.headers);
     return new NextResponse("Nicht gefunden", { status: 404 });
   }
   const proto = req.headers.get("x-forwarded-proto")?.split(",")[0]?.trim() || req.nextUrl.protocol.replace(":", "");
