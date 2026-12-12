@@ -40,7 +40,7 @@ Heute hängen Projekte nur an Zeiten: Stundensatz, Budget (Stunden oder Euro) mi
 **Befund Dezember 2026 (Bedienung, kein Projektmanagement):** Abrechnen war auf drei Stellen verteilt. Die Projektseite zeigte den offenen Betrag, schickte zum Abrechnen aber in die Zeiterfassung; nach Abschnitten ging es nur im Angebot. Projekt und Angebot kennen sich nicht, deshalb gibt es zwei Budgets (Projektbudget und Kontingente im Angebot), die sich widersprechen können. Die Zeitenliste war lang und flach, ohne Summe je Tätigkeit oder offenen Betrag je Monat. Für Wartung passt ein Gesamtbudget nicht (Demo: 163 %). Daraus:
 
 - **A, erledigt:** „Offene Zeiten abrechnen“ auf der Projektseite und im Menü der Projektkarte (`?abrechnen` öffnet den Dialog), der Dialog zeigt nur dieses Projekt.
-- **C, erledigt:** Zeiten je Monat mit offenem Betrag und „Abrechnen“ nur für diesen Monat, ganz abgerechnete Monate eingeklappt, Karte „Wofür die Zeit ging“ (gleiche Beschreibungen zusammengefasst).
+- **C, erledigt:** Zeiten je Monat mit offenem Betrag und „Abrechnen“ nur für diesen Monat, ganz abgerechnete Monate eingeklappt, Karte „Stunden nach Tätigkeit“ (gleiche Beschreibungen zusammengefasst).
 - **B:** Stufe 2 unten, dazu Budget aus dem angenommenen Angebot statt eigenem Feld und „Abrechnen“ auf der Projektseite direkt in die Teilabrechnung des Angebots. Die Karte „Laufende Projekte“ im Dashboard zeigt dann dasselbe wie die Projektseite.
 - **D:** Budget je Monat (Wartung, Betreuung), optional mit Übertrag ungenutzter Stunden; Anzeige als Balken je Monat.
 - **E:** Abschlagsrechnungen (eigener Abschnitt unten), sinnvollerweise nach B, damit Abschläge am Projekt hängen.

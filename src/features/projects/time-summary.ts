@@ -26,7 +26,7 @@ export function groupByMonth(entries: ProjectEntry[]): MonthGroup[] {
 export type ActivityGroup = { title: string; minutes: number; openValue: number };
 
 /**
- * Wofür die Zeit ging: Einträge mit gleicher Beschreibung (ohne Groß- und Kleinschreibung) zusammengefasst, die größten
+ * Stunden nach Tätigkeit: Einträge mit gleicher Beschreibung (ohne Groß- und Kleinschreibung) zusammengefasst, die größten
  * zuerst. Ab `limit` Gruppen landet der Rest in einer Zeile „Weitere“, damit die Übersicht kurz bleibt.
  */
 export function groupByActivity(entries: ProjectEntry[], limit = 5): ActivityGroup[] {

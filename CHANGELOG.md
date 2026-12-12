@@ -6,7 +6,7 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 **Verbessert**
 - **Projekte direkt abrechnen:** Auf der Projektseite steht „Offene Zeiten abrechnen“, ebenso im Menü jeder Projektkarte. Der Dialog zeigt gleich nur die Zeiten dieses Projekts, der Umweg über die Zeiterfassung entfällt.
-- **Zeiten im Projekt übersichtlicher:** Jeder Monat zeigt, was noch offen ist, und lässt sich mit „Abrechnen“ einzeln in Rechnung stellen. Ganz abgerechnete Monate sind eingeklappt. Daneben zeigt „Wofür die Zeit ging“ die Stunden je Tätigkeit, mit dem jeweils offenen Betrag.
+- **Zeiten im Projekt übersichtlicher:** Jeder Monat zeigt, was noch offen ist, und lässt sich mit „Abrechnen“ einzeln in Rechnung stellen. Ganz abgerechnete Monate sind eingeklappt. Daneben fasst „Stunden nach Tätigkeit“ gleiche Einträge zusammen, mit dem jeweils offenen Betrag.
 
 ## 0.98.0 · 12.12.2026 · Anmeldungen im Blick
 

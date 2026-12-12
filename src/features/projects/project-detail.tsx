@@ -61,7 +61,7 @@ export function ProjectDetailView({ data, rows, ctx, smallBusiness, openBilling 
   const facts = [
     { label: "Erfasst", value: formatHours(p.minutes), hint: p.minutes ? `${Math.round((p.billableMinutes / p.minutes) * 100)} % abrechenbar` : null },
     { label: "Berechnet", value: formatCurrency(data.invoicedNet), hint: "netto, laut Rechnungen" },
-    { label: "Noch nicht abgerechnet", value: formatCurrency(data.openValue), hint: data.openMinutes ? formatHours(data.openMinutes) : null },
+    { label: "Noch nicht abgerechnet", value: formatCurrency(data.openValue), hint: data.openMinutes ? formatHours(data.openMinutes) : null, open: data.openValue > 0 },
     {
       label: "Effektiver Stundensatz",
       value: data.effectiveRate != null ? `${formatCurrency(data.effectiveRate)}/h` : "–",
@@ -112,7 +112,7 @@ export function ProjectDetailView({ data, rows, ctx, smallBusiness, openBilling 
               {facts.map((f) => (
                 <div key={f.label} className="min-w-0 rounded-lg border px-3 py-2.5">
                   <dt className="text-xs text-muted-foreground">{f.label}</dt>
-                  <dd className="num text-base font-semibold">{f.value}</dd>
+                  <dd className={cn("num text-base font-semibold", "open" in f && f.open && "text-status-open")}>{f.value}</dd>
                   {f.hint && <dd className="num text-xs text-muted-foreground">{f.hint}</dd>}
                 </div>
               ))}
@@ -166,7 +166,7 @@ export function ProjectDetailView({ data, rows, ctx, smallBusiness, openBilling 
                       <span className="num shrink-0 text-muted-foreground">
                         <span className={cn(m.openValue > 0 && "max-sm:hidden")}>{formatHours(m.minutes)}</span>
                         {m.openValue > 0 ? (
-                          <span className="text-foreground">
+                          <span className="font-medium text-status-open">
                             <span className="max-sm:hidden"> · </span>offen {formatCurrency(m.openValue)}
                           </span>
                         ) : (
@@ -175,8 +175,9 @@ export function ProjectDetailView({ data, rows, ctx, smallBusiness, openBilling 
                       </span>
                       {m.openMinutes > 0 &&
                         billDialog(
-                          <Button variant="ghost" size="sm" aria-label={`${monthName(m.key)} abrechnen`}>
-                            Abrechnen
+                          // Wiederholte Zeilenaktion: outline, damit sie sich als Knopf vom Betrag abhebt (DESIGN_PRINCIPLES 1)
+                          <Button variant="outline" size="sm" className="bg-card" aria-label={`${monthName(m.key)} abrechnen`}>
+                            <Receipt /> Abrechnen
                           </Button>,
                           m.key,
                         )}
@@ -236,7 +237,7 @@ export function ProjectDetailView({ data, rows, ctx, smallBusiness, openBilling 
           {activities.length > 1 && (
             <Card className="shadow-none">
               <CardHeader>
-                <CardTitle>Wofür die Zeit ging</CardTitle>
+                <CardTitle>Stunden nach Tätigkeit</CardTitle>
               </CardHeader>
               <CardContent>
                 <ul className="space-y-2 text-sm">
@@ -247,7 +248,7 @@ export function ProjectDetailView({ data, rows, ctx, smallBusiness, openBilling 
                       </span>
                       <span className="num shrink-0 text-right">
                         {formatHours(a.minutes)}
-                        {a.openValue > 0 && <span className="block text-xs text-muted-foreground">offen {formatCurrency(a.openValue)}</span>}
+                        {a.openValue > 0 && <span className="block text-xs text-status-open">offen {formatCurrency(a.openValue)}</span>}
                       </span>
                     </li>
                   ))}
