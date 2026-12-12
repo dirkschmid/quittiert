@@ -5,7 +5,7 @@ Arbeitsweise, Aufbau und technische Notizen zu den einzelnen Bereichen. Was die 
 ## Arbeitsweise
 
 - Jede Änderung entsteht auf einem eigenen Branch von `main` (`feat/…`, `fix/…`, `docs/…`) und kommt per Pull Request nach `main`.
-- Die CI (Lint, Typen, Tests, Build) läuft für jeden Pull Request; erst wenn sie grün ist, wird gemergt.
+- Die CI (Lint, Typen, Tests, Build, Barrierefreiheit, Docker-Image) läuft für jeden Pull Request; erst wenn sie grün ist, wird gemergt.
 - `main` ist der Live-Stand: Nach dem Merge baut die CI das Image, sichert die Produktionsdatenbank und rollt auf Fly.io aus. Migrationen laufen dabei automatisch mit Sicherung vorab ([`betrieb.md`](./betrieb.md)).
 - Jede Änderung trägt sich in [`CHANGELOG.md`](../CHANGELOG.md) unter **„Unveröffentlicht“** und, falls sichtbar, in [`FEATURES.md`](../FEATURES.md) ein. Die Version in `package.json` bleibt dabei unverändert.
 - **Versionen gibt es erst beim Release.** Wird ein Release gebaut, bekommt der gesammelte Stand unter „Unveröffentlicht“ eine Nummer: neue Funktionen zählen die zweite Stelle hoch (0.95 → 0.96), reine Korrekturen die dritte (0.95.0 → 0.95.1). Ein Release fasst also mehrere Änderungen zusammen. Die Nummer sagt nichts über die Nähe zu 1.0, nach 0.99 kommt 0.100; 1.0 hängt allein an den Kriterien unter „Weg zu 1.0“ in der [Roadmap](../ROADMAP.md).
@@ -84,7 +84,7 @@ UBL_XSD=/pfad/zu/xsd/maindoc/UBL-Invoice-2.1.xsd npm test   # zusätzlich Schema
 - **Eigene Testdatenbanken:** Vitest nutzt `storage/db/test.db`, Playwright `storage/db/test-e2e.db` (`src/test/test-db.ts`). Beide werden vor dem Lauf frisch migriert, die Tests legen ihre Daten selbst an, danach wird alles gelöscht. Eine Sperre bricht ab, falls eine URL je auf `database.db` zeigen sollte; die echte Datenbank wird weder gelesen noch vorausgesetzt.
 - **Nummernvergabe** (`numbering.test.ts`) läuft gegen die Testdatenbank, inklusive gleichzeitiger Festschreibungen und abgebrochener Transaktionen.
 - **E2E** (`e2e/durchlauf.spec.ts`): Login → Kunde → Angebot → Rechnung → XRechnung (gegen den Validator geprüft) → Storno → EÜR → Backup → Abmelden; schlägt bei Konsolenfehlern oder Serverantworten ≥ 500 fehl. Die Testumgebung legt `e2e/prepare.mts` an (nur Firmendaten, kein Demo-Seed), `e2e/teardown.ts` räumt auf. Lokal nutzt Playwright das installierte Chrome, in CI das eigene Chromium (`npx playwright install chromium`).
-- **CI** (`.github/workflows/ci.yml`): bei jedem Push und Pull Request auf `main` Lint, Build und Vitest.
+- **CI** (`.github/workflows/ci.yml`): bei jedem Push und Pull Request auf `main` Lint, Build und Vitest, die Barrierefreiheitsprüfung und der Docker-Build (nur amd64, ohne Hochladen), damit Fehler im Image schon im PR auffallen. Ausgerollt wird erst, wenn auch das Image baut.
 
 Das UBL-2.1-Schema gibt es bei OASIS: `https://docs.oasis-open.org/ubl/os-UBL-2.1/UBL-2.1.zip`.
 Für eine vollständige Schematron-Prüfung empfiehlt sich zusätzlich der [KoSIT-Validator](https://github.com/itplr-kosit/validator) (Java).

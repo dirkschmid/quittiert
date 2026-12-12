@@ -75,6 +75,31 @@ jobs:
           path: playwright-report/
           retention-days: 14
 
+  # Das Docker-Image wie beim Release bauen, nur für amd64 und ohne Hochladen. Fehler, die nur im Docker-Build
+  # auftreten (etwa eine Datei, die in einer frühen Stufe fehlt, wie bei 0.97.1), fallen so schon im PR auf statt erst
+  # beim Release oder beim Ausrollen auf Fly.io. Läuft parallel zu den anderen Jobs.
+  docker:
+    name: Docker-Image
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Bauen (ohne Hochladen)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64
+          push: false
+          build-args: GIT_SHA=${{ github.sha }}
+          # Liest den Cache des Releases mit, schreibt aber in einen eigenen Bereich
+          cache-from: |
+            type=gha
+            type=gha,scope=ci-docker
+          cache-to: type=gha,scope=ci-docker,mode=max
+
   # Privat oder öffentlich? Per Abfrage, weil geplante Läufe (schedule) die Angabe nicht im Ereignis mitbringen
   visibility:
     name: Sichtbarkeit
@@ -101,7 +126,7 @@ jobs:
   # öffentlichen Repositorys kann jeder herunterladen. In einem öffentlichen Repository läuft er deshalb nie.
   deploy:
     name: Deploy auf Fly.io
-    needs: [build-and-test, visibility]
+    needs: [build-and-test, docker, visibility]
     if: needs.visibility.outputs.private == 'true' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     timeout-minutes: 20
