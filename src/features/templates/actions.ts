@@ -22,7 +22,7 @@ export async function updateTemplate(id: string, input: TemplateConfig): Promise
   }
   await db.documentTemplate.update({ where: { id }, data: { ...data, logoPath } });
   refresh();
-  return { ok: true, message: "Vorlage gespeichert" };
+  return { ok: true, message: "Layout gespeichert" };
 }
 
 export async function createTemplate(preset: TemplatePreset = "studio"): Promise<ActionResult<{ id: string }>> {
@@ -33,17 +33,17 @@ export async function createTemplate(preset: TemplatePreset = "studio"): Promise
     data: voiceTexts({ ...TEMPLATE_DB_DEFAULTS, ...start.style, ...start.colors, name, isDefault: count === 0 }, (await getCompanySettings())?.legalForm),
   });
   refresh();
-  return { ok: true, message: "Vorlage erstellt", data: { id: created.id } };
+  return { ok: true, message: "Layout erstellt", data: { id: created.id } };
 }
 
 export async function duplicateTemplate(id: string): Promise<ActionResult<{ id: string }>> {
   const src = await db.documentTemplate.findUnique({ where: { id } });
-  if (!src) return { ok: false, message: "Vorlage nicht gefunden" };
+  if (!src) return { ok: false, message: "Layout nicht gefunden" };
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { id: _id, createdAt, updatedAt, isDefault, name, ...rest } = src;
   const copy = await db.documentTemplate.create({ data: { ...rest, name: `${name} (Kopie)`, isDefault: false } });
   refresh();
-  return { ok: true, message: "Vorlage dupliziert", data: { id: copy.id } };
+  return { ok: true, message: "Layout dupliziert", data: { id: copy.id } };
 }
 
 export async function setDefaultTemplate(id: string): Promise<ActionResult> {
@@ -57,11 +57,11 @@ export async function setDefaultTemplate(id: string): Promise<ActionResult> {
 
 export async function deleteTemplate(id: string): Promise<ActionResult> {
   const t = await db.documentTemplate.findUnique({ where: { id }, include: { _count: { select: { documents: true } } } });
-  if (!t) return { ok: false, message: "Vorlage nicht gefunden" };
+  if (!t) return { ok: false, message: "Layout nicht gefunden" };
   if (t.isDefault) return { ok: false, message: "Die Standardvorlage kann nicht gelöscht werden" };
   if (t._count.documents > 0)
     return { ok: false, message: `Vorlage wird von ${t._count.documents} Dokument(en) verwendet` };
   await db.documentTemplate.delete({ where: { id } });
   refresh();
-  return { ok: true, message: "Vorlage gelöscht" };
+  return { ok: true, message: "Layout gelöscht" };
 }

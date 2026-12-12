@@ -273,7 +273,7 @@ export const HELP = {
   anmeldungen: {
     title: "Anmeldungen",
     short: "Zeigt jeden Versuch, mit Passwort oder Einrichtungs-Code hereinzukommen, und Fehlversuche anderer Zugänge.",
-    what: "Ein Protokoll mit Zeitpunkt, Ergebnis, Adresse und Programm. Dazu kommen Fehlversuche mit KI-Schlüssel oder Kalender-Abo; deren erfolgreiche Abrufe stehen nicht darin, sonst wäre die Liste voll davon.",
+    what: "Ein Protokoll mit Zeitpunkt, Ergebnis, Adresse und Programm. Dazu kommen Fehlversuche mit KI-Schlüssel oder Kalender-Link; deren erfolgreiche Abrufe stehen nicht darin, sonst wäre die Liste voll davon.",
     when: "Wenn du wissen willst, ob jemand versucht hat, in deine Buchhaltung zu kommen. Gab es seit deiner letzten Anmeldung Fehlversuche, weist dich ein Hinweis oben nach dem Anmelden darauf hin.",
     app: `Bei vielen Fehlversuchen bremst die App: höchstens ${PER_ADDRESS.max} ${per(PER_ADDRESS.windowMs)} von einer Adresse und ${ALL_ADDRESSES.max} ${per(ALL_ADDRESSES.windowMs)} insgesamt. „Gebremst“ heißt abgewiesen, ohne das Passwort zu prüfen. Fehlversuche stehen auch im Protokoll des Servers (bei Fly.io mit „fly logs“), dort zusätzlich die mit falschem Sicherungs-Schlüssel.`,
   },

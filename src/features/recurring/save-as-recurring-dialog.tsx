@@ -46,7 +46,7 @@ export function SaveAsRecurringDialog({ open, onOpenChange, draft, customerName 
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Als wiederkehrende Rechnung speichern</DialogTitle>
+          <DialogTitle>Als Abo speichern</DialogTitle>
           <DialogDescription>Kunde, Positionen und Texte dieser Rechnung werden zur Vorlage. Zu jedem Stichtag entsteht eine neue Rechnung mit eigener Nummer.</DialogDescription>
         </DialogHeader>
         <RecurringMetaFields value={meta} onChange={setMeta} errors={errors} />

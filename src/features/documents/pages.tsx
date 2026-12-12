@@ -91,7 +91,7 @@ export function DocumentListPage({ kind }: { kind: DocumentKind }) {
             {kind === "INVOICE" && (
               <Button variant="ghost" asChild>
                 <Link href="/rechnungen/abos">
-                  <Repeat /> Wiederkehrend
+                  <Repeat /> Abos
                 </Link>
               </Button>
             )}

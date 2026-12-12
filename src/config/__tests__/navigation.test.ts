@@ -26,10 +26,10 @@ describe("Menü", () => {
     expect(active("/fahrtenbuch")).toEqual([]);
   });
 
-  it("die Befehlspalette findet auch Fahrten und Vorlagen", () => {
+  it("die Befehlspalette findet auch Fahrten und Layouts", () => {
     const titles = allNav.map((i) => i.title);
     expect(titles).toContain("Fahrten");
-    expect(titles).toContain("Vorlagen");
+    expect(titles).toContain("Layouts");
     expect(new Set(allNav.map((i) => i.href)).size).toBe(allNav.length);
   });
 

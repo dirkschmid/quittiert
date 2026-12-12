@@ -304,7 +304,7 @@ function RowAction({ row, group, href }: { row: DocumentListRow; group: GroupId;
           })
         }
       >
-        {pending && <Spinner />} Als bezahlt buchen
+        {pending && <Spinner />} Zahlung erfassen
       </Button>
     );
   return null;
@@ -424,7 +424,7 @@ function RowStatus({ row, kind }: { row: DocumentListRow; kind: DocumentKind }) 
           { status: "OPEN", label: "Gesendet (offen)", icon: Send },
         ]
       : row.type === "INVOICE" && row.open > 0
-        ? [{ status: "PAID", label: row.paid > 0 ? "Restbetrag als bezahlt buchen" : "Als bezahlt markieren", icon: CheckCircle2 }]
+        ? [{ status: "PAID", label: row.paid > 0 ? "Restbetrag als Zahlung erfassen" : "Zahlung über den ganzen Betrag erfassen", icon: CheckCircle2 }]
         : [];
   // Ersetzte Angebote ändern ihren Status nur über „Verknüpfung lösen“ auf der Detailseite
   const editable = row.status !== "DRAFT" && row.status !== "CANCELLED" && row.status !== "SUPERSEDED" && options.length > 0;

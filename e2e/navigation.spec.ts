@@ -40,13 +40,13 @@ test("Berichte: Reiter behalten den Zeitraum, Jahresabschluss ist einer davon", 
   await expect(page.getByRole("navigation", { name: "Berichte" }).locator("a[aria-current=page]")).toHaveText("Jahresabschluss");
 });
 
-test("Einstellungen: Seitenmenü mit Vorlagen, Einstellungen bleibt markiert", async ({ page }) => {
+test("Einstellungen: Seitenmenü mit Layouts, Einstellungen bleibt markiert", async ({ page }) => {
   await login(page);
   await page.goto("/einstellungen");
   const side = page.getByRole("navigation", { name: "Bereiche der Einstellungen" });
-  await side.getByRole("link", { name: "Vorlagen" }).click();
+  await side.getByRole("link", { name: "Layouts" }).click();
   await expect(page).toHaveURL(/\/vorlagen$/);
-  await expect(page.getByRole("navigation", { name: "Bereiche der Einstellungen" }).locator("a[aria-current=page]")).toHaveText("Vorlagen");
+  await expect(page.getByRole("navigation", { name: "Bereiche der Einstellungen" }).locator("a[aria-current=page]")).toHaveText("Layouts");
   await expect(activeMenu(page)).toHaveText(/Einstellungen/);
 });
 

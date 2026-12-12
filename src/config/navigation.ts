@@ -69,7 +69,7 @@ const trips: NavItem = {
   keywords: ["kilometer", "km", "pauschale", "fahrtkosten", "eigenbeleg", "auto", "reisekosten"],
 };
 const customers: NavItem = { title: "Kunden", href: "/kunden", icon: Users, keywords: ["kontakte", "debitoren"] };
-const templates: NavItem = { title: "Vorlagen", href: "/vorlagen", icon: Palette, keywords: ["template", "layout", "design"] };
+const templates: NavItem = { title: "Layouts", href: "/vorlagen", icon: Palette, keywords: ["template", "vorlagen", "design", "aussehen"] };
 const help: NavItem = {
   title: "Hilfe",
   href: "/hilfe",
@@ -124,7 +124,7 @@ export const segmentLabels: Record<string, string> = {
   rechnungen: "Rechnungen",
   belege: "Belege",
   kunden: "Kunden",
-  vorlagen: "Vorlagen",
+  vorlagen: "Layouts",
   einstellungen: "Einstellungen",
   regeln: "Wie die App rechnet",
   hilfe: "Hilfe",
@@ -141,7 +141,7 @@ export const segmentLabels: Record<string, string> = {
   bankabgleich: "Bankabgleich",
   berichte: "Berichte",
   anlagen: "Anlagen",
-  abos: "Wiederkehrend",
+  abos: "Abos",
   zeiterfassung: "Zeiterfassung",
   fahrten: "Fahrten",
   projekte: "Projekte",

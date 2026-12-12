@@ -32,7 +32,7 @@ export function NewTemplateButton({ variant = "default" }: { variant?: "default"
         <span className="flex size-10 items-center justify-center rounded-lg border bg-background">
           {pending ? <Spinner /> : <Plus className="size-5" />}
         </span>
-        <span className="text-sm font-medium">Neue Vorlage</span>
+        <span className="text-sm font-medium">Neues Layout</span>
       </button>
     );
   }
@@ -40,7 +40,7 @@ export function NewTemplateButton({ variant = "default" }: { variant?: "default"
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button size="sm" disabled={pending}>
-          {pending ? <Spinner /> : <Plus />} Neue Vorlage <ChevronDown className="opacity-70" />
+          {pending ? <Spinner /> : <Plus />} Neues Layout <ChevronDown className="opacity-70" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-64">

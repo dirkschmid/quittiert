@@ -20,7 +20,7 @@ export const shortcutGroups: ShortcutGroup[] = [
   {
     title: "Beim Bearbeiten",
     items: [
-      { keys: ["mod", "S"], label: "Speichern (Rechnung, Angebot, Vorlage, Beleg)" },
+      { keys: ["mod", "S"], label: "Speichern (Rechnung, Angebot, Layout, Beleg)" },
       { keys: ["mod", "Enter"], label: "Beleg speichern und verbuchen" },
     ],
   },

@@ -123,7 +123,7 @@ export async function setReceiptPaid(id: string, paid: boolean): Promise<ActionR
       await logChange(tx, { entity: "receipt", entityId: id, refId: id, action: "update", channel: "Belegliste", changes: [{ field: "paidAt", label: "Bezahlt am", from: r.paidAt ? toDateInput(r.paidAt) : null, to: paidAt ? toDateInput(paidAt) : null }] });
   });
   refresh();
-  return { ok: true, message: paid ? "Als bezahlt markiert" : "Als offen markiert" };
+  return { ok: true, message: paid ? "Zahlung erfasst" : "Zahlung zurückgenommen" };
 }
 
 /** Nur unverbuchte Belege (zu prüfen, Klärungsbedarf) dürfen gelöscht werden; verbuchte Belege sind aufbewahrungspflichtig (§ 147 AO). */

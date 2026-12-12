@@ -55,9 +55,9 @@ test("YAML-Angebot: Import → Abschluss → PDF → Teilrechnung B1 + C1", asyn
   for (const key of ["A1", "A2", "B1", "B2", "C1"]) await expect(page.getByRole("textbox", { name: `Titel von Abschnitt ${key}` })).toBeVisible();
   await shot("yaml-editor");
 
-  // ── Abschließen ──
-  await page.getByRole("button", { name: /Abschließen & senden/ }).click();
-  await page.getByRole("alertdialog").getByRole("button", { name: "Abschließen" }).click();
+  // ── Festschreiben ──
+  await page.getByRole("button", { name: /Festschreiben & senden/ }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Festschreiben" }).click();
   await expect(page.getByRole("heading", { name: /Angebot ETG-A-\d{8}-\d{4}/ })).toBeVisible();
   await shot("yaml-angebot");
 

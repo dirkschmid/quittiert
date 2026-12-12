@@ -36,7 +36,7 @@ export async function AccessLogCard() {
         <CardHeader>
           <CardTitle>Anmeldungen</CardTitle>
           <CardDescription>
-            In deiner eigenen Installation steht hier jeder Versuch, mit Passwort, Einrichtungs-Code, KI-Schlüssel oder Kalender-Abo hereinzukommen, mit Zeitpunkt, Adresse
+            In deiner eigenen Installation steht hier jeder Versuch, mit Passwort, Einrichtungs-Code, KI-Schlüssel oder Kalender-Link hereinzukommen, mit Zeitpunkt, Adresse
             und Programm. Die Demo hält nichts fest, weil alle Besucher dieselbe App sehen.
           </CardDescription>
         </CardHeader>

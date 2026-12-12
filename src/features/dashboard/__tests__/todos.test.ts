@@ -26,10 +26,10 @@ describe("buildTodos", () => {
     expect(todos.map((t) => t.id)).toEqual(["overdue", "inbox", "drafts", "vat"]);
   });
 
-  it("meldet fällige wiederkehrende Rechnungen nach den Belegen", () => {
+  it("meldet fällige Abo-Rechnungen nach den Belegen", () => {
     const todos = buildTodos({ ...empty, inboxCount: 1, recurringDue: 2 });
     expect(todos.map((t) => t.id)).toEqual(["inbox", "recurring"]);
-    expect(todos[1].title).toBe("2 wiederkehrende Rechnungen sind fällig");
+    expect(todos[1].title).toBe("2 Abo-Rechnungen sind fällig");
     expect(todos[1].href).toBe("/rechnungen/abos");
   });
 

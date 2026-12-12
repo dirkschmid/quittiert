@@ -162,7 +162,7 @@ export async function setDocumentStatus(id: string, status: DocumentStatusValue)
         await syncPaymentStatus(tx, id);
       });
       refresh();
-      return { ok: true, message: "Als bezahlt markiert – Zahlung über den Restbetrag erfasst" };
+      return { ok: true, message: "Zahlung über den Restbetrag erfasst" };
     }
     if (doc.payments.length > 0)
       return { ok: false, message: "Es sind Zahlungen erfasst – bitte zuerst die Zahlungen korrigieren" };
@@ -190,7 +190,7 @@ export async function rejectQuote(id: string, reason: string, note?: string): Pr
   if (!isRejectionReason(reason)) return { ok: false, message: "Bitte einen Grund wählen" };
   const doc = await db.document.findUnique({ where: { id }, select: { type: true, status: true } });
   if (!doc || doc.type !== "QUOTE") return { ok: false, message: "Angebot nicht gefunden" };
-  if (doc.status === "DRAFT") return { ok: false, message: "Entwürfe zuerst abschließen" };
+  if (doc.status === "DRAFT") return { ok: false, message: "Entwürfe zuerst festschreiben" };
   if (doc.status === "SUPERSEDED") return { ok: false, message: "Das Angebot ist durch eine neue Fassung ersetzt. Löse erst die Verknüpfung." };
   await db.document.update({
     where: { id },

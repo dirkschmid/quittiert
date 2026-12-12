@@ -10,7 +10,7 @@ import { RecurringDueBanner } from "@/features/recurring/due-banner";
 import { countDueRecurring, listRecurring } from "@/features/recurring/queries";
 import { RecurringView } from "@/features/recurring/recurring-view";
 
-export const metadata: Metadata = { title: "Wiederkehrende Rechnungen" };
+export const metadata: Metadata = { title: "Abos" };
 
 async function Content() {
   await connection();
@@ -27,8 +27,8 @@ export default function Page() {
   return (
     <>
       <PageHeader
-        title="Wiederkehrende Rechnungen"
-        description="Abos und Retainer: zum Stichtag entsteht die Rechnung mit eigener Nummer, als Entwurf oder direkt festgeschrieben."
+        title="Abos"
+        description="Rechnungen, die regelmäßig entstehen: Zum Stichtag gibt es die Rechnung mit eigener Nummer, als Entwurf oder direkt festgeschrieben."
         actions={
           <Button variant="ghost" asChild>
             <Link href="/rechnungen">

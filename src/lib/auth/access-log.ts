@@ -17,7 +17,7 @@ export const ACCESS_KIND_LABEL: Record<AccessKind, string> = {
   password: "Passwort",
   setup: "Einrichtungs-Code",
   "ai-key": "KI-Schlüssel",
-  calendar: "Kalender-Abo",
+  calendar: "Kalender-Link",
 };
 
 /** Türen, über die du dich anmeldest; die Einrichtung zählt als erste Anmeldung */
