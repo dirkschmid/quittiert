@@ -77,9 +77,14 @@ export async function getDocument(id: string) {
       derivedDocuments: { select: { id: true, number: true, type: true, status: true, items: { select: { section: true, quantity: true, unitCode: true, lineNet: true } } } },
       payments: { orderBy: { paymentDate: "asc" } },
       dunningNotices: { orderBy: { issuedAt: "asc" } },
+      project: { select: { id: true, name: true } },
     },
   });
   if (!d) return null;
+  // Projekte des Kunden zum Zuordnen (ohne abgeschlossene, außer dem schon zugeordneten)
+  const customerProjects = d.customerId
+    ? await db.project.findMany({ where: { customerId: d.customerId, OR: [{ status: { not: "COMPLETED" } }, { id: d.projectId ?? "" }] }, select: { id: true, name: true }, orderBy: { name: "asc" } })
+    : [];
   const revision = d.type === "QUOTE" ? await quoteRevisionInfo(d) : null;
   const gross = d.grossTotal.toNumber();
   const paid = d.payments.reduce((s, p) => s + p.amount.toNumber(), 0);
@@ -130,6 +135,8 @@ export async function getDocument(id: string) {
       totalDue: n.totalDue.toNumber(),
     })),
     source: d.sourceDocument ? { ...d.sourceDocument, issueDate: toDateInput(d.sourceDocument.issueDate) } : null,
+    project: d.project,
+    customerProjects,
     cancelledBy: d.derivedDocuments.find((x) => x.type === "CANCELLATION") ?? null,
     legacy: d.legacy,
     createdVia: d.createdVia,
@@ -157,13 +164,14 @@ export type DocumentDetail = NonNullable<Awaited<ReturnType<typeof getDocument>>
 
 /** Alles, was der Editor zum Arbeiten braucht. */
 export async function getEditorContext(kind: DocumentKind, excludeId?: string) {
-  const [customers, templates, company, services, openTime, conditionBlocks] = await Promise.all([
+  const [customers, templates, company, services, openTime, conditionBlocks, projects] = await Promise.all([
     db.customer.findMany({ where: { archivedAt: null }, orderBy: [{ companyName: "asc" }, { contactName: "asc" }] }),
     listTemplates(),
     getCompanySettings(),
     db.serviceItem.findMany({ where: { archivedAt: null }, orderBy: [{ category: { sort: "asc", nulls: "last" } }, { title: "asc" }] }),
     db.timeEntry.groupBy({ by: ["customerId"], where: { billable: true, invoiced: false }, _sum: { durationMinutes: true } }),
     listConditionBlocks(),
+    db.project.findMany({ where: { status: { not: "COMPLETED" } }, select: { id: true, name: true, customerId: true, color: true }, orderBy: { name: "asc" } }),
   ]);
   const openMinutes = new Map(openTime.map((t) => [t.customerId, t._sum.durationMinutes ?? 0]));
   // Wochenlimit (Nebentätigkeit): Stunden aller anderen Rechnungen je Woche, der Editor addiert den Entwurf live
@@ -177,6 +185,8 @@ export async function getEditorContext(kind: DocumentKind, excludeId?: string) {
   return {
     company,
     templates: templates.map((t) => ({ id: t.id, name: t.config.name, isDefault: t.isDefault, config: t.config })),
+    /** Laufende und pausierte Projekte; der Editor zeigt nur die des gewählten Kunden */
+    projects,
     customers: customers.map((c) => ({
       id: c.id,
       customerNumber: c.customerNumber,

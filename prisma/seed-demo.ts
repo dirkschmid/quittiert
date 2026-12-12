@@ -1,6 +1,7 @@
 import { DEFAULT_NUMBER_TEMPLATES, renderNumber, suggestCompanyCode } from "../src/lib/number-format";
 import type { PrismaClient } from "../src/generated/prisma/client";
 import { calculate } from "../src/lib/calc";
+import { EMPTY_STRUCTURE, newPart, newSection, serializeStructure } from "../src/features/documents/structure";
 
 /**
  * Demo-Daten: ~12 Monate Rechnungen (lückenlos nummeriert je Jahr), Angebote in allen Status
@@ -192,6 +193,53 @@ export async function seedDemo(db: PrismaClient) {
     if (q.convert) {
       await createDoc({ type: "INVOICE", issue: addDays(issue, 2), status: "DRAFT", customer, items, number: null, sourceId: quote.id, salesOrderReference: number });
     }
+  }
+
+  // Gegliedertes, angenommenes Angebot mit Stundenkontingenten: Das Projekt „Bürgerportal Konzeption“ (seed-time) wird
+  // ihm zugeordnet und bekommt sein Budget von hier. Zeigt Teilabrechnung, Kontingente und Projektseite zusammen.
+  const portal = customers.find((c) => c.customerNumber === "K-10003");
+  if (portal) {
+    const issue = addDays(today, -50);
+    const number = nextNumber("QUOTE", issue);
+    const sec = (key: string, title: string) => ({ ...newSection(key), title });
+    const structure = { ...EMPTY_STRUCTURE, parts: [{ ...newPart("A"), title: "Konzeption Bürgerportal", sections: [sec("A1", "Anforderungen und Workshops"), sec("A2", "Nutzerflüsse und Barrierefreiheit")] }] };
+    const lines: (Item & { section: string })[] = [
+      { section: "A1", title: "Anforderungsworkshops mit dem Fachamt", quantity: 16, unitCode: "HUR", unitPrice: 125, taxRate: 19 },
+      { section: "A2", title: "Nutzerflüsse der Antragsstrecke", quantity: 30, unitCode: "HUR", unitPrice: 125, taxRate: 19 },
+      { section: "A2", title: "Prüfung nach BITV 2.0", quantity: 14, unitCode: "HUR", unitPrice: 125, taxRate: 19 },
+    ];
+    const calc = calculate(lines);
+    const created = await db.document.create({
+      data: {
+        type: "QUOTE",
+        status: "ACCEPTED",
+        number,
+        issueDate: issue,
+        validUntil: addDays(issue, 30),
+        subject: "Bürgerportal Konzeption",
+        structure: serializeStructure(structure),
+        customerId: portal.id,
+        templateId: template?.id,
+        buyerName: portal.companyName ?? portal.contactName,
+        buyerContact: portal.type === "COMPANY" ? portal.contactName : null,
+        buyerStreet: portal.street,
+        buyerZip: portal.zip,
+        buyerCity: portal.city,
+        buyerCountryCode: portal.countryCode,
+        buyerEmail: portal.email,
+        buyerCustomerNumber: portal.customerNumber,
+        leitwegId: portal.leitwegId,
+        netTotal: calc.net,
+        taxTotal: calc.tax,
+        grossTotal: calc.gross,
+        sentAt: issue,
+        acceptedAt: addDays(issue, 6),
+        items: {
+          create: lines.map((it, i) => ({ position: i + 1, title: it.title, quantity: it.quantity, unitCode: it.unitCode, unitPrice: it.unitPrice, taxRate: it.taxRate, taxCategory: "S", lineNet: calc.lines[i].net, section: it.section })),
+        },
+      },
+    });
+    await db.document.update({ where: { id: created.id }, data: { finalizedAt: issue } });
   }
 
   for (const [key, lastNumber] of counters) {

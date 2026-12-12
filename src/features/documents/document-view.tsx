@@ -47,6 +47,7 @@ import { usesFirstPerson } from "@/features/conditions/blocks";
 import { RejectDialog } from "./reject-dialog";
 import { ConvertDialog } from "./convert-dialog";
 import { ReplaceDialog } from "./revision-dialog";
+import { ProjectLinkDialog } from "@/features/projects/project-link-dialog";
 import { createQuoteRevision, unlinkQuoteRevision } from "./revision-actions";
 import { DunningCard } from "@/features/dunning/dunning-card";
 import { PaymentsCard, RecordPaymentDialog } from "@/features/payments/payments-card";
@@ -65,6 +66,7 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
   const [followOpen, setFollowOpen] = useState(() => doc.type === "QUOTE" && doc.status === "OPEN" && searchParams.has("nachfassen"));
   const [rejectOpen, setRejectOpen] = useState(false);
   const [replaceOpen, setReplaceOpen] = useState(false);
+  const [projectOpen, setProjectOpen] = useState(false);
   const revision = doc.revision;
   const superseded = doc.status === "SUPERSEDED";
   // Entwurf einer neuen Fassung, der noch nicht abgeschlossen ist
@@ -487,6 +489,8 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
         </AlertDialogContent>
       </AlertDialog>
 
+      <ProjectLinkDialog open={projectOpen} onOpenChange={setProjectOpen} documentId={doc.id} isQuote={!invoiceLike} current={doc.project?.id ?? null} projects={doc.customerProjects} />
+
       {!invoiceLike && (
         <>
           <FollowUpDialog open={followOpen} onOpenChange={closeFollowUp} documentId={doc.id} recipient={d.buyer.email} email={followUpEmail} last={{ at: doc.followUp.at, count: doc.followUp.count }} />
@@ -687,6 +691,24 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
                 <Row label="USt." value={formatCurrency(model.calc.tax)} num />
                 <Row label="Brutto" value={formatCurrency(model.calc.gross)} num strong />
               </div>
+              {/* Projekt: an festgeschriebenen Angeboten und Rechnungen änderbar, im Entwurf steht es im Editor */}
+              {!isCancellation && d.customerId && doc.status !== "DRAFT" && (doc.project || doc.customerProjects.length > 0 || !invoiceLike) && (
+                <div className="flex items-center gap-2 border-t pt-2.5">
+                  <span className="text-muted-foreground">Projekt</span>
+                  <span className="min-w-0 flex-1 truncate text-right">
+                    {doc.project ? (
+                      <Link className="font-medium hover:underline" href={`/projekte/${doc.project.id}`}>
+                        {doc.project.name}
+                      </Link>
+                    ) : (
+                      <span className="text-muted-foreground">keins</span>
+                    )}
+                  </span>
+                  <Button variant="outline" size="sm" className="h-7" onClick={() => setProjectOpen(true)}>
+                    {doc.project ? "Ändern" : "Zuordnen"}
+                  </Button>
+                </div>
+              )}
               {(doc.source || doc.derived.length > 0) && (
                 <div className="space-y-1 border-t pt-2.5">
                   {doc.source && (

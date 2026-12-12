@@ -4,6 +4,7 @@ import { toDateInput } from "@/lib/dates";
 import { effectiveStatus } from "@/features/documents/status";
 import type { DocumentStatusValue } from "@/features/documents/types";
 import { listProjects, type ProjectRow } from "./queries";
+import { quotesByProject, type ProjectQuote } from "./project-quotes";
 
 export type ProjectEntry = {
   id: string;
@@ -30,6 +31,10 @@ export type ProjectDetail = {
   openValue: number;
   /** Abgerechnetes Netto durch alle erfassten Stunden, auch die nicht abrechenbaren */
   effectiveRate: number | null;
+  /** Zugeordnete Angebote, die noch gelten (angenommen, gesendet oder schon abgerechnet) */
+  quotes: ProjectQuote[];
+  /** Angebote desselben Kunden ohne Projekt, die sich zuordnen lassen (offen oder angenommen) */
+  linkable: { id: string; number: string | null; title: string; status: string }[];
 };
 
 const r2 = (v: number) => Math.round((v + Number.EPSILON) * 100) / 100;
@@ -53,9 +58,18 @@ export async function loadProjectDetail(id: string): Promise<ProjectDetail | nul
     },
   });
   const invoiceIds = [...new Set(rows.map((r) => r.invoice?.id).filter((v): v is string => !!v))];
-  const [docs, minutesPerInvoice] = await Promise.all([
-    db.document.findMany({ where: { id: { in: invoiceIds } }, select: { id: true, number: true, issueDate: true, status: true, dueDate: true, grossTotal: true, netTotal: true, finalizedAt: true } }),
+  // Rechnungen über die Zeiten und Rechnungen, die dem Projekt zugeordnet sind (etwa Festpreis aus dem Angebot)
+  const docSelect = { id: true, number: true, issueDate: true, status: true, dueDate: true, grossTotal: true, netTotal: true, finalizedAt: true, projectId: true } as const;
+  const [docs, minutesPerInvoice, quotes, linkable] = await Promise.all([
+    db.document.findMany({ where: { OR: [{ id: { in: invoiceIds } }, { type: "INVOICE", projectId: id }] }, select: docSelect }),
     db.timeEntry.groupBy({ by: ["invoiceId"], where: { invoiceId: { in: invoiceIds } }, _sum: { durationMinutes: true } }),
+    quotesByProject([id]),
+    db.document.findMany({
+      where: { type: "QUOTE", customerId: head.customerId, projectId: null, finalizedAt: { not: null }, status: { in: ["OPEN", "ACCEPTED"] } },
+      select: { id: true, number: true, subject: true, status: true },
+      orderBy: { issueDate: "desc" },
+      take: 5,
+    }),
   ]);
   const totalMin = new Map(minutesPerInvoice.map((g) => [g.invoiceId, g._sum.durationMinutes ?? 0]));
   const ownMin = new Map<string, number>();
@@ -64,7 +78,8 @@ export async function loadProjectDetail(id: string): Promise<ProjectDetail | nul
   const finalized = new Set(docs.filter((d) => d.finalizedAt && d.status !== "DRAFT" && d.status !== "CANCELLED").map((d) => d.id));
   const invoices: ProjectInvoice[] = docs
     .map((d) => {
-      const share = (totalMin.get(d.id) ?? 0) > 0 ? (ownMin.get(d.id) ?? 0) / totalMin.get(d.id)! : 0;
+      // Zugeordnete Rechnungen gehören ganz zum Projekt, sonst zählt der Anteil der Zeiten
+      const share = d.projectId === id ? 1 : (totalMin.get(d.id) ?? 0) > 0 ? (ownMin.get(d.id) ?? 0) / totalMin.get(d.id)! : 0;
       return { id: d.id, number: d.number, issueDate: d.issueDate.toISOString(), status: effectiveStatus("INVOICE", d.status as DocumentStatusValue, d.dueDate), gross: d.grossTotal.toNumber(), share };
     })
     .sort((a, b) => b.issueDate.localeCompare(a.issueDate));
@@ -100,5 +115,7 @@ export async function loadProjectDetail(id: string): Promise<ProjectDetail | nul
     openMinutes,
     openValue: r2(openValue),
     effectiveRate: project.effectiveRate,
+    quotes: quotes.get(id) ?? [],
+    linkable: linkable.map((q) => ({ id: q.id, number: q.number, title: q.subject || q.number || "Angebot", status: q.status })),
   };
 }

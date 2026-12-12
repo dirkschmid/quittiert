@@ -29,11 +29,10 @@ Wünsche und Fehler gern als [Issue](https://github.com/dirkschmid/quittiert/iss
 ## Als Nächstes
 
 - **quittiert als Mac-App.** Herunterladen, öffnen, loslegen: die Daten liegen auf dem eigenen Mac, gesichert in einen Ordner wie iCloud Drive. Belege vom Handy kommen über einen Eingangsordner in iCloud Drive mit fertigem Kurzbefehl zum Scannen, im WLAN auch per QR-Code. Zuerst ein Prototyp zum Testen, danach signiert und mit automatischen Updates. Windows später. [Details](./docs/planung.md#quittiert-als-mac-app)
-- **Abschlagsrechnungen nach Zahlungsplan.** Im Angebot festlegen, wann welcher Anteil fällig wird, daraus Abschlags- und Schlussrechnung mit einem Klick. [Details](./docs/planung.md#abschlagsrechnungen-und-zahlungsplan-im-angebot)
+- **Abschlagsrechnungen nach Zahlungsplan.** Im Angebot festlegen, wann welcher Anteil fällig wird, daraus Abschlags- und Schlussrechnung mit einem Klick. Baut auf der Verbindung von Projekt und Angebot auf, die Abschläge hängen dann am Projekt. [Details](./docs/planung.md#abschlagsrechnungen-und-zahlungsplan-im-angebot)
 
 ## Später
 
-- **Projekt und Angebot verbinden:** Das Projekt hängt am Angebot, sein Budget kommt aus den Kontingenten des angenommenen Angebots statt aus einem zweiten Feld, und „Abrechnen“ auf der Projektseite öffnet die Teilabrechnung des Angebots. Damit liegt alles zu einem Auftrag an einer Stelle. [Details](./docs/planung.md#projekte-ausbauen)
 - **Budget je Monat** für Wartung und Betreuung, auf Wunsch mit Übertrag ungenutzter Stunden, statt eines Gesamtbudgets für das ganze Jahr. [Details](./docs/planung.md#projekte-ausbauen)
 - **Bankumsätze automatisch abrufen**, zuerst über die Schnittstelle einzelner Banken, FinTS nur bei großer Nachfrage. [Details](./docs/planung.md#bankumsätze-automatisch-abrufen)
 - **Privatanteile berechnen:** private Nutzung von Auto, Telefon und Internet als Entnahme in der EÜR, statt sie nur im Jahresabschluss abzuhaken.

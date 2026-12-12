@@ -11,7 +11,7 @@ import { filedPeriodOf } from "@/lib/vat-filing";
  * der Änderung (Beleg-Formular, Bankabgleich, Zahlung erfassen …).
  */
 export type Change = { field: string; label: string; from: string | null; to: string | null };
-export type Channel = "Beleg-Formular" | "Belegliste" | "Bankabgleich" | "Zahlung erfassen" | "Zahlung entfernen" | "Fahrten" | "Anlagen" | "Umsatzsteuer" | "Angebot";
+export type Channel = "Beleg-Formular" | "Belegliste" | "Bankabgleich" | "Zahlung erfassen" | "Zahlung entfernen" | "Fahrten" | "Anlagen" | "Umsatzsteuer" | "Angebot" | "Projekt";
 
 type Tx = Prisma.TransactionClient | typeof db;
 

@@ -124,6 +124,8 @@ export function BudgetProgress({
         {/* Rest gleich ausgerechnet: „Wie viel ist noch übrig?“ ist die Frage, die man an ein Budget stellt */}
         <span className="num text-muted-foreground">
           {fmt(used)} von {fmt(budget)}
+          {/* Herkunft nennen, sonst wirkt ein Budget ohne Eingabe im Projektdialog rätselhaft */}
+          {project.budgetFrom.length > 0 && <> laut Angebot</>}
           {progress < 1 && <> · noch {fmt(budget - used)}</>}
         </span>
         <span className={cn("num shrink-0 font-semibold whitespace-nowrap", meterText(tone))}>
@@ -290,6 +292,8 @@ type CustomerOption = { id: string; name: string };
 export type ProjectDialogState = {
   id: string | null;
   data: ProjectInput;
+  /** Angebote, aus denen das Budget kommt; dann ersetzt ein Satz das Budgetfeld */
+  budgetFrom?: string[];
 } | null;
 
 export const newProjectState = (
@@ -319,9 +323,11 @@ export const projectToState = (p: ProjectRow): ProjectDialogState => ({
     status: p.status,
     hourlyRate:
       p.hourlyRate !== null ? p.hourlyRate.toLocaleString("de-DE") : "",
-    budgetType: p.budgetType ?? "NONE",
-    budget: p.budget !== null ? p.budget.toLocaleString("de-DE") : "",
+    // Das eigene Budget, nicht das aus dem Angebot: sonst würde Speichern es ins Projekt übernehmen
+    budgetType: p.ownBudget.type ?? "NONE",
+    budget: p.ownBudget.value !== null ? p.ownBudget.value.toLocaleString("de-DE") : "",
   },
+  budgetFrom: p.budgetFrom,
 });
 
 export function ProjectDialog({
@@ -469,6 +475,14 @@ function ProjectForm({
             className="num text-right"
           />
         </Field>
+        {state.budgetFrom?.length ? (
+          <Field>
+            <FieldLabel>Budget</FieldLabel>
+            <p className="text-sm text-muted-foreground">
+              Kommt aus dem Angebot <span className="num">{state.budgetFrom.join(", ")}</span>. Ein eigenes Budget brauchst du nicht.
+            </p>
+          </Field>
+        ) : (
         <Field data-invalid={!!errors.budget || undefined}>
           <FieldLabel>Budget</FieldLabel>
           <div className="flex gap-2">
@@ -509,6 +523,7 @@ function ProjectForm({
           </div>
           {errors.budget && <FieldError>{errors.budget[0]}</FieldError>}
         </Field>
+        )}
         <Field className="sm:col-span-2">
           <FieldLabel>Beschreibung (optional)</FieldLabel>
           <Textarea

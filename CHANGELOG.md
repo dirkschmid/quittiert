@@ -4,6 +4,11 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+**Neu**
+- **Projekt und Angebot verbunden:** Angebote und Rechnungen lassen sich einem Projekt des Kunden zuordnen, im Editor oder nachträglich auf der Seite des Dokuments, auch nach dem Festschreiben (am Dokument selbst ändert sich nichts, die Zuordnung steht im Verlauf). Aus einem Angebot entsteht mit einem Klick ein neues Projekt. Rechnungen aus dem Angebot, Teilrechnungen, neue Fassungen und korrigierte Rechnungen übernehmen das Projekt.
+- **Ein Budget statt zwei:** Hat ein Projekt ein angenommenes Angebot, kommt sein Budget von dort (Stunden aus den Aufwand-Abschnitten, Tage mit 8 Stunden, sonst die Angebotssumme) und steht als „laut Angebot“ dabei. Die Projektseite zeigt die Kontingente je Abschnitt wie die Karte „Laufende Projekte“ im Dashboard, und „In Rechnung umwandeln“ öffnet dort dieselbe Teilabrechnung wie im Angebot, je Monat gleich mit dem richtigen Monat.
+- **Festpreis-Rechnungen zählen beim Projekt:** Eine dem Projekt zugeordnete Rechnung zählt bei „Berechnet“ ganz mit, auch ohne erfasste Zeiten.
+
 **Verbessert**
 - **Projekte direkt abrechnen:** Auf der Projektseite steht „Offene Zeiten abrechnen“, ebenso im Menü jeder Projektkarte. Der Dialog zeigt gleich nur die Zeiten dieses Projekts, der Umweg über die Zeiterfassung entfällt.
 - **Zeiten im Projekt übersichtlicher:** Jeder Monat zeigt, was noch offen ist, und lässt sich mit „Abrechnen“ einzeln in Rechnung stellen. Ganz abgerechnete Monate sind eingeklappt. Daneben fasst „Stunden nach Tätigkeit“ gleiche Einträge zusammen, mit dem jeweils offenen Betrag.

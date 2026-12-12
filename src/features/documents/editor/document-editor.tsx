@@ -182,6 +182,8 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
     setDraft((d) => ({
       ...d,
       customerId: c.id,
+      // Ein Projekt gehört zu einem Kunden: beim Kundenwechsel nur behalten, wenn es passt
+      projectId: context.projects.find((p) => p.id === d.projectId)?.customerId === c.id ? d.projectId : null,
       buyer: {
         name,
         contact: c.type === "COMPANY" ? (c.contactName ?? "") : "",
@@ -254,6 +256,7 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
     });
     setPendingEntries((p) => [...new Set([...p, ...entryIds])]);
   };
+  const customerProjects = draft.customerId ? context.projects.filter((p) => p.customerId === draft.customerId) : [];
   const openMinutes = draft.customerId
     ? (context.customers.find((c) => c.id === draft.customerId)?.openMinutes ?? 0)
     : context.customers.reduce((s, c) => s + c.openMinutes, 0);
@@ -555,6 +558,26 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
                     <Input className="num col-span-3 uppercase" value={draft.buyer.vatId} onChange={(e) => setBuyer({ vatId: e.target.value.toUpperCase() })} placeholder="USt-IdNr." aria-label="USt-IdNr. Käufer" />
                   </div>
                 </Disclosure>
+                {/* Projekt nur, wenn der Kunde welche hat (DESIGN_PRINCIPLES §2); nach der Anschrift, die zum Kunden gehört (§5) */}
+                {customerProjects.length > 0 && (
+                  <Field>
+                    <FieldLabel htmlFor="doc-project">Projekt</FieldLabel>
+                    <Select value={draft.projectId ?? NO_PROJECT} onValueChange={(v) => setDraft((d) => ({ ...d, projectId: v === NO_PROJECT ? null : v }))}>
+                      <SelectTrigger id="doc-project" className="w-full">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value={NO_PROJECT}>Ohne Projekt</SelectItem>
+                        {customerProjects.map((p) => (
+                          <SelectItem key={p.id} value={p.id}>
+                            <span className="size-2 shrink-0 rounded-full" style={{ background: p.color }} aria-hidden />
+                            {p.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </Field>
+                )}
               </div>
 
               <div className="grid grid-cols-1 content-start gap-4 sm:grid-cols-2" data-field="info">
@@ -1021,6 +1044,7 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
 const fieldOf = (el: EventTarget | null) => (el instanceof Element ? (el.closest("[data-field]")?.getAttribute("data-field") ?? null) : null);
 const FOCUSABLE = "input:not([type=hidden]):not([disabled]), textarea, [role=combobox]";
 const NO_FOCUS = new Set(["totals", "structure"]);
+const NO_PROJECT = "__none__";
 /** Klick in der Vorschau → Feld im Editor (sonst `[data-field=…]`) */
 const JUMP_TARGETS: Record<string, string> = {
   subject: "#doc-subject",

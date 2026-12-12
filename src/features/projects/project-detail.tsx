@@ -2,13 +2,14 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { CalendarDays, Pencil, Receipt, Timer } from "lucide-react";
+import { ArrowRightLeft, CalendarDays, Pencil, Receipt, Timer } from "lucide-react";
 import { ListGroup } from "@/components/list/list-group";
 import { PageHeader } from "@/components/page-header";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { ConvertDialog } from "@/features/documents/convert-dialog";
 import { BillTimeDialog } from "@/features/time/bill-time-dialog";
 import { emptyEntry, EntryForm, entryToForm } from "@/features/time/entry-form";
 import { TimeStatus } from "@/features/time/time-status";
@@ -18,7 +19,10 @@ import { formatCurrency, formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { ProjectDetail } from "./detail";
 import { BudgetProgress, ProjectDialog, type ProjectDialogState, projectToState, ProjectStatusBadge } from "./project-components";
+import { ProjectQuotesCard } from "./project-quotes-card";
 import { groupByActivity, groupByMonth } from "./time-summary";
+
+type BillingQuote = Pick<React.ComponentProps<typeof ConvertDialog>, "structure" | "items" | "invoices"> & { id: string };
 
 const MONTHS_SHORT = ["Jan.", "Feb.", "März", "Apr.", "Mai", "Juni", "Juli", "Aug.", "Sep.", "Okt.", "Nov.", "Dez."];
 const MONTHS = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
@@ -29,9 +33,24 @@ const hm = (min: number) => `${Math.floor(min / 60)}:${String(min % 60).padStart
  * geflossen sind. Bearbeitet wird im bekannten Projektdialog. Ein Klick auf eine Zeit verhält sich wie in der
  * Zeiterfassung: Abgerechnete öffnen ihre Rechnung, alle anderen den Dialog „Zeiteintrag bearbeiten“.
  * Abgerechnet wird direkt hier: oben alles Offene, an jedem Monat nur dieser Monat. Ganz abgerechnete Monate sind
- * eingeklappt, damit das Offene oben steht.
+ * eingeklappt, damit das Offene oben steht. Hat das Projekt ein angenommenes Angebot mit Abschnitten, öffnen dieselben
+ * Knöpfe dessen Teilabrechnung (wie auf der Angebotsseite), sonst „Offene Zeiten abrechnen“.
  */
-export function ProjectDetailView({ data, rows, ctx, smallBusiness, openBilling }: { data: ProjectDetail; rows: TimeEntryRow[]; ctx: TrackerContext; smallBusiness: boolean; openBilling?: boolean }) {
+export function ProjectDetailView({
+  data,
+  rows,
+  ctx,
+  smallBusiness,
+  openBilling,
+  billingQuote,
+}: {
+  data: ProjectDetail;
+  rows: TimeEntryRow[];
+  ctx: TrackerContext;
+  smallBusiness: boolean;
+  openBilling?: boolean;
+  billingQuote?: BillingQuote | null;
+}) {
   const p = data.project;
   const [dialog, setDialog] = useState<ProjectDialogState>(null);
   const [editing, setEditing] = useState<TimeEntryRow | null>(null);
@@ -49,9 +68,14 @@ export function ProjectDetailView({ data, rows, ctx, smallBusiness, openBilling 
   const monthName = (key: string) => `${MONTHS[Number(key.slice(5, 7)) - 1]} ${key.slice(0, 4)}`;
   // Archivierte Kunden fehlen in der Auswahl der Zeiterfassung; für den Dialog reicht dieser eine Kunde
   const billCtx = { customers: [ctx.customers.find((c) => c.id === p.customerId) ?? { id: p.customerId, name: p.customerName, shortCode: null }] };
-  const billDialog = (trigger: React.ReactNode, month?: string, defaultOpen?: boolean) => (
-    <BillTimeDialog ctx={billCtx} initialCustomerId={p.customerId} initialProjectId={p.id} initialMonth={month} defaultOpen={defaultOpen} smallBusiness={smallBusiness} trigger={trigger} />
-  );
+  const billDialog = (trigger: React.ReactNode, month?: string, defaultOpen?: boolean) =>
+    billingQuote ? (
+      <ConvertDialog quoteId={billingQuote.id} structure={billingQuote.structure} items={billingQuote.items} invoices={billingQuote.invoices} month={month} defaultOpen={defaultOpen} trigger={trigger} />
+    ) : (
+      <BillTimeDialog ctx={billCtx} initialCustomerId={p.customerId} initialProjectId={p.id} initialMonth={month} defaultOpen={defaultOpen} smallBusiness={smallBusiness} trigger={trigger} />
+    );
+  // Eine Handlung, ein Name (DESIGN_PRINCIPLES §1a): mit Angebot heißt der Knopf wie auf der Angebotsseite
+  const billLabel = billingQuote ? (billingQuote.invoices.length ? "Weitere Teilrechnung" : "In Rechnung umwandeln") : "Offene Zeiten abrechnen";
 
   const facts = [
     { label: "Erfasst", value: formatHours(p.minutes), hint: p.minutes ? `${Math.round((p.billableMinutes / p.minutes) * 100)} % abrechenbar` : null },
@@ -79,10 +103,10 @@ export function ProjectDetailView({ data, rows, ctx, smallBusiness, openBilling 
             <Button variant="outline" onClick={() => setDialog(projectToState(p))}>
               <Pencil /> Bearbeiten
             </Button>
-            {data.openMinutes > 0 &&
+            {(billingQuote || data.openMinutes > 0) &&
               billDialog(
                 <Button>
-                  <Receipt /> Offene Zeiten abrechnen
+                  {billingQuote ? <ArrowRightLeft /> : <Receipt />} {billLabel}
                 </Button>,
                 undefined,
                 openBilling,
@@ -227,7 +251,9 @@ export function ProjectDetailView({ data, rows, ctx, smallBusiness, openBilling 
             )}
           </Card>
 
-          <div className="space-y-6">
+          {/* Auf dem Handy die Übersicht (Angebot, Tätigkeiten, Rechnungen) vor der langen Zeitenliste */}
+          <div className="space-y-6 max-lg:order-first">
+          <ProjectQuotesCard projectId={p.id} quotes={data.quotes} linkable={data.linkable} />
           {activities.length > 1 && (
             <Card className="shadow-none">
               <CardHeader>
