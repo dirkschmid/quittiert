@@ -25,7 +25,7 @@ async function CalendarContent() {
     <div className="space-y-6">
       <Card className="shadow-none">
         <CardHeader>
-          <CardTitle>Termine als Kalender-Abo</CardTitle>
+          <CardTitle>Kalender verbinden</CardTitle>
           <CardDescription>
             Steuertermine, fällige Rechnungen und auslaufende Angebote erscheinen in deinem Kalender und aktualisieren sich von selbst.
           </CardDescription>

@@ -43,7 +43,7 @@ quittiert läuft als **Pro-App** für 3 € im Monat mit 512 MB Arbeitsspeicher,
 1. Die Adresse der App öffnen, etwa `https://quittiert.deinname.prod.page`.
 2. Den **Einrichtungs-Code** eingeben, den du bei `SETUP_CODE` eingetragen hast. Groß- und Kleinschreibung und Bindestriche spielen keine Rolle. Hast du keinen eingetragen, steht ein erzeugter Code bei der App unter **Logs**, in einer Zeile mit „Einrichtungs-Code“. Wird er abgelehnt, lade die Seite einmal neu.
 3. Ein **Passwort** festlegen, mindestens 12 Zeichen.
-4. Fertig. Die Übersicht zeigt **Erste Schritte**. Danach kannst du `SETUP_CODE` unter **Umgebung** wieder löschen.
+4. Danach führt dich quittiert in vier Schritten durch die Einrichtung: Firma, Steuern, Bankverbindung (überspringbar) und wie du arbeitest. Danach kannst du `SETUP_CODE` unter **Umgebung** wieder löschen.
 
 **Kurz prüfen, ob deine Daten bleiben:** Einen Beleg hochladen, bei blitz.cloud **Neu starten** und die App neu laden. Fragt quittiert nach deinem Passwort und ist der Beleg noch da, ist alles richtig eingerichtet.
 
@@ -117,7 +117,7 @@ docker run -p 3000:3000 -e PORT=3000 -v quittiert-daten:/app/storage ghcr.io/dir
 1. Beim Dienst **quittiert** steht deine Adresse, etwa `https://quittiert-ab12.sliplane.app`. Sie öffnen.
 2. quittiert fragt nach einem **Einrichtungs-Code**. Er schützt deine neue Installation davor, dass jemand anderes sie zuerst einrichtet. Gib den Code ein, den du dir bei `SETUP_CODE` ausgedacht hast. Groß- und Kleinschreibung und Bindestriche spielen keine Rolle. Hast du keinen eingetragen, steht ein erzeugter Code im Dienst bei den **Logs**, in einer Zeile mit „Einrichtungs-Code“.
 3. Ein **Passwort** festlegen, mindestens 12 Zeichen. Ein Satz aus mehreren Wörtern ist leicht zu merken und sicher.
-4. Fertig. Die Übersicht zeigt **Erste Schritte**: Firmendaten, Steuern, Bankverbindung, Rechnungsvorlage, Sicherung. Willst du dich erst umsehen, lädt **Mit Beispieldaten starten** eine ausgedachte Firma, die du später mit einem Klick wieder entfernst.
+4. Danach führt dich quittiert in vier Schritten durch die Einrichtung: Firma, Steuern, Bankverbindung (überspringbar) und wie du arbeitest; was du nicht brauchst, blendet quittiert aus. Willst du dich erst umsehen, lädt **Mit Beispieldaten starten** im ersten Schritt eine ausgedachte Firma, die du später mit einem Klick wieder entfernst. Die Übersicht zeigt danach noch Layout und Sicherung unter **Erste Schritte**.
 
 Tipp: Die Adresse als Lesezeichen speichern und auf dem Handy zum Home-Bildschirm hinzufügen. Dann fotografierst du Belege direkt in quittiert.
 

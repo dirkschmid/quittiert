@@ -183,7 +183,7 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
     startTransition(async () => {
       const res = await createQuoteRevision(doc.id);
       if (res.ok && res.data) {
-        toast.success(res.message, { description: "Pass an, was sich geändert hat. Beim Abschließen gilt dieses Angebot als ersetzt." });
+        toast.success(res.message, { description: "Pass an, was sich geändert hat. Beim Festschreiben gilt dieses Angebot als ersetzt." });
         router.push(`/angebote/${res.data.id}`);
       } else toast.error(res.message);
     });
@@ -200,7 +200,7 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
   const reserve = isInvoice ? { percent: reservePercent, ...invoiceReserve(doc.net, doc.gross, doc.paid, reservePercent) } : null;
   const statusActions: { status: DocumentStatusValue; label: string; icon: React.ElementType; disabled?: boolean }[] = isInvoice
     ? [
-        { status: "PAID", label: hasPayments ? "Restbetrag als bezahlt buchen" : "Als bezahlt markieren", icon: CheckCircle2, disabled: doc.open <= 0 },
+        { status: "PAID", label: hasPayments ? "Restbetrag als Zahlung erfassen" : "Zahlung über den ganzen Betrag erfassen", icon: CheckCircle2, disabled: doc.open <= 0 },
         { status: "OPEN", label: "Als offen markieren", icon: Clock, disabled: hasPayments },
         { status: "OVERDUE", label: "Als überfällig markieren", icon: AlertTriangle, disabled: hasPayments },
       ]
@@ -212,7 +212,7 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
   const followUp = doc.followUp.state;
 
   const timeline = [
-    doc.finalizedAt && { at: doc.finalizedAt, label: invoiceLike ? "Festgeschrieben & versendet" : "Abgeschlossen & gesendet", icon: Lock },
+    doc.finalizedAt && { at: doc.finalizedAt, label: invoiceLike ? "Festgeschrieben & versendet" : "Festgeschrieben & gesendet", icon: Lock },
     doc.archive.at && { at: doc.archive.at, label: `Archiviert (${doc.archive.zugferd ? "PDF mit E-Rechnung" : "PDF"}${doc.archive.xmlSha256 ? " + XRechnung" : ""})`, icon: ShieldCheck },
     doc.followUp.at && { at: doc.followUp.at, label: `Nachgefasst${doc.followUp.count > 1 ? ` (${doc.followUp.count}×)` : ""}`, icon: MessageSquareReply },
     doc.acceptedAt && {

@@ -23,6 +23,7 @@ import {
 import { isNavActive, navGroups, type NavItem } from "@/config/navigation";
 import { badgeSpoken, type NavCounts } from "@/features/navigation/badges";
 import { NavBadge } from "./nav-badge";
+import { useVisible } from "./work-profile";
 import { useNavCounts } from "./nav-counts";
 
 
@@ -88,6 +89,7 @@ function NavGroupView({ label, items, counts, pathname }: NavGroupProps & { path
 }
 
 export function AppSidebar({ brand, footer, logout, update }: { brand: React.ReactNode; footer: React.ReactNode; logout?: React.ReactNode; update?: React.ReactNode }) {
+  const visible = useVisible();
   const close = useCloseOnNavigate();
   const counts = useNavCounts();
   return (
@@ -109,9 +111,13 @@ export function AppSidebar({ brand, footer, logout, update }: { brand: React.Rea
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        {navGroups.map((g) => (
-          <NavGroup key={g.label} label={g.label} items={g.items} counts={counts} />
-        ))}
+        {/* Nur Bereiche der Arbeitsweise (Entscheidung E5); leere Gruppen fallen weg */}
+        {navGroups
+          .map((g) => ({ ...g, items: g.items.filter(visible) }))
+          .filter((g) => g.items.length > 0)
+          .map((g) => (
+            <NavGroup key={g.label} label={g.label} items={g.items} counts={counts} />
+          ))}
       </SidebarContent>
       <SidebarFooter>
         <div className="rounded-lg border bg-background px-3 py-2.5 text-xs group-data-[collapsible=icon]:hidden">{footer}</div>

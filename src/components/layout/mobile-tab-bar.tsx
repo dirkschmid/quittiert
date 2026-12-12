@@ -10,6 +10,7 @@ import { createActions, isNavActive, mobileTabs, moreNavGroups, type NavItem } f
 import { badgeSpoken } from "@/features/navigation/badges";
 import { cn } from "@/lib/utils";
 import { TabBadge } from "./nav-badge";
+import { useVisible } from "./work-profile";
 import { useNavCounts } from "./nav-counts";
 
 
@@ -48,10 +49,13 @@ function TabIcon({ active, children }: { active: boolean; children: React.ReactN
 
 function TabBarView({ footer, pathname }: Props & { pathname: string }) {
   const counts = useNavCounts();
+  const visible = useVisible();
+  // Nur Bereiche der Arbeitsweise (Entscheidung E5)
+  const moreGroups = moreNavGroups.map((g) => ({ ...g, items: g.items.filter(visible) })).filter((g) => g.items.length > 0);
   const [moreOpen, setMoreOpen] = useState(false);
-  const moreActive = moreNavGroups.some((g) => g.items.some((i) => isNavActive(pathname, i)));
+  const moreActive = moreGroups.some((g) => g.items.some((i) => isNavActive(pathname, i)));
   // Wartet unter „Mehr“ etwas (Belege zu prüfen, offene Bankumsätze), zeigt der Tab einen Punkt
-  const moreWaiting = moreNavGroups.some((g) => g.items.some((i) => i.badge && counts[i.badge] > 0));
+  const moreWaiting = moreGroups.some((g) => g.items.some((i) => i.badge && counts[i.badge] > 0));
   const [first, second, third] = mobileTabs;
 
   const tab = ({ item, label }: { item: NavItem; label: string }) => {
@@ -94,7 +98,7 @@ function TabBarView({ footer, pathname }: Props & { pathname: string }) {
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent side="top" align="center" sideOffset={12} className="w-56">
-              {createActions.map((action) => (
+              {createActions.filter(visible).map((action) => (
                 <DropdownMenuItem key={action.href} asChild className="min-h-11 text-base">
                   <Link href={action.href}>
                     <action.icon />
@@ -138,7 +142,7 @@ function TabBarView({ footer, pathname }: Props & { pathname: string }) {
             <SheetTitle className="font-heading text-lg font-semibold">Mehr</SheetTitle>
             <SheetDescription className="sr-only">Weitere Bereiche der Buchhaltung</SheetDescription>
           </SheetHeader>
-          {moreNavGroups.map((g) => (
+          {moreGroups.map((g) => (
             <section key={g.label} aria-label={g.label}>
               <h3 className="mb-2 text-xs font-medium text-muted-foreground">{g.label}</h3>
               <ul className="grid grid-cols-2 gap-2">

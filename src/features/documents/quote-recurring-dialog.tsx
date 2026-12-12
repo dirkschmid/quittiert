@@ -34,7 +34,7 @@ export function QuoteRecurringDialog({
   const [pending, startTransition] = useTransition();
   const [errors, setErrors] = useState<Record<string, string[] | undefined>>({});
   const [meta, setMeta] = useState<RecurringMeta>(() => ({
-    name: section.title || "Wiederkehrende Leistung",
+    name: section.title || "Laufende Kosten",
     interval: FROM_SECTION[section.invoiceInterval] ?? (section.cycle === "YEAR" ? "YEARLY" : "MONTHLY"),
     nextRunDate: firstOfNextMonth(),
     endDate: "",
@@ -58,7 +58,7 @@ export function QuoteRecurringDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Als wiederkehrende Rechnung anlegen</DialogTitle>
+          <DialogTitle>Als Abo anlegen</DialogTitle>
           <DialogDescription>
             {section.title}: Zu jedem Stichtag entsteht eine Rechnung für den Zeitraum ab dem Stichtag.
             {section.inAdvance ? " Das Angebot sieht Abrechnung im Voraus vor, der Stichtag ist der Beginn des Zeitraums." : ""}

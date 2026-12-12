@@ -24,7 +24,7 @@ Nicht gedacht ist quittiert für GmbHs mit Bilanz, für Lohnabrechnung oder für
 - **Bankabgleich** per CAMT.053 oder CSV von jeder Bank (unbekannte Formate einmal zuordnen), Zahlungen finden ihre Rechnung
 - **Umsatzsteuer-Voranmeldung, EÜR, Steuer-Paket, DATEV-Export**, Kleinunternehmer-Monitor
 - **Anlagen und Abschreibungen (AfA)** monatsgenau, auch für Geräte aus Privatbesitz
-- **Monatsabschluss, Zeiterfassung, Abrechnungs-Wächter, Angebote nachfassen, Kalender-Abo für Steuertermine**
+- **Monatsabschluss, Zeiterfassung, Abrechnungs-Wächter, Angebote nachfassen, Steuertermine im eigenen Kalender**
 - **KI-Assistenten anbinden (MCP):** Claude oder ein anderer Assistent liest deine Zahlen und legt Angebote und Rechnungen als Entwurf an; festschreiben und versenden bleibt bei dir
 
 Alles im Detail: [`FEATURES.md`](./FEATURES.md)

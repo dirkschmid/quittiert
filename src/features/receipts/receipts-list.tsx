@@ -218,7 +218,7 @@ export function ReceiptsList({ rows, datevConfigured, smallBusiness }: { rows: R
                         </DropdownMenuItem>
                         {!unbooked(r) && (
                           <DropdownMenuItem onSelect={() => togglePaid(r)}>
-                            {r.paid ? <Clock /> : <CheckCircle2 />} {r.paid ? "Als offen markieren" : "Als bezahlt markieren"}
+                            {r.paid ? <Clock /> : <CheckCircle2 />} {r.paid ? "Zahlung zurücknehmen" : "Zahlung erfassen"}
                           </DropdownMenuItem>
                         )}
                       </DropdownMenuContent>
@@ -245,7 +245,7 @@ function ReceiptAction({ row, onPay }: { row: ReceiptListRow; onPay: () => void 
   if (!row.paid)
     return (
       <Button variant="outline" size="sm" onClick={onPay}>
-        Als bezahlt buchen
+        Zahlung erfassen
       </Button>
     );
   return null;

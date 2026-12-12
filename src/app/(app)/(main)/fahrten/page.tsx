@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Reveal } from "@/components/reveal";
 import { connection } from "next/server";
 import { PageHeader } from "@/components/page-header";
-import { RECEIPT_SECTIONS } from "@/config/navigation";
+import { RECEIPT_SECTIONS, RECEIPT_SECTIONS_LABEL } from "@/config/navigation";
 import { Skeleton } from "@/components/ui/skeleton";
 import { listTrips } from "@/features/mileage/queries";
 import { TripsManager } from "@/features/mileage/trips-manager";
@@ -17,7 +17,7 @@ async function Content() {
 export default function Page() {
   return (
     <>
-      <PageHeader title="Fahrten" sections={{ label: "Belege und Fahrten", items: RECEIPT_SECTIONS }} description="Kilometerpauschale für betriebliche Fahrten: erfassen, als Eigenbeleg festschreiben, fertig für die EÜR." />
+      <PageHeader title="Fahrten" sections={{ label: RECEIPT_SECTIONS_LABEL, items: RECEIPT_SECTIONS }} description="Kilometerpauschale für betriebliche Fahrten: erfassen, als Eigenbeleg festschreiben, fertig für die EÜR." />
       <Reveal
         fallback={
           <div className="space-y-4">

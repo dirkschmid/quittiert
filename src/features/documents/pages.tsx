@@ -2,10 +2,11 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { FileUp, Plus, Repeat } from "lucide-react";
+import { FileUp, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PageHeader } from "@/components/page-header";
+import { INVOICE_SECTIONS } from "@/config/navigation";
 import { DatevExportDialog } from "@/features/export/datev-export-dialog";
 import { getCompanySettings } from "@/features/settings/queries";
 import { RecurringDueSlot } from "@/features/recurring/due-banner-slot";
@@ -86,15 +87,9 @@ export function DocumentListPage({ kind }: { kind: DocumentKind }) {
       <PageHeader
         title={m.title}
         description={m.desc}
+        sections={kind === "INVOICE" ? { label: "Rechnungen und Abos", items: INVOICE_SECTIONS } : undefined}
         actions={
           <>
-            {kind === "INVOICE" && (
-              <Button variant="ghost" asChild>
-                <Link href="/rechnungen/abos">
-                  <Repeat /> Wiederkehrend
-                </Link>
-              </Button>
-            )}
             <Suspense fallback={null}>
               <LegacyImportLink kind={kind} />
             </Suspense>

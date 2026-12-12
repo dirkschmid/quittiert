@@ -438,7 +438,7 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
             )}
           </p>
         </div>
-        {/* Handy: feste Leiste über der Tab-Leiste, damit Speichern und Abschließen beim Scrollen erreichbar bleiben */}
+        {/* Handy: feste Leiste über der Tab-Leiste, damit Speichern und Festschreiben beim Scrollen erreichbar bleiben */}
         <div className="flex items-center gap-2 md:shrink-0 max-md:fixed max-md:inset-x-0 max-md:bottom-[calc(4.75rem+env(safe-area-inset-bottom))] max-md:z-20 max-md:border-t max-md:bg-background/95 max-md:px-3 max-md:py-2 max-md:backdrop-blur">
           {!id && context.advanced && (
             <YamlImportDialog
@@ -458,7 +458,7 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
             {pending && <Spinner />} Speichern <Kbd className="ml-1 hidden lg:inline-flex">⌘S</Kbd>
           </Button>
           <Button onClick={() => setConfirmFinalize(true)} disabled={pending} className="max-md:min-w-0 max-md:flex-1">
-            <Lock /> <span className="truncate">{isInvoice ? "Festschreiben" : "Abschließen & senden"}</span>
+            <Lock /> <span className="truncate">{isInvoice ? "Festschreiben" : "Festschreiben & senden"}</span>
           </Button>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -484,9 +484,10 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
                   <ArrowRightLeft /> Abrechnen
                 </DropdownMenuItem>
               )}
-              {isInvoice && (
+              {/* Abos nur, wenn sie zur Arbeitsweise gehören (Entscheidung E5) */}
+              {isInvoice && company?.usesRecurring !== false && (
                 <DropdownMenuItem onSelect={() => setRecurringOpen(true)}>
-                  <Repeat /> Als wiederkehrende Rechnung speichern
+                  <Repeat /> Als Abo speichern
                 </DropdownMenuItem>
               )}
               <DropdownMenuSeparator />
@@ -631,7 +632,7 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
           <Card className="shadow-none">
             <CardHeader>
               <CardTitle>Betreff und Einleitung</CardTitle>
-              <CardDescription>Steht im Dokument über den Positionen. Leere Felder nehmen Anrede und Text aus der Vorlage.</CardDescription>
+              <CardDescription>Steht im Dokument über den Positionen. Leere Felder nehmen Anrede und Text aus dem Layout.</CardDescription>
             </CardHeader>
             <CardContent className="grid grid-cols-1 gap-4 lg:grid-cols-2">
               <Field data-field="subject">
@@ -979,7 +980,7 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle className="flex items-center gap-1">
-              {isInvoice ? "Rechnung festschreiben?" : "Angebot abschließen?"}
+              {isInvoice ? "Rechnung festschreiben?" : "Angebot festschreiben?"}
               {isInvoice && <HelpHint id="festschreiben" />}
             </AlertDialogTitle>
             <AlertDialogDescription asChild>
@@ -1016,7 +1017,7 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
               }}
               disabled={pending}
             >
-              {pending && <Spinner />} {isInvoice ? "Festschreiben" : "Abschließen"}
+              {pending && <Spinner />} Festschreiben
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

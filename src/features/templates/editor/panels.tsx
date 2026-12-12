@@ -573,7 +573,7 @@ export function FooterPanel({
     <>
       <PanelSection
         title="Stil"
-        description="Gilt für Angebote und Rechnungen dieser Vorlage, in Vorschau und PDF."
+        description="Gilt für Angebote und Rechnungen mit diesem Layout, in Vorschau und PDF."
       >
         {t.layout !== "CLASSIC" ? (
           <p className="rounded-lg border bg-muted/40 p-3 text-xs text-muted-foreground">

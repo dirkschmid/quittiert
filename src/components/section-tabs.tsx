@@ -4,8 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useScrollFade } from "@/hooks/use-scroll-fade";
 import { cn } from "@/lib/utils";
+import type { WorkModule } from "@/config/navigation";
+import { useVisible } from "@/components/layout/work-profile";
 
-export type SectionTab = { href: string; label: string; active?: boolean };
+export type SectionTab = { href: string; label: string; active?: boolean; module?: WorkModule };
 
 /**
  * Bereichsreiter unter dem Seitentitel (Belege · Fahrten, Umsatzsteuer · EÜR · …): unterstrichene Links, die die Seite
@@ -15,10 +17,14 @@ export type SectionTab = { href: string; label: string; active?: boolean };
 export function SectionTabs({ items, label, className }: { items: SectionTab[]; label: string; className?: string }) {
   const pathname = usePathname();
   const fadeRef = useScrollFade<HTMLElement>();
+  // Reiter ausgeblendeter Bereiche fallen weg (Entscheidung E5); ein einzelner Reiter wäre keine Navigation
+  const visible = useVisible();
+  const shown = items.filter(visible);
+  if (shown.length < 2) return null;
   return (
     <nav ref={fadeRef} aria-label={label} className={cn("-mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0", className)}>
       <ul className="flex min-w-max gap-6 border-b">
-        {items.map((i) => {
+        {shown.map((i) => {
           const active = i.active ?? pathname === i.href;
           return (
             <li key={i.href}>

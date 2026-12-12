@@ -373,7 +373,7 @@ export const decisionSections: DecisionSection[] = [
         rule: "Vorlagen, Konditionen, E-Mail-Texte, Mahnungen, Nachfass-Text und Storno schreiben „anbei sende ich Ihnen meine Rechnung“, solange du allein arbeitest (Einzelunternehmen, Freiberufler, e. K. oder keine Rechtsform). Mit einer Rechtsform wie GmbH, UG oder GbR heißt es „anbei senden wir Ihnen unsere Rechnung“. Unveränderte Standardtexte wechseln mit, wenn du die Rechtsform änderst; eigene Texte bleiben. Ein Test prüft beide Formen.",
         why: "Wer allein arbeitet, schreibt als eine Person. Eine Firma spricht als mehrere.",
         since: "0.28.0",
-        where: { label: "Vorlagen", href: "/vorlagen" },
+        where: { label: "Layouts", href: "/vorlagen" },
       }),
       gilt({
         id: "ton-leer",

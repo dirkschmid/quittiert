@@ -66,7 +66,7 @@ export type TemplateConfig = {
 };
 
 export const TEMPLATE_DEFAULTS: TemplateConfig = {
-  name: "Neue Vorlage",
+  name: "Neues Layout",
   logoUrl: null,
   logoPosition: "RIGHT",
   logoWidth: 45,

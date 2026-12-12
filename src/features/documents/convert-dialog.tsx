@@ -229,7 +229,7 @@ export function ConvertDialog({
               {s.cycle === "YEAR" ? "jährlich" : "monatlich"}
             </Badge>
           </span>
-          <span className="block text-xs text-muted-foreground">Wiederkehrender Betrag, nicht Teil der einmaligen Rechnung</span>
+          <span className="block text-xs text-muted-foreground">Laufende Kosten, nicht Teil der einmaligen Rechnung</span>
         </span>
         <span className="flex shrink-0 flex-col items-end gap-1">
           <span className="num text-sm">{formatCurrency(s.net)}</span>
