@@ -18,7 +18,8 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "test:a11y": "playwright test e2e/barrierefreiheit.spec.ts",
-    "anleitungen": "playwright test -c playwright.anleitungen.config.ts",
+    "anleitungen": "playwright test -c playwright.anleitungen.config.ts && tsx scripts/site-anleitungen.mts",
+    "site:anleitungen": "tsx scripts/site-anleitungen.mts",
     "migrate": "node scripts/safe-migrate.js",
     "deploy:nas": "bash scripts/deploy-nas.sh",
     "deploy:fly": "bash scripts/deploy-fly.sh"
