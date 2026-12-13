@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { Reveal } from "@/components/reveal";
 import { connection } from "next/server";
@@ -178,7 +179,13 @@ export default function Page() {
       <Card className="shadow-none">
         <CardHeader>
           <CardTitle>Datensicherung</CardTitle>
-          <CardDescription>Datenbank, Belege, Logos und das GoBD-Archiv in einer ZIP-Datei. Die Sicherung läuft auch bei geöffneter App.</CardDescription>
+          <CardDescription>
+            Datenbank, Belege, Logos und das GoBD-Archiv in einer ZIP-Datei, zum Wiederherstellen gedacht. Zum Aufbewahren und Durchsehen, sortiert nach Einnahmen und Ausgaben:{" "}
+            <Link href="/berichte" className="font-medium text-foreground underline-offset-2 hover:underline">
+              Steuer-Paket unter Berichte
+            </Link>
+            .
+          </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <Button asChild>
