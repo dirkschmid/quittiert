@@ -74,3 +74,6 @@ next-env.d.ts
 *.swp
 *.swo
 *~
+
+# Anleitungsbilder der Webseite: Kopie von public/anleitungen, der Pages-Workflow kopiert sie beim Veröffentlichen
+/site/anleitungen/bilder/

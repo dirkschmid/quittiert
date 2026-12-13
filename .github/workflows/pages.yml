@@ -6,7 +6,7 @@ name: Landingpage
 on:
   push:
     branches: [main]
-    paths: ["site/**", ".github/workflows/pages.yml"]
+    paths: ["site/**", "public/anleitungen/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -41,6 +41,9 @@ jobs:
           mkdir -p _site
           cp -R site/. _site/
           rm -f _site/README.md
+          # Anleitungsbilder liegen nur einmal im Repository (public/anleitungen, auch für die App)
+          mkdir -p _site/anleitungen/bilder
+          cp -R public/anleitungen/. _site/anleitungen/bilder/
 
       - uses: actions/configure-pages@v5
 

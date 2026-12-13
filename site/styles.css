@@ -92,7 +92,7 @@ a { color: inherit; }
 .brand > span { font-size: 1.25rem; letter-spacing: -0.04em; }
 .brand-dot { color: var(--accent); }
 .top-nav { display: flex; gap: 1.5rem; font-size: 0.9375rem; }
-.top-nav a { text-decoration: none; color: var(--graphite); }
+.top-nav a { text-decoration: none; color: var(--graphite); white-space: nowrap; }
 .top-nav a:hover { color: var(--ink); }
 
 /* Hero */
@@ -230,3 +230,51 @@ a { color: inherit; }
 .faq-list p { margin: 0 0 1.25rem; max-width: var(--measure); color: var(--graphite); }
 .faq-list a { color: var(--ink); }
 @media (prefers-reduced-motion: reduce) { .faq-list summary::after { transition: none; } }
+
+/* Anleitungen „So geht’s“ (site/anleitungen/, erzeugt von scripts/site-anleitungen.mts) */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.guides { padding-block: clamp(4rem, 8vw, 6rem); }
+.guide-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 2rem; margin: 0; padding: 0; list-style: none; }
+.guide-card a { display: grid; gap: 0.5rem; text-decoration: none; }
+.guide-card .window { margin-bottom: 0.6rem; transition: border-color 0.15s; }
+.guide-card a:hover .window { border-color: var(--graphite); }
+.guide-card strong { font: 600 1.25rem/1.25 var(--heading); letter-spacing: -0.015em; }
+.guide-card span { color: var(--graphite); font-size: 0.975rem; }
+.guides-all { margin: 2.25rem 0 0; }
+.guides-all a { font-weight: 500; text-underline-offset: 3px; }
+
+.guide-page { padding-block: clamp(3rem, 8vw, 5rem); }
+.guide-page h1 { margin: 0; max-width: 22ch; font: 600 clamp(2rem, 5vw, 3.25rem)/1.05 var(--heading); letter-spacing: -0.035em; text-wrap: balance; }
+.guide-crumb { margin: 0 0 1rem; font-size: 0.9375rem; color: var(--graphite); }
+.guide-crumb a { text-underline-offset: 3px; }
+.guide-lead { margin: 1rem 0 0; max-width: var(--measure); font-size: clamp(1.0625rem, 1.6vw, 1.2rem); color: var(--graphite); }
+
+.guide-steps { margin: clamp(2.5rem, 6vw, 4rem) 0 0; padding: 0; list-style: none; display: grid; gap: clamp(3rem, 7vw, 4.5rem); max-width: 56rem; }
+.guide-step h2 { display: flex; align-items: baseline; gap: 0.75rem; margin: 0; font: 600 1.375rem/1.25 var(--heading); letter-spacing: -0.015em; }
+.guide-num { display: inline-grid; place-items: center; flex: none; width: 1.9rem; height: 1.9rem; border-radius: 50%; background: var(--accent); color: var(--on-accent); font: 600 0.9375rem/1 var(--body); transform: translateY(-0.1rem); }
+.guide-step p { margin: 0.6rem 0 1.25rem 2.65rem; max-width: var(--measure); color: var(--graphite); }
+.guide-step .window a { display: block; }
+
+.guide-cta { margin-top: clamp(3rem, 7vw, 4.5rem); padding: 1.5rem; max-width: 56rem; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); }
+.guide-cta p { margin: 0; max-width: var(--measure); color: var(--graphite); }
+.guide-cta .actions { margin-top: 1.25rem; }
+
+.guide-more { margin-top: 3rem; }
+.guide-more h2, .guide-area h2 { margin: 0 0 1rem; font: 600 1.25rem/1.25 var(--heading); letter-spacing: -0.015em; }
+.guide-more ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.5rem; }
+.guide-more a { text-underline-offset: 3px; }
+
+.guide-area { margin-top: clamp(2.5rem, 6vw, 3.5rem); max-width: 56rem; }
+.guide-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); }
+.guide-list a { display: grid; gap: 0.2rem; padding: 0.9rem 0; border-bottom: 1px solid var(--rule); text-decoration: none; }
+.guide-list a:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+.guide-list strong { font-weight: 600; }
+.guide-list span { color: var(--graphite); font-size: 0.975rem; }
+
+@media (max-width: 40rem) {
+  .guide-step p { margin-left: 0; }
+  .top-nav { gap: 1rem; font-size: 0.875rem; }
+  /* Kopfzeile auf dem Handy: Funktionen und GitHub stehen auf der Seite und im Fuß, sonst schiebt sich die Leiste übers Logo */
+  .top-nav a[href="#funktionen"], .top-nav a[href$="#funktionen"], .top-nav a[href="#fragen"], .top-nav a[href^="https://github.com"] { display: none; }
+}

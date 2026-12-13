@@ -7,6 +7,7 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 **Neu**
 - **Alle Anleitungen „So geht’s“:** Zu den sieben Anleitungen kommen fünfzehn weitere, jetzt nach Bereichen sortiert: Angebot schreiben und nachfassen, Zahlungserinnerung, Rechnung stornieren, E-Rechnung versenden, Abo, Stand für den Kunden, Fahrten, Anlagen, Umsatzsteuer-Voranmeldung, Jahresabschluss, Kunden anlegen, Arbeitsweise, Layout und Texte, Sicherung und KI-Assistent.
 - **Hilfe an der richtigen Stelle:** Ein „So geht’s“ führt direkt zur passenden Anleitung, im Dialog „Abrechnen“, beim Bankabgleich, bei der Sicherung nach Zeitplan und dort, wo Projekte, Abos, Fahrten oder Anlagen noch leer sind.
+- **Anleitungen auf der Webseite:** Die Webseite hat jetzt den Abschnitt „So einfach geht’s“ mit drei Anleitungen und eine eigene Seite je Anleitung unter *Anleitungen*, gebaut aus denselben Texten und Bildern wie in der App. Auf dem Handy bleibt die Kopfzeile der Webseite einzeilig.
 
 **Verbessert**
 - **Zeit erfassen ohne doppelte Frage:** Ist ein Abschnitt im Angebot gewählt, fragt der Dialog nicht mehr nach der „Leistung“: Satz und Rechnungszeile kommen dann aus dem Angebot. Ohne Abschnitt steht unter „Leistung“, wofür sie gut ist.
