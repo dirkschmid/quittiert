@@ -4,6 +4,9 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+**Behoben**
+- **Satz folgt der nachträglichen Zuordnung:** Wer eine Zeit erst erfasst (etwa mit der Stoppuhr) und danach Projekt, Abschnitt oder Leistung ändert, bekommt jetzt den passenden Satz. Bisher blieb der beim Erfassen gespeicherte Satz stehen, als wäre er von Hand eingetragen. Ein im Dialog selbst geänderter Satz bleibt weiter, wie er ist.
+
 ## 0.99.0 · 13.12.2026 · Projekte mit Angebot
 
 Projekte und Angebote gehören jetzt zusammen: Das Budget kommt aus dem angenommenen Angebot, Zeiten landen auf dessen Abschnitten mit dem vereinbarten Satz, und „Abrechnen“ ist überall ein Knopf. Dazu eine Einrichtung in vier Schritten, die nur zeigt, was du brauchst, und ein Stand für den Kunden als PDF.

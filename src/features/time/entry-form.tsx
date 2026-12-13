@@ -61,9 +61,13 @@ export function EntryForm({ ctx, initial, entryId, onDone, layout = "row" }: { c
   const [v, setV] = useState<EntryFormValue>(initial ?? emptyEntry());
   const [pending, startTransition] = useTransition();
   const set = (patch: Partial<EntryFormValue>) => setV((s) => ({ ...s, ...patch }));
+  // Satz von Hand in diesem Formular geändert? Sonst folgt er der Auswahl: Wer Projekt, Abschnitt oder Leistung
+  // nachträglich wählt (etwa nach der Stoppuhr), bekommt den passenden Satz statt des alten gespeicherten.
+  const [rateEdited, setRateEdited] = useState(false);
+  const followRate = rateEdited ? {} : { rate: "" };
   // Projektwechsel: Abschnitt des neuen Projekts vorbelegen (zuletzt genutzt), sonst ohne
   const setCustomerProject = (cp: Pick<EntryFormValue, "customerId" | "projectId">) =>
-    setV((s) => ({ ...s, ...cp, section: cp.projectId === s.projectId ? s.section : (ctx.projects.find((p) => p.id === cp.projectId)?.lastSection ?? "") }));
+    setV((s) => ({ ...s, ...cp, ...(cp.projectId === s.projectId && cp.customerId === s.customerId ? {} : followRate), section: cp.projectId === s.projectId ? s.section : (ctx.projects.find((p) => p.id === cp.projectId)?.lastSection ?? "") }));
 
   // Von = Bis (Eintrag unter einer Minute, Sekunden fallen weg) ist keine Angabe: dann gilt die gespeicherte Dauer
   const fromTo = (v.from && v.to ? minutesBetween(v.from, v.to) : null) || null;
@@ -109,7 +113,10 @@ export function EntryForm({ ctx, initial, entryId, onDone, layout = "row" }: { c
         return;
       }
       toast.success(entryId ? res.message : `${formatDuration(minutes)} h erfasst`);
-      if (!entryId) setV((s) => ({ ...emptyEntry(), date: s.date, customerId: s.customerId, projectId: s.projectId, serviceItemId: s.serviceItemId, section: s.section }));
+      if (!entryId) {
+        setRateEdited(false);
+        setV((s) => ({ ...emptyEntry(), date: s.date, customerId: s.customerId, projectId: s.projectId, serviceItemId: s.serviceItemId, section: s.section }));
+      }
       onDone?.();
     });
   };
@@ -148,7 +155,7 @@ export function EntryForm({ ctx, initial, entryId, onDone, layout = "row" }: { c
   const multipleQuotes = new Set(sections.map((x) => x.quoteId)).size > 1;
   const sectionField = sections.length > 0 && (
     <LabeledField label="Abschnitt im Angebot">
-      <Select value={v.section || NO_SECTION} onValueChange={(x) => set({ section: x === NO_SECTION ? "" : x })}>
+      <Select value={v.section || NO_SECTION} onValueChange={(x) => set({ section: x === NO_SECTION ? "" : x, ...followRate })}>
         <SelectTrigger className="h-9 w-full min-w-0 [&>span]:truncate" aria-label="Abschnitt im Angebot">
           <SelectValue />
         </SelectTrigger>
@@ -169,7 +176,7 @@ export function EntryForm({ ctx, initial, entryId, onDone, layout = "row" }: { c
   const details = (
     <div className={cn("grid gap-x-3 gap-y-4", stack ? "grid-cols-2" : "sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_13rem_9rem_auto] lg:items-end")}>
       <LabeledField label="Leistung" className={cn(stack && "col-span-2")}>
-        <Select value={v.serviceItemId ?? NO_SERVICE} onValueChange={(s) => set({ serviceItemId: s === NO_SERVICE ? null : s })}>
+        <Select value={v.serviceItemId ?? NO_SERVICE} onValueChange={(s) => set({ serviceItemId: s === NO_SERVICE ? null : s, ...followRate })}>
           <SelectTrigger className="h-9 w-full" aria-label="Leistung">
             <SelectValue placeholder="Leistung" />
           </SelectTrigger>
@@ -193,7 +200,10 @@ export function EntryForm({ ctx, initial, entryId, onDone, layout = "row" }: { c
       <LabeledField label="Stundensatz" className={cn(stack && "max-sm:col-span-2")}>
         <Input
           value={v.rate}
-          onChange={(e) => set({ rate: e.target.value })}
+          onChange={(e) => {
+            setRateEdited(true);
+            set({ rate: e.target.value });
+          }}
           placeholder={`${autoRate.toLocaleString("de-DE")} €/h`}
           className="num h-9 text-right"
           inputMode="decimal"

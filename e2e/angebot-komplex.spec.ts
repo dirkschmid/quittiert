@@ -68,6 +68,14 @@ test("Komplexes Angebot: Budget, Teilrechnung über zwei Teile, Monat im Tagessa
   await page.getByRole("option", { name: /A1/ }).click();
   await entry.getByRole("button", { name: "Speichern" }).click();
   await expect(page.getByText("2 von 16 h erfasst")).toBeVisible();
+  // Nachträglich anders zuordnen: Der Satz folgt dem Abschnitt (A1 100 €/h, B1 Tagessatz 1.000 € ÷ 8), nicht dem gespeicherten
+  await page.getByText("Workshop vorbereiten").first().click();
+  const edit = page.getByRole("dialog");
+  await expect(edit.getByText("· 200,00 €")).toBeVisible();
+  await edit.getByRole("combobox", { name: "Abschnitt im Angebot" }).click();
+  await page.getByRole("option", { name: /B1/ }).click();
+  await expect(edit.getByText("· 250,00 €")).toBeVisible();
+  await page.keyboard.press("Escape");
 
   // ── Kundenübersicht als Text und PDF ──
   await page.getByRole("button", { name: "Stand für den Kunden" }).click();
