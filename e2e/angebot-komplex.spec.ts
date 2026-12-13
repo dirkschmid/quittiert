@@ -56,6 +56,8 @@ test("Komplexes Angebot: Budget, Teilrechnung über zwei Teile, Monat im Tagessa
   const entry = page.getByRole("dialog");
   await entry.getByRole("combobox", { name: "Abschnitt im Angebot" }).click();
   await page.getByRole("option", { name: /A2 Nutzerflüsse und Barrierefreiheit/ }).click();
+  // Mit Abschnitt legt das Angebot Satz und Rechnungszeile fest: kein Feld „Leistung“
+  await expect(entry.getByRole("combobox", { name: "Leistung" })).toHaveCount(0);
   expect(await entry.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
   await expect(entry.getByRole("button", { name: "Speichern" })).toBeInViewport({ ratio: 1 });
   // Auch auf dem Desktop: Projekte aus einem Angebot heißen wie dessen Betreff, oft sehr lang

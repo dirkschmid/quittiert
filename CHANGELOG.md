@@ -4,6 +4,9 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+**Verbessert**
+- **Zeit erfassen ohne doppelte Frage:** Ist ein Abschnitt im Angebot gewählt, fragt der Dialog nicht mehr nach der „Leistung“: Satz und Rechnungszeile kommen dann aus dem Angebot. Ohne Abschnitt steht unter „Leistung“, wofür sie gut ist.
+
 ## 0.100.0 · 13.12.2026 · So geht’s
 
 Kurze Anleitungen mit Bildern direkt in der App, dazu eine Ablage, in der man etwas findet: Das Steuer-Paket ist nach Einnahmen und Ausgaben je Monat sortiert, der DATEV-Export bringt die Belege gleich mit. Zeit auf Pauschalen zählt jetzt intern.
