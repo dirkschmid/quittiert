@@ -24,10 +24,10 @@ jobs:
     # Nur im Repository der Landingpage, nicht in Kopien
     if: github.repository == 'dirkschmid/quittiert'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.retry.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
 
@@ -51,5 +51,15 @@ jobs:
         with:
           path: _site
 
+      # GitHub Pages lehnt manchmal mit „Deployment failed, try again later“ ab: dann nach einer Minute ein zweiter Versuch
       - id: deployment
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+
+      - name: Kurz warten vor dem zweiten Versuch
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 60
+
+      - id: retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
