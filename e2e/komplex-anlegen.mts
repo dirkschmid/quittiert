@@ -14,7 +14,7 @@ import { E2E_DB_URL } from "../src/test/test-db";
 const run = process.argv[2] ?? String(Date.now()).slice(-6);
 const db = new PrismaClient({ adapter: new PrismaBetterSqlite3({ url: E2E_DB_URL }) });
 const customer = await db.customer.create({ data: { customerNumber: `K-KQ${run}`, companyName: `Stadtverwaltung Stadt Komplex ${run}`, street: "Rathausplatz 1", zip: "12345", city: "Musterstadt" } });
-const project = await db.project.create({ data: { customerId: customer.id, name: `Bürgerportal Konzeption ${run}` } });
+const project = await db.project.create({ data: { customerId: customer.id, name: `Bürgerportal Konzeption: Anforderungen, Nutzerflüsse, Prototyp und barrierefreie Antragsstrecke ${run}` } });
 const { structure, lines } = complexQuote(100);
 const calc = calculate(lines);
 const quote = await db.document.create({

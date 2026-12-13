@@ -14,7 +14,7 @@ export async function listProjects(customerId?: string) {
     orderBy: [{ status: "asc" }, { updatedAt: "desc" }],
     include: {
       customer: { select: { id: true, companyName: true, contactName: true } },
-      timeEntries: { select: { durationMinutes: true, hourlyRate: true, billable: true, invoiced: true, date: true, invoiceId: true } },
+      timeEntries: { select: { durationMinutes: true, hourlyRate: true, billable: true, invoiced: true, date: true, invoiceId: true, quoteId: true, quoteSection: true } },
     },
   });
   const ids = rows.map((p) => p.id);
@@ -23,10 +23,13 @@ export async function listProjects(customerId?: string) {
     quotesByProject(ids),
   ]);
   return rows.map((p) => {
-    let minutes = 0, billableMinutes = 0, value = 0, invoicedValue = 0;
+    const fromQuote = budgetFromQuotes(quotes.get(p.id) ?? []);
+    let minutes = 0, budgetMinutes = 0, billableMinutes = 0, value = 0, invoicedValue = 0;
     let lastDate: Date | null = null;
     for (const e of p.timeEntries) {
       minutes += e.durationMinutes;
+      // Zeit auf einem Tagessatz-Abschnitt zählt nicht gegen das Stundenbudget, sondern gegen dessen Tage
+      if (!fromQuote?.outside.has(`${e.quoteId}|${e.quoteSection}`)) budgetMinutes += e.durationMinutes;
       if (e.billable) {
         billableMinutes += e.durationMinutes;
         const v = (e.durationMinutes / 60) * e.hourlyRate.toNumber();
@@ -35,11 +38,10 @@ export async function listProjects(customerId?: string) {
       }
       if (!lastDate || e.date > lastDate) lastDate = e.date;
     }
-    const fromQuote = budgetFromQuotes(quotes.get(p.id) ?? []);
     const budgetType = fromQuote?.type ?? p.budgetType;
     const budget = fromQuote?.value ?? p.budget?.toNumber() ?? null;
     const invoicedNet = Math.round((net.get(p.id) ?? 0) * 100) / 100;
-    const used = budgetType === "HOURS" ? minutes / 60 : value;
+    const used = budgetType === "HOURS" ? budgetMinutes / 60 : value;
     return {
       id: p.id,
       name: p.name,

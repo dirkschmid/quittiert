@@ -35,6 +35,8 @@ export type ProjectQuote = {
   /** Kontingente der Aufwand-Abschnitte (ohne laufende Kosten) mit Abrechnungsstand */
   sections: QuoteSectionState[];
   budget: { type: "HOURS" | "AMOUNT"; value: number } | null;
+  /** Abschnitte nach Tagen, die nicht ins Stundenbudget zählen (weil das Angebot auch Stunden hat) */
+  outsideBudget: string[];
 };
 
 /**
@@ -72,12 +74,17 @@ export async function quotesByProject(projectIds: string[]): Promise<Map<string,
             return { key: section.key, title: section.title || section.key, unit: p!.unit as "HUR" | "DAY", planned: p!.planned, billed: p!.billed, tone: watchTone(p!.billed, p!.planned), tracked: done, trackedTone: watchTone(done, p!.planned), estimate: section.estimate, rate: sectionHourlyRate(draft.items, section.key) };
           })
       : [];
-    const hours = sections.reduce((s, x) => s + (x.unit === "DAY" ? x.planned * HOURS_PER_DAY : x.planned), 0);
+    // Stundenbudget aus den Stunden-Abschnitten. Tagessätze (etwa ein Einsatz vor Ort) zählen nur, wenn das Angebot gar
+    // keine Stunden hat; sonst würden Tage × 8 das Stundenbudget aufblähen. Sie behalten ihr eigenes Kontingent in Tagen.
+    const plannedOf = (unit: "HUR" | "DAY") => sections.filter((x) => x.unit === unit).reduce((s, x) => s + x.planned, 0);
+    const hourPlanned = plannedOf("HUR");
+    const hours = hourPlanned > 0 ? hourPlanned : plannedOf("DAY") * HOURS_PER_DAY;
+    const outsideBudget = hourPlanned > 0 ? sections.filter((x) => x.unit === "DAY").map((x) => x.key) : [];
     const net = q.netTotal.toNumber();
     const binding = q.status === "ACCEPTED" || q.derivedDocuments.length > 0;
     const budget = !binding ? null : hours > 0 ? { type: "HOURS" as const, value: hours } : net > 0 ? { type: "AMOUNT" as const, value: net } : null;
     const list = out.get(q.projectId!) ?? [];
-    list.push({ id: q.id, number: q.number, title: q.subject || q.number || "Angebot", status: q.status, issueDate: q.issueDate.toISOString().slice(0, 10), binding, sections, budget });
+    list.push({ id: q.id, number: q.number, title: q.subject || q.number || "Angebot", status: q.status, issueDate: q.issueDate.toISOString().slice(0, 10), binding, sections, budget, outsideBudget });
     out.set(q.projectId!, list);
   }
   return out;
@@ -87,10 +94,10 @@ export async function quotesByProject(projectIds: string[]): Promise<Map<string,
  * Budget aus den verbindlichen Angeboten eines Projekts. Mehrere Angebote (etwa ein Nachtrag) zählen zusammen, solange
  * sie dieselbe Art haben; sonst gilt das jüngste.
  */
-export function budgetFromQuotes(quotes: ProjectQuote[]): { type: "HOURS" | "AMOUNT"; value: number; numbers: string[] } | null {
+export function budgetFromQuotes(quotes: ProjectQuote[]): { type: "HOURS" | "AMOUNT"; value: number; numbers: string[]; outside: Set<string> } | null {
   const binding = quotes.filter((q) => q.budget);
   if (binding.length === 0) return null;
   const type = binding[0].budget!.type;
   const same = binding.filter((q) => q.budget!.type === type);
-  return { type, value: Math.round(same.reduce((s, q) => s + q.budget!.value, 0) * 100) / 100, numbers: same.map((q) => q.number ?? "Angebot") };
+  return { type, value: Math.round(same.reduce((s, q) => s + q.budget!.value, 0) * 100) / 100, numbers: same.map((q) => q.number ?? "Angebot"), outside: new Set(same.flatMap((q) => q.outsideBudget.map((k) => `${q.id}|${k}`))) };
 }

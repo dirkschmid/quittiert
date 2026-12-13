@@ -31,7 +31,8 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 **Behoben**
 - **Stundensatz aus dem Angebot:** Wer Zeit auf einen Abschnitt des Angebots erfasst, bekommt jetzt den Satz aus dem Angebot (Stundenpreis, bei Tagessätzen Tagessatz ÷ 8) statt des Projekt- oder Standardsatzes, beim Erfassen, mit der Stoppuhr und in der Vorschau des Betrags. Ein von Hand eingetragener Satz geht weiter vor.
-- **„Zeit erfassen“ auf dem Handy:** Bei langen Projekt- oder Abschnittsnamen wurde der Dialog breiter als der Bildschirm, rechts waren Felder und „Speichern“ abgeschnitten. Lange Namen werden jetzt gekürzt, der Dialog bleibt in der Bildschirmbreite.
+- **„Zeit erfassen“ auf Handy und Desktop:** Bei langen Projekt- oder Abschnittsnamen (etwa einem Projekt, das den Betreff eines Angebots trägt) wurde der Dialog breiter als der Bildschirm, rechts waren Felder und „Speichern“ abgeschnitten. Lange Namen werden jetzt gekürzt, der Dialog bleibt in der Bildschirmbreite.
+- **Tagessätze blähen das Stundenbudget nicht mehr auf:** Hat ein Angebot Stunden und Tagessätze, etwa Vorbereitung nach Stunden und einen Einsatz vor Ort pauschal je Tag, zählt das Budget des Projekts nur noch die Stunden. Die Tage behalten ihr eigenes Kontingent, und Zeit auf diesem Abschnitt zählt nicht gegen das Stundenbudget. Bisher kamen die Tage mal 8 Stunden dazu, und das Budget zeigte mehr Stunden, als wirklich vereinbart waren. Angebote nur mit Tagessätzen rechnen wie bisher Tage × 8.
 
 ## 0.98.0 · 12.12.2026 · Anmeldungen im Blick
 
