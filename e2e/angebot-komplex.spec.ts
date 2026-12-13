@@ -31,7 +31,7 @@ test("Komplexes Angebot: Budget, Teilrechnung über zwei Teile, Monat im Tagessa
 
   // ── Projektseite: Budget und Kontingente kommen aus dem Angebot ──
   await page.goto(`/projekte/${projectId}`);
-  await expect(page.getByText(/von 104 h laut Angebot/).first()).toBeVisible();
+  await expect(page.getByText(/von 72 h laut Angebot/).first()).toBeVisible();
   for (const label of ["A1", "A2", "B1", "B3"]) await expect(page.getByRole("progressbar", { name: new RegExp(`^${label} `) })).toBeVisible();
 
   // ── Teilrechnung: A1 (Stunden) und B2 (Pauschale) ──
@@ -58,7 +58,10 @@ test("Komplexes Angebot: Budget, Teilrechnung über zwei Teile, Monat im Tagessa
   await page.getByRole("option", { name: /A2 Nutzerflüsse und Barrierefreiheit/ }).click();
   expect(await entry.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
   await expect(entry.getByRole("button", { name: "Speichern" })).toBeInViewport({ ratio: 1 });
+  // Auch auf dem Desktop: Projekte aus einem Angebot heißen wie dessen Betreff, oft sehr lang
   await page.setViewportSize({ width: 1440, height: 900 });
+  expect(await entry.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  await expect(entry.getByRole("button", { name: "Speichern" })).toBeInViewport({ ratio: 1 });
   await entry.getByLabel("Tätigkeit").fill("Workshop vorbereiten");
   await entry.getByLabel("Dauer").fill("2h");
   await entry.getByRole("combobox", { name: "Abschnitt im Angebot" }).click();

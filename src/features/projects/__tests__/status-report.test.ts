@@ -10,6 +10,7 @@ const quote = (over: Partial<ProjectQuote> = {}): ProjectQuote => ({
   issueDate: "2026-10-23",
   binding: true,
   budget: null,
+  outsideBudget: [],
   sections: [
     { key: "A1", title: "Workshops", unit: "HUR", planned: 16, billed: 8, tone: "ok", tracked: 14, trackedTone: "near", estimate: false, rate: null },
     { key: "A2", title: "Nutzerflüsse", unit: "HUR", planned: 44, billed: 0, tone: "ok", tracked: 47, trackedTone: "over", estimate: false, rate: null },

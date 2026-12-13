@@ -64,8 +64,8 @@ describe("Mehrteiliges Angebot umwandeln", () => {
     // 60 h + 16 h (Pauschale) zu 100 € und 4 Tage zu 1.000 €
     expect(q.netTotal.toNumber()).toBe(11600);
     const row = (await listProjects(customerId)).find((p) => p.id === projectId)!;
-    // A1 16 h + A2 44 h + B1 4 Tage × 8 h + B3 Richtwert bis 12 h; die Pauschale B2 zählt nicht in Stunden
-    expect(row).toMatchObject({ budgetType: "HOURS", budget: 104, budgetFrom: [`CQ-A-${RUN}`] });
+    // A1 16 h + A2 44 h + B3 Richtwert bis 12 h; die Tage aus B1 haben ihr eigenes Kontingent, die Pauschale B2 zählt nicht in Stunden
+    expect(row).toMatchObject({ budgetType: "HOURS", budget: 72, budgetFrom: [`CQ-A-${RUN}`] });
   });
 
   it("Abschnitte aus zwei Teilen: Stunden einzeln, Pauschale als eine Position, Projekt übernommen", async () => {

@@ -69,7 +69,7 @@ describe("Beispieldaten in der eigenen Installation", () => {
     expect(new Set(quote.items.map((it) => it.section))).toEqual(new Set(["A1", "A2", "B1", "B2", "B3", "C1", "C2"]));
 
     const project = (await listProjects()).find((p) => p.id === quote.projectId)!;
-    expect(project).toMatchObject({ budgetType: "HOURS", budget: 104 });
+    expect(project).toMatchObject({ budgetType: "HOURS", budget: 72 });
 
     const res = await convertQuoteToInvoice(quote.id, ["A1", "B2"]);
     expect(res.ok, res.message).toBe(true);

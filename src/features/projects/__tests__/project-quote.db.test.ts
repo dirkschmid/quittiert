@@ -62,7 +62,8 @@ describe("Projekt und Angebot", () => {
     expect((await db.document.findUnique({ where: { id: invoice.id } }))?.projectId).toBe(project.id);
     const row = (await listProjects(c.id)).find((p) => p.id === project.id)!;
     expect(row.budgetType).toBe("HOURS");
-    expect(row.budget).toBe(26);
+    // 10 h aus A1; die 2 Tage aus A2 zählen nicht als 16 h ins Stundenbudget, sie haben ihr eigenes Kontingent
+    expect(row.budget).toBe(10);
     expect(row.budgetFrom).toEqual([`PQ-A-${RUN}`]);
     expect(row.ownBudget).toEqual({ type: "AMOUNT", value: 999 });
 
@@ -85,6 +86,9 @@ describe("Projekt und Angebot", () => {
     const daily = await createTimeEntry({ ...base, quoteId: quote.id, quoteSection: "A2" });
     expect((await db.timeEntry.findUniqueOrThrow({ where: { id: daily.ok ? daily.data!.id : "" } })).hourlyRate.toNumber()).toBe(100);
     expect((await quotesByProject([project.id])).get(project.id)![0].sections.map((s) => s.rate)).toEqual([100, 100]);
+    // Verbraucht gegen das Stundenbudget: alles außer der Zeit auf dem Tagessatz-Abschnitt A2 (2 + 3 + 3 h), erfasst gesamt 11 h
+    const after = (await listProjects(c.id)).find((p) => p.id === project.id)!;
+    expect([after.used, after.minutes / 60]).toEqual([8, 11]);
     const a1 = (await quotesByProject([project.id])).get(project.id)![0].sections.find((s) => s.key === "A1")!;
     expect(a1).toMatchObject({ planned: 10, tracked: 3 });
     // Die Monatsabrechnung bekommt den Abschnitt zur Vorbelegung
