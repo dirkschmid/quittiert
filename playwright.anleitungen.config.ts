@@ -1,9 +1,12 @@
 import { defineConfig, devices } from "@playwright/test";
 
 /**
- * Bilder für die Anleitungen „So geht's“ (npm run anleitungen): eigener Demo-Server mit frischen Beispieldaten,
- * getrennt von den E2E-Tests. Schreibt nach public/anleitungen/. Scheitert ein Schritt, ist die Anleitung veraltet.
+ * Bilder für die Anleitungen „So geht’s“ (npm run anleitungen): eigener Server mit frischen Beispieldaten
+ * (prisma/seed.ts, dieselben wie in der Demo), getrennt von den E2E-Tests. Bewusst kein Demo-Modus: Die Bilder sollen
+ * aussehen wie die eigene Installation, mit Sicherung nach Zeitplan und KI-Assistenten, ohne Demo-Hinweis.
+ * Anmeldung mit dem E2E-Passwort. Schreibt nach public/anleitungen/. Scheitert ein Schritt, ist die Anleitung veraltet.
  */
+import { E2E_PASSWORD_HASH } from "./e2e/anleitungen/passwort";
 const PORT = 3213;
 export default defineConfig({
   testDir: "e2e/anleitungen",
@@ -25,9 +28,17 @@ export default defineConfig({
   },
   webServer: {
     // ANLEITUNGEN_OHNE_BUILD=1 nimmt den vorhandenen Build (schneller beim Anpassen der Anleitungen)
-    command: `node e2e/anleitungen/prepare.mjs && ${process.env.ANLEITUNGEN_OHNE_BUILD ? "" : "next build && "}node scripts/safe-migrate.js && node scripts/serve-standalone.mjs ${PORT}`,
+    command: `node e2e/anleitungen/prepare.mjs && ${process.env.ANLEITUNGEN_OHNE_BUILD ? "" : "next build && "}node scripts/safe-migrate.js && tsx prisma/seed.ts && node scripts/serve-standalone.mjs ${PORT}`,
     url: `http://localhost:${PORT}/manifest.webmanifest`,
-    env: { DEMO: "1", STORAGE_DIR: "storage/anleitungen-demo", DATABASE_URL: "file:./storage/anleitungen-demo/db/database.db", UPDATE_CHECK: "off", BACKUP_ALARM: "off" },
+    env: {
+      STORAGE_DIR: "storage/anleitungen-demo",
+      DATABASE_URL: "file:./storage/anleitungen-demo/db/database.db",
+      ADMIN_PASSWORD: E2E_PASSWORD_HASH,
+      SESSION_SECRET: "anleitungen-session-secret-nur-lokal-0123456789",
+      SESSION_INSECURE: "1",
+      UPDATE_CHECK: "off",
+      BACKUP_ALARM: "off",
+    },
     timeout: 300_000,
     reuseExistingServer: false,
     stdout: "pipe",

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { GuideLink } from "@/features/guides/guide-link";
 import { toast } from "sonner";
 import { CircleAlert, CircleCheck, PlugZap, Play } from "lucide-react";
 import { Disclosure } from "@/components/disclosure";
@@ -162,6 +163,7 @@ export function BackupScheduleForm({ initial, status }: { initial: BackupSchedul
             Automatisch sichern
           </label>
           <p className="text-sm text-muted-foreground">Die App legt nach Zeitplan eine vollständige Sicherung ab: in einem Ordner, per SFTP, WebDAV oder in einem S3-Speicher.</p>
+          <GuideLink slug="sicherung" />
         </div>
         <Switch id="b-enabled" checked={enabled} onCheckedChange={setEnabled} />
       </div>
