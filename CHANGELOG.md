@@ -4,6 +4,13 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+**Neu**
+- **Alle Anleitungen „So geht’s“:** Zu den sieben Anleitungen kommen fünfzehn weitere, jetzt nach Bereichen sortiert: Angebot schreiben und nachfassen, Zahlungserinnerung, Rechnung stornieren, E-Rechnung versenden, Abo, Stand für den Kunden, Fahrten, Anlagen, Umsatzsteuer-Voranmeldung, Jahresabschluss, Kunden anlegen, Arbeitsweise, Layout und Texte, Sicherung und KI-Assistent.
+- **Hilfe an der richtigen Stelle:** Ein „So geht’s“ führt direkt zur passenden Anleitung, im Dialog „Abrechnen“, beim Bankabgleich, bei der Sicherung nach Zeitplan und dort, wo Projekte, Abos, Fahrten oder Anlagen noch leer sind.
+
+**Behoben**
+- **Anteil im Dialog „Abrechnen“ auf dem Handy:** Das Feld für den Anteil einer Pauschale war zu schmal, „100“ wurde abgeschnitten.
+
 ## 0.100.0 · 13.12.2026 · So geht’s
 
 Kurze Anleitungen mit Bildern direkt in der App, dazu eine Ablage, in der man etwas findet: Das Steuer-Paket ist nach Einnahmen und Ausgaben je Monat sortiert, der DATEV-Export bringt die Belege gleich mit. Zeit auf Pauschalen zählt jetzt intern.

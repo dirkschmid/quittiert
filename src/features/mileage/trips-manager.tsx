@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
+import { GuideLink } from "@/features/guides/guide-link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Car, CheckCircle2, FileCheck2, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -145,6 +146,7 @@ export function TripsManager({ trips }: { trips: TripRow[] }) {
               <Button variant="outline" onClick={() => setEditing({ id: null, data: emptyTrip() })}>
                 <Plus /> Erste Fahrt erfassen
               </Button>
+              <GuideLink slug="fahrten" />
             </EmptyContent>
           </Empty>
         ) : (

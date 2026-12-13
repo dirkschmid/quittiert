@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { GuideLink } from "@/features/guides/guide-link";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowRightLeft } from "lucide-react";
@@ -201,7 +202,7 @@ export function ConvertDialog({
         max={100}
         value={shareOf(k)}
         onChange={(e) => setShares((s) => ({ ...s, [k]: Math.max(1, Math.min(100, Number(e.target.value) || 100)) }))}
-        className="num h-7 w-16 text-right"
+        className="num h-7 w-20 text-right"
         aria-label={`Anteil von ${k} in Prozent`}
       />
       %
@@ -318,6 +319,7 @@ export function ConvertDialog({
               ? "Nach dem Angebot: Wähle die Abschnitte, die du jetzt abrechnest. Richtwerte werden mit der unteren Menge übernommen; die tatsächliche Menge trägst du im Entwurf ein."
               : "Nach dem Angebot, ein Monat: Erfasste Zeiten ordnest du den Aufwand-Abschnitten zu, Pauschalen ganz oder anteilig."}
           </DialogDescription>
+          <GuideLink slug="angebot-in-teilen-abrechnen" />
         </DialogHeader>
 
         {timeSections.length > 0 && (

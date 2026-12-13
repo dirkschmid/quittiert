@@ -1,22 +1,34 @@
-import { mkdirSync } from "node:fs";
+import { existsSync, mkdirSync } from "node:fs";
+import { homedir } from "node:os";
 import path from "node:path";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { GUIDES } from "../../src/features/guides/guides";
+import { E2E_PASSWORD } from "./passwort";
 
 /**
- * Spielt jede Anleitung auf den Demo-Daten durch und fotografiert jeden Schritt, die Klickstelle markiert.
+ * Spielt jede Anleitung auf den Beispieldaten durch und fotografiert jeden Schritt, die Klickstelle markiert.
  * Bilder: public/anleitungen/<slug>/<n>.jpg. Findet ein Schritt seinen Knopf nicht mehr, scheitert der Lauf:
  * Dann ist die Anleitung veraltet und muss angepasst werden (Text in src/features/guides/guides.ts).
  */
-test.describe.configure({ mode: "serial" });
+// Nacheinander (ein Worker), aber unabhängig: Scheitert eine Anleitung, laufen die übrigen weiter
 
 const OUT = path.join(process.cwd(), "public", "anleitungen");
 const shots = new Map<string, number>();
 
-/** Demo-Hinweis ausblenden: Die Bilder sollen wie die eigene Installation aussehen */
+test.beforeEach(async ({ page }) => {
+  await page.goto("/login");
+  await page.getByLabel("Passwort").fill(E2E_PASSWORD);
+  await page.getByRole("button", { name: "Anmelden" }).click();
+  await expect(page).not.toHaveURL(/login/);
+});
+
+/** Pfade dieses Rechners (Systemzustand) dürfen nie in die Bilder des öffentlichen Repos */
+const PRIVATE_PATHS = [process.cwd(), homedir()].filter((x) => x.length > 3).sort((a, b) => b.length - a.length);
 async function clean(page: Page) {
-  await page.addStyleTag({ content: "[data-demo-banner]{display:none!important}" });
-  await page.evaluate(() => document.querySelectorAll('[role="note"]').forEach((n) => n.textContent?.includes("Demo mit ausgedachten Daten") && n.setAttribute("data-demo-banner", "")));
+  await page.evaluate((paths) => {
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) for (const p of paths) if (n.nodeValue?.includes(p)) n.nodeValue = n.nodeValue.split(p).join("…");
+  }, PRIVATE_PATHS);
 }
 
 async function go(page: Page, url: string) {
@@ -31,8 +43,13 @@ async function shot(page: Page, slug: string, targets: Locator[] = []) {
   for (const t of targets) await expect(t).toBeVisible();
   // Hinweise („5 Umsätze importiert“) abwarten, sie lägen sonst über der markierten Stelle
   await expect(page.locator("[data-sonner-toast]")).toHaveCount(0, { timeout: 12_000 });
+  await clean(page);
   if (targets.length) {
-    await targets[0].scrollIntoViewIfNeeded();
+    // Ziel ganz ins Bild holen, bei Bedarf in die Mitte (nicht an den unteren Rand)
+    await targets[0].evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.top < 0 || r.bottom > innerHeight - 48) el.scrollIntoView({ block: "center" });
+    });
     const boxes = (await Promise.all(targets.map((t) => t.boundingBox()))).filter((b) => b !== null);
     const x = Math.min(...boxes.map((b) => b.x));
     const y = Math.min(...boxes.map((b) => b.y));
@@ -218,6 +235,221 @@ test("Steuer-Paket für die Steuerberatung", async ({ page }) => {
   done(s);
 });
 
-test("jede Anleitung hat Bilder", () => {
-  for (const g of GUIDES) expect(shots.get(g.slug), g.slug).toBe(g.steps.length);
+
+async function open(page: Page, link: Locator, url: RegExp) {
+  await link.click();
+  await page.waitForURL(url);
+  await page.waitForLoadState("networkidle");
+}
+
+test("Angebot schreiben und nachfassen", async ({ page }) => {
+  const s = "angebot-schreiben";
+  await go(page, "/angebote");
+  const neu = main(page).getByRole("link", { name: "Angebot erstellen" });
+  await shot(page, s, [neu]);
+  await open(page, neu, /\/angebote\/neu/);
+  await page.getByRole("combobox", { name: "Kunde: noch keiner gewählt" }).click();
+  const option = page.getByRole("option").first();
+  await shot(page, s, [option]);
+  await option.click();
+  await page.getByLabel("Bezeichnung Position 1").fill("Konzeption und Workshop");
+  await page.getByLabel("Menge").first().fill("12");
+  await page.getByLabel("Einzelpreis netto").first().fill("110");
+  await page.keyboard.press("Tab");
+  await shot(page, s, [page.getByLabel("Bezeichnung Position 1"), page.getByLabel("Einzelpreis netto").first()]);
+  await shot(page, s, [page.getByRole("button", { name: /^Festschreiben/ })]);
+  await page.getByRole("button", { name: /^Speichern/ }).click();
+  await expect(page).toHaveURL(/\/angebote\/[a-z0-9]+$/);
+
+  // Ein versendetes Angebot: Status und Nachfassen
+  await go(page, "/angebote");
+  await page.getByRole("tab", { name: /^Gesendet/ }).click();
+  await open(page, main(page).getByRole("link", { name: /^MD-A-/ }).first(), /\/angebote\/[a-z0-9]+$/);
+  await page.getByRole("button", { name: "Status" }).click();
+  await shot(page, s, [page.getByRole("menuitem", { name: "Angenommen" }), page.getByRole("menuitem", { name: /^Nachfassen/ })]);
+  await shot(page, s, [page.getByRole("menuitem", { name: "Neue Fassung anlegen" })]);
+  await page.keyboard.press("Escape");
+  done(s);
+});
+
+test("Zahlungserinnerung und Mahnung", async ({ page }) => {
+  const s = "zahlungserinnerung";
+  await go(page, "/rechnungen");
+  const link = main(page).getByRole("link", { name: "Zahlungserinnerung" }).first();
+  await shot(page, s, [link]);
+  await open(page, link, /\/rechnungen\/[a-z0-9]+/);
+  const create = page.getByRole("button", { name: "Zahlungserinnerung erstellen" });
+  await shot(page, s, [create]);
+  await create.click();
+  await shot(page, s, [page.getByRole("alertdialog").or(page.getByRole("dialog")).getByRole("button", { name: "Erstellen" })]);
+  done(s);
+});
+
+/** Eine festgeschriebene, offene Rechnung (nicht überfällig) */
+async function openInvoice(page: Page) {
+  await go(page, "/rechnungen");
+  await page.getByRole("tab", { name: /^Offen/ }).click();
+  await open(page, main(page).getByRole("link", { name: /^MD-R-/ }).first(), /\/rechnungen\/[a-z0-9]+$/);
+}
+
+test("Rechnung stornieren oder korrigieren", async ({ page }) => {
+  const s = "rechnung-stornieren";
+  await openInvoice(page);
+  const more = page.getByRole("button", { name: "Weitere Aktionen" });
+  await shot(page, s, [more]);
+  await more.click();
+  const storno = page.getByRole("menuitem", { name: /Stornorechnung erstellen/ });
+  await shot(page, s, [storno]);
+  await storno.click();
+  await shot(page, s, [page.getByRole("dialog").or(page.getByRole("alertdialog")).getByRole("button", { name: "Stornorechnung erstellen" })]);
+  done(s);
+});
+
+test("Rechnung als E-Rechnung versenden", async ({ page }) => {
+  const s = "rechnung-versenden";
+  await openInvoice(page);
+  const send = page.getByRole("button", { name: "Versenden" }).first();
+  await shot(page, s, [send]);
+  await send.click();
+  const dialog = page.getByRole("dialog");
+  await shot(page, s, [dialog.getByRole("link", { name: /Versand-Paket herunterladen/ }), dialog.getByRole("button", { name: "E-Mail-Text kopieren" })]);
+  await page.keyboard.press("Escape");
+  await shot(page, s, [page.getByRole("button", { name: /E-Rechnung-Check/ })]);
+  done(s);
+});
+
+test("Abo für wiederkehrende Rechnungen", async ({ page }) => {
+  const s = "abo-anlegen";
+  await go(page, "/rechnungen/neu");
+  await page.getByRole("combobox", { name: "Kunde: noch keiner gewählt" }).click();
+  await page.getByRole("option").first().click();
+  await page.getByLabel("Bezeichnung Position 1").fill("Wartung und Hosting {monat}");
+  await page.getByLabel("Einzelpreis netto").first().fill("120");
+  await page.keyboard.press("Tab");
+  await shot(page, s, [page.getByLabel("Bezeichnung Position 1"), page.getByLabel("Einzelpreis netto").first()]);
+  await page.getByRole("button", { name: "Weitere Aktionen" }).click();
+  const item = page.getByRole("menuitem", { name: "Als Abo speichern" });
+  await shot(page, s, [item]);
+  await item.click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByPlaceholder("z. B. Hosting & Wartung").fill("Wartung und Hosting");
+  await shot(page, s, [dialog.getByPlaceholder("z. B. Hosting & Wartung"), dialog.getByRole("switch")]);
+  done(s);
+});
+
+test("Stand für den Kunden schicken", async ({ page }) => {
+  const s = "stand-fuer-kunden";
+  await go(page, "/projekte");
+  await open(page, main(page).getByRole("link", { name: /Bürgerportal Konzeption/ }).first(), /\/projekte\/[a-z0-9]+/);
+  const btn = page.getByRole("button", { name: "Stand für den Kunden" });
+  await shot(page, s, [btn]);
+  await btn.click();
+  const dialog = page.getByRole("dialog");
+  await shot(page, s, [dialog.getByRole("button", { name: "Text kopieren" }), dialog.getByRole("link", { name: /PDF herunterladen/ }).or(dialog.getByRole("button", { name: /PDF herunterladen/ }))]);
+  done(s);
+});
+
+test("Fahrten mit dem eigenen Auto", async ({ page }) => {
+  const s = "fahrten";
+  await go(page, "/fahrten");
+  const add = main(page).getByRole("button", { name: "Fahrt erfassen" }).first();
+  await shot(page, s, [add]);
+  await add.click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByPlaceholder("z. B. Büro Musterstadt").fill("Büro");
+  await dialog.getByPlaceholder("z. B. Kunde in Beispielstadt").fill("Rathaus Musterstadt");
+  await dialog.getByPlaceholder("z. B. Workshop mit Muster GmbH").fill("Workshop mit dem Fachamt");
+  await dialog.getByPlaceholder("0", { exact: true }).fill("23");
+  await shot(page, s, [dialog.getByPlaceholder("z. B. Büro Musterstadt"), dialog.getByRole("button", { name: /Kilometer verdoppeln/ })]);
+  await shot(page, s, [dialog.getByRole("button", { name: "Speichern" })]);
+  done(s);
+});
+
+test("Anlagen und Abschreibung", async ({ page }) => {
+  const s = "anlagen";
+  await go(page, "/anlagen");
+  const add = main(page).getByRole("button", { name: "Gerät aus Privatbesitz einlegen" });
+  await shot(page, s, [add]);
+  await add.click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByPlaceholder("z. B. MacBook Pro 14").fill("Monitor 27 Zoll");
+  await shot(page, s, [dialog.getByPlaceholder("z. B. MacBook Pro 14"), dialog.getByRole("combobox")]);
+  done(s);
+});
+
+test("Umsatzsteuer-Voranmeldung abgeben", async ({ page }) => {
+  const s = "voranmeldung";
+  await go(page, "/berichte");
+  await shot(page, s, [page.getByRole("radio", { name: "Monat" }), page.getByRole("combobox", { name: "Monat" })]);
+  await shot(page, s, [main(page).getByRole("button", { name: /^Kz \d+ kopieren/ }).first(), main(page).getByRole("button", { name: /^Kz \d+ kopieren/ }).last()]);
+  await shot(page, s, [main(page).getByRole("link", { name: "Datei für Mein ELSTER" })]);
+  await shot(page, s, [main(page).getByRole("button", { name: "Als abgegeben markieren" })]);
+  done(s);
+});
+
+test("Jahresabschluss und EÜR", async ({ page }) => {
+  const s = "jahresabschluss";
+  await go(page, "/berichte/jahresabschluss");
+  const checks = main(page).locator("a").filter({ hasText: /Keine Rechnungsentwürfe|Zeiten abgerechnet|Voranmeldungen/ });
+  await shot(page, s, [checks.first(), checks.last()]);
+  await shot(page, s, [main(page).getByRole("button", { name: /abschließen$/ })]);
+  await shot(page, s, [main(page).getByRole("link", { name: /Steuer-Paket/ }), main(page).getByRole("link", { name: "EÜR als PDF" })]);
+  done(s);
+});
+
+test("Kunden anlegen", async ({ page }) => {
+  const s = "kunde-anlegen";
+  await go(page, "/kunden");
+  const add = main(page).getByRole("button", { name: "Kunde anlegen" });
+  await shot(page, s, [add]);
+  await add.click();
+  const dialog = page.getByRole("dialog");
+  await shot(page, s, [dialog.getByRole("radio", { name: "Firma" }), dialog.locator('input[name="countryCode"]')]);
+  await shot(page, s, [dialog.getByRole("button", { name: /^Steuer & E-Rechnung/ })]);
+  done(s);
+});
+
+test("Nur zeigen, was du brauchst", async ({ page }) => {
+  const s = "arbeitsweise";
+  await go(page, "/einstellungen");
+  const section = main(page).getByText("Wie du arbeitest", { exact: true });
+  await section.scrollIntoViewIfNeeded();
+  const switches = main(page).getByRole("switch", { name: /Ich / });
+  await shot(page, s, [switches.first(), switches.last()]);
+  await go(page, "/");
+  await shot(page, s, [page.getByRole("link", { name: "Zeiterfassung", exact: true }).first(), page.getByRole("link", { name: "Projekte", exact: true }).first()]);
+  done(s);
+});
+
+test("Layout und Texte anpassen", async ({ page }) => {
+  const s = "layout-anpassen";
+  await go(page, "/vorlagen");
+  const layout = main(page).locator("a").filter({ hasText: "Muster Digital" }).first();
+  await shot(page, s, [layout]);
+  await open(page, layout, /\/vorlagen\/[a-z0-9]+/);
+  await shot(page, s, [page.getByRole("radio", { name: "Studio Clean" }), page.getByRole("button", { name: /Logo hierher ziehen/ })]);
+  await go(page, "/einstellungen/textbausteine");
+  await shot(page, s, [main(page).getByRole("button", { name: "Baustein anlegen" })]);
+  done(s);
+});
+
+test("Sicherung einrichten", async ({ page }) => {
+  const s = "sicherung";
+  await go(page, "/einstellungen/system");
+  await shot(page, s, [main(page).getByRole("link", { name: "Backup herunterladen" })]);
+  await shot(page, s, [main(page).getByText("Automatisch sichern", { exact: true }), main(page).getByRole("switch").first()]);
+  await shot(page, s, [main(page).getByText("Nach Zeitplan", { exact: true }), main(page).getByText("Download von Hand", { exact: true })]);
+  done(s);
+});
+
+test("Mit einem KI-Assistenten arbeiten", async ({ page }) => {
+  const s = "ki-assistent";
+  await go(page, "/einstellungen/ki-assistenten");
+  await shot(page, s, [main(page).getByRole("button", { name: "Zugang anlegen" })]);
+  await shot(page, s, [main(page).getByText("Was der Assistent darf", { exact: true })]);
+  done(s);
+});
+
+test("jede Anleitung hat zu jedem Schritt ein Bild", () => {
+  for (const g of GUIDES) g.steps.forEach((_, i) => expect(existsSync(path.join(OUT, g.slug, `${i + 1}.jpg`)), `${g.slug} Schritt ${i + 1}`).toBe(true));
 });
