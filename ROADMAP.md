@@ -61,6 +61,7 @@ Wünsche und Fehler gern als [Issue](https://github.com/dirkschmid/quittiert/iss
 
 | Version | Meilenstein |
 |---|---|
+| 0.101 | Alle 22 Anleitungen „So geht’s“ nach Bereichen, verlinkt in der App und auf der Webseite; laufende Projekte oben im Dashboard; Leistung nur ohne Abschnitt im Angebot |
 | 0.100 | Anleitungen „So geht’s“ mit Bildern aus den Demo-Daten, Steuer-Paket als sortierte Ablage mit Übersicht, DATEV-Export mit Belegen, Zeit auf Pauschalen intern |
 | 0.99 | Projekt und Angebot verbunden (Budget, Zeiten je Abschnitt mit Satz aus dem Angebot, Stand für den Kunden), ein Knopf „Abrechnen“, Einrichtung in vier Schritten mit Arbeitsweise, Abos und Anlagen als Reiter, Kundenseite nach Stand |
 | 0.98 | Anmeldeprotokoll mit Hinweis auf Fehlversuche, Bremse gegen Durchprobieren repariert, mit einem Klick zu blitz.cloud |

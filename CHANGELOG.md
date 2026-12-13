@@ -4,6 +4,10 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+## 0.101.0 · 13.12.2026 · Alle Anleitungen
+
+22 Anleitungen mit Bildern, in der App und auf der Webseite, dazu ein „So geht’s“ an den Stellen, wo man es braucht. Im Dashboard stehen die laufenden Projekte jetzt ganz oben, und beim Erfassen von Zeiten fällt eine doppelte Frage weg.
+
 **Neu**
 - **Alle Anleitungen „So geht’s“:** Zu den sieben Anleitungen kommen fünfzehn weitere, jetzt nach Bereichen sortiert: Angebot schreiben und nachfassen, Zahlungserinnerung, Rechnung stornieren, E-Rechnung versenden, Abo, Stand für den Kunden, Fahrten, Anlagen, Umsatzsteuer-Voranmeldung, Jahresabschluss, Kunden anlegen, Arbeitsweise, Layout und Texte, Sicherung und KI-Assistent.
 - **Hilfe an der richtigen Stelle:** Ein „So geht’s“ führt direkt zur passenden Anleitung, im Dialog „Abrechnen“, beim Bankabgleich, bei der Sicherung nach Zeitplan und dort, wo Projekte, Abos, Fahrten oder Anlagen noch leer sind.
