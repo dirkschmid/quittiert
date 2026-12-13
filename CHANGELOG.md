@@ -10,6 +10,7 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 - **Anleitungen auf der Webseite:** Die Webseite hat jetzt den Abschnitt „So einfach geht’s“ mit drei Anleitungen und eine eigene Seite je Anleitung unter *Anleitungen*, gebaut aus denselben Texten und Bildern wie in der App. Auf dem Handy bleibt die Kopfzeile der Webseite einzeilig.
 
 **Verbessert**
+- **Laufende Projekte zuerst:** Im Dashboard stehen die laufenden Projekte jetzt direkt unter den Kennzahlen, in voller Breite und bei mehreren Projekten nebeneinander. Handlungsbedarf und Diagramm folgen darunter.
 - **Zeit erfassen ohne doppelte Frage:** Ist ein Abschnitt im Angebot gewählt, fragt der Dialog nicht mehr nach der „Leistung“: Satz und Rechnungszeile kommen dann aus dem Angebot. Ohne Abschnitt steht unter „Leistung“, wofür sie gut ist.
 
 **Behoben**
