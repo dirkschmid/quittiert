@@ -53,6 +53,8 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<{ will
           <WorkProfileCard initial={{ usesTime: company.usesTime, usesProjects: company.usesProjects, usesTrips: company.usesTrips, usesRecurring: company.usesRecurring }} />
         )}
         <KpiBar data={data} />
+        {/* Laufende Projekte gleich unter den Kennzahlen: im Projektgeschäft das, worauf man zuerst schaut */}
+        <ProjectWatchCard projects={data.projects} />
         {data.smallBusinessLimits && <SmallBusinessLimits limits={data.smallBusinessLimits} />}
         {data.monthClose && <MonthCloseCard close={data.monthClose} />}
         {data.yearClose && <YearCloseCard close={data.yearClose} />}
@@ -61,7 +63,6 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<{ will
           {/* min-w-0: im einspaltigen Grid (Handy) sonst so breit wie der längste Text */}
           <div className="min-w-0 space-y-8">
             <ActionList todos={data.todos} />
-            <ProjectWatchCard projects={data.projects} />
           </div>
           <div className="lg:order-first">
             <CashflowChart data={data.monthly} grossExpenses={data.available.smallBusiness} />

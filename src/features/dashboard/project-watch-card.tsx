@@ -23,9 +23,10 @@ export function ProjectWatchCard({ projects }: { projects: ProjectWatch[] }) {
         </CardTitle>
         <CardDescription>Kontingente aus deinen Angeboten: was erfasst ist und was davon schon abgerechnet.</CardDescription>
       </CardHeader>
-      <CardContent className="space-y-6">
+      {/* Volle Breite: Projekte nebeneinander, auf dem Handy untereinander */}
+      <CardContent className="grid grid-cols-1 gap-x-10 gap-y-6 md:grid-cols-[repeat(auto-fit,minmax(20rem,1fr))]">
         {projects.map((p) => (
-          <div key={p.quoteId} className="space-y-3">
+          <div key={p.quoteId} className="min-w-0 space-y-3">
             <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
               <div className="min-w-0">
                 <Link href={p.project ? `/projekte/${p.project.id}` : `/angebote/${p.quoteId}`} className="block truncate text-sm font-medium hover:underline">
