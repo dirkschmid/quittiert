@@ -2,77 +2,42 @@ import "server-only";
 import { APP_NAME } from "@/lib/brand";
 import { renderToBuffer } from "@react-pdf/renderer";
 import { createElement } from "react";
-import { db } from "@/lib/db";
 import type { TaxCategory } from "@/lib/calc";
 import { toDateInput } from "@/lib/dates";
 import { revenueAccount } from "@/lib/datev";
 import { formatDate } from "@/lib/format";
 import { euerNote, taxGroups } from "@/lib/reports";
-import { readReceiptFile } from "@/lib/server/receipt-storage";
 import { EXPENSE_ACCOUNTS } from "@/lib/skr03";
-import { createZip, type ZipEntry } from "@/lib/zip";
+import { createZip } from "@/lib/zip";
 import { checksumEntry } from "@/lib/checksums";
-import { loadDocumentPdf, loadDocumentXml } from "@/features/documents/files";
 import { exportRows, toCsv } from "./export";
 import { loadAssets, loadReports } from "./queries";
 import { registerRow } from "@/lib/depreciation";
 import { ReportPdf } from "./report-pdf";
+import { createFiling, fileExpenses, fileIncome, FOLDERS, money, safeName, toCsvRows } from "./ablage";
 
 
 /**
- * Komplettes Steuer-Paket eines Zeitraums als ZIP für Steuerberatung oder eigene Ablage:
- *   01_Einnahmen/  Ausgangsrechnungen und Stornos (Rechnungsdatum im Zeitraum) als PDF + XRechnung
- *   02_Ausgaben/   verbuchte Belege (Belegdatum im Zeitraum), benannt JJJJ-MM-TT_Lieferant_Brutto.ext
+ * Komplettes Steuer-Paket eines Zeitraums als ZIP für Steuerberatung oder eigene Ablage, Aufbau wie in `ablage.ts`:
+ *   01_Einnahmen/  Rechnungen/, Stornos/ (Rechnungsdatum im Zeitraum) als PDF, XRechnung/ getrennt
+ *   02_Ausgaben/   verbuchte Belege (Belegdatum im Zeitraum) je Monat, benannt Datum_Nummer_Lieferant_Brutto.ext
  *   03_Auswertung/ EÜR (PDF + CSV), Buchungsjournal (CSV), bei Regelbesteuerung die UStVA, LIESMICH.txt
+ *   Übersicht.csv  jede Datei mit Datum, Art, Nummer, Partner, Betrag und Pfad
  * Alles stammt aus dem Archiv bzw. den Originaldateien – nichts wird neu gerendert, was schon festgeschrieben ist.
  */
-
-const csvCell = (v: string) => (/[;"\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
-const money = (v: number) => v.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false });
-const safe = (s: string, max = 60) =>
-  s
-    .normalize("NFC")
-    .replace(/[\\/:*?"<>|]+/g, " ")
-    .replace(/\s+/g, "_")
-    .replace(/_+/g, "_")
-    .replace(/^_|_$/g, "")
-    .slice(0, max) || "unbekannt";
-const EXT: Record<string, string> = { "application/pdf": "pdf", "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "application/xml": "xml" };
 
 export async function buildTaxPackage(year: number, periodCode: string) {
   const data = await loadReports(year, periodCode);
   const { from, to } = data.period;
   const range = { gte: new Date(`${from}T00:00:00`), lte: new Date(`${to}T23:59:59`) };
-  const entries: ZipEntry[] = [];
+  const filing = createFiling();
+  const { entries, missing } = filing;
   const journal: string[][] = [];
-  const missing: string[] = [];
-  const used = new Set<string>();
-  const unique = (path: string) => {
-    let p = path;
-    for (let n = 2; used.has(p); n++) p = path.replace(/(\.[^.]+)$/, `_${n}$1`);
-    used.add(p);
-    return p;
-  };
 
   // ── 01 Einnahmen ──
-  const docs = await db.document.findMany({
-    where: { type: { in: ["INVOICE", "CANCELLATION"] }, finalizedAt: { not: null }, issueDate: range },
-    orderBy: [{ issueDate: "asc" }, { number: "asc" }],
-    select: { id: true, number: true, type: true, issueDate: true, buyerName: true, smallBusiness: true, paidAt: true, items: { select: { taxCategory: true, taxRate: true, lineNet: true } }, payments: { select: { paymentDate: true }, orderBy: { paymentDate: "desc" }, take: 1 } },
-  });
+  const { docs, files: docFiles } = await fileIncome(filing, range);
   for (const d of docs) {
-    const pdf = await loadDocumentPdf(d.id);
-    let fileNames: string[] = [];
-    if (pdf.ok) fileNames.push(unique(`01_Einnahmen/${pdf.fileName}`));
-    else missing.push(`${d.number}: PDF nicht verfügbar (${pdf.error})`);
-    if (pdf.ok) entries.push({ name: fileNames[0], data: pdf.data });
-    const xml = await loadDocumentXml(d.id);
-    if (xml.ok) {
-      const name = unique(`01_Einnahmen/${xml.fileName}`);
-      entries.push({ name, data: xml.data });
-      fileNames.push(name);
-    }
-    fileNames = fileNames.map((f) => f.split("/").pop()!);
+    const fileNames = docFiles.get(d.id) ?? [];
     const groups = taxGroups(d.items.map((i) => ({ category: i.taxCategory as TaxCategory, rate: i.taxRate.toNumber(), lineNet: i.lineNet.toNumber() })), d.smallBusiness);
     for (const g of groups) {
       const account = revenueAccount(g.rate, g.category, d.smallBusiness);
@@ -94,23 +59,11 @@ export async function buildTaxPackage(year: number, periodCode: string) {
   }
 
   // ── 02 Ausgaben ──
-  const receipts = await db.receipt.findMany({
-    where: { status: "BOOKED", receiptDate: range },
-    orderBy: { receiptDate: "asc" },
-    select: { id: true, receiptDate: true, supplierName: true, receiptNumber: true, netAmount: true, taxAmount: true, taxRate: true, grossAmount: true, skr03Account: true, paidAt: true, filePath: true, mimeType: true, fileName: true, einvoiceFormat: true },
-  });
+  const { receipts, files: receiptFiles } = await fileExpenses(filing, range);
   for (const r of receipts) {
     const date = r.receiptDate ? toDateInput(r.receiptDate) : "ohne-Datum";
     const gross = r.grossAmount?.toNumber() ?? 0;
-    let file = "";
-    if (r.filePath) {
-      const buf = await readReceiptFile(r.filePath).catch(() => null);
-      if (buf) {
-        const name = unique(`02_Ausgaben/${date}_${safe(r.supplierName ?? "Lieferant")}_${money(gross)}EUR.${EXT[r.mimeType] ?? "bin"}`);
-        entries.push({ name, data: new Uint8Array(buf) });
-        file = name.split("/").pop()!;
-      } else missing.push(`Beleg ${r.supplierName ?? r.fileName} vom ${date}: Datei fehlt im Speicher`);
-    } else missing.push(`Beleg ${r.supplierName ?? r.fileName} vom ${date}: ohne Datei erfasst`);
+    const file = receiptFiles.get(r.id) ?? "";
     const net = r.netAmount?.toNumber() ?? gross - (r.taxAmount?.toNumber() ?? 0);
     journal.push([
       date,
@@ -138,16 +91,16 @@ export async function buildTaxPackage(year: number, periodCode: string) {
   ];
   const euerPdf = await renderToBuffer(createElement(ReportPdf, { title: euer.title, company: data.companyName, rows: euer.rows, notes }) as Parameters<typeof renderToBuffer>[0]);
   const key = data.period.key;
-  entries.push({ name: `03_Auswertung/EUER_${key}.pdf`, data: new Uint8Array(euerPdf) });
-  entries.push({ name: `03_Auswertung/EUER_${key}.csv`, data: enc.encode(toCsv(euer.title, euer.rows, data.companyName)) });
+  entries.push({ name: `${FOLDERS.reports}/EUER_${key}.pdf`, data: new Uint8Array(euerPdf) });
+  entries.push({ name: `${FOLDERS.reports}/EUER_${key}.csv`, data: enc.encode(toCsv(euer.title, euer.rows, data.companyName)) });
   if (!data.profile.smallBusiness) {
     const vat = exportRows(data, "ustva");
-    entries.push({ name: `03_Auswertung/UStVA_${key}.csv`, data: enc.encode(toCsv(vat.title, vat.rows, data.companyName)) });
+    entries.push({ name: `${FOLDERS.reports}/UStVA_${key}.csv`, data: enc.encode(toCsv(vat.title, vat.rows, data.companyName)) });
   }
   journal.sort((a, b) => a[0].localeCompare(b[0]));
   const header = ["Datum", "Art", "Belegnummer", "Geschäftspartner", "Konto (SKR03)", "Kontobezeichnung", "Netto", "USt-Satz %", "USt", "Brutto", "Bezahlt am", "Datei"];
-  const journalCsv = "﻿" + [header, ...journal].map((row) => row.map(csvCell).join(";")).join("\r\n") + "\r\n";
-  entries.push({ name: `03_Auswertung/Buchungsjournal_${key}.csv`, data: enc.encode(journalCsv) });
+  const journalCsv = toCsvRows([header, ...journal]);
+  entries.push({ name: `${FOLDERS.reports}/Buchungsjournal_${key}.csv`, data: enc.encode(journalCsv) });
 
   // Anlagenverzeichnis (wie Anlage AVEÜR): je Anlage Wert am Anfang, Zugang, AfA, Abgang und Wert am Ende
   const register = (await loadAssets()).map((a) => ({ a, row: registerRow(a, from, to) })).filter((x) => x.row);
@@ -156,8 +109,8 @@ export async function buildTaxPackage(year: number, periodCode: string) {
     const rows = register.map(({ a, row }) => [a.name, formatDate(a.acquiredAt), money(a.cost), String(a.usefulLifeMonths), money(row!.start), money(row!.addition), money(row!.afa), money(row!.disposal), money(row!.end), a.disposedAt ? formatDate(a.disposedAt) : ""]);
     const total = (k: "start" | "addition" | "afa" | "disposal" | "end") => money(register.reduce((sum, x) => sum + x.row![k], 0));
     rows.push(["Summe", "", "", "", total("start"), total("addition"), total("afa"), total("disposal"), total("end"), ""]);
-    const csv = "\ufeff" + [head, ...rows].map((r) => r.map(csvCell).join(";")).join("\r\n") + "\r\n";
-    entries.push({ name: `03_Auswertung/Anlagenverzeichnis_${key}.csv`, data: enc.encode(csv) });
+    const csv = toCsvRows([head, ...rows]);
+    entries.push({ name: `${FOLDERS.reports}/Anlagenverzeichnis_${key}.csv`, data: enc.encode(csv) });
   }
 
   const readme = [
@@ -166,8 +119,10 @@ export async function buildTaxPackage(year: number, periodCode: string) {
     "",
     `Besteuerung: ${data.profile.smallBusiness ? "Kleinunternehmer (§ 19 UStG)" : `Regelbesteuerung, ${data.profile.method === "IST" ? "Ist" : "Soll"}-Versteuerung`}`,
     "",
-    `01_Einnahmen  ${docs.length} Rechnungen/Stornos mit Rechnungsdatum ${formatDate(from)} – ${formatDate(to)} (PDF und XRechnung aus dem GoBD-Archiv).`,
-    `02_Ausgaben   ${receipts.length} verbuchte Belege mit Belegdatum im Zeitraum, benannt Datum_Lieferant_Brutto. Originaldateien unverändert.`,
+    "Übersicht.csv jede Datei mit Datum, Art, Nummer, Geschäftspartner, Betrag und Pfad. In Excel oder Numbers öffnen und filtern.",
+    `01_Einnahmen  ${docs.length} Rechnungen/Stornos mit Rechnungsdatum ${formatDate(from)} – ${formatDate(to)} als PDF aus dem GoBD-Archiv, E-Rechnungen (XRechnung) im Unterordner XRechnung.`,
+    `02_Ausgaben   ${receipts.length} verbuchte Belege mit Belegdatum im Zeitraum, je Monat ein Ordner. Originaldateien unverändert.`,
+    "              Dateinamen: Datum_Nummer_Geschäftspartner_Brutto. Die Nummer ist dieselbe wie im Buchungsjournal und im DATEV-Belegfeld.",
     "03_Auswertung EÜR (PDF/CSV, Zufluss/Abfluss), Buchungsjournal (CSV, Semikolon, Dezimalkomma)" + (data.profile.smallBusiness ? "" : ", Umsatzsteuer-Voranmeldung (CSV)") + (register.length ? ", Anlagenverzeichnis mit AfA (CSV, wie Anlage AVEÜR)." : "."),
     "",
     "Hinweis: Ordner 01/02 folgen dem Rechnungs- bzw. Belegdatum, die EÜR dem Zahlungsdatum. Eine Rechnung vom Dezember,",
@@ -187,8 +142,9 @@ export async function buildTaxPackage(year: number, periodCode: string) {
     "  shasum -a 256 -c PRUEFSUMMEN.sha256",
     "unter Windows je Datei mit: certutil -hashfile <Datei> SHA256",
   ].join("\r\n");
-  entries.push({ name: "03_Auswertung/LIESMICH.txt", data: enc.encode(readme) });
+  entries.push({ name: `${FOLDERS.reports}/LIESMICH.txt`, data: enc.encode(readme) });
+  entries.push({ name: "Übersicht.csv", data: enc.encode(filing.overview()) });
   entries.push(checksumEntry(entries));
 
-  return { zip: createZip(entries), fileName: `Steuerpaket_${safe(data.companyName, 40)}_${key}.zip`, counts: { invoices: docs.length, receipts: receipts.length, missing: missing.length } };
+  return { zip: createZip(entries), fileName: `Steuerpaket_${safeName(data.companyName, 40)}_${key}.zip`, counts: { invoices: docs.length, receipts: receipts.length, missing: missing.length } };
 }

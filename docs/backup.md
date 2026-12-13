@@ -1,6 +1,8 @@
 # Datensicherung
 
-Die App sichert Datenbank, Belege, Logos und das GoBD-Archiv in einer ZIP-Datei. Es gibt diese Ebenen:
+Die App sichert Datenbank, Belege, Logos und das GoBD-Archiv in einer ZIP-Datei. Die Sicherung ist zum **Wiederherstellen** gedacht und deshalb so aufgebaut wie der Speicher der App, nicht zum Durchsehen. Zum Aufbewahren und für die Steuerberatung gibt es das **Steuer-Paket** unter *Berichte*: Rechnungen, Stornos und E-Rechnungen getrennt, Belege je Monat, jede Datei mit Datum, Nummer, Partner und Betrag im Namen, dazu eine `Übersicht.csv`.
+
+Es gibt diese Ebenen der Sicherung:
 
 1. **Auto-Backup vor jeder Migration** (die letzten 10) liegt auf dem Server-Volume. Es schützt vor einer misslungenen Migration, nicht vor einem Ausfall des Servers.
 2. **Sicherung nach Zeitplan**, eingestellt in der App (siehe unten): in einen Ordner, per SFTP, WebDAV oder in einen S3-Speicher.
