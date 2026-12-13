@@ -10,7 +10,7 @@ import { groupEntries, type Grouping } from "@/lib/time-billing";
 import { asLang } from "@/lib/doc-i18n";
 import { getCompanySettings } from "@/features/settings/queries";
 import { allSections, parseStructure } from "@/features/documents/structure";
-import { sectionHourlyRate } from "@/features/documents/billing-progress";
+import { isFlatSection, sectionHourlyRate } from "@/features/documents/billing-progress";
 import { resolveRate } from "./rates";
 
 const entrySchema = z
@@ -44,7 +44,10 @@ async function prepare(input: TimeEntryInput) {
     // Ein Abschnitt zählt nur, wenn das Angebot zum gewählten Projekt gehört und den Abschnitt hat; sonst ohne Abschnitt
     d.quoteId && d.quoteSection && d.projectId ? db.document.findFirst({ where: { id: d.quoteId, type: "QUOTE", projectId: d.projectId }, select: { id: true, structure: true, items: { select: { section: true, unitCode: true, unitPrice: true } } } }) : null,
   ]);
-  const section = quote && allSections(parseStructure(quote.structure)).some((s) => s.section.key === d.quoteSection) ? { quoteId: quote.id, quoteSection: d.quoteSection! } : { quoteId: null, quoteSection: null };
+  const quoteSection = quote ? allSections(parseStructure(quote.structure)).find((s) => s.section.key === d.quoteSection)?.section : undefined;
+  const section = quote && quoteSection ? { quoteId: quote.id, quoteSection: d.quoteSection! } : { quoteId: null, quoteSection: null };
+  // Zeit auf einer Pauschale ist in deren Preis enthalten: immer intern, auch von der Stoppuhr
+  const flat = !!quoteSection && isFlatSection(quoteSection, quote!.items.filter((i) => i.section === d.quoteSection));
   if (project && project.customerId !== d.customerId)
     return { error: { ok: false as const, message: "Projekt gehört zu einem anderen Kunden", fieldErrors: { projectId: ["Projekt passt nicht zum Kunden"] } } };
   const hourlyRate = resolveRate({
@@ -65,7 +68,7 @@ async function prepare(input: TimeEntryInput) {
       projectId: d.projectId || null,
       serviceItemId: d.serviceItemId || null,
       ...section,
-      billable: d.billable,
+      billable: d.billable && !flat,
       hourlyRate,
     },
   };

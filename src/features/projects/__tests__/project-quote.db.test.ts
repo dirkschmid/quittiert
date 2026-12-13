@@ -26,7 +26,7 @@ describe("Projekt und Angebot", () => {
     // Angebot mit zwei Stundenabschnitten (10 h und 2 Tage = 16 h), angenommen und festgeschrieben
     const structure = JSON.stringify({
       salutation: "",
-      parts: [{ key: "A", title: "", summary: "", period: "", description: "", sections: [{ key: "A1", title: "Konzept" }, { key: "A2", title: "Umsetzung" }] }],
+      parts: [{ key: "A", title: "", summary: "", period: "", description: "", sections: [{ key: "A1", title: "Konzept" }, { key: "A2", title: "Umsetzung" }, { key: "A3", title: "Gestaltung", mode: "flat" }] }],
       costNotes: [],
       conditions: [],
       notIncluded: [],
@@ -46,6 +46,7 @@ describe("Projekt und Angebot", () => {
           create: [
             { position: 1, title: "Konzept", quantity: 10, unitCode: "HUR", unitPrice: 100, taxRate: 0, taxCategory: "S", lineNet: 1000, section: "A1" },
             { position: 2, title: "Umsetzung", quantity: 2, unitCode: "DAY", unitPrice: 800, taxRate: 0, taxCategory: "S", lineNet: 1600, section: "A2" },
+            { position: 3, title: "Gestaltung", quantity: 1, unitCode: "LS", unitPrice: 500, taxRate: 0, taxCategory: "S", lineNet: 500, section: "A3" },
           ],
         },
       },
@@ -86,9 +87,16 @@ describe("Projekt und Angebot", () => {
     const daily = await createTimeEntry({ ...base, quoteId: quote.id, quoteSection: "A2" });
     expect((await db.timeEntry.findUniqueOrThrow({ where: { id: daily.ok ? daily.data!.id : "" } })).hourlyRate.toNumber()).toBe(100);
     expect((await quotesByProject([project.id])).get(project.id)![0].sections.map((s) => s.rate)).toEqual([100, 100]);
-    // Verbraucht gegen das Stundenbudget: alles außer der Zeit auf dem Tagessatz-Abschnitt A2 (2 + 3 + 3 h), erfasst gesamt 11 h
+    // Pauschale A3: wählbar, aber immer intern, auch wenn „abrechenbar“ mitkommt (Stoppuhr), und außerhalb des Stundenbudgets
+    const pq = (await quotesByProject([project.id])).get(project.id)![0];
+    expect(pq.flatSections.map((x) => x.key)).toEqual(["A3"]);
+    expect(pq.outsideBudget).toEqual(["A2", "A3"]);
+    const flatEntry = await createTimeEntry({ ...base, quoteId: quote.id, quoteSection: "A3", billable: true });
+    expect((await db.timeEntry.findUniqueOrThrow({ where: { id: flatEntry.ok ? flatEntry.data!.id : "" } })).billable).toBe(false);
+
+    // Verbraucht gegen das Stundenbudget: alles außer Tagessatz A2 und Pauschale A3 (2 + 3 + 3 h), erfasst gesamt 14 h
     const after = (await listProjects(c.id)).find((p) => p.id === project.id)!;
-    expect([after.used, after.minutes / 60]).toEqual([8, 11]);
+    expect([after.used, after.minutes / 60]).toEqual([8, 14]);
     const a1 = (await quotesByProject([project.id])).get(project.id)![0].sections.find((s) => s.key === "A1")!;
     expect(a1).toMatchObject({ planned: 10, tracked: 3 });
     // Die Monatsabrechnung bekommt den Abschnitt zur Vorbelegung
