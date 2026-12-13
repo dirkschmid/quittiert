@@ -158,7 +158,7 @@ export function EntryForm({ ctx, initial, entryId, onDone, layout = "row" }: { c
   const multipleQuotes = new Set(sections.map((x) => x.quoteId)).size > 1;
   const sectionField = sections.length > 0 && (
     <LabeledField label="Abschnitt im Angebot">
-      <Select value={v.section || NO_SECTION} onValueChange={(x) => set({ section: x === NO_SECTION ? "" : x, ...followRate })}>
+      <Select value={v.section || NO_SECTION} onValueChange={(x) => set({ section: x === NO_SECTION ? "" : x, ...(x === NO_SECTION ? {} : { serviceItemId: null }), ...followRate })}>
         <SelectTrigger className="h-9 w-full min-w-0 [&>span]:truncate" aria-label="Abschnitt im Angebot">
           <SelectValue />
         </SelectTrigger>
@@ -179,21 +179,25 @@ export function EntryForm({ ctx, initial, entryId, onDone, layout = "row" }: { c
 
   const details = (
     <div className={cn("grid gap-x-3 gap-y-4", stack ? "grid-cols-2" : "sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_13rem_9rem_auto] lg:items-end")}>
-      <LabeledField label="Leistung" className={cn(stack && "col-span-2")}>
-        <Select value={v.serviceItemId ?? NO_SERVICE} onValueChange={(s) => set({ serviceItemId: s === NO_SERVICE ? null : s, ...followRate })}>
-          <SelectTrigger className="h-9 w-full" aria-label="Leistung">
-            <SelectValue placeholder="Leistung" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={NO_SERVICE}>Ohne Leistung</SelectItem>
-            {ctx.services.map((s) => (
-              <SelectItem key={s.id} value={s.id}>
-                {s.title}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </LabeledField>
+      {/* Mit Abschnitt im Angebot legt der Abschnitt Satz und Rechnungszeile fest: dann keine Leistung (DESIGN_PRINCIPLES §2) */}
+      {!v.section && (
+        <LabeledField label="Leistung" className={cn(stack && "col-span-2")}>
+          <Select value={v.serviceItemId ?? NO_SERVICE} onValueChange={(s) => set({ serviceItemId: s === NO_SERVICE ? null : s, ...followRate })}>
+            <SelectTrigger className="h-9 w-full" aria-label="Leistung">
+              <SelectValue placeholder="Leistung" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={NO_SERVICE}>Ohne Leistung</SelectItem>
+              {ctx.services.map((s) => (
+                <SelectItem key={s.id} value={s.id}>
+                  {s.title}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          {stack && <p className="text-xs text-muted-foreground">Bestimmt Stundensatz und Rechnungszeile, wenn das Projekt keinen festlegt.</p>}
+        </LabeledField>
+      )}
       <LabeledField label="Von – Bis" className={cn(stack && "max-sm:col-span-2")}>
         <div className="flex items-center gap-1">
           <Input type="time" value={v.from} onChange={(e) => set({ from: e.target.value })} className="num h-9 min-w-0 flex-1 px-2" aria-label="Von" />
