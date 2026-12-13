@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { GuideLink } from "@/features/guides/guide-link";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CirclePause, Clock, MoreHorizontal, Pause, Pencil, Play, Plus, Repeat, Trash2, Zap } from "lucide-react";
@@ -58,6 +59,7 @@ export function RecurringView({ rows }: { rows: RecurringRow[] }) {
                 <Plus /> Rechnung schreiben
               </Link>
             </Button>
+            <GuideLink slug="abo-anlegen" />
           </EmptyContent>
         </Empty>
       </Card>

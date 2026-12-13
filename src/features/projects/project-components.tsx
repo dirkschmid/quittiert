@@ -1,6 +1,7 @@
 "use client";
 
 import { Meter, meterText, quotaTone } from "@/components/ui/meter";
+import { GuideLink } from "@/features/guides/guide-link";
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import {
@@ -656,6 +657,7 @@ export function ProjectsBoard({
               >
                 <Plus /> Projekt anlegen
               </Button>
+              {projects.length === 0 && <GuideLink slug="projekt-aus-angebot" />}
             </EmptyContent>
           </Empty>
         </Card>

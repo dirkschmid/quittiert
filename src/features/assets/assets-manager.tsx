@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
+import { GuideLink } from "@/features/guides/guide-link";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronDown, HardDrive, Plus, Trash2 } from "lucide-react";
@@ -166,6 +167,7 @@ export function AssetsManager({ assets, fromReceipt, startContribution = false, 
           {assets.length === 0 ? (
             <p className="rounded-lg border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">
               Noch keine Anlagen. Sie entstehen aus einem Beleg über 800 € oder aus einem Gerät, das du privat gekauft hast und jetzt beruflich nutzt.
+              <GuideLink slug="anlagen" className="mt-2 flex justify-center" />
             </p>
           ) : (
             <ul className="divide-y rounded-lg border">
