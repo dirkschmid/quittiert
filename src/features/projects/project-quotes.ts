@@ -35,8 +35,10 @@ export type ProjectQuote = {
   /** Kontingente der Aufwand-Abschnitte (ohne laufende Kosten) mit Abrechnungsstand */
   sections: QuoteSectionState[];
   budget: { type: "HOURS" | "AMOUNT"; value: number } | null;
-  /** Abschnitte nach Tagen, die nicht ins Stundenbudget zählen (weil das Angebot auch Stunden hat) */
+  /** Abschnitte, deren Zeit nicht ins Stundenbudget zählt: Tagessätze (wenn das Angebot auch Stunden hat) und Pauschalen */
   outsideBudget: string[];
+  /** Pauschal-Abschnitte (ohne Optionen): Zeit darauf ist wählbar, aber immer intern */
+  flatSections: { key: string; title: string }[];
 };
 
 /**
@@ -79,12 +81,17 @@ export async function quotesByProject(projectIds: string[]): Promise<Map<string,
     const plannedOf = (unit: "HUR" | "DAY") => sections.filter((x) => x.unit === unit).reduce((s, x) => s + x.planned, 0);
     const hourPlanned = plannedOf("HUR");
     const hours = hourPlanned > 0 ? hourPlanned : plannedOf("DAY") * HOURS_PER_DAY;
-    const outsideBudget = hourPlanned > 0 ? sections.filter((x) => x.unit === "DAY").map((x) => x.key) : [];
+    const flatSections = draft.structure
+      ? allSections(draft.structure)
+          .filter(({ section }) => !section.cycle && !section.option && progress.get(section.key)?.flat)
+          .map(({ section }) => ({ key: section.key, title: section.title || section.key }))
+      : [];
+    const outsideBudget = [...(hourPlanned > 0 ? sections.filter((x) => x.unit === "DAY").map((x) => x.key) : []), ...flatSections.map((x) => x.key)];
     const net = q.netTotal.toNumber();
     const binding = q.status === "ACCEPTED" || q.derivedDocuments.length > 0;
     const budget = !binding ? null : hours > 0 ? { type: "HOURS" as const, value: hours } : net > 0 ? { type: "AMOUNT" as const, value: net } : null;
     const list = out.get(q.projectId!) ?? [];
-    list.push({ id: q.id, number: q.number, title: q.subject || q.number || "Angebot", status: q.status, issueDate: q.issueDate.toISOString().slice(0, 10), binding, sections, budget, outsideBudget });
+    list.push({ id: q.id, number: q.number, title: q.subject || q.number || "Angebot", status: q.status, issueDate: q.issueDate.toISOString().slice(0, 10), binding, sections, budget, outsideBudget, flatSections });
     out.set(q.projectId!, list);
   }
   return out;

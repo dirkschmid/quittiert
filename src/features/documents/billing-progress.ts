@@ -24,6 +24,9 @@ export type SectionProgress = {
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
+/** Pauschale: Abschnitt als Pauschale angeboten oder genau eine Position „pauschal“. Zeit darauf ist immer intern. */
+export const isFlatSection = (section: { mode?: string | null }, own: { unitCode: string }[]) => section.mode === "flat" || (own.length === 1 && own[0].unitCode === "LS");
+
 /**
  * Stundensatz eines Aufwand-Abschnitts laut Angebot, für das Erfassen von Zeiten: Preis der ersten Stundenposition,
  * sonst Tagessatz ÷ 8. Dieselbe Regel wie beim Abrechnen nach Abschnitten, damit Erfassung und Rechnung übereinstimmen.
@@ -52,7 +55,7 @@ export function sectionProgress(structure: DocumentStructure, items: DraftItem[]
       const n = Number((it.quantityMax || it.quantity).replace(/\./g, "").replace(",", "."));
       return Number.isFinite(n) ? n : 0;
     };
-    const flat = section.mode === "flat" || (own.length === 1 && own[0].unitCode === "LS");
+    const flat = isFlatSection(section, own);
     const flatNet = flat ? r2(idx.reduce((s, i) => s + lines[i].net, 0)) : 0;
     const billedHere = billedLines.filter((l) => l.section === section.key);
     const flatBilled = flat ? r2(billedHere.reduce((s, l) => s + l.net, 0)) : 0;

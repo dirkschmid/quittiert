@@ -79,6 +79,9 @@ export function EntryForm({ ctx, initial, entryId, onDone, layout = "row" }: { c
   const autoRate = resolveRate({ section, project, service, fallback: ctx.defaultHourlyRate });
   const rate = v.rate.trim() ? parseDecimal(v.rate) : autoRate;
   const value = minutes ? (minutes / 60) * rate : 0;
+  // Zeit auf einer Pauschale ist in deren Preis enthalten: immer intern, nie auf einer Rechnung
+  const flat = !!section?.flat;
+  const billable = v.billable && !flat;
 
   const submit = (e?: React.FormEvent) => {
     e?.preventDefault();
@@ -103,7 +106,7 @@ export function EntryForm({ ctx, initial, entryId, onDone, layout = "row" }: { c
       serviceItemId: v.serviceItemId,
       quoteId: v.section ? v.section.split("|")[0] : null,
       quoteSection: v.section ? v.section.split("|")[1] : null,
-      billable: v.billable,
+      billable,
       hourlyRate: v.rate.trim() ? parseDecimal(v.rate) : null,
     };
     startTransition(async () => {
@@ -150,7 +153,7 @@ export function EntryForm({ ctx, initial, entryId, onDone, layout = "row" }: { c
       aria-label="Dauer"
     />
   );
-  // Stufe 3: nur, wenn das Projekt ein verbindliches Angebot mit Stundenabschnitten hat (DESIGN_PRINCIPLES §2)
+  // Stufe 3: nur, wenn das Projekt ein verbindliches Angebot mit Abschnitten hat (DESIGN_PRINCIPLES §2); Pauschalen intern
   const sections = project?.sections ?? [];
   const multipleQuotes = new Set(sections.map((x) => x.quoteId)).size > 1;
   const sectionField = sections.length > 0 && (
@@ -164,6 +167,7 @@ export function EntryForm({ ctx, initial, entryId, onDone, layout = "row" }: { c
           {sections.map((x) => (
             <SelectItem key={`${x.quoteId}|${x.key}`} value={`${x.quoteId}|${x.key}`}>
               <span className="num text-muted-foreground">{x.key}</span> {x.title}
+              {x.flat && <span className="text-muted-foreground"> · Pauschale, intern</span>}
               {multipleQuotes && <span className="num text-muted-foreground"> · {x.quoteNumber}</span>}
             </SelectItem>
           ))}
@@ -211,9 +215,9 @@ export function EntryForm({ ctx, initial, entryId, onDone, layout = "row" }: { c
         />
       </LabeledField>
       <label className={cn("flex h-9 items-center gap-2.5 text-sm", stack && "col-span-2")}>
-        <Switch checked={v.billable} onCheckedChange={(b) => set({ billable: b })} aria-label="Abrechenbar" />
-        <span>{v.billable ? "Abrechenbar" : "Nicht abrechenbar"}</span>
-        {v.billable && minutes ? <span className="num text-muted-foreground">· {formatCurrency(value)}</span> : null}
+        <Switch checked={billable} disabled={flat} onCheckedChange={(b) => set({ billable: b })} aria-label="Abrechenbar" />
+        <span>{flat ? "Intern, in der Pauschale enthalten" : billable ? "Abrechenbar" : "Nicht abrechenbar"}</span>
+        {billable && minutes ? <span className="num text-muted-foreground">· {formatCurrency(value)}</span> : null}
       </label>
     </div>
   );

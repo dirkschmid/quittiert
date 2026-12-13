@@ -2,6 +2,7 @@ import "server-only";
 import { db } from "@/lib/db";
 import { toDateInput } from "@/lib/dates";
 import { quotesByProject } from "@/features/projects/project-quotes";
+import { trackableSections } from "./quote-sections";
 
 /** Stammdaten für Stoppuhr, Schnellerfassung und Abrechnungsdialog. */
 export async function getTrackerContext() {
@@ -20,8 +21,7 @@ export async function getTrackerContext() {
     db.timeEntry.findMany({ where: { projectId: { in: ids }, quoteSection: { not: null } }, orderBy: { createdAt: "desc" }, distinct: ["projectId"], select: { projectId: true, quoteId: true, quoteSection: true } }),
   ]);
   const lastOf = new Map(recent.map((r) => [r.projectId, `${r.quoteId}|${r.quoteSection}`]));
-  const sectionsOf = (projectId: string) =>
-    (quotes.get(projectId) ?? []).filter((q) => q.binding).flatMap((q) => q.sections.map((s) => ({ quoteId: q.id, quoteNumber: q.number, key: s.key, title: s.title, rate: s.rate })));
+  const sectionsOf = (projectId: string) => trackableSections(quotes.get(projectId) ?? []);
   return {
     customers: customers.map((c) => ({ id: c.id, name: c.companyName ?? c.contactName ?? "—", shortCode: c.shortCode, language: c.language as string | undefined }) as { id: string; name: string; shortCode: string | null; language?: string }),
     projects: projects.map((p) => ({ id: p.id, name: p.name, color: p.color, customerId: p.customerId, hourlyRate: p.hourlyRate?.toNumber() ?? null, status: p.status, sections: sectionsOf(p.id), lastSection: sectionsOf(p.id).some((x) => `${x.quoteId}|${x.key}` === lastOf.get(p.id)) ? lastOf.get(p.id)! : null })),
