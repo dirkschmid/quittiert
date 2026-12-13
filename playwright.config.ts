@@ -48,7 +48,8 @@ export default defineConfig({
   projects: [
     {
       name: "chromium",
-      testIgnore: /erste-zehn-minuten/,
+      // Die Anleitungsbilder haben ihren eigenen Lauf (npm run anleitungen, playwright.anleitungen.config.ts)
+      testIgnore: [/erste-zehn-minuten/, /anleitungen\//],
       // Lokal das installierte Chrome, in CI das von Playwright geladene Chromium
       use: { ...devices["Desktop Chrome"], ...(process.env.CI ? {} : { channel: "chrome" }), viewport: { width: 1440, height: 900 } },
     },

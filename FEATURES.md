@@ -3,6 +3,7 @@
 Was quittiert heute kann, nach Bereichen. Wann etwas dazukam und was dabei zu beachten ist, steht im [`CHANGELOG.md`](./CHANGELOG.md). Betrieb und Technik stehen in [`docs/betrieb.md`](./docs/betrieb.md) und [`docs/entwicklung.md`](./docs/entwicklung.md).
 
 ## Überblick & Bedienung
+- **Anleitungen „So geht’s“** unter *Hilfe*: kurze Wege nach Aufgaben, je Schritt ein Satz und ein Bild aus der App mit markierter Klickstelle; die Suche (⌘K) findet sie. Die Bilder entstehen automatisch aus den Demo-Daten, die CI merkt, wenn eine Anleitung nicht mehr zur Oberfläche passt.
 - **Tastenkürzel:** `?` öffnet die Liste aller Kürzel (auch über die Suche und die Hilfe); Strg/⌘ K Suche, Strg/⌘ B Seitenleiste, Strg/⌘ S Speichern, Strg/⌘ Enter Beleg verbuchen, `/` Kundensuche. Die Suche in der Kopfzeile ist ein schmaler Knopf; die Stoppuhr zeigt unter 1536 px das Kundenkürzel.
 - **Dashboard:** drei Karten (Netto-Umsatz des Monats mit Vergleich zum Vormonat bis zum selben Tag, Verfügbares Netto aus EÜR-Überschuss minus Steuer-Rücklage minus darin enthaltener Umsatzsteuer, Offene Forderungen), Balkendiagramm Einnahmen/Ausgaben der letzten 6 Monate und „Handlungsbedarf“ (überfällige Rechnungen, Belege zur Prüfung, fällige Abos, Wochenlimit, Sicherung, Entwürfe, USt-Voranmeldung).
 - **Laufende Projekte** (Abrechnungs-Wächter): Kontingente aus angenommenen Angeboten als Balken je Abschnitt (ab 80 % Amber, über 100 % Rose), offene Zeiten mit Direktweg in die Monatsabrechnung.

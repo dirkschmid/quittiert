@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowUpRight, Scale } from "lucide-react";
+import { ArrowUpRight, BookOpen, Scale } from "lucide-react";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/page-header";
 import { HelpGlossary } from "@/components/help/help-glossary";
@@ -11,8 +11,21 @@ export const metadata: Metadata = { title: "Hilfe" };
 export default function Page() {
   return (
     <>
-      <PageHeader title="Hilfe & Nachvollziehbarkeit" description="Steuerbegriffe in einfachem Deutsch und wie die App rechnet. Allgemeine Erklärungen, keine Steuerberatung." />
+      <PageHeader title="Hilfe & Nachvollziehbarkeit" description="Anleitungen, Steuerbegriffe in einfachem Deutsch und wie die App rechnet. Allgemeine Erklärungen, keine Steuerberatung." />
       <div className="grid max-w-4xl gap-6">
+        <Link href="/hilfe/so-gehts" className="group rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <Card className="shadow-none transition-colors group-hover:bg-muted/40">
+            <CardHeader className="flex-row items-start gap-3">
+              <BookOpen className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden />
+              <div className="flex-1 space-y-1.5">
+                <CardTitle className="flex items-center gap-1">
+                  So geht’s <ArrowUpRight className="size-4 text-muted-foreground" aria-hidden />
+                </CardTitle>
+                <CardDescription>Kurze Anleitungen mit Bildern: erste Rechnung, Projekt aus einem Angebot, in Teilen abrechnen, Belege, Bankabgleich und mehr.</CardDescription>
+              </div>
+            </CardHeader>
+          </Card>
+        </Link>
         <Link href="/hilfe/wie-die-app-rechnet" className="group rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <Card className="shadow-none transition-colors group-hover:bg-muted/40">
             <CardHeader className="flex-row items-start gap-3">
