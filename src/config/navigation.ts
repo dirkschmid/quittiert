@@ -147,6 +147,7 @@ export const segmentLabels: Record<string, string> = {
   regeln: "Wie die App rechnet",
   hilfe: "Hilfe",
   "wie-die-app-rechnet": "Wie die App rechnet",
+  "so-gehts": "So geht’s",
   altbeleg: "Altbeleg importieren",
   neu: "Neu",
   leistungen: "Leistungskatalog",

@@ -4,6 +4,9 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+**Neu**
+- **Anleitungen „So geht’s“:** Unter *Hilfe › So geht’s* stehen sieben kurze Anleitungen nach Aufgaben: erste Rechnung, Projekt aus einem Angebot, Angebot in Teilen abrechnen, Zeiten erfassen, Beleg verbuchen, Kontoauszug abgleichen und Steuer-Paket. Jeder Schritt hat einen Satz und ein Bild aus der App, die Stelle zum Klicken ist markiert. Die Suche (⌘K) findet sie, etwa mit „Teilrechnung“. Die Bilder entstehen automatisch aus den Demo-Daten und bleiben so aktuell, wenn sich die Oberfläche ändert.
+
 ## 0.99.1 · 13.12.2026 · Satz nach der Zuordnung
 
 Eine Korrektur: Ordnest du eine Zeit nachträglich einem Abschnitt, Projekt oder einer Leistung zu, passt sich der Satz jetzt an.

@@ -40,6 +40,8 @@ const PAGES = [
   "/einstellungen/ki-assistenten",
   "/einstellungen/system",
   "/hilfe",
+  "/hilfe/so-gehts",
+  "/hilfe/so-gehts/erste-rechnung",
 ];
 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];

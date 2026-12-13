@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, CircleAlert, FileText, FolderKanban, Keyboard, Play, Receipt, ScrollText, Search, Timer, Undo2, User, UserPlus, type LucideIcon } from "lucide-react";
+import { ArrowRight, BookOpen, CircleAlert, FileText, FolderKanban, Keyboard, Play, Receipt, ScrollText, Search, Timer, Undo2, User, UserPlus, type LucideIcon } from "lucide-react";
 import { toast } from "sonner";
 import { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator, CommandShortcut } from "@/components/ui/command";
 import { Kbd, KbdGroup } from "@/components/ui/kbd";
@@ -11,6 +11,7 @@ import { openShortcuts } from "./shortcuts-dialog";
 import { Spinner } from "@/components/ui/spinner";
 import { StatusBadge, type DocumentStatusKey } from "@/components/status-badge";
 import { allNav } from "@/config/navigation";
+import { GUIDES } from "@/features/guides/guides";
 import { useVisible } from "./work-profile";
 import { useTimer } from "@/features/time/top-bar-timer";
 import { formatCurrency } from "@/lib/format";
@@ -154,8 +155,10 @@ export function CommandSearch() {
   const pages = allNav.filter(visible).map((n) => ({ ...n, haystack: [n.title, ...(n.keywords ?? [])].join(" ") }));
   const matchedActions = q ? actions.filter((a) => matchesWords(`${a.title} ${a.keywords}`, q)) : actions;
   const matchedPages = q ? pages.filter((p) => matchesWords(p.haystack, q)) : pages;
+  // Anleitungen erst beim Tippen: „Teilrechnung“ findet „Angebot in Teilen abrechnen“
+  const matchedGuides = q ? GUIDES.filter(visible).filter((g) => matchesWords([g.title, g.summary, ...g.keywords].join(" "), q)) : [];
   const hits = current ? [...current.documents, ...current.contacts, ...current.receipts].length : 0;
-  const nothing = !!q && !loading && !error && hits === 0 && matchedActions.length === 0 && matchedPages.length === 0;
+  const nothing = !!q && !loading && !error && hits === 0 && matchedActions.length === 0 && matchedPages.length === 0 && matchedGuides.length === 0;
 
   return (
     <>
@@ -229,6 +232,22 @@ export function CommandSearch() {
                     <CommandItem key={p.href} value={`page-${p.href}`} onSelect={() => go(p.href)} className="gap-3 py-2">
                       <IconTile icon={p.icon} />
                       <span className="flex-1 truncate">{p.title}</span>
+                      <CommandShortcut>
+                        <ArrowRight className="size-3.5" />
+                      </CommandShortcut>
+                    </CommandItem>
+                  ))}
+                </CommandGroup>
+              </>
+            )}
+            {matchedGuides.length > 0 && (
+              <>
+                <CommandSeparator className="my-1" />
+                <CommandGroup heading="Anleitungen">
+                  {matchedGuides.map((g) => (
+                    <CommandItem key={g.slug} value={`guide-${g.slug}`} onSelect={() => go(`/hilfe/so-gehts/${g.slug}`)} className="gap-3 py-2">
+                      <IconTile icon={BookOpen} />
+                      <span className="flex-1 truncate">So geht’s: {g.title}</span>
                       <CommandShortcut>
                         <ArrowRight className="size-3.5" />
                       </CommandShortcut>

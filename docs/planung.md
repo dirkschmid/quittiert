@@ -82,6 +82,7 @@ Bis E3 bis E5 erledigt sind, keine neuen Funktionen (Zeitleiste, Abschlagsrechnu
 - **Ort:** in der App unter *Hilfe › So geht's*, auf der Webseite, in der Suche (⌘K: „Teilrechnung“ findet die Anleitung). Verlinkt an der passenden Stelle, etwa im leeren Zustand der Projekte oder im Dialog „Abrechnen“ (DESIGN_PRINCIPLES §6a: kurzer Text in der Oberfläche, der Rest einen Klick entfernt).
 - **Reihenfolge:** Nutzertest davor oder parallel; Aufgaben, bei denen Leute hängen bleiben, bekommen zuerst eine Anleitung.
 - **Aufwand:** etwa 2 bis 3 Tage für Gerüst, automatisches Fotografieren und die ersten sechs Anleitungen, jede weitere klein.
+- **Stand Dezember 2026:** Gerüst und sieben Anleitungen fertig (erste Rechnung, Projekt aus einem Angebot, Angebot in Teilen abrechnen, Zeiten erfassen, Beleg verbuchen, Bankabgleich, Steuer-Paket). Texte in `src/features/guides/guides.ts`, Bilder über `npm run anleitungen` (eigener Demo-Server, `e2e/anleitungen/`), CI-Job „Anleitungen“ spielt sie bei jedem PR durch. Seiten `/hilfe/so-gehts`, Treffer in ⌘K, ausgeblendete Bereiche (Arbeitsweise) blenden ihre Anleitungen mit aus. Offen: Voranmeldung (braucht eine Demo mit Regelbesteuerung), Monats- und Jahresabschluss, Sicherung einrichten, Angebot nachfassen; Links an den passenden Stellen (leerer Zustand der Projekte, Dialog „Abrechnen“); Anleitungen auf der Webseite (`site/`).
 
 ## Kundenseite
 
