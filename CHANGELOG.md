@@ -4,6 +4,10 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+## 0.100.0 · 13.12.2026 · So geht’s
+
+Kurze Anleitungen mit Bildern direkt in der App, dazu eine Ablage, in der man etwas findet: Das Steuer-Paket ist nach Einnahmen und Ausgaben je Monat sortiert, der DATEV-Export bringt die Belege gleich mit. Zeit auf Pauschalen zählt jetzt intern.
+
 **Neu**
 - **Anleitungen „So geht’s“:** Unter *Hilfe › So geht’s* stehen sieben kurze Anleitungen nach Aufgaben: erste Rechnung, Projekt aus einem Angebot, Angebot in Teilen abrechnen, Zeiten erfassen, Beleg verbuchen, Kontoauszug abgleichen und Steuer-Paket. Jeder Schritt hat einen Satz und ein Bild aus der App, die Stelle zum Klicken ist markiert. Die Suche (⌘K) findet sie, etwa mit „Teilrechnung“. Die Bilder entstehen automatisch aus den Demo-Daten und bleiben so aktuell, wenn sich die Oberfläche ändert.
 
