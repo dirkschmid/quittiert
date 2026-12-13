@@ -4,6 +4,10 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+## 0.99.1 · 13.12.2026 · Satz nach der Zuordnung
+
+Eine Korrektur: Ordnest du eine Zeit nachträglich einem Abschnitt, Projekt oder einer Leistung zu, passt sich der Satz jetzt an.
+
 **Behoben**
 - **Satz folgt der nachträglichen Zuordnung:** Wer eine Zeit erst erfasst (etwa mit der Stoppuhr) und danach Projekt, Abschnitt oder Leistung ändert, bekommt jetzt den passenden Satz. Bisher blieb der beim Erfassen gespeicherte Satz stehen, als wäre er von Hand eingetragen. Ein im Dialog selbst geänderter Satz bleibt weiter, wie er ist.
 
