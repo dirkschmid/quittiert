@@ -61,6 +61,7 @@ Wünsche und Fehler gern als [Issue](https://github.com/dirkschmid/quittiert/iss
 
 | Version | Meilenstein |
 |---|---|
+| 0.99 | Projekt und Angebot verbunden (Budget, Zeiten je Abschnitt mit Satz aus dem Angebot, Stand für den Kunden), ein Knopf „Abrechnen“, Einrichtung in vier Schritten mit Arbeitsweise, Abos und Anlagen als Reiter, Kundenseite nach Stand |
 | 0.98 | Anmeldeprotokoll mit Hinweis auf Fehlversuche, Bremse gegen Durchprobieren repariert, mit einem Klick zu blitz.cloud |
 | 0.97 | Im ersten Jahr fragt der Jahresabschluss nach Geräten aus Privatbesitz, Geschenke an Kunden als eigene Kategorie mit 50-€-Grenze |
 | 0.96 | Neues Aussehen in Schwarz und Limette, aufgeräumtes Menü mit eigenem Punkt für Projekte, Bereichsreiter statt Filteroptik, Stoppuhr auf allen Geräten, ich oder wir in Kundentexten nach Rechtsform, „Alle Belege da“ im Monats- und Jahresabschluss |
