@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { db } from "@/lib/db";
 import { assertTestDatabase } from "@/test/test-db";
 import { closeYear, reopenYear, setYearCheck } from "../year-close-actions";
@@ -30,6 +30,10 @@ describe("Jahresabschluss", () => {
     await db.yearClose.deleteMany({ where: { year: YEAR } });
     await db.receipt.deleteMany({ where: { status: { in: ["INBOX", "CLARIFY"] }, receiptDate: { gte: day(1, 1), lte: day(12, 31) } } });
     await db.document.deleteMany({ where: { status: "DRAFT", issueDate: { gte: day(1, 1), lte: day(12, 31) } } });
+    // Ein Beleg im Vorjahr: Das Testjahr ist nie das erste Jahr, egal welche Daten andere Tests hinterlassen haben
+    // (sonst kommt die Frage nach Geräten aus Privatbesitz dazu)
+    const before = await db.receipt.create({ data: { status: "BOOKED", supplierName: `Vorjahr ${RUN}`, receiptDate: new Date(YEAR - 1, 5, 1, 12), fileName: "x.pdf", filePath: "", mimeType: "application/pdf", fileSize: 1, fileSha256: `${RUN}-vorjahr` } });
+    onTestFinished(() => db.receipt.delete({ where: { id: before.id } }).then(() => {}));
     const r = await db.receipt.create({ data: { status: "INBOX", supplierName: `Lieferant ${RUN}`, receiptDate: day(6, 1), fileName: "x.pdf", filePath: "", mimeType: "application/pdf", fileSize: 1, fileSha256: `${RUN}-ja` } });
     const draft = await db.document.create({ data: { type: "INVOICE", status: "DRAFT", issueDate: day(12, 20), buyerName: "Entwurf", netTotal: 0, taxTotal: 0, grossTotal: 0 } });
 

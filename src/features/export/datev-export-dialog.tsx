@@ -6,17 +6,23 @@ import { Download, FileSpreadsheet, Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Field, FieldLabel } from "@/components/ui/field";
+import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { recentPeriods, type PeriodKind } from "@/lib/periods";
 
-/** „CSV-Export (DATEV-Format)“ – Buchungsstapel eines Monats oder Quartals herunterladen. */
+/**
+ * „CSV-Export (DATEV-Format)“: Buchungsstapel eines Monats, Quartals oder Jahres herunterladen, auf Wunsch als ZIP
+ * mit den Rechnungen bzw. Belegen im Aufbau der Ablage (Dateiname mit derselben Nummer wie im Belegfeld).
+ */
 export function DatevExportDialog({ art, datevConfigured, defaultKind = "month" }: { art: "rechnungen" | "belege"; datevConfigured: boolean; defaultKind?: PeriodKind }) {
   const [kind, setKind] = useState<PeriodKind>(defaultKind);
   const periods = useMemo(() => recentPeriods(kind, kind === "month" ? 13 : kind === "quarter" ? 8 : 3), [kind]);
   const [key, setKey] = useState(periods[0].key);
   const period = periods.find((p) => p.key === key) ?? periods[0];
-  const href = `/api/export/datev?art=${art}&von=${period.from}&bis=${period.to}`;
+  const [withFiles, setWithFiles] = useState(true);
+  const href = `/api/export/datev?art=${art}&von=${period.from}&bis=${period.to}${withFiles ? "&dateien=1" : ""}`;
+  const filesLabel = art === "rechnungen" ? "Rechnungen als PDF beilegen" : "Belege beilegen";
 
   return (
     <Dialog>
@@ -59,6 +65,15 @@ export function DatevExportDialog({ art, datevConfigured, defaultKind = "month" 
               </SelectContent>
             </Select>
           </Field>
+          <div className="flex items-start justify-between gap-4">
+            <div className="min-w-0 space-y-0.5">
+              <label htmlFor="datev-files" className="block text-sm font-medium">
+                {filesLabel}
+              </label>
+              <p className="text-sm text-muted-foreground">Als ZIP, Dateinamen mit derselben Nummer wie in der Buchung.</p>
+            </div>
+            <Switch id="datev-files" checked={withFiles} onCheckedChange={setWithFiles} />
+          </div>
           <ul className="space-y-1 rounded-lg border bg-muted/40 p-3 text-xs text-muted-foreground">
             {art === "rechnungen" ? (
               <>

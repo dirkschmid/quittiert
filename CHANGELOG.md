@@ -7,6 +7,11 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 **Neu**
 - **Anleitungen „So geht’s“:** Unter *Hilfe › So geht’s* stehen sieben kurze Anleitungen nach Aufgaben: erste Rechnung, Projekt aus einem Angebot, Angebot in Teilen abrechnen, Zeiten erfassen, Beleg verbuchen, Kontoauszug abgleichen und Steuer-Paket. Jeder Schritt hat einen Satz und ein Bild aus der App, die Stelle zum Klicken ist markiert. Die Suche (⌘K) findet sie, etwa mit „Teilrechnung“. Die Bilder entstehen automatisch aus den Demo-Daten und bleiben so aktuell, wenn sich die Oberfläche ändert.
 
+**Verbessert**
+- **Steuer-Paket als sortierte Ablage:** Rechnungen, Stornos und E-Rechnungen (XRechnung) liegen in eigenen Ordnern, Belege je Monat. Jede Datei heißt nach Datum, Nummer, Partner und Betrag, so ist jeder Ordner von selbst chronologisch. Neu ist eine `Übersicht.csv` mit allen Dateien zum Filtern in Excel oder Numbers.
+- **DATEV-Export mit Belegen:** Auf Wunsch kommt der Buchungsstapel als ZIP zusammen mit den Rechnungen bzw. Belegen, im selben Aufbau wie das Steuer-Paket. Im Dateinamen steht dieselbe Nummer wie im Belegfeld der Buchung, so findet die Steuerberatung zu jeder Buchung die Datei.
+- **Sicherung oder Ablage?** Bei der Datensicherung steht jetzt, dass sie zum Wiederherstellen gedacht ist, mit einem Link zum Steuer-Paket fürs Aufbewahren und Durchsehen.
+
 ## 0.99.1 · 13.12.2026 · Satz nach der Zuordnung
 
 Eine Korrektur: Ordnest du eine Zeit nachträglich einem Abschnitt, Projekt oder einer Leistung zu, passt sich der Satz jetzt an.

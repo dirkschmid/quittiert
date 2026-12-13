@@ -111,6 +111,9 @@ describe("Anlagen", () => {
     expect(line.split(";").slice(4, 9)).toEqual(["0,00", "1200,00", "120,00", "1080,00", "0,00"]);
     const readme = new TextDecoder().decode(files.get("03_Auswertung/LIESMICH.txt")!);
     expect(readme).toMatch(/Anlagenverzeichnis/);
+    // Ablage: Übersicht aller Dateien im Hauptordner, Belege je Monat
+    expect(files.has("Übersicht.csv")).toBe(true);
+    expect([...files.keys()].some((n) => /^02_Ausgaben\/2026-\d\d\//.test(n) || !n.startsWith("02_Ausgaben/"))).toBe(true);
     // Aufbewahrungsfristen nach BEG IV: Belege 8, Bücher und Aufzeichnungen 10 Jahre
     expect(readme).toMatch(/Buchungsbelege\): 8 Jahre/);
     expect(readme).toMatch(/Anlagenverzeichnis: 10 Jahre/);
