@@ -8,6 +8,9 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 - **Webseite mit einheitlichem Menü:** Die Anleitungsseiten haben jetzt dieselbe Kopfzeile wie die Startseite (Funktionen, Anleitungen, Fragen, Self-Hosting, GitHub), und im Fuß der Startseite stehen auch die Anleitungen.
 - **blitz.cloud mit Empfehlungslink:** README, Anleitung und Webseite verlinken blitz.cloud über einen Empfehlungslink und sagen das dazu, wie bei Sliplane. Am Preis ändert sich nichts.
 **Behoben**
+- **Optionen nicht mehr im Dashboard:** „Laufende Projekte“ zeigte Optionen eines Angebots mit ihren Stunden, als wären sie beauftragt. Jetzt rechnet das Dashboard wie die Projektseite: Optionen zählen nicht ins Kontingent.
+
+**Behoben**
 - **Demo und Beispieldaten immer mit überfälliger Rechnung:** Je nach Tag ließen die Beispieldaten manchmal keine Rechnung offen, dann gab es in der Demo nichts zum Erinnern oder Mahnen, und die Anleitung „Zahlungserinnerung“ fand ihren Knopf nicht. Jetzt bleiben in dem Fall die zwei jüngsten Rechnungen mit abgelaufener Frist offen.
 
 ## 0.101.0 · 13.12.2026 · Alle Anleitungen
