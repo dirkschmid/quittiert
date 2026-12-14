@@ -51,7 +51,9 @@ ${NOTE}
       <nav class="top-nav" aria-label="Seitenbereiche">
         <a href="${up}#funktionen">Funktionen</a>
         <a href="${up}anleitungen/">Anleitungen</a>
+        <a href="${up}#fragen">Fragen</a>
         <a href="${up}#self-hosting">Self-Hosting</a>
+        <a href="https://github.com/dirkschmid/quittiert">GitHub</a>
       </nav>
     </div>
   </header>
@@ -61,7 +63,7 @@ ${body}
   <footer class="foot">
     <div class="wrap foot-inner">
       <p class="foot-disclaimer">quittiert ersetzt keine Steuerberatung. Die Bilder zeigen erfundene Beispieldaten.</p>
-      <nav class="foot-nav" aria-label="Rechtliches"><a href="${up}./">Startseite</a><a href="${up}anleitungen/">Anleitungen</a><a href="${up}impressum.html">Impressum</a><a href="${up}datenschutz.html">Datenschutz</a></nav>
+      <nav class="foot-nav" aria-label="Rechtliches"><a href="${up}./">Startseite</a><a href="${up}anleitungen/">Anleitungen</a><a href="https://github.com/dirkschmid/quittiert">GitHub</a><a href="${up}impressum.html">Impressum</a><a href="${up}datenschutz.html">Datenschutz</a><a href="https://www.dirkschmid.de">Dirk Schmid</a></nav>
     </div>
   </footer>
 </body>
