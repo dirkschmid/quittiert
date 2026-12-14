@@ -19,6 +19,8 @@ import { isRejectionReason, rejectionLabel } from "./follow-up";
 import { REPLACEABLE_STATUSES } from "./revision";
 import { rowToDraft, type DocumentRow } from "./mappers";
 import { allSections, parseStructure, pickSections, serializeStructure } from "./structure";
+import { parseAcceptedOptions } from "./accepted-options";
+import { applyAcceptedOptions } from "./quote-options";
 import { finalizeRequirements, requirementsToFieldErrors } from "./requirements";
 import type { DocumentDraft, DocumentStatusValue } from "./types";
 import { storeDocumentDraft } from "./persist";
@@ -404,6 +406,9 @@ export async function convertQuoteToInvoice(quoteId: string, sections?: string[]
       },
     });
     if (quote.status === "OPEN") await tx.document.update({ where: { id: quote.id }, data: { status: "ACCEPTED", acceptedAt: new Date() } });
+    // Eine Option mit abrechnen heißt: Der Kunde hat sie beauftragt (zählt dann auch in Budget und Zeiterfassung)
+    const billedOptions = chosen ? [...chosen].filter((k) => secOf(k)?.option) : [];
+    if (billedOptions.length) await applyAcceptedOptions(tx, quote.id, [...parseAcceptedOptions(quote.acceptedOptions), ...billedOptions]);
     if (usedEntries.length) await tx.timeEntry.updateMany({ where: { id: { in: usedEntries }, invoiced: false }, data: { invoiced: true, invoiceId: created.id } });
     return created;
   });

@@ -45,6 +45,8 @@ import { FollowUpDialog } from "./follow-up-dialog";
 import { buildFollowUpEmail } from "./follow-up";
 import { usesFirstPerson } from "@/features/conditions/blocks";
 import { RejectDialog } from "./reject-dialog";
+import { AcceptQuoteDialog, QuoteOptionsCard } from "./quote-options-ui";
+import { optionSections } from "./accepted-options";
 import { ConvertDialog } from "./convert-dialog";
 import { ReplaceDialog } from "./revision-dialog";
 import { ProjectLinkDialog } from "@/features/projects/project-link-dialog";
@@ -65,6 +67,7 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
   const searchParams = useSearchParams();
   const [followOpen, setFollowOpen] = useState(() => doc.type === "QUOTE" && doc.status === "OPEN" && searchParams.has("nachfassen"));
   const [rejectOpen, setRejectOpen] = useState(false);
+  const [acceptOpen, setAcceptOpen] = useState(false);
   const [replaceOpen, setReplaceOpen] = useState(false);
   const [projectOpen, setProjectOpen] = useState(false);
   const revision = doc.revision;
@@ -92,6 +95,9 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
   // Mehrteilige Angebote: Teilrechnungen je Abschnitt; stornierte Rechnungen zählen nicht als abgerechnet
   const partialInvoices = doc.derived.filter((x) => x.type === "INVOICE" && x.status !== "CANCELLED");
   const sectioned = !!d.structure?.parts.some((p) => p.sections.length > 0);
+  const quoteOptions = invoiceLike ? [] : optionSections(d.structure).map((s) => ({ key: s.key, title: s.title || s.key }));
+  // Optionen beauftragen geht, sobald das Angebot verbindlich ist (angenommen oder schon abgerechnet)
+  const quoteBinding = !invoiceLike && (doc.status === "ACCEPTED" || partialInvoices.length > 0);
   const report = xmlReport && "issues" in xmlReport ? xmlReport : null;
   const email = useMemo(
     () =>
@@ -141,6 +147,8 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
 
   const changeStatus = (status: DocumentStatusValue) => {
     if (!invoiceLike && status === "REJECTED") return setRejectOpen(true);
+    // Angebot mit Optionen: beim Annehmen fragen, welche der Kunde mit beauftragt hat
+    if (!invoiceLike && status === "ACCEPTED" && quoteOptions.length > 0) return setAcceptOpen(true);
     startTransition(async () => {
       const res = await setDocumentStatus(doc.id, status);
       if (res.ok) toast.success(res.message);
@@ -359,6 +367,7 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
             structure={d.structure}
             items={d.items}
             invoices={partialInvoices}
+            acceptedOptions={doc.acceptedOptions}
             trigger={
               <Button data-primary variant={partialInvoices.length ? "outline" : "default"} className="max-md:min-w-0 max-md:flex-1">
                 <ArrowRightLeft /> <span className="truncate">Abrechnen</span>
@@ -495,6 +504,7 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
         <>
           <FollowUpDialog open={followOpen} onOpenChange={closeFollowUp} documentId={doc.id} recipient={d.buyer.email} email={followUpEmail} last={{ at: doc.followUp.at, count: doc.followUp.count }} />
           <RejectDialog open={rejectOpen} onOpenChange={setRejectOpen} documentId={doc.id} number={doc.number ?? ""} />
+          {quoteOptions.length > 0 && <AcceptQuoteDialog open={acceptOpen} onOpenChange={setAcceptOpen} documentId={doc.id} number={doc.number ?? ""} options={quoteOptions} initial={doc.acceptedOptions} />}
           {revision?.replaceable && (
             <ReplaceDialog open={replaceOpen} onOpenChange={setReplaceOpen} documentId={doc.id} number={doc.number ?? ""} candidates={revision.candidates} onCreateRevision={createRevision} />
           )}
@@ -754,6 +764,8 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
               {report && <XmlValidation report={report} />}
             </Disclosure>
           )}
+
+          {quoteBinding && quoteOptions.length > 0 && <QuoteOptionsCard documentId={doc.id} options={quoteOptions} accepted={doc.acceptedOptions} />}
 
           {timeline.length > 0 && (
             <Card className="gap-4 shadow-none">

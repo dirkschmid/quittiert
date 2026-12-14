@@ -1,5 +1,7 @@
 import "server-only";
 import { followUpState, rejectionLabel } from "./follow-up";
+import { optionSections, parseAcceptedOptions } from "./accepted-options";
+import { parseStructure } from "./structure";
 import { db } from "@/lib/db";
 import { getBilledWeeklyLoads } from "@/features/limits/queries";
 import { getSmallBusinessBasis } from "./small-business-basis";
@@ -25,7 +27,7 @@ export async function listDocuments(kind: DocumentKind) {
       id: true, type: true, number: true, status: true, issueDate: true, dueDate: true, validUntil: true,
       sourceDocument: { select: { number: true } },
       buyerName: true, grossTotal: true, netTotal: true, paidAmount: true, leitwegId: true, createdAt: true, legacy: true,
-      sentAt: true, followedUpAt: true, rejectionReason: true,
+      sentAt: true, followedUpAt: true, rejectionReason: true, structure: true, acceptedOptions: true,
       derivedDocuments: { select: { id: true, number: true, type: true } },
       supersededBy: { select: { id: true, number: true, status: true } },
       dunningNotices: { select: { level: true } },
@@ -58,6 +60,9 @@ export async function listDocuments(kind: DocumentKind) {
     followUp: kind === "QUOTE" ? followUpState({ status: r.status, validUntil: r.validUntil, sentAt: r.sentAt, issueDate: r.issueDate, followedUpAt: r.followedUpAt }, now) : ({ due: false } as const),
     followedUpAt: r.followedUpAt?.toISOString() ?? null,
     rejectionReason: r.rejectionReason,
+    /** Angebote: Optionen, nach denen „Angenommen“ fragt, und die schon beauftragten */
+    options: kind === "QUOTE" ? optionSections(parseStructure(r.structure)).map((s) => ({ key: s.key, title: s.title || s.key })) : [],
+    acceptedOptions: kind === "QUOTE" ? [...parseAcceptedOptions(r.acceptedOptions)] : [],
     /** Nächster Mahnschritt, damit der Knopf in der Liste so heißt wie auf der Rechnung */
     nextDunning: kind === "INVOICE" ? nextDunningLevel(r.dunningNotices.map((n) => n.level)) : null,
     /** Angebote: neuere Fassung, die dieses Angebot ersetzt (nur festgeschriebene zählen) */
@@ -104,6 +109,8 @@ export async function getDocument(id: string) {
       count: d.followUpCount,
       state: d.type === "QUOTE" ? followUpState({ status: d.status, validUntil: d.validUntil, sentAt: d.sentAt, issueDate: d.issueDate, followedUpAt: d.followedUpAt }) : ({ due: false } as const),
     },
+    /** Beauftragte Optionen (Kennungen) */
+    acceptedOptions: [...parseAcceptedOptions(d.acceptedOptions)],
     rejection: d.rejectionReason ? { reason: d.rejectionReason, label: rejectionLabel(d.rejectionReason) ?? d.rejectionReason, note: d.rejectionNote } : null,
     updatedAt: d.updatedAt.toISOString(),
     gross,

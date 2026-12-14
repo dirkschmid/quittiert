@@ -18,7 +18,7 @@ export function buildStatusReport(input: { project: string; customer: string; da
     .map((q) => ({
       number: q.number ?? "Angebot",
       date: q.issueDate,
-      rows: q.sections.map((s) => ({ key: s.key, title: s.estimate ? `${s.title} (Richtwert)` : s.title, unit: s.unit === "DAY" ? ("Tage" as const) : ("h" as const), offered: s.planned, tracked: s.tracked, rest: r2(s.planned - s.tracked), billed: s.billed })),
+      rows: q.sections.map((s) => ({ key: s.key, title: s.option ? `${s.title} (Option, beauftragt)` : s.estimate ? `${s.title} (Richtwert)` : s.title, unit: s.unit === "DAY" ? ("Tage" as const) : ("h" as const), offered: s.planned, tracked: s.tracked, rest: r2(s.planned - s.tracked), billed: s.billed })),
     }));
   // Summe in Stunden (Tage × 8), damit Stunden- und Tagesabschnitte zusammen zählen
   const hours = (r: StatusRow, v: number) => (r.unit === "Tage" ? v * 8 : v);
