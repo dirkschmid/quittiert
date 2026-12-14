@@ -4,6 +4,10 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+**Verbessert**
+- **Webseite mit einheitlichem Menü:** Die Anleitungsseiten haben jetzt dieselbe Kopfzeile wie die Startseite (Funktionen, Anleitungen, Fragen, Self-Hosting, GitHub), und im Fuß der Startseite stehen auch die Anleitungen.
+- **blitz.cloud mit Empfehlungslink:** README, Anleitung und Webseite verlinken blitz.cloud über einen Empfehlungslink und sagen das dazu, wie bei Sliplane. Am Preis ändert sich nichts.
+
 ## 0.101.0 · 13.12.2026 · Alle Anleitungen
 
 22 Anleitungen mit Bildern, in der App und auf der Webseite, dazu ein „So geht’s“ an den Stellen, wo man es braucht. Im Dashboard stehen die laufenden Projekte jetzt ganz oben, und beim Erfassen von Zeiten fällt eine doppelte Frage weg.
