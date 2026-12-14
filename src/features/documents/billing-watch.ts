@@ -61,7 +61,8 @@ export async function getBillingWatch(limit = 6): Promise<ProjectWatch[]> {
     );
     const sections = allSections(draft.structure)
       .map(({ section }) => ({ section, p: progress.get(section.key) }))
-      .filter(({ section, p }) => p?.unit && p.planned > 0 && !section.cycle)
+      // Wie auf der Projektseite: laufende Kosten und (nicht beauftragte) Optionen zählen nicht ins Kontingent
+      .filter(({ section, p }) => p?.unit && p.planned > 0 && !section.cycle && !section.option)
       .map(({ section, p }) => {
         const done = trackedOf(q.id, section.key, p!.unit!);
         return { key: section.key, title: section.title || section.key, unit: p!.unit!, planned: p!.planned, billed: p!.billed, tone: watchTone(p!.billed, p!.planned), tracked: done, trackedTone: watchTone(Math.max(done, p!.billed), p!.planned) };
