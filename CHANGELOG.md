@@ -4,10 +4,11 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
-**Behoben**
-- **Optionen nicht mehr im Dashboard:** „Laufende Projekte“ zeigte Optionen eines Angebots mit ihren Stunden, als wären sie beauftragt. Jetzt rechnet das Dashboard wie die Projektseite: Optionen zählen nicht ins Kontingent.
+**Neu**
+- **Optionen beauftragen:** Hat ein Angebot Optionen, fragt quittiert beim Annehmen, welche der Kunde mit beauftragt hat. Später ändern geht auf der Angebotsseite unter „Optionen“, und wer eine Option im Dialog „Abrechnen“ mit abrechnet, beauftragt sie damit auch. Beauftragte Optionen zählen wie feste Abschnitte: im Budget von Projekt und Dashboard, beim Erfassen von Zeiten (mit dem Satz aus dem Angebot, Pauschalen intern), im Dialog „Abrechnen“ vorausgewählt und im „Stand für den Kunden“ als „Option, beauftragt“. Jede Änderung steht im Protokoll des Angebots.
 
 **Behoben**
+- **Optionen nicht mehr im Dashboard:** „Laufende Projekte“ zeigte Optionen eines Angebots mit ihren Stunden, als wären sie beauftragt. Jetzt rechnet das Dashboard wie die Projektseite: Optionen zählen nicht ins Kontingent.
 - **Demo und Beispieldaten immer mit überfälliger Rechnung:** Je nach Tag ließen die Beispieldaten manchmal keine Rechnung offen, dann gab es in der Demo nichts zum Erinnern oder Mahnen, und die Anleitung „Zahlungserinnerung“ fand ihren Knopf nicht. Jetzt bleiben in dem Fall die zwei jüngsten Rechnungen mit abgelaufener Frist offen.
 
 ## 0.101.0 · 13.12.2026 · Alle Anleitungen
