@@ -4,7 +4,7 @@ Diese Anleitung ist für alle, die mit Servern nichts zu tun haben wollen. Du br
 
 ## Welcher Weg?
 
-| | [blitz.cloud](https://blitz.cloud/de/) (empfohlen) | [Sliplane](https://sliplane.io?utm_source=ref_ucqh9g0g1ipi) |
+| | [blitz.cloud](https://blitz.cloud/r/quittiert) (empfohlen) | [Sliplane](https://sliplane.io?utm_source=ref_ucqh9g0g1ipi) |
 |---|---|---|
 | Firma, Server | Regensburg, Server in Deutschland | Berlin, Server in Deutschland |
 | Preis im Monat | **3 €** (512 MB) oder 5 € (1 GB), inkl. Mehrwertsteuer | 9 € zuzüglich Mehrwertsteuer, rund 10,70 € |
@@ -17,6 +17,8 @@ Bei beiden richtest du zusätzlich die **Sicherung nach Zeitplan** in quittiert 
 
 ## Weg A: blitz.cloud
 
+Die Links zu blitz.cloud in dieser Anleitung sind Empfehlungslinks: Meldest du dich darüber an, unterstützt das die Entwicklung von quittiert. Am Preis ändert sich für dich nichts.
+
 ### Was es kostet
 
 quittiert läuft als **Pro-App** für 3 € im Monat mit 512 MB Arbeitsspeicher, oder 5 € mit 1 GB. Mit 1 GB bleibt Luft für die Texterkennung bei Belegen. Die aktuellen Preise stehen auf [blitz.cloud/de/pricing](https://blitz.cloud/de/pricing/).
@@ -25,7 +27,7 @@ quittiert läuft als **Pro-App** für 3 € im Monat mit 512 MB Arbeitsspeicher,
 
 ### 1. Konto anlegen
 
-1. Auf [blitz.cloud](https://blitz.cloud/de/) ein Konto anlegen, mit E-Mail, GitHub oder Google.
+1. Auf [blitz.cloud](https://blitz.cloud/r/quittiert) ein Konto anlegen, mit E-Mail, GitHub oder Google.
 2. Dabei eine Adresse wählen, etwa `deinname.prod.page`. Unter ihr bekommt jede App eine eigene Adresse.
 
 ### 2. quittiert hinzufügen

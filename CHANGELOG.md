@@ -4,6 +4,9 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+**Verbessert**
+- **Webseite mit einheitlichem Menü:** Die Anleitungsseiten haben jetzt dieselbe Kopfzeile wie die Startseite (Funktionen, Anleitungen, Fragen, Self-Hosting, GitHub), und im Fuß der Startseite stehen auch die Anleitungen.
+- **blitz.cloud mit Empfehlungslink:** README, Anleitung und Webseite verlinken blitz.cloud über einen Empfehlungslink und sagen das dazu, wie bei Sliplane. Am Preis ändert sich nichts.
 **Behoben**
 - **Demo und Beispieldaten immer mit überfälliger Rechnung:** Je nach Tag ließen die Beispieldaten manchmal keine Rechnung offen, dann gab es in der Demo nichts zum Erinnern oder Mahnen, und die Anleitung „Zahlungserinnerung“ fand ihren Knopf nicht. Jetzt bleiben in dem Fall die zwei jüngsten Rechnungen mit abgelaufener Frist offen.
 

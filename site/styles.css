@@ -276,5 +276,5 @@ a { color: inherit; }
   .guide-step p { margin-left: 0; }
   .top-nav { gap: 1rem; font-size: 0.875rem; }
   /* Kopfzeile auf dem Handy: Funktionen und GitHub stehen auf der Seite und im Fuß, sonst schiebt sich die Leiste übers Logo */
-  .top-nav a[href="#funktionen"], .top-nav a[href$="#funktionen"], .top-nav a[href="#fragen"], .top-nav a[href^="https://github.com"] { display: none; }
+  .top-nav a[href="#funktionen"], .top-nav a[href$="#funktionen"], .top-nav a[href$="#fragen"], .top-nav a[href^="https://github.com"] { display: none; }
 }

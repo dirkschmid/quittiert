@@ -33,7 +33,7 @@ Alles im Detail: [`FEATURES.md`](./FEATURES.md)
 
 ## Ohne Technik einrichten
 
-Nur mit dem Browser, in etwa 15 Minuten, in deinem eigenen Konto auf einem Server in Deutschland: bei [blitz.cloud](https://blitz.cloud/de/) aus Regensburg ab 3 € im Monat, kostenlos ausprobierbar, oder bei [Sliplane](https://sliplane.io?utm_source=ref_ucqh9g0g1ipi) (Empfehlungslink) aus Berlin für rund 11 € im Monat mit täglicher Sicherung. Schritt für Schritt: [`docs/einrichten-ohne-technik.md`](./docs/einrichten-ohne-technik.md)
+Nur mit dem Browser, in etwa 15 Minuten, in deinem eigenen Konto auf einem Server in Deutschland: bei [blitz.cloud](https://blitz.cloud/r/quittiert) (Empfehlungslink) aus Regensburg ab 3 € im Monat, kostenlos ausprobierbar, oder bei [Sliplane](https://sliplane.io?utm_source=ref_ucqh9g0g1ipi) (Empfehlungslink) aus Berlin für rund 11 € im Monat mit täglicher Sicherung. Schritt für Schritt: [`docs/einrichten-ohne-technik.md`](./docs/einrichten-ohne-technik.md)
 
 [![Bei blitz.cloud starten](https://blitz.cloud/badge/deploy.svg)](https://dashboard.blitz.cloud/new?repo=https://github.com/dirkschmid/quittiert&src=readme)
 
