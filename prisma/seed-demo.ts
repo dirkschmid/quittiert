@@ -173,6 +173,24 @@ export async function seedDemo(db: PrismaClient) {
     await createDoc({ type: "INVOICE", issue: p.issue, status: paid ? "PAID" : "OPEN", customer: p.customer, items: buildItems(), number, paidAt: paid ? addDays(p.issue, 7 + Math.floor(rand() * 10)) : null });
   }
 
+  // Immer etwas Überfälliges: Der Zufall oben lässt manchmal keine Rechnung offen. Dann bleiben die zwei jüngsten
+  // bezahlten mit abgelaufener Frist offen (Zahlungserinnerung in Demo und Anleitungen). Ohne weiteren Zufallswert,
+  // damit sich die übrigen Beispieldaten nicht verschieben.
+  const overdueNow = await db.document.count({ where: { type: "INVOICE", status: "OPEN", dueDate: { lt: today } } });
+  if (overdueNow === 0) {
+    const reopen = await db.document.findMany({
+      where: { type: "INVOICE", status: "PAID", dueDate: { lt: addDays(today, -7) }, issueDate: { gte: addDays(today, -70) } },
+      orderBy: { issueDate: "desc" },
+      take: 2,
+      select: { id: true },
+    });
+    for (const d of reopen) {
+      // Die beim Anlegen gebuchte Zahlung gehört mit weg, sonst gilt die Rechnung weiter als bezahlt
+      await db.payment.deleteMany({ where: { documentId: d.id } });
+      await db.document.update({ where: { id: d.id }, data: { status: "OPEN", paidAt: null, paidAmount: 0 } });
+    }
+  }
+
   // Eine offene Rechnung mit Abschlagszahlung (40 %) → „Teilbezahlt“
   const partial = await db.document.findFirst({ where: { type: "INVOICE", status: "OPEN" }, orderBy: { issueDate: "asc" } });
   if (partial) {

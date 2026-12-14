@@ -4,6 +4,9 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+**Behoben**
+- **Demo und Beispieldaten immer mit überfälliger Rechnung:** Je nach Tag ließen die Beispieldaten manchmal keine Rechnung offen, dann gab es in der Demo nichts zum Erinnern oder Mahnen, und die Anleitung „Zahlungserinnerung“ fand ihren Knopf nicht. Jetzt bleiben in dem Fall die zwei jüngsten Rechnungen mit abgelaufener Frist offen.
+
 ## 0.101.0 · 13.12.2026 · Alle Anleitungen
 
 22 Anleitungen mit Bildern, in der App und auf der Webseite, dazu ein „So geht’s“ an den Stellen, wo man es braucht. Im Dashboard stehen die laufenden Projekte jetzt ganz oben, und beim Erfassen von Zeiten fällt eine doppelte Frage weg.
