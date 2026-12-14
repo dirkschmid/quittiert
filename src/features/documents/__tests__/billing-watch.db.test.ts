@@ -54,4 +54,23 @@ describe("Abrechnungs-Wächter", () => {
     // Pauschalen haben kein Kontingent und stehen nicht im Wächter
     expect(watch.sections.map((s) => s.key)).not.toContain("B1");
   });
+
+  it("Optionen zählen nicht, solange sie nicht beauftragt sind (wie auf der Projektseite)", async () => {
+    const structure = JSON.stringify({
+      salutation: "", costNotes: [], conditions: [], notIncluded: [], notIncludedIntro: "",
+      parts: [{ key: "A", title: "", summary: "", period: "", description: "", sections: [{ key: "A1", title: "Konzept" }, { key: "A2", title: "Zusatzworkshop", option: true }] }],
+    });
+    const quote = await db.document.create({
+      data: {
+        type: "QUOTE", status: "ACCEPTED", number: `T-O-${RUN}`, buyerName: "Option", netTotal: 1000, taxTotal: 0, grossTotal: 1000, structure,
+        items: { create: [
+          { position: 1, title: "Konzept", quantity: 10, unitCode: "HUR", unitPrice: 100, taxRate: 0, taxCategory: "S", lineNet: 1000, section: "A1" },
+          { position: 2, title: "Zusatzworkshop", quantity: 6, unitCode: "HUR", unitPrice: 100, taxRate: 0, taxCategory: "S", lineNet: 600, section: "A2" },
+        ] },
+      },
+    });
+    created.push(quote.id);
+    const watch = (await getBillingWatch(50)).find((p) => p.quoteId === quote.id)!;
+    expect(watch.sections.map((s) => s.key)).toEqual(["A1"]);
+  });
 });
