@@ -55,6 +55,7 @@ export function ConvertDialog({
   trigger,
   month: presetMonth,
   defaultOpen = false,
+  acceptedOptions = [],
 }: {
   quoteId: string;
   structure: DocumentStructure;
@@ -66,7 +67,10 @@ export function ConvertDialog({
   month?: string;
   /** Beim Laden schon offen (Projektkarte mit „?abrechnen“) */
   defaultOpen?: boolean;
+  /** Beauftragte Optionen: wie feste Abschnitte vorausgewählt und im Monat erfassbar */
+  acceptedOptions?: string[];
 }) {
+  const accepted = new Set(acceptedOptions);
   const router = useRouter();
   // Direktlink aus Dashboard oder Monatsabschluss: ?abrechnen=monat (Vormonat) oder ?abrechnen=2026-10
   const deepLink = useSearchParams().get("abrechnen");
@@ -103,11 +107,11 @@ export function ConvertDialog({
   }, [items, structure, invoices]);
   const allRows: Row[] = [...(groups.general ? [groups.general] : []), ...groups.parts.flatMap((p) => p.sections)];
   /** Aufwand-Abschnitte (Stunden oder Tage), die Zeiten aufnehmen können */
-  const timeSections = groups.parts.flatMap((p) => p.sections).filter((s) => progress.get(s.key)?.unit && !s.cycle);
+  const timeSections = groups.parts.flatMap((p) => p.sections).filter((s) => progress.get(s.key)?.unit && !s.cycle && (!s.option || accepted.has(s.key)));
   const flatRows = allRows.filter((s) => progress.get(s.key)?.flat && !s.cycle && s.count > 0);
 
   // Gesamt- oder Teilrechnung: nicht abgerechnete Abschnitte vorgewählt; halb abgerechnete Pauschalen mit dem Rest
-  const initial = () => new Set(allRows.filter((s) => s.count > 0 && s.invoicedIn.length === 0 && !s.option && !s.cycle).map((s) => s.key));
+  const initial = () => new Set(allRows.filter((s) => s.count > 0 && s.invoicedIn.length === 0 && (!s.option || accepted.has(s.key)) && !s.cycle).map((s) => s.key));
   const restShare = (key: string) => {
     const p = progress.get(key);
     return p?.flat && p.share > 0 && p.share < 100 ? 100 - p.share : 100;
@@ -248,7 +252,7 @@ export function ConvertDialog({
             {s.title || "Ohne Titel"}
             {s.option && (
               <Badge variant="outline" className="ml-1.5 font-normal">
-                Option
+                {accepted.has(s.key) ? "Option, beauftragt" : "Option"}
               </Badge>
             )}
           </span>

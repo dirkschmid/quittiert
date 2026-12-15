@@ -23,7 +23,7 @@ import { BudgetProgress, ProjectDialog, type ProjectDialogState, projectToState,
 import { ProjectQuotesCard } from "./project-quotes-card";
 import { groupByActivity, groupByMonth } from "./time-summary";
 
-type BillingQuote = Pick<React.ComponentProps<typeof ConvertDialog>, "structure" | "items" | "invoices"> & { id: string };
+type BillingQuote = Pick<React.ComponentProps<typeof ConvertDialog>, "structure" | "items" | "invoices" | "acceptedOptions"> & { id: string };
 
 const MONTHS_SHORT = ["Jan.", "Feb.", "März", "Apr.", "Mai", "Juni", "Juli", "Aug.", "Sep.", "Okt.", "Nov.", "Dez."];
 const MONTHS = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
@@ -71,7 +71,7 @@ export function ProjectDetailView({
   const billCtx = { customers: [ctx.customers.find((c) => c.id === p.customerId) ?? { id: p.customerId, name: p.customerName, shortCode: null }] };
   const billDialog = (trigger: React.ReactNode, month?: string, defaultOpen?: boolean) =>
     billingQuote ? (
-      <ConvertDialog quoteId={billingQuote.id} structure={billingQuote.structure} items={billingQuote.items} invoices={billingQuote.invoices} month={month} defaultOpen={defaultOpen} trigger={trigger} />
+      <ConvertDialog quoteId={billingQuote.id} structure={billingQuote.structure} items={billingQuote.items} invoices={billingQuote.invoices} acceptedOptions={billingQuote.acceptedOptions} month={month} defaultOpen={defaultOpen} trigger={trigger} />
     ) : (
       <BillTimeDialog ctx={billCtx} initialCustomerId={p.customerId} initialProjectId={p.id} initialMonth={month} defaultOpen={defaultOpen} smallBusiness={smallBusiness} trigger={trigger} />
     );

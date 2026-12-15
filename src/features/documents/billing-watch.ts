@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "@/lib/db";
+import { isOrdered, parseAcceptedOptions } from "./accepted-options";
 import { sectionProgress, watchTone, type WatchTone } from "./billing-progress";
 import { rowToDraft, type DocumentRow } from "./mappers";
 import { allSections } from "./structure";
@@ -61,8 +62,8 @@ export async function getBillingWatch(limit = 6): Promise<ProjectWatch[]> {
     );
     const sections = allSections(draft.structure)
       .map(({ section }) => ({ section, p: progress.get(section.key) }))
-      // Wie auf der Projektseite: laufende Kosten und (nicht beauftragte) Optionen zählen nicht ins Kontingent
-      .filter(({ section, p }) => p?.unit && p.planned > 0 && !section.cycle && !section.option)
+      // Wie auf der Projektseite: laufende Kosten und nicht beauftragte Optionen zählen nicht ins Kontingent
+      .filter(({ section, p }) => p?.unit && p.planned > 0 && !section.cycle && isOrdered(section, parseAcceptedOptions(q.acceptedOptions)))
       .map(({ section, p }) => {
         const done = trackedOf(q.id, section.key, p!.unit!);
         return { key: section.key, title: section.title || section.key, unit: p!.unit!, planned: p!.planned, billed: p!.billed, tone: watchTone(p!.billed, p!.planned), tracked: done, trackedTone: watchTone(Math.max(done, p!.billed), p!.planned) };

@@ -434,6 +434,9 @@ model Document {
   /// Absagegrund (PRICE, TIMING, COMPETITOR, SCOPE, NO_ANSWER, OTHER) und optionale Notiz
   rejectionReason   String?
   rejectionNote     String?
+  /// Angebot: beauftragte Optionen (Abschnittskennungen, durch Komma getrennt). Gehört nicht zum Inhalt des Angebots
+  /// (wie der Status), daher nicht im GoBD-Trigger; Änderungen stehen im Protokoll
+  acceptedOptions   String?
   /// Name des KI-Zugangs (MCP), der den Entwurf angelegt hat; leer bei Entwürfen aus der App
   createdVia        String?
   createdAt         DateTime  @default(now())

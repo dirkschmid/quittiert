@@ -18,6 +18,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { StatusBadge, statusLabel } from "@/components/status-badge";
 import { describeDue } from "@/components/list/due";
 import { RejectDialog } from "./reject-dialog";
+import { AcceptQuoteDialog } from "./quote-options-ui";
 import { ListGroup, type GroupTone } from "@/components/list/list-group";
 import { ListRow } from "@/components/list/list-row";
 import { formatCurrency, formatDate } from "@/lib/format";
@@ -414,6 +415,7 @@ function RowStatus({ row, kind }: { row: DocumentListRow; kind: DocumentKind }) 
   const [status, setOptimistic] = useOptimistic(row.effectiveStatus);
   const [, startTransition] = useTransition();
   const [rejectOpen, setRejectOpen] = useState(false);
+  const [acceptOpen, setAcceptOpen] = useState(false);
   const badgeKind = row.type === "CANCELLATION" ? "CANCELLATION" : kind;
 
   const options: { status: DocumentStatusValue; label: string; icon: React.ElementType }[] =
@@ -433,6 +435,8 @@ function RowStatus({ row, kind }: { row: DocumentListRow; kind: DocumentKind }) 
   const change = (next: DocumentStatusValue) => {
     // Absagen fragen nach dem Grund (Annahmequote)
     if (row.type === "QUOTE" && next === "REJECTED") return setRejectOpen(true);
+    // Mit Optionen: fragen, welche der Kunde mit beauftragt hat
+    if (row.type === "QUOTE" && next === "ACCEPTED" && row.options.length > 0) return setAcceptOpen(true);
     startTransition(async () => {
       setOptimistic(next);
       const res = await setDocumentStatus(row.id, next);
@@ -444,6 +448,9 @@ function RowStatus({ row, kind }: { row: DocumentListRow; kind: DocumentKind }) 
   return (
     <>
       {row.type === "QUOTE" && <RejectDialog open={rejectOpen} onOpenChange={setRejectOpen} documentId={row.id} number={row.number ?? ""} />}
+      {row.type === "QUOTE" && row.options.length > 0 && (
+        <AcceptQuoteDialog open={acceptOpen} onOpenChange={setAcceptOpen} documentId={row.id} number={row.number ?? ""} options={row.options} initial={row.acceptedOptions} />
+      )}
       <DropdownMenu>
         <DropdownMenuTrigger className="group/status -m-1 inline-flex items-center gap-0.5 rounded-lg p-1 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring" aria-label={`${statusLabel(status, badgeKind)}: Status ändern (${row.number ?? "Entwurf"})`}>
           <StatusBadge status={status} kind={badgeKind} />

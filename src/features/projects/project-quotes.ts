@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { rowToDraft, type DocumentRow } from "@/features/documents/mappers";
 import { allSections } from "@/features/documents/structure";
 import { sectionHourlyRate, sectionProgress, watchTone, type WatchTone } from "@/features/documents/billing-progress";
+import { isOrdered, parseAcceptedOptions } from "@/features/documents/accepted-options";
 
 /** Ein Tag im Angebot zählt für das Stundenbudget mit 8 Stunden (wie beim Umrechnen in der Teilabrechnung). */
 export const HOURS_PER_DAY = 8;
@@ -19,6 +20,8 @@ export type QuoteSectionState = {
   trackedTone: WatchTone;
   /** Richtwert: angeboten ist die Obergrenze, nicht verbindlich */
   estimate: boolean;
+  /** Beauftragte Option: zählt wie ein fester Abschnitt, im Kundendokument als solche gekennzeichnet */
+  option: boolean;
   /** Stundensatz laut Angebot (Tagessatz ÷ 8), Vorgabe beim Erfassen */
   rate: number | null;
 };
@@ -65,15 +68,17 @@ export async function quotesByProject(projectIds: string[]): Promise<Map<string,
     const draft = rowToDraft(q as unknown as DocumentRow);
     const invoices = q.derivedDocuments.map((inv) => ({ lines: inv.items.map((i) => ({ section: i.section ?? "", quantity: i.quantity.toNumber(), unitCode: i.unitCode, net: i.lineNet.toNumber() })) }));
     const progress = draft.structure ? sectionProgress(draft.structure, draft.items, invoices) : new Map();
+    // Optionen zählen erst, wenn der Kunde sie beauftragt hat (Document.acceptedOptions)
+    const accepted = parseAcceptedOptions(q.acceptedOptions);
     const sections: QuoteSectionState[] = draft.structure
       ? allSections(draft.structure)
-          .filter(({ section }) => !section.cycle && !section.option)
+          .filter(({ section }) => !section.cycle && isOrdered(section, accepted))
           .map(({ section }) => ({ section, p: progress.get(section.key) }))
           .filter(({ p }) => p?.unit && p.planned > 0)
           .map(({ section, p }) => {
             const hours = minutesOf(q.id, section.key) / 60;
             const done = Math.round((p!.unit === "DAY" ? hours / HOURS_PER_DAY : hours) * 100) / 100;
-            return { key: section.key, title: section.title || section.key, unit: p!.unit as "HUR" | "DAY", planned: p!.planned, billed: p!.billed, tone: watchTone(p!.billed, p!.planned), tracked: done, trackedTone: watchTone(done, p!.planned), estimate: section.estimate, rate: sectionHourlyRate(draft.items, section.key) };
+            return { key: section.key, title: section.title || section.key, unit: p!.unit as "HUR" | "DAY", planned: p!.planned, billed: p!.billed, tone: watchTone(p!.billed, p!.planned), tracked: done, trackedTone: watchTone(done, p!.planned), estimate: section.estimate, option: section.option, rate: sectionHourlyRate(draft.items, section.key) };
           })
       : [];
     // Stundenbudget aus den Stunden-Abschnitten. Tagessätze (etwa ein Einsatz vor Ort) zählen nur, wenn das Angebot gar
@@ -83,7 +88,7 @@ export async function quotesByProject(projectIds: string[]): Promise<Map<string,
     const hours = hourPlanned > 0 ? hourPlanned : plannedOf("DAY") * HOURS_PER_DAY;
     const flatSections = draft.structure
       ? allSections(draft.structure)
-          .filter(({ section }) => !section.cycle && !section.option && progress.get(section.key)?.flat)
+          .filter(({ section }) => !section.cycle && isOrdered(section, accepted) && progress.get(section.key)?.flat)
           .map(({ section }) => ({ key: section.key, title: section.title || section.key }))
       : [];
     const outsideBudget = [...(hourPlanned > 0 ? sections.filter((x) => x.unit === "DAY").map((x) => x.key) : []), ...flatSections.map((x) => x.key)];

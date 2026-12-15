@@ -25,7 +25,7 @@ async function Content({ params, searchParams }: Props) {
   const quote = quoteId ? await getDocument(quoteId) : null;
   const billingQuote =
     quote?.draft.structure && quote.draft.structure.parts.some((part) => part.sections.length > 0)
-      ? { id: quote.id, structure: quote.draft.structure, items: quote.draft.items, invoices: quote.derived.filter((x) => x.type === "INVOICE" && x.status !== "CANCELLED") }
+      ? { id: quote.id, structure: quote.draft.structure, items: quote.draft.items, invoices: quote.derived.filter((x) => x.type === "INVOICE" && x.status !== "CANCELLED"), acceptedOptions: quote.acceptedOptions }
       : null;
   return <ProjectDetailView data={data} rows={rows} ctx={ctx} smallBusiness={!!company?.isSmallBusiness} openBilling={openBilling} billingQuote={billingQuote} />;
 }
