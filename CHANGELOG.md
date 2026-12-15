@@ -4,6 +4,10 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+## 0.102.0 · 15.12.2026 · Optionen beauftragen
+
+Optionen aus einem Angebot lassen sich jetzt als beauftragt festhalten, beim Annehmen oder später, und zählen dann wie feste Abschnitte. Dazu ein ruhigeres Dashboard ohne unbeauftragte Optionen, Beispieldaten, die immer etwas zum Mahnen haben, und eine Webseite mit einheitlichem Menü.
+
 **Neu**
 - **Optionen beauftragen:** Hat ein Angebot Optionen, fragt quittiert beim Annehmen, welche der Kunde mit beauftragt hat. Später ändern geht auf der Angebotsseite unter „Optionen“, und wer eine Option im Dialog „Abrechnen“ mit abrechnet, beauftragt sie damit auch. Beauftragte Optionen zählen wie feste Abschnitte: im Budget von Projekt und Dashboard, beim Erfassen von Zeiten (mit dem Satz aus dem Angebot, Pauschalen intern), im Dialog „Abrechnen“ vorausgewählt und im „Stand für den Kunden“ als „Option, beauftragt“. Jede Änderung steht im Protokoll des Angebots.
 
