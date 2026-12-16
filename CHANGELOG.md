@@ -4,6 +4,10 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+## 0.104.0 · 17.12.2026 · Eine Wahrheit je Zeit
+
+Von, Bis und Dauer eines Zeiteintrags passen jetzt immer zusammen, auch mit Rundung, und hängen im Formular aneinander. Die Kontingente zeigen klar, ob etwas fast voll, voll und noch abzurechnen, erledigt oder überschritten ist.
+
 **Verbessert**
 - **Eine Wahrheit je Zeiteintrag:** Wird gerundet, rückt das Ende mit: Aus 09:00–11:07 wird mit „auf 15 Minuten aufrunden“ 09:00–11:15, Dauer 2:15. Von, Bis und Dauer passen in der Liste immer zusammen, und auf der Rechnung steht derselbe Wert. Das Formular zeigt vorher „wird gespeichert als 09:00–11:15 (2:15)“.
 - **Start, Ende und Dauer hängen zusammen:** Ist ein Start eingetragen, verschiebt eine neue Dauer das Ende. Ein neues Ende rechnet die Dauer neu, ein Start zu einer schon bekannten Dauer setzt das Ende. Bisher löschte eine geänderte Dauer Start und Ende.
