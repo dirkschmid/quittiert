@@ -4,6 +4,9 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+**Verbessert**
+- **Kontingente mit klaren Stufen:** Die Balken je Abschnitt unterscheiden jetzt „fast ausgeschöpft“ (Amber), „ausgeschöpft, noch abrechnen“ (dunkel, wenn das Kontingent erfasst, aber noch nicht abgerechnet ist), „erledigt“ (Emerald, geleistet und abgerechnet) und „überschritten“ (Rose), je mit eigenem Symbol. Voll gilt, was als voll angezeigt wird: „3 von 3 h“ ist ausgeschöpft, auch wenn es 2,98 h sind.
+
 ## 0.103.0 · 16.12.2026 · Zeiten runden
 
 Erfasste Zeiten lassen sich jetzt nach einer Regel runden, etwa auf 15 Minuten aufrunden, damit die angezeigte Dauer genau die abgerechnete ist. Dazu „ausgeschöpft“, wenn ein Kontingent genau erreicht ist.
