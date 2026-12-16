@@ -61,6 +61,7 @@ Wünsche und Fehler gern als [Issue](https://github.com/dirkschmid/quittiert/iss
 
 | Version | Meilenstein |
 |---|---|
+| 0.103 | Zeiten runden nach einer Regel (Schritt und Richtung), „ausgeschöpft“ bei genau erreichtem Kontingent |
 | 0.102 | Optionen aus dem Angebot beauftragen (beim Annehmen, später am Angebot, beim Abrechnen), Dashboard ohne unbeauftragte Optionen, Webseite mit einheitlichem Menü |
 | 0.101 | Alle 22 Anleitungen „So geht’s“ nach Bereichen, verlinkt in der App und auf der Webseite; laufende Projekte oben im Dashboard; Leistung nur ohne Abschnitt im Angebot |
 | 0.100 | Anleitungen „So geht’s“ mit Bildern aus den Demo-Daten, Steuer-Paket als sortierte Ablage mit Übersicht, DATEV-Export mit Belegen, Zeit auf Pauschalen intern |
