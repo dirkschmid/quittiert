@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, expect, it } from "vitest";
-import { formatClock, formatDuration, minutesBetween, parseDuration } from "../duration";
+import { addMinutesToTime, formatClock, formatDuration, minutesBetween, parseDuration } from "../duration";
 import { deriveShortCode } from "../short-code";
 import { groupEntries } from "../time-billing";
 
@@ -23,6 +23,10 @@ describe("Formatierung", () => {
     assert.equal(formatClock(3723), "01:02:03");
     assert.equal(minutesBetween("09:15", "11:45"), 150);
     assert.equal(minutesBetween("23:30", "00:30"), 60);
+    // Ende aus Start und Dauer, auch über Mitternacht
+    assert.equal(addMinutesToTime("09:00", 135), "11:15");
+    assert.equal(addMinutesToTime("23:30", 60), "00:30");
+    assert.equal(addMinutesToTime("kaputt", 60), "");
   });
 });
 

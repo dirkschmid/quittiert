@@ -40,6 +40,14 @@ export function formatClock(totalSeconds: number): string {
   return [Math.floor(s / 3600), Math.floor((s % 3600) / 60), s % 60].map((v) => String(v).padStart(2, "0")).join(":");
 }
 
+/** „09:00“ + 135 → „11:15“; über Mitternacht weiter ab 00:00. Ungültige Uhrzeit → "" */
+export function addMinutesToTime(hhmm: string, minutes: number): string {
+  const a = hhmm.match(/^(\d{1,2}):(\d{2})$/);
+  if (!a) return "";
+  const total = (((Number(a[1]) * 60 + Number(a[2]) + Math.round(minutes)) % 1440) + 1440) % 1440;
+  return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+}
+
 /** „09:15“ + „11:45“ → 150; über Mitternacht (Ende < Start) → +24 h */
 export function minutesBetween(from: string, to: string): number | null {
   const a = from.match(/^(\d{1,2}):(\d{2})$/);

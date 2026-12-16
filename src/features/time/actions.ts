@@ -58,14 +58,18 @@ async function prepare(input: TimeEntryInput) {
     service: service ? { defaultRate: service.defaultRate.toNumber(), unit: service.unit } : null,
     fallback: company?.defaultHourlyRate ?? 95,
   });
+  // Rundungsregel aus den Einstellungen (Stoppuhr wie Eingabe von Hand). Eine Wahrheit je Eintrag: Mit Start rechnet
+  // sich das Ende aus Start und gerundeter Dauer, damit Von, Bis und Dauer in der Liste zusammenpassen
+  const durationMinutes = roundMinutes(d.durationMinutes, asRounding(company?.timeRoundingStep, company?.timeRoundingMode));
+  const startTime = d.startTime ? new Date(d.startTime) : null;
+  const endTime = startTime ? new Date(startTime.getTime() + durationMinutes * 60_000) : null;
   return {
     data: {
       description: d.description || service?.title || "Tätigkeit",
       date: fromDateInput(d.date)!,
-      startTime: d.startTime ? new Date(d.startTime) : null,
-      endTime: d.endTime ? new Date(d.endTime) : null,
-      // Rundungsregel aus den Einstellungen (Stoppuhr wie Eingabe von Hand); Von und Bis bleiben unverändert
-      durationMinutes: roundMinutes(d.durationMinutes, asRounding(company?.timeRoundingStep, company?.timeRoundingMode)),
+      startTime,
+      endTime,
+      durationMinutes,
       customerId: d.customerId,
       projectId: d.projectId || null,
       serviceItemId: d.serviceItemId || null,

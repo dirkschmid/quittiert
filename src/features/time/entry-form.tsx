@@ -12,7 +12,7 @@ import { Switch } from "@/components/ui/switch";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { parseDecimal } from "@/lib/calc";
 import { fromDateInput, todayInput } from "@/lib/dates";
-import { formatDuration, minutesBetween, parseDuration } from "@/lib/duration";
+import { addMinutesToTime, formatDuration, minutesBetween, parseDuration } from "@/lib/duration";
 import { formatCurrency } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { createTimeEntry, updateTimeEntry } from "./actions";
@@ -60,6 +60,7 @@ const NO_SECTION = "__none__";
 /** Zeit erfassen oder bearbeiten. Dauer akzeptiert „2,5h“, „02:30“, „90m“ – oder Von/Bis. */
 export function EntryForm({ ctx, initial, entryId, onDone, layout = "row" }: { ctx: TrackerContext; initial?: EntryFormValue; entryId?: string; onDone?: () => void; layout?: "row" | "stack" }) {
   const [v, setV] = useState<EntryFormValue>(initial ?? emptyEntry());
+  const [editingDuration, setEditingDuration] = useState(false);
   const [pending, startTransition] = useTransition();
   const set = (patch: Partial<EntryFormValue>) => setV((s) => ({ ...s, ...patch }));
   // Satz von Hand in diesem Formular geändert? Sonst folgt er der Auswahl: Wer Projekt, Abschnitt oder Leistung
@@ -143,13 +144,23 @@ export function EntryForm({ ctx, initial, entryId, onDone, layout = "row" }: { c
       autoFocus={stack}
     />
   );
+  // Start, Ende und Dauer hängen zusammen: Mit Start verschiebt eine neue Dauer das Ende. Beim Tippen zeigt das Feld,
+  // was man tippt („2,5h“), erst beim Verlassen die formatierte Dauer
   const durationField = (
     <Input
-      value={fromTo !== null ? formatDuration(fromTo) : v.duration}
-      onChange={(e) => set({ duration: e.target.value, from: "", to: "" })}
-      onBlur={(e) => {
+      value={editingDuration ? v.duration : fromTo !== null ? formatDuration(fromTo) : v.duration}
+      onFocus={() => {
+        setEditingDuration(true);
+        if (fromTo !== null) set({ duration: formatDuration(fromTo) });
+      }}
+      onChange={(e) => {
         const m = parseDuration(e.target.value);
-        if (m && fromTo === null) set({ duration: formatDuration(m) });
+        set(v.from ? { duration: e.target.value, ...(m ? { to: addMinutesToTime(v.from, m) } : {}) } : { duration: e.target.value, to: "" });
+      }}
+      onBlur={(e) => {
+        setEditingDuration(false);
+        const m = parseDuration(e.target.value);
+        if (m) set({ duration: formatDuration(m) });
       }}
       placeholder="Dauer, z. B. 2,5h"
       className={cn("num h-9 text-right", v.duration && !minutes && "border-destructive")}
@@ -203,9 +214,17 @@ export function EntryForm({ ctx, initial, entryId, onDone, layout = "row" }: { c
       )}
       <LabeledField label="Von – Bis" className={cn(stack && "max-sm:col-span-2")}>
         <div className="flex items-center gap-1">
-          <Input type="time" value={v.from} onChange={(e) => set({ from: e.target.value })} className="num h-9 min-w-0 flex-1 px-2" aria-label="Von" />
+          <Input type="time" value={v.from} onChange={(e) => {
+              // Neuer Start bei schon bekannter Dauer und ohne Ende: Ende = Start + Dauer
+              const d = parseDuration(v.duration);
+              set(!v.to && d && e.target.value ? { from: e.target.value, to: addMinutesToTime(e.target.value, d) } : { from: e.target.value });
+            }} className="num h-9 min-w-0 flex-1 px-2" aria-label="Von" />
           <span className="text-muted-foreground">–</span>
-          <Input type="time" value={v.to} onChange={(e) => set({ to: e.target.value })} className="num h-9 min-w-0 flex-1 px-2" aria-label="Bis" />
+          <Input type="time" value={v.to} onChange={(e) => {
+              // Neues Ende: Die Dauer rechnet sich aus Start und Ende
+              const m = v.from && e.target.value ? minutesBetween(v.from, e.target.value) : null;
+              set({ to: e.target.value, ...(m ? { duration: formatDuration(m) } : {}) });
+            }} className="num h-9 min-w-0 flex-1 px-2" aria-label="Bis" />
         </div>
       </LabeledField>
       <LabeledField label="Stundensatz" className={cn(stack && "max-sm:col-span-2")}>
@@ -225,7 +244,11 @@ export function EntryForm({ ctx, initial, entryId, onDone, layout = "row" }: { c
         <Switch checked={billable} disabled={flat} onCheckedChange={(b) => set({ billable: b })} aria-label="Abrechenbar" />
         <span>{flat ? "Intern, in der Pauschale enthalten" : billable ? "Abrechenbar" : "Nicht abrechenbar"}</span>
         {billable && minutes ? <span className="num whitespace-nowrap text-muted-foreground">· {formatCurrency(value)}</span> : null}
-        {minutes && rounded !== minutes ? <span className="num whitespace-nowrap text-muted-foreground">· gerundet auf {formatDuration(rounded)}</span> : null}
+        {minutes && rounded !== minutes ? (
+          <span className="num whitespace-nowrap text-muted-foreground">
+            · wird gespeichert als {v.from ? `${v.from}–${addMinutesToTime(v.from, rounded)} (${formatDuration(rounded)})` : formatDuration(rounded)}
+          </span>
+        ) : null}
       </label>
     </div>
   );
