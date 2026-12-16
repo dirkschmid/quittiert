@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
+import { ROUNDING_MODE_LABELS, ROUNDING_MODES, ROUNDING_STEPS } from "@/lib/time-rounding";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Disclosure } from "@/components/disclosure";
@@ -192,6 +193,39 @@ export function CompanySettingsForm({ settings }: { settings: CompanySettingsDat
           />
         </div>
         <TextField name="defaultHourlyRate" label="Stundensatz (netto)" numeric inputMode="decimal" defaultValue={s?.defaultHourlyRate ?? 95} errors={err("defaultHourlyRate")} description="Gilt in der Zeiterfassung, wenn weder Projekt noch Leistung einen eigenen Satz haben." fieldClassName="sm:col-span-6" />
+        {/* Zeiten runden: eine Regel für alle Einträge, beim Speichern (src/lib/time-rounding.ts) */}
+        <Field className="sm:col-span-3">
+          <FieldLabel htmlFor="f-timeRoundingStep">Zeiten runden auf</FieldLabel>
+          <Select name="timeRoundingStep" defaultValue={String(s?.timeRoundingStep ?? 1)} onValueChange={() => setDirty(true)}>
+            <SelectTrigger id="f-timeRoundingStep" className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {ROUNDING_STEPS.map((step) => (
+                <SelectItem key={step} value={String(step)}>
+                  {step === 1 ? "ganze Minuten (nicht runden)" : `${step} Minuten`}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <FieldDescription>Gilt beim Speichern jeder Zeit, auch von der Stoppuhr. Von und Bis bleiben, wie sie sind.</FieldDescription>
+        </Field>
+        <Field className="sm:col-span-3">
+          <FieldLabel htmlFor="f-timeRoundingMode">Richtung</FieldLabel>
+          <Select name="timeRoundingMode" defaultValue={s?.timeRoundingMode ?? "nearest"} onValueChange={() => setDirty(true)}>
+            <SelectTrigger id="f-timeRoundingMode" className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {ROUNDING_MODES.map((m) => (
+                <SelectItem key={m} value={m}>
+                  {ROUNDING_MODE_LABELS[m]}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <FieldDescription>Kaufmännisch: zur näheren Stufe. Ein angefangener Eintrag zählt mindestens eine Stufe.</FieldDescription>
+        </Field>
         <TaxReserveField initial={s?.taxReservePercent ?? 35} errors={err("taxReservePercent")} onChange={() => setDirty(true)} />
         <NumberingFields
           companyName={companyName}

@@ -4,6 +4,12 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+**Neu**
+- **Zeiten runden:** Unter *Einstellungen › Unternehmen* legst du fest, ob erfasste Zeiten auf 5, 10, 15 oder 30 Minuten gerundet werden, aufrunden, abrunden oder kaufmännisch. Die Regel gilt beim Speichern jeder Zeit, auch von der Stoppuhr, sodass die angezeigte Dauer genau die abgerechnete ist. Von und Bis bleiben, wie sie waren, und das Formular zeigt vorher, worauf gerundet wird. Standard bleibt: ganze Minuten.
+
+**Behoben**
+- **„ausgeschöpft“ statt „fast ausgeschöpft“:** Bei genau erreichtem Kontingent, etwa 3 von 3 h, steht jetzt „ausgeschöpft“. Bisher hieß es dort „fast ausgeschöpft“.
+
 ## 0.102.0 · 15.12.2026 · Optionen beauftragen
 
 Optionen aus einem Angebot lassen sich jetzt als beauftragt festhalten, beim Annehmen oder später, und zählen dann wie feste Abschnitte. Dazu ein ruhigeres Dashboard ohne unbeauftragte Optionen, Beispieldaten, die immer etwas zum Mahnen haben, und eine Webseite mit einheitlichem Menü.

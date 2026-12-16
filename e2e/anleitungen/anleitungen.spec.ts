@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
 import { expect, test, type Locator, type Page } from "@playwright/test";
@@ -215,11 +215,42 @@ test("Beleg hochladen und verbuchen", async ({ page }) => {
   done(s);
 });
 
+/**
+ * Kontoauszug passend zu den gerade offenen Rechnungen (Sparkasse-CSV, Latin-1): Die Beispieldaten entstehen relativ
+ * zum heutigen Tag, ein fester Auszug passt deshalb nicht an jedem Tag. Erste offene Rechnung ganz bezahlt, zweite zur
+ * Hälfte, damit „Zuordnen“ und „Als Teilzahlung zuordnen“ zu sehen sind.
+ */
+async function statementForOpenInvoices(page: Page) {
+  await go(page, "/rechnungen");
+  const rows: { number: string; buyer: string; open: number }[] = [];
+  for (const link of await main(page).getByRole("link", { name: /^MD-R-/ }).all()) {
+    const text = await link.locator("xpath=ancestor::li[1]").innerText();
+    // Zwischen Betrag und € steht ein geschütztes Leerzeichen (Intl)
+    const amount = text.match(/(\d{1,3}(?:\.\d{3})*,\d{2})[\s\u00a0\u202f]€/);
+    if (!amount || /Bezahlt|Entwurf/.test(text)) continue;
+    rows.push({ number: (await link.innerText()).trim(), buyer: text.split("\n")[1]?.trim() ?? "", open: Number(amount[1].replace(/\./g, "").replace(",", ".")) });
+    if (rows.length === 2) break;
+  }
+  expect(rows.length, "zwei offene Rechnungen in den Beispieldaten").toBe(2);
+  const d = new Date();
+  const day = `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getFullYear()).slice(2)}`;
+  const money = (n: number) => n.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const q = (v: string) => `"${v}"`;
+  const head = ["Auftragskonto", "Buchungstag", "Valutadatum", "Buchungstext", "Verwendungszweck", "Glaeubiger ID", "Mandatsreferenz", "Kundenreferenz (End-to-End)", "Sammlerreferenz", "Lastschrift Ursprungsbetrag", "Auslagenersatz Ruecklastschrift", "Beguenstigter/Zahlungspflichtiger", "Kontonummer/IBAN", "BIC (SWIFT-Code)", "Betrag", "Waehrung", "Info"];
+  const line = (r: (typeof rows)[number], amount: number) => ["DE89370400440532013000", day, day, "GUTSCHR. UEBERWEISUNG", `Zahlung Rechnung ${r.number}`, "", "", "NOTPROVIDED", "", "", "", r.buyer, "", "", money(amount), "EUR", "Umsatz gebucht"];
+  const csv = [head, line(rows[0], rows[0].open), line(rows[1], Math.round(rows[1].open * 50) / 100)].map((r) => r.map(q).join(";")).join("\r\n") + "\r\n";
+  const file = path.join(OUT, "..", "..", "test-results", "kontoauszug-anleitung.csv");
+  mkdirSync(path.dirname(file), { recursive: true });
+  writeFileSync(file, Buffer.from(csv, "latin1"));
+  return file;
+}
+
 test("Kontoauszug abgleichen", async ({ page }) => {
   const s = "bankabgleich";
+  const statement = await statementForOpenInvoices(page);
   await go(page, "/bankabgleich");
   await shot(page, s, [main(page).getByRole("button", { name: /Kontoauszug hierher/ })]);
-  await page.locator("input[type=file]").first().setInputFiles(path.join(process.cwd(), "docs/beispielumsaetze/sparkasse-umsaetze.csv"));
+  await page.locator("input[type=file]").first().setInputFiles(statement);
   const assign = main(page).getByRole("button", { name: "Zuordnen", exact: true }).first();
   await expect(assign).toBeVisible({ timeout: 30_000 });
   await shot(page, s, [assign]);

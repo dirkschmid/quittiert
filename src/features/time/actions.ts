@@ -1,6 +1,7 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { asRounding, roundMinutes } from "@/lib/time-rounding";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { type ActionResult, validationFailed } from "@/lib/action-result";
@@ -63,7 +64,8 @@ async function prepare(input: TimeEntryInput) {
       date: fromDateInput(d.date)!,
       startTime: d.startTime ? new Date(d.startTime) : null,
       endTime: d.endTime ? new Date(d.endTime) : null,
-      durationMinutes: d.durationMinutes,
+      // Rundungsregel aus den Einstellungen (Stoppuhr wie Eingabe von Hand); Von und Bis bleiben unverändert
+      durationMinutes: roundMinutes(d.durationMinutes, asRounding(company?.timeRoundingStep, company?.timeRoundingMode)),
       customerId: d.customerId,
       projectId: d.projectId || null,
       serviceItemId: d.serviceItemId || null,

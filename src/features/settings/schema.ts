@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { formBoolean, optionalText, requiredText } from "@/lib/action-result";
+import { ROUNDING_MODES, ROUNDING_STEPS } from "@/lib/time-rounding";
 import { parseDecimal } from "@/lib/calc";
 import { compact, isValidBic, isValidIban, isValidVatId } from "@/lib/validation";
 import { isCompanyCode, numberStem, validateNumberTemplate } from "@/lib/number-format";
@@ -62,6 +63,9 @@ export const companySettingsFields = z.object({
   taxationMethod: z.enum(["IST", "SOLL"]),
   defaultHourlyRate: z.preprocess((v) => (typeof v === "string" ? parseDecimal(v) : v), z.number().min(0, "Mindestens 0").max(10000, "Unplausibel hoch")),
   vatPeriod: z.enum(["MONTHLY", "QUARTERLY"]),
+  // Zeiten runden beim Speichern (src/lib/time-rounding.ts): Schritt in Minuten, Richtung
+  timeRoundingStep: z.coerce.number().int().refine((n) => (ROUNDING_STEPS as readonly number[]).includes(n), "Bitte einen Schritt wählen").default(1),
+  timeRoundingMode: z.enum(ROUNDING_MODES).default("nearest"),
   vatDeadlineExtension: formBoolean,
   // Wochenlimit abgerechneter Stunden (Nebentätigkeit); leer = kein Limit
   weeklyHourLimit: z.preprocess(
