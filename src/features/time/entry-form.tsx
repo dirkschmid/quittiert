@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { NO_ROUNDING, roundMinutes } from "@/lib/time-rounding";
 import { Plus, SlidersHorizontal } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -78,7 +79,9 @@ export function EntryForm({ ctx, initial, entryId, onDone, layout = "row" }: { c
   const section = project?.sections.find((x) => `${x.quoteId}|${x.key}` === v.section) ?? null;
   const autoRate = resolveRate({ section, project, service, fallback: ctx.defaultHourlyRate });
   const rate = v.rate.trim() ? parseDecimal(v.rate) : autoRate;
-  const value = minutes ? (minutes / 60) * rate : 0;
+  // Gespeichert wird die gerundete Dauer (Einstellungen › Zeiten runden); der Betrag rechnet schon damit
+  const rounded = minutes ? roundMinutes(minutes, ctx.rounding ?? NO_ROUNDING) : 0;
+  const value = rounded ? (rounded / 60) * rate : 0;
   // Zeit auf einer Pauschale ist in deren Preis enthalten: immer intern, nie auf einer Rechnung
   const flat = !!section?.flat;
   const billable = v.billable && !flat;
@@ -218,10 +221,11 @@ export function EntryForm({ ctx, initial, entryId, onDone, layout = "row" }: { c
           aria-label="Stundensatz"
         />
       </LabeledField>
-      <label className={cn("flex h-9 items-center gap-2.5 text-sm", stack && "col-span-2")}>
+      <label className={cn("flex min-h-9 flex-wrap items-center gap-x-2.5 gap-y-0.5 text-sm", stack && "col-span-2")}>
         <Switch checked={billable} disabled={flat} onCheckedChange={(b) => set({ billable: b })} aria-label="Abrechenbar" />
         <span>{flat ? "Intern, in der Pauschale enthalten" : billable ? "Abrechenbar" : "Nicht abrechenbar"}</span>
-        {billable && minutes ? <span className="num text-muted-foreground">· {formatCurrency(value)}</span> : null}
+        {billable && minutes ? <span className="num whitespace-nowrap text-muted-foreground">· {formatCurrency(value)}</span> : null}
+        {minutes && rounded !== minutes ? <span className="num whitespace-nowrap text-muted-foreground">· gerundet auf {formatDuration(rounded)}</span> : null}
       </label>
     </div>
   );

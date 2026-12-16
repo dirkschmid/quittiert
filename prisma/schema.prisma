@@ -163,6 +163,9 @@ model CompanySettings {
   quoteNumberTemplate        String  @default("{COMPANY}-A-YYYYMMDD-{SEQ4}")
   cancellationNumberTemplate String  @default("{COMPANY}-S-YYYYMMDD-{SEQ4}")
   defaultHourlyRate          Decimal @default(95)
+  /// Zeiten runden beim Speichern: Schritt in Minuten (1 = ganze Minute) und Richtung (nearest, up, down)
+  timeRoundingStep           Int     @default(1)
+  timeRoundingMode           String  @default("nearest")
   /// Sätze für den YAML-Angebotsimport (stundensatz_event, stundensatz_beratung, tagessatz); leer = Standard-Stundensatz
   rateEventHourly            Decimal?
   rateConsultingHourly       Decimal?

@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "@/lib/db";
+import { asRounding } from "@/lib/time-rounding";
 import { toDateInput } from "@/lib/dates";
 import { quotesByProject } from "@/features/projects/project-quotes";
 import { trackableSections } from "./quote-sections";
@@ -10,7 +11,7 @@ export async function getTrackerContext() {
     db.customer.findMany({ where: { archivedAt: null }, orderBy: [{ companyName: "asc" }, { contactName: "asc" }], select: { id: true, companyName: true, contactName: true, shortCode: true, language: true } }),
     db.project.findMany({ where: { status: { not: "COMPLETED" } }, orderBy: { name: "asc" }, select: { id: true, name: true, color: true, customerId: true, hourlyRate: true, status: true } }),
     db.serviceItem.findMany({ where: { archivedAt: null }, orderBy: { title: "asc" } }),
-    db.companySettings.findUnique({ where: { id: 1 }, select: { defaultHourlyRate: true } }),
+    db.companySettings.findUnique({ where: { id: 1 }, select: { defaultHourlyRate: true, timeRoundingStep: true, timeRoundingMode: true } }),
     db.timeEntry.findFirst({ select: { id: true } }),
   ]);
   // Abschnitte der verbindlichen Angebote je Projekt: beim Erfassen wählbar (Stufe 3)
@@ -27,6 +28,8 @@ export async function getTrackerContext() {
     projects: projects.map((p) => ({ id: p.id, name: p.name, color: p.color, customerId: p.customerId, hourlyRate: p.hourlyRate?.toNumber() ?? null, status: p.status, sections: sectionsOf(p.id), lastSection: sectionsOf(p.id).some((x) => `${x.quoteId}|${x.key}` === lastOf.get(p.id)) ? lastOf.get(p.id)! : null })),
     services: services.map((s) => ({ id: s.id, title: s.title, description: s.description, defaultRate: s.defaultRate.toNumber(), unit: s.unit, taxRate: s.taxRate.toNumber() })),
     defaultHourlyRate: company?.defaultHourlyRate.toNumber() ?? 95,
+    /** Rundungsregel: Das Formular zeigt die Dauer, die gespeichert wird */
+    rounding: asRounding(company?.timeRoundingStep, company?.timeRoundingMode),
     /** Schon einmal Zeiten erfasst? Sonst zeigt die Kopfzeile nur einen kleinen Stoppuhr-Knopf */
     hasEntries: !!anyEntry,
   };

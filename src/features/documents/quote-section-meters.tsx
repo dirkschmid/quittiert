@@ -6,6 +6,8 @@ const num = (n: number) => n.toLocaleString("de-DE", { maximumFractionDigits: 1 
 const BAR: Record<WatchTone, MeterTone> = { ok: "accent", near: "warn", over: "over" };
 const TEXT: Record<WatchTone, string> = { ok: "text-muted-foreground", near: "text-status-open", over: "text-status-overdue" };
 const NOTE: Record<WatchTone, string | null> = { ok: null, near: "fast ausgeschöpft", over: "überschritten" };
+/** Genau erreicht ist nicht „fast“: 3 von 3 h heißt ausgeschöpft (auf die angezeigten zwei Stellen genau) */
+const note = (tone: WatchTone, value: number, planned: number) => (tone === "near" && planned > 0 && Math.abs(value - planned) < 0.005 ? "ausgeschöpft" : NOTE[tone]);
 
 export type SectionMeter = { key: string; title: string; unit: "HUR" | "DAY"; planned: number; billed: number; tone: WatchTone; tracked?: number; trackedTone?: WatchTone };
 
@@ -31,7 +33,7 @@ export function QuoteSectionMeters({ sections, tracked = false }: { sections: Se
               <span className={cn("num ml-auto shrink-0", TEXT[tone])}>
                 {num(value)} von {num(s.planned)} {unit}
                 {tracked && " erfasst"}
-                {NOTE[tone] && <span className="ml-1">· {NOTE[tone]}</span>}
+                {note(tone, value, s.planned) && <span className="ml-1">· {note(tone, value, s.planned)}</span>}
               </span>
             </div>
             <Meter value={value} max={s.planned} tone={BAR[tone]} minVisible={3} label={`${s.key} ${s.title}: ${num(value)} von ${num(s.planned)} ${unit} ${tracked ? "erfasst" : "abgerechnet"}`} />
