@@ -66,6 +66,15 @@ test("Komplexes Angebot: Budget, Teilrechnung über zwei Teile, Monat im Tagessa
   await expect(entry.getByRole("button", { name: "Speichern" })).toBeInViewport({ ratio: 1 });
   await entry.getByLabel("Tätigkeit").fill("Workshop vorbereiten");
   await entry.getByLabel("Dauer").fill("2h");
+  // Start, Ende und Dauer hängen zusammen: Start dazu → Ende; Dauer ändern → Ende wandert; Ende ändern → Dauer
+  await entry.getByLabel("Von").fill("09:00");
+  await expect(entry.getByLabel("Bis")).toHaveValue("11:00");
+  await entry.getByLabel("Dauer").fill("2,5h");
+  await expect(entry.getByLabel("Bis")).toHaveValue("11:30");
+  await entry.getByLabel("Bis").fill("12:00");
+  await expect(entry.getByLabel("Dauer")).toHaveValue("3:00");
+  await entry.getByLabel("Dauer").fill("2h");
+  await expect(entry.getByLabel("Bis")).toHaveValue("11:00");
   await entry.getByRole("combobox", { name: "Abschnitt im Angebot" }).click();
   await page.getByRole("option", { name: /A1/ }).click();
   await entry.getByRole("button", { name: "Speichern" }).click();
