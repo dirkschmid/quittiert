@@ -4,6 +4,10 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+## 0.103.0 · 16.12.2026 · Zeiten runden
+
+Erfasste Zeiten lassen sich jetzt nach einer Regel runden, etwa auf 15 Minuten aufrunden, damit die angezeigte Dauer genau die abgerechnete ist. Dazu „ausgeschöpft“, wenn ein Kontingent genau erreicht ist.
+
 **Neu**
 - **Zeiten runden:** Unter *Einstellungen › Unternehmen* legst du fest, ob erfasste Zeiten auf 5, 10, 15 oder 30 Minuten gerundet werden, aufrunden, abrunden oder kaufmännisch. Die Regel gilt beim Speichern jeder Zeit, auch von der Stoppuhr, sodass die angezeigte Dauer genau die abgerechnete ist. Von und Bis bleiben, wie sie waren, und das Formular zeigt vorher, worauf gerundet wird. Standard bleibt: ganze Minuten.
 
