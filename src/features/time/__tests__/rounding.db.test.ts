@@ -18,7 +18,7 @@ afterAll(async () => {
 });
 
 describe("Zeiten runden beim Speichern", () => {
-  it("rundet nach der Einstellung, Von und Bis bleiben", async () => {
+  it("rundet nach der Einstellung, das Ende rückt mit", async () => {
     // Allein ausgeführt hat die Testdatenbank noch keine Firmendaten: dann anlegen und danach wieder entfernen
     let company = await db.companySettings.findUnique({ where: { id: 1 }, select: { timeRoundingStep: true, timeRoundingMode: true } });
     if (!company) {
@@ -43,7 +43,9 @@ describe("Zeiten runden beim Speichern", () => {
     entries.push(up.data!.id);
     const saved = await db.timeEntry.findUniqueOrThrow({ where: { id: up.data!.id } });
     expect(saved.durationMinutes).toBe(135);
-    expect(saved.endTime?.toISOString()).toBe(end);
+    // Eine Wahrheit je Eintrag: Das Ende rückt mit der gerundeten Dauer (09:00–11:15), der Start bleibt
+    expect(saved.startTime?.toISOString()).toBe(start);
+    expect(saved.endTime?.toISOString()).toBe(new Date(2026, 11, 16, 11, 15).toISOString());
 
     // Auch beim Ändern
     await db.companySettings.update({ where: { id: 1 }, data: { timeRoundingStep: 15, timeRoundingMode: "down" } });
