@@ -4,6 +4,10 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+## 0.105.1 · 18.12.2026 · Genau auf den Cent
+
+Die Projektseite zeigt den Wert der Zeiten jetzt auf den Cent genau so, wie er auf der Rechnung steht.
+
 **Behoben**
 - **Wert der Zeiten ohne Cent-Drift:** Auf der Projektseite wurde der Wert jedes Zeiteintrags einzeln auf Cent gerundet und dann addiert. Bei krummen Dauern liefen die Rundungen auseinander: 14 h zu 100 € ergaben „Noch nicht abgerechnet: 1.400,01 €“, auf der Rechnung stehen 1.400,00 €. Jetzt wird erst die Summe gerundet, auf der Projektseite, je Monat und je Tätigkeit, so wie es Projektliste, Zeiterfassung und Rechnung schon taten.
 
