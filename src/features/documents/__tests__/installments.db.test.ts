@@ -4,6 +4,7 @@ import { calculate } from "@/lib/calc";
 import { assertTestDatabase } from "@/test/test-db";
 import { convertQuoteToInvoice } from "../actions";
 import { createDownPaymentInvoice } from "../installment-actions";
+import { dueDownPayments } from "../installments";
 import { EMPTY_STRUCTURE, serializeStructure } from "../structure";
 
 vi.mock("next/cache", () => ({ refresh: () => {}, revalidatePath: () => {}, revalidateTag: () => {} }));
@@ -56,6 +57,10 @@ afterAll(async () => {
   await db.document.deleteMany({ where: { customerId, finalizedAt: null } });
 });
 
+const idOf = (res: Awaited<ReturnType<typeof createDownPaymentInvoice>>) => {
+  if (!res.ok || !res.data) throw new Error(res.message);
+  return res.data.id;
+};
 const load = (id: string) => db.document.findUniqueOrThrow({ where: { id }, include: { items: { orderBy: { position: "asc" } } } });
 let n = 0;
 async function finalize(id: string) {
@@ -64,9 +69,7 @@ async function finalize(id: string) {
 
 describe("Abschlags- und Schlussrechnungen", () => {
   it("1. Abschlag: 30 % vom Angebot, anteilig je Steuersatz; das Angebot gilt als angenommen", async () => {
-    const res = await createDownPaymentInvoice(quoteId, 0);
-    expect(res.ok).toBe(true);
-    const inv = await load(res.data!.id);
+    const inv = await load(idOf(await createDownPaymentInvoice(quoteId, 0)));
     expect(inv).toMatchObject({ installmentKind: "DOWN", installmentNo: 1, sourceDocumentId: quoteId, salesOrderReference: `AB-A-${RUN}` });
     expect(inv.items.map((it) => [it.title, it.taxRate.toNumber(), it.lineNet.toNumber()])).toEqual([
       ["1. Abschlag bei Auftrag (19 %)", 19, 2400],
@@ -75,23 +78,20 @@ describe("Abschlags- und Schlussrechnungen", () => {
     expect(inv.netTotal.toNumber()).toBe(3000);
     expect((await db.document.findUniqueOrThrow({ where: { id: quoteId } })).status).toBe("ACCEPTED");
     // Ein zweiter Klick legt keine zweite Rechnung an
-    const again = await createDownPaymentInvoice(quoteId, 0);
-    expect(again.data?.id).toBe(inv.id);
+    expect(idOf(await createDownPaymentInvoice(quoteId, 0))).toBe(inv.id);
     await finalize(inv.id);
   });
 
   it("Schlussrechnung wartet, solange ein Abschlag noch Entwurf ist", async () => {
-    const res = await createDownPaymentInvoice(quoteId, 1);
-    expect((await load(res.data!.id)).netTotal.toNumber()).toBe(2000);
+    const second = idOf(await createDownPaymentInvoice(quoteId, 1));
+    expect((await load(second)).netTotal.toNumber()).toBe(2000);
     const blocked = await convertQuoteToInvoice(quoteId, undefined, { final: true });
     expect(blocked).toMatchObject({ ok: false });
-    await finalize(res.data!.id);
+    await finalize(second);
   });
 
   it("Schlussrechnung: alle Leistungen, Abschläge je Steuersatz abgezogen, Summen sind der Rest", async () => {
-    const res = await convertQuoteToInvoice(quoteId, undefined, { final: true });
-    expect(res.ok).toBe(true);
-    const inv = await load(res.data!.id);
+    const inv = await load(idOf(await convertQuoteToInvoice(quoteId, undefined, { final: true })));
     expect(inv.installmentKind).toBe("FINAL");
     expect(inv.items.map((it) => [it.quantity.toNumber(), it.taxRate.toNumber(), it.lineNet.toNumber()])).toEqual([
       [80, 19, 8000],
@@ -106,5 +106,19 @@ describe("Abschlags- und Schlussrechnungen", () => {
     expect([inv.netTotal.toNumber(), inv.taxTotal.toNumber(), inv.grossTotal.toNumber()]).toEqual([5000, 830, 5830]);
     expect(await convertQuoteToInvoice(quoteId, undefined, { final: true })).toMatchObject({ ok: false });
     expect(await createDownPaymentInvoice(quoteId, 0)).toMatchObject({ ok: true });
+  });
+
+  it("Dashboard erinnert an Abschläge, deren Datum erreicht ist", async () => {
+    const structure = { ...EMPTY_STRUCTURE, paymentPlan: { rates: [{ label: "bei Auftrag", kind: "percent" as const, value: 50, due: "2000-01-01" }], finalLabel: "" } };
+    const q = await db.document.create({
+      data: { type: "QUOTE", status: "OPEN", customerId, buyerName: `Frühbucher ${RUN}`, structure: serializeStructure(structure), netTotal: 1000, taxTotal: 190, grossTotal: 1190,
+        items: { create: [{ position: 1, title: "Beratung", quantity: 10, unitCode: "HUR", unitPrice: 100, taxRate: 19, taxCategory: "S", lineNet: 1000 }] },
+      },
+    });
+    await db.document.update({ where: { id: q.id }, data: { number: `AB-A2-${RUN}`, finalizedAt: new Date() } });
+    const due = await dueDownPayments(new Date());
+    expect(due.first).toEqual({ id: q.id, label: `AB-A2-${RUN} · Frühbucher ${RUN}`, text: "1. Abschlag bei Auftrag seit 01.01.2000" });
+    idOf(await createDownPaymentInvoice(q.id, 0));
+    expect((await dueDownPayments(new Date())).first?.id).not.toBe(q.id);
   });
 });

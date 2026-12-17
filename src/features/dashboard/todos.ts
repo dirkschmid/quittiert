@@ -15,6 +15,8 @@ export type TodoInput = {
   corrections?: { message: string; href: string }[];
   /** Angebote, bei denen sich Nachfassen lohnt (läuft bald ab, abgelaufen, lange keine Antwort) */
   followUps?: { count: number; total: number; first: { id: string; label: string; text: string; expired: boolean } | null };
+  /** Abschläge laut Zahlungsplan, deren Datum erreicht ist und die noch nicht gestellt sind (Summe netto) */
+  downPayments?: { count: number; total: number; first: { id: string; label: string; text: string } | null };
   /** Fällige wiederkehrende Rechnungen (noch nicht erzeugt) */
   recurringDue?: number;
   /** null bei Kleinunternehmern: keine Voranmeldung. `href` öffnet die Voranmeldung genau dieses Zeitraums. */
@@ -35,7 +37,7 @@ const hrefOf = (first: Ref | null, count: number) => (count === 1 && first ? `/r
  * Block „Heute zu tun“: nur, was Handeln verlangt, nach Dringlichkeit sortiert
  * (überfällig, Belege prüfen, fällige Abos, Wochenlimit, Sicherung, Entwürfe festschreiben, USt-Voranmeldung).
  */
-export function buildTodos({ overdue, drafts, inboxCount, clarifyCount = 0, recurringDue = 0, followUps, corrections = [], bankWithoutReceipt, vat, weeklyLimit, backup, now }: TodoInput): Todo[] {
+export function buildTodos({ overdue, drafts, inboxCount, clarifyCount = 0, recurringDue = 0, followUps, downPayments, corrections = [], bankWithoutReceipt, vat, weeklyLimit, backup, now }: TodoInput): Todo[] {
   const todos: Todo[] = [];
 
   // Abweichung von einer abgegebenen Voranmeldung: steht ganz oben, weil eine Frist dranhängt
@@ -107,6 +109,19 @@ export function buildTodos({ overdue, drafts, inboxCount, clarifyCount = 0, recu
       amount: followUps.total,
       actionLabel: "Nachfassen",
       href: one ? `/angebote/${followUps.first.id}?nachfassen=1` : "/angebote",
+    });
+  }
+
+  if (downPayments && downPayments.count > 0 && downPayments.first) {
+    const one = downPayments.count === 1;
+    todos.push({
+      id: "downpayment",
+      tone: "open",
+      title: one ? "Abschlag stellen" : `${downPayments.count} Abschläge stellen`,
+      detail: `${downPayments.first.label} · ${downPayments.first.text}${one ? "" : " und weitere"}`,
+      amount: downPayments.total,
+      actionLabel: "Abschlag stellen",
+      href: `/angebote/${downPayments.first.id}#zahlungsplan`,
     });
   }
 

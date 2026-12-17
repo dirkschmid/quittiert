@@ -56,6 +56,7 @@ export function ConvertDialog({
   month: presetMonth,
   defaultOpen = false,
   acceptedOptions = [],
+  final = false,
 }: {
   quoteId: string;
   structure: DocumentStructure;
@@ -69,6 +70,8 @@ export function ConvertDialog({
   defaultOpen?: boolean;
   /** Beauftragte Optionen: wie feste Abschnitte vorausgewählt und im Monat erfassbar */
   acceptedOptions?: string[];
+  /** Schlussrechnung nach Zahlungsplan: gestellte Abschläge werden abgezogen */
+  final?: boolean;
 }) {
   const accepted = new Set(acceptedOptions);
   const router = useRouter();
@@ -184,8 +187,9 @@ export function ConvertDialog({
     startTransition(async () => {
       const res =
         mode === "sections"
-          ? await convertQuoteToInvoice(quoteId, [...selected], { shares: Object.fromEntries([...selected].filter((k) => progress.get(k)?.flat).map((k) => [k, shareOf(k)])) })
+          ? await convertQuoteToInvoice(quoteId, [...selected], { final, shares: Object.fromEntries([...selected].filter((k) => progress.get(k)?.flat).map((k) => [k, shareOf(k)])) })
           : await convertQuoteToInvoice(quoteId, [...monthFlats], {
+              final,
               shares: Object.fromEntries([...monthFlats].map((k) => [k, shareOf(k)])),
               time: timeSections.map((s) => ({ section: s.key, entryIds: (entries ?? []).filter((e) => assign[e.id] === s.key).map((e) => e.id) })),
               period: period ?? undefined,
@@ -317,8 +321,9 @@ export function ConvertDialog({
       <DialogContent className="sm:max-w-xl">
         <DialogHeader>
           {/* Ein Name für dieselbe Handlung, wo immer sie beginnt (DESIGN_PRINCIPLES §1a): Abrechnen */}
-          <DialogTitle>Abrechnen</DialogTitle>
+          <DialogTitle>{final ? "Schlussrechnung" : "Abrechnen"}</DialogTitle>
           <DialogDescription>
+            {final && "Die gestellten Abschlagsrechnungen werden abgezogen. "}
             {mode === "sections"
               ? "Nach dem Angebot: Wähle die Abschnitte, die du jetzt abrechnest. Richtwerte werden mit der unteren Menge übernommen; die tatsächliche Menge trägst du im Entwurf ein."
               : "Nach dem Angebot, ein Monat: Erfasste Zeiten ordnest du den Aufwand-Abschnitten zu, Pauschalen ganz oder anteilig."}
