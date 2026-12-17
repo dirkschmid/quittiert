@@ -47,13 +47,14 @@ export function PreviewCanvas({ config, set, company }: { config: TemplateConfig
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-muted/50 dark:bg-background">
       {/* Toolbar */}
-      <div className="flex h-12 shrink-0 items-center gap-2 border-b bg-card px-3">
+      {/* Bricht in schmalen Ansichten um, statt die Seite zu verbreitern (Dokumentart oben, Falzmarken und Zoom darunter) */}
+      <div className="flex min-h-12 w-full min-w-0 shrink-0 flex-wrap items-center gap-2 border-b bg-card px-3 py-2">
         <ToggleGroup type="single" variant="outline" size="sm" value={kind} onValueChange={(v) => v && setKind(v as PreviewKind)}>
           <ToggleGroupItem value="INVOICE" className="px-3 text-xs">Rechnung</ToggleGroupItem>
           <ToggleGroupItem value="QUOTE" className="px-3 text-xs">Angebot</ToggleGroupItem>
           <ToggleGroupItem value="QUOTE_PARTS" className="px-3 text-xs">Mehrteilig</ToggleGroupItem>
         </ToggleGroup>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex flex-wrap items-center gap-2">
           <Tooltip>
             <TooltipTrigger asChild>
               <Toggle

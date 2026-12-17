@@ -10,6 +10,9 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 **Verbessert**
 - **Anleitungen gleich auf der Hilfe-Seite:** Wer auf „Hilfe“ klickt, sieht oben direkt alle Anleitungen „So geht’s“ nach Bereichen, ohne Umweg über eine weitere Seite. Darunter folgen wie bisher „Wie die App rechnet“, die Tastenkürzel und die Begriffe von A bis Z.
 
+**Behoben**
+- **Layout-Editor auf dem iPhone:** Die Leiste über der Vorschau (Rechnung, Angebot, Mehrteilig, Falzmarken, Zoom) machte die Seite in schmalen Ansichten breiter als den Bildschirm, alles ließ sich seitlich verschieben und „Einpassen“ passte nicht. Die Leiste bricht jetzt um, die Seite bleibt in der Breite des Bildschirms.
+
 ## 0.104.0 · 17.12.2026 · Eine Wahrheit je Zeit
 
 Von, Bis und Dauer eines Zeiteintrags passen jetzt immer zusammen, auch mit Rundung, und hängen im Formular aneinander. Die Kontingente zeigen klar, ob etwas fast voll, voll und noch abzurechnen, erledigt oder überschritten ist.
