@@ -32,11 +32,15 @@ export function PaymentPlanField({ plan, quoteNet, onChange }: { plan: PaymentPl
     <div className="space-y-4">
       <ol className="space-y-3">
         {plan.rates.map((r, i) => (
-          <li key={i} className="grid grid-cols-2 gap-x-3 gap-y-2 rounded-lg border p-3 sm:grid-cols-[2rem_minmax(0,1fr)_7rem_8rem_9.5rem_auto] sm:items-end">
-            <span className="num col-span-2 text-xs text-muted-foreground sm:col-span-1 sm:pb-2.5">{i + 1}.</span>
-            <Field className="col-span-2 sm:col-span-1">
+          <li key={i} className="grid grid-cols-2 gap-x-3 gap-y-3 rounded-lg border p-3 sm:grid-cols-3">
+            <Field className="col-span-full">
               <FieldLabel htmlFor={`plan-label-${i}`}>Abschlag {i + 1}: Anlass</FieldLabel>
-              <Input id={`plan-label-${i}`} value={r.label} maxLength={120} onChange={(e) => set(i, { label: e.target.value })} placeholder="z. B. bei Auftrag" />
+              <div className="flex gap-2">
+                <Input id={`plan-label-${i}`} value={r.label} maxLength={120} onChange={(e) => set(i, { label: e.target.value })} placeholder="z. B. bei Auftrag" />
+                <Button type="button" variant="ghost" size="icon" className="shrink-0" aria-label={`Abschlag ${i + 1} entfernen`} disabled={plan.rates.length === 1} onClick={() => onChange({ ...plan, rates: plan.rates.filter((_, j) => j !== i) })}>
+                  <Trash2 />
+                </Button>
+              </div>
             </Field>
             <Field>
               <FieldLabel htmlFor={`plan-kind-${i}`}>Art</FieldLabel>
@@ -61,17 +65,16 @@ export function PaymentPlanField({ plan, quoteNet, onChange }: { plan: PaymentPl
                 onChange={(e) => set(i, { value: parseDecimal(e.target.value) })}
                 placeholder={r.kind === "percent" ? "30" : "2.000"}
               />
+              {r.kind === "percent" && (
+                <FieldDescription>
+                  = <span className="num">{formatCurrency(rates[i])}</span> netto
+                </FieldDescription>
+              )}
             </Field>
-            <Field>
+            <Field className="col-span-2 sm:col-span-1">
               <FieldLabel htmlFor={`plan-due-${i}`}>Erinnern am</FieldLabel>
               <Input id={`plan-due-${i}`} type="date" className="num" value={r.due} onChange={(e) => set(i, { due: e.target.value })} />
             </Field>
-            <div className="flex items-end justify-between gap-2 sm:justify-end">
-              <span className="num pb-2 text-sm text-muted-foreground sm:hidden">{formatCurrency(rates[i])}</span>
-              <Button type="button" variant="ghost" size="icon" aria-label={`Abschlag ${i + 1} entfernen`} disabled={plan.rates.length === 1} onClick={() => onChange({ ...plan, rates: plan.rates.filter((_, j) => j !== i) })}>
-                <Trash2 />
-              </Button>
-            </div>
           </li>
         ))}
       </ol>

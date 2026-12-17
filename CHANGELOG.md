@@ -4,6 +4,9 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+**Neu**
+- **Abschläge und Schlussrechnung nach Zahlungsplan:** Im Angebot unter „Bedingungen und Schluss“ legst du einen Zahlungsplan an: Abschläge in Prozent der Angebotssumme oder als Betrag, je mit Anlass („bei Auftrag“) und auf Wunsch einem Datum. Der Plan steht im Angebot unter der Summe, mit dem Rest für die Schlussrechnung. Im festgeschriebenen Angebot stellt die Karte „Zahlungsplan“ jeden Abschlag mit einem Klick als Rechnungsentwurf, bei mehreren Steuersätzen anteilig je Satz. Die Schlussrechnung enthält alle Leistungen, nach Angebot oder nach erfassten Zeiten, und zieht jede gestellte Abschlagsrechnung mit Nummer, Datum und Umsatzsteuer ab (§ 14 Abs. 5 UStG). Ihre Summe ist der Rest, Berichte, Voranmeldung, EÜR und DATEV zählen nichts doppelt. Ist das Datum eines Abschlags erreicht, erinnert das Dashboard mit „Abschlag stellen“. Auch im YAML-Format als `zahlungsplan`, dazu die Anleitung „Abschläge und Schlussrechnung“.
+
 ## 0.104.0 · 17.12.2026 · Eine Wahrheit je Zeit
 
 Von, Bis und Dauer eines Zeiteintrags passen jetzt immer zusammen, auch mit Rundung, und hängen im Formular aneinander. Die Kontingente zeigen klar, ob etwas fast voll, voll und noch abzurechnen, erledigt oder überschritten ist.

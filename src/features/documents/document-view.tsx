@@ -793,7 +793,7 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
               quoteNet={doc.net}
               installments={installments}
               canIssue={canIssue}
-              finalAction={
+              finalAction={(primary) =>
                 sectioned && d.structure ? (
                   <ConvertDialog
                     quoteId={doc.id}
@@ -803,13 +803,13 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
                     acceptedOptions={doc.acceptedOptions}
                     final
                     trigger={
-                      <Button size="sm">
+                      <Button size="sm" variant={primary ? "default" : "outline"}>
                         <ArrowRightLeft /> Schlussrechnung stellen
                       </Button>
                     }
                   />
                 ) : (
-                  <Button size="sm" onClick={issueFinal} disabled={pending}>
+                  <Button size="sm" variant={primary ? "default" : "outline"} onClick={issueFinal} disabled={pending}>
                     {pending ? <Spinner /> : <ArrowRightLeft />} Schlussrechnung stellen
                   </Button>
                 )

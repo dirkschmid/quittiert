@@ -149,7 +149,14 @@ Der Eingangsordner erledigt auch „Belege per Teilen“ und „Upload ganzer Or
 
 ## Abschlagsrechnungen und Zahlungsplan im Angebot
 
-Im Angebot festlegen, wann welcher Anteil fällig wird (z. B. 30 % bei Auftrag, 40 % nach Konzept, Rest bei Abnahme), daraus mit einem Klick die Abschlags- und die Schlussrechnung, die bereits gezahlte Abschläge abzieht. Passt zu den mehrteiligen Angeboten und zur Teilabrechnung.
+Umgesetzt (unveröffentlicht). Entscheidungen:
+
+- **Plan im Angebot:** `structure.paymentPlan` (Abschläge in Prozent der Angebotssumme oder als Betrag netto, Anlass, optionales Datum; Anlass der Schlussrechnung). Teil der Gliederung, damit GoBD-geschützt, im PDF und im YAML. Rechnungen übernehmen ihn nicht.
+- **Abschlagsrechnung:** gewöhnliche Rechnung über den Anteil, bei mehreren Steuersätzen anteilig je Satz. `Document.installmentKind = "DOWN"`, `installmentNo` = Nummer der Rate, Bezug über `sourceDocumentId`.
+- **Schlussrechnung:** alle Leistungen (nach Angebot oder erfassten Zeiten) plus je festgeschriebener, nicht stornierter Abschlagsrechnung und Steuersatz eine Abzugszeile mit Menge −1 (§ 14 Abs. 5 UStG). So sind ihre Summen der Rest, und Berichte, Ist- und Soll-Versteuerung, EÜR und DATEV zählen ohne Sonderfall richtig. Gestellt erst, wenn kein Entwurf mehr offen ist.
+- **Erinnerung:** Dashboard „Abschlag stellen“, sobald das Datum einer Rate erreicht ist und es noch keine Rechnung dazu gibt.
+
+Offen: Stand „2 von 3 Abschlägen gestellt“ auch auf der Projektseite; Abschläge vorab als Anzahlung ohne Rechnung (Zahlungseingang vor Rechnung) gibt es bewusst nicht.
 
 ## Bankimport: Spalten selbst zuordnen und weitere Banken
 
