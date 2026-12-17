@@ -1,5 +1,6 @@
 import { fillPlaceholders, type PlaceholderValues } from "@/features/conditions/blocks";
 import type { BuyerSnapshot, DocumentType } from "@/features/documents/types";
+import { planLines } from "@/features/documents/payment-plan";
 import { allSections, type DocumentStructure } from "@/features/documents/structure";
 import { ZERO_RATE_CATEGORIES } from "@/features/documents/types";
 import type { CompanySettingsData } from "@/features/settings/queries";
@@ -133,7 +134,7 @@ export type RenderModel = {
   estimate: { label: string; value: string } | null;
   notes: string[];
   /** Listen nach den Summen: Kostenhinweise, Konditionen, „nicht enthalten“ */
-  extras: { key: "costNotes" | "conditions" | "notIncluded"; title: string; items: string[] }[];
+  extras: { key: "costNotes" | "conditions" | "notIncluded" | "paymentPlan"; title: string; items: string[] }[];
   footer: string[];
   /** Fußzeile im Stil „Editorial“ (Vorlage footerStyle = EDITORIAL), sonst null */
   editorialFooter: EditorialFooter | null;
@@ -425,6 +426,8 @@ export function buildRenderModel(t: TemplateConfig, c: CompanySettingsData | nul
       { key: "costNotes" as const, title: T.costNotes, items: structure?.costNotes ?? [] },
       { key: "conditions" as const, title: T.conditions, items: structure?.conditions ?? [] },
       { key: "notIncluded" as const, title: T.notIncluded, items: structure?.notIncluded ?? [] },
+      // Einfaches Angebot: Zahlungsplan als eigene Liste unter der Summe (gegliedert: unter der Kostentabelle)
+      { key: "paymentPlan" as const, title: T.paymentPlan, items: doc.kind === "QUOTE" && !structured && structure?.paymentPlan ? planLines(structure.paymentPlan, calc.net, (v) => docMoney(lang, v), lang) : [] },
     ]
       .map((e) => ({ ...e, items: e.items.map((x) => x.trim()).filter(Boolean) }))
       .filter((e) => e.items.length > 0),

@@ -203,6 +203,8 @@ Angebotssumme = Abschnitte mit fest und einmalig. Richtwerte separat als Spanne 
 ## Texte am Ende
 \`kosten_hinweise\` (Liste, ohne Summen), \`konditionen\` mit \`individuell\` (Liste, „**Titel:** Text“, nur was es nicht als Baustein gibt) und \`bausteine\` (Kürzel der Textbausteine aus meinen Einstellungen, z. B. zahlung, mitwirkung, aenderungen, abnahme, haftung; \`ust\` ergänzt den passenden Umsatzsteuer-Hinweis), \`nicht_enthalten\` (Liste). Schreibe den Text eines Bausteins nicht aus, nenne nur sein Kürzel.
 
+Optional \`zahlungsplan\` (nur Angebote): \`abschlaege\` als Liste mit \`anteil\` (Prozent vom Angebot, z. B. 30) oder \`betrag\` (netto), dazu \`anlass\` (z. B. „bei Auftrag“) und optional \`datum\` (Erinnerung), außerdem \`schluss\` (Anlass der Schlussrechnung, z. B. „nach Abnahme“). Die Abschläge müssen einen Rest für die Schlussrechnung lassen. Beispiel: \`zahlungsplan: { abschlaege: [ { anteil: 30, anlass: bei Auftrag } ], schluss: nach Abnahme }\`.
+
 ## Vor dem Schreiben kläre
 1. Fester Preis oder Abrechnung nach Aufwand?
 2. Verbindlich, Richtwert (wovon hängt er ab?) oder Option?

@@ -62,6 +62,7 @@ import { OutlineEditor } from "./outline-editor";
 import { YamlImportDialog } from "./yaml-import-dialog";
 import { allSections, EMPTY_STRUCTURE, isEmptyStructure, newPart, newSection, normalizeOutline, type DocumentStructure } from "../structure";
 import { TotalsCard } from "./totals-card";
+import { PaymentPlanField } from "./payment-plan-field";
 import { SmallBusinessNotice } from "./small-business-notice";
 import { forecastSmallBusiness } from "@/lib/small-business-guard";
 import { switchToRegularTaxation } from "@/features/settings/actions";
@@ -804,6 +805,18 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
                         </Field>
                       )}
                       </div>
+                    </Disclosure>
+                  </div>
+                  {/* Abschläge und Schlussrechnung: nur wer sie braucht, klappt auf (DESIGN_PRINCIPLES §2) */}
+                  <div className="lg:col-span-2" data-field="extra-paymentPlan">
+                    <Disclosure
+                      variant="plain"
+                      title="Zahlungsplan mit Abschlägen"
+                      summary={structure.paymentPlan ? `${structure.paymentPlan.rates.length} ${structure.paymentPlan.rates.length === 1 ? "Abschlag" : "Abschläge"}, Rest mit der Schlussrechnung` : "optional"}
+                      defaultOpen={!!structure.paymentPlan}
+                      className="border-t-0"
+                    >
+                      <PaymentPlanField plan={structure.paymentPlan} quoteNet={calc.net} onChange={(paymentPlan) => setStructure({ paymentPlan })} />
                     </Disclosure>
                   </div>
                 </>
