@@ -4,6 +4,9 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+**Behoben**
+- **Wert der Zeiten ohne Cent-Drift:** Auf der Projektseite wurde der Wert jedes Zeiteintrags einzeln auf Cent gerundet und dann addiert. Bei krummen Dauern liefen die Rundungen auseinander: 14 h zu 100 € ergaben „Noch nicht abgerechnet: 1.400,01 €“, auf der Rechnung stehen 1.400,00 €. Jetzt wird erst die Summe gerundet, auf der Projektseite, je Monat und je Tätigkeit, so wie es Projektliste, Zeiterfassung und Rechnung schon taten.
+
 ## 0.105.0 · 17.12.2026 · Abschläge und Schlussrechnung
 
 Angebote können jetzt einen Zahlungsplan haben: Abschläge stellst du mit einem Klick, die Schlussrechnung zieht sie richtig ab, und Dashboard und Projektseite zeigen, was fällig ist. Dazu die Anleitungen gleich auf der Hilfe-Seite und ein Layout-Editor, der auch auf dem iPhone passt.

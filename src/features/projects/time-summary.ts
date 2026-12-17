@@ -16,11 +16,12 @@ export function groupByMonth(entries: ProjectEntry[]): MonthGroup[] {
     g.minutes += e.minutes;
     if (isOpen(e)) {
       g.openMinutes += e.minutes;
-      g.openValue = r2(g.openValue + e.amount);
+      g.openValue += e.amount;
     }
     map.set(key, g);
   }
-  return [...map.values()];
+  // Erst die Summe runden (die Beträge der Einträge sind ungerundet), sonst laufen Cent-Rundungen auseinander
+  return [...map.values()].map((g) => ({ ...g, openValue: r2(g.openValue) }));
 }
 
 export type ActivityGroup = { title: string; minutes: number; openValue: number };
@@ -36,14 +37,15 @@ export function groupByActivity(entries: ProjectEntry[], limit = 5): ActivityGro
     const key = title.toLocaleLowerCase("de-DE");
     const g = map.get(key) ?? { title, minutes: 0, openValue: 0 };
     g.minutes += e.minutes;
-    if (isOpen(e)) g.openValue = r2(g.openValue + e.amount);
+    if (isOpen(e)) g.openValue += e.amount;
     map.set(key, g);
   }
+  const rounded = (g: ActivityGroup) => ({ ...g, openValue: r2(g.openValue) });
   const sorted = [...map.values()].sort((a, b) => b.minutes - a.minutes || a.title.localeCompare(b.title, "de-DE"));
-  if (sorted.length <= limit) return sorted;
+  if (sorted.length <= limit) return sorted.map(rounded);
   const rest = sorted.slice(limit - 1);
   return [
-    ...sorted.slice(0, limit - 1),
-    { title: `${rest.length} weitere`, minutes: rest.reduce((s, g) => s + g.minutes, 0), openValue: r2(rest.reduce((s, g) => s + g.openValue, 0)) },
+    ...sorted.slice(0, limit - 1).map(rounded),
+    rounded({ title: `${rest.length} weitere`, minutes: rest.reduce((s, g) => s + g.minutes, 0), openValue: rest.reduce((s, g) => s + g.openValue, 0) }),
   ];
 }

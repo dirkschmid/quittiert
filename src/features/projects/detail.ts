@@ -88,7 +88,9 @@ export async function loadProjectDetail(id: string): Promise<ProjectDetail | nul
   let openValue = 0;
   let invoicedEntryValue = 0;
   const entries: ProjectEntry[] = rows.map((r) => {
-    const amount = r2((r.durationMinutes / 60) * r.hourlyRate.toNumber());
+    // Ungerundet: Erst die Summen werden auf Cent gerundet. Je Eintrag gerundet (241,67 + 16,67 + 8,33 …) liefen
+    // die Rundungen auseinander, 14 h zu 100 € ergaben 1.400,01 € statt 1.400,00 € wie auf der Rechnung.
+    const amount = (r.durationMinutes / 60) * r.hourlyRate.toNumber();
     if (r.billable && !r.invoiced) {
       openMinutes += r.durationMinutes;
       openValue += amount;
