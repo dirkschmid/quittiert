@@ -102,7 +102,7 @@ describe("Render-Modell ist serialisierbar", () => {
 
 describe("Betreff und Konditionen auf einfachen Dokumenten", () => {
   it("Betreff steht im Modell, leer bleibt er weg; Konditionen ohne Gliederung erscheinen unter der Summe", () => {
-    const structure = { salutation: "Liebe Anna,", parts: [], costNotes: [], conditions: ["**Mitwirkung:** Zugänge rechtzeitig"], notIncluded: [], notIncludedIntro: "" };
+    const structure = { salutation: "Liebe Anna,", parts: [], costNotes: [], conditions: ["**Mitwirkung:** Zugänge rechtzeitig"], notIncluded: [], notIncludedIntro: "", paymentPlan: null };
     const m = buildRenderModel(tpl("studio"), company, { ...doc, subject: "  Betreuung November  ", structure });
     expect(m.subject).toBe("Betreuung November");
     expect(m.salutation).toBe("Liebe Anna,");
@@ -118,7 +118,7 @@ describe("Verknüpfung Editor ↔ Vorschau", () => {
     const structure = {
       salutation: "",
       parts: [{ key: "A", title: "Teil", summary: "", period: "", description: "", sections: [{ key: "A1", title: "Erst", period: "", description: "", result: "", notes: [], billing: "", estimate: false, mode: "" as const, option: false, cycle: "" as const, invoiceInterval: "" as const, inAdvance: false, condition: "", sumLabel: "", costTitle: "", amountMax: null }] }],
-      costNotes: [], conditions: [], notIncluded: [], notIncludedIntro: "",
+      costNotes: [], conditions: [], notIncluded: [], notIncludedIntro: "", paymentPlan: null,
     };
     const m = buildRenderModel(tpl("studio"), company, { ...doc, kind: "INVOICE", items: [item("im Abschnitt", "A1"), item("frei", "")], structure });
     const items = m.rows.flatMap((r) => (r.kind === "item" ? [[r.title, r.source]] : []));
@@ -127,7 +127,7 @@ describe("Verknüpfung Editor ↔ Vorschau", () => {
   });
 
   it("Listen unter der Summe tragen ihren Schlüssel", () => {
-    const structure = { salutation: "", parts: [], costNotes: ["Reisekosten"], conditions: [], notIncluded: ["Lizenzen"], notIncludedIntro: "" };
+    const structure = { salutation: "", parts: [], costNotes: ["Reisekosten"], conditions: [], notIncluded: ["Lizenzen"], notIncludedIntro: "", paymentPlan: null };
     const m = buildRenderModel(tpl("studio"), company, { ...doc, structure });
     expect(m.extras.map((e) => e.key)).toEqual(["costNotes", "notIncluded"]);
   });
@@ -135,7 +135,7 @@ describe("Verknüpfung Editor ↔ Vorschau", () => {
 
 describe("Platzhalter der Textbausteine im Dokument", () => {
   it("Zahlungsziel aus Rechnungs- und Fälligkeitsdatum, Stundensatz aus den Einstellungen", () => {
-    const structure = { salutation: "", parts: [], costNotes: [], conditions: ["**Zahlung:** in {zahlungsziel} Tagen", "**Änderungen:** zu {stundensatz}"], notIncluded: [], notIncludedIntro: "" };
+    const structure = { salutation: "", parts: [], costNotes: [], conditions: ["**Zahlung:** in {zahlungsziel} Tagen", "**Änderungen:** zu {stundensatz}"], notIncluded: [], notIncludedIntro: "", paymentPlan: null };
     const m = buildRenderModel(tpl("studio"), { ...company, defaultHourlyRate: 95 } as typeof company, { ...doc, structure });
     expect(m.extras[0].items[0]).toBe("**Zahlung:** in 14 Tagen");
     expect(m.extras[0].items[1]).toMatch(/^\*\*Änderungen:\*\* zu 95,00\s€$/);
@@ -144,7 +144,7 @@ describe("Platzhalter der Textbausteine im Dokument", () => {
 
 describe("Platzhalter auf Englisch", () => {
   it("Betrag und Datum im englischen Format", () => {
-    const structure = { salutation: "", parts: [], costNotes: [], conditions: ["**Changes:** at {stundensatz}", "**Validity:** until {gueltig_bis}"], notIncluded: [], notIncludedIntro: "" };
+    const structure = { salutation: "", parts: [], costNotes: [], conditions: ["**Changes:** at {stundensatz}", "**Validity:** until {gueltig_bis}"], notIncluded: [], notIncludedIntro: "", paymentPlan: null };
     const m = buildRenderModel(tpl("studio"), { ...company, defaultHourlyRate: 95 } as typeof company, { ...doc, kind: "QUOTE", validUntil: "2026-12-21", structure, language: "EN" });
     expect(m.extras[0].items).toEqual(["**Changes:** at €95.00", "**Validity:** until 21/12/2026"]);
   });

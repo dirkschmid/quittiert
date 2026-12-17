@@ -4,7 +4,7 @@ import type { ProjectWatch } from "@/features/documents/billing-watch";
 
 export type MonthlyFigure = { month: string; label: string; income: number; expenses: number };
 
-export type TodoId = "correction" | "overdue" | "inbox" | "clarify" | "bank" | "recurring" | "followup" | "hours" | "backup" | "drafts" | "vat";
+export type TodoId = "correction" | "overdue" | "inbox" | "clarify" | "bank" | "recurring" | "followup" | "downpayment" | "hours" | "backup" | "drafts" | "vat";
 
 /** Ein Punkt im Block „Heute zu tun“. `tone` steuert Farbe von Icon und Betrag, nie die Reihenfolge. */
 export type Todo = {

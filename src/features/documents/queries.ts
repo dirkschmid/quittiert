@@ -79,7 +79,9 @@ export async function getDocument(id: string) {
     include: {
       items: { orderBy: { position: "asc" } },
       sourceDocument: { select: { id: true, number: true, type: true, issueDate: true } },
-      derivedDocuments: { select: { id: true, number: true, type: true, status: true, items: { select: { section: true, quantity: true, unitCode: true, lineNet: true } } } },
+      derivedDocuments: {
+        select: { id: true, number: true, type: true, status: true, installmentKind: true, installmentNo: true, finalizedAt: true, issueDate: true, netTotal: true, items: { select: { section: true, quantity: true, unitCode: true, lineNet: true } } },
+      },
       payments: { orderBy: { paymentDate: "asc" } },
       dunningNotices: { orderBy: { issuedAt: "asc" } },
       project: { select: { id: true, name: true } },
@@ -156,14 +158,21 @@ export async function getDocument(id: string) {
       /** Archivierte PDF ist eine ZUGFeRD-Rechnung (E-Rechnung eingebettet) */
       zugferd: d.archivedPdfZugferd,
     },
-    derived: d.derivedDocuments.map(({ items, ...x }) => ({
-      ...x,
-      status: x.status as DocumentStatusValue,
-      /** abgerechnete Abschnitte ("" = Positionen ohne Abschnitt) – für Teilrechnungen aus Angeboten */
-      sections: [...new Set(items.map((i) => i.section ?? ""))],
-      /** Positionen je Abschnitt: Abrechnungsstand (Stunden, Anteil der Pauschale) */
-      lines: items.map((i) => ({ section: i.section ?? "", quantity: i.quantity.toNumber(), unitCode: i.unitCode, net: i.lineNet.toNumber() })),
-    })),
+    derived: d.derivedDocuments.map(({ items: all, finalizedAt, issueDate, netTotal, ...x }) => {
+      // Abschläge rechnen keine Abschnitte ab, die Abzugszeilen der Schlussrechnung auch nicht
+      const items = x.installmentKind === "DOWN" ? [] : all.filter((i) => !(x.installmentKind === "FINAL" && !i.section && i.quantity.toNumber() < 0));
+      return {
+        ...x,
+        finalized: !!finalizedAt,
+        issueDate: toDateInput(issueDate),
+        net: netTotal.toNumber(),
+        status: x.status as DocumentStatusValue,
+        /** abgerechnete Abschnitte ("" = Positionen ohne Abschnitt) – für Teilrechnungen aus Angeboten */
+        sections: [...new Set(items.map((i) => i.section ?? ""))],
+        /** Positionen je Abschnitt: Abrechnungsstand (Stunden, Anteil der Pauschale) */
+        lines: items.map((i) => ({ section: i.section ?? "", quantity: i.quantity.toNumber(), unitCode: i.unitCode, net: i.lineNet.toNumber() })),
+      };
+    }),
   };
 }
 

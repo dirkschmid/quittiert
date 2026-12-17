@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CheckCircle2, ChevronRight, DatabaseBackup, FilePen, FileWarning, Gauge, Inbox, Landmark, MessageCircleQuestion, MessageSquareReply, Repeat, TriangleAlert } from "lucide-react";
+import { CheckCircle2, ChevronRight, DatabaseBackup, FilePen, FileWarning, Gauge, HandCoins, Inbox, Landmark, MessageCircleQuestion, MessageSquareReply, Repeat, TriangleAlert } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatCurrency } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -13,6 +13,7 @@ const ICONS: Record<TodoId, React.ElementType> = {
   bank: Landmark,
   recurring: Repeat,
   followup: MessageSquareReply,
+  downpayment: HandCoins,
   hours: Gauge,
   backup: DatabaseBackup,
   drafts: FilePen,

@@ -1,5 +1,7 @@
 import "server-only";
 import { db } from "@/lib/db";
+import { todayInput } from "@/lib/dates";
+import { planStatus } from "@/features/documents/payment-plan";
 import { rowToDraft, type DocumentRow } from "@/features/documents/mappers";
 import { allSections } from "@/features/documents/structure";
 import { sectionHourlyRate, sectionProgress, watchTone, type WatchTone } from "@/features/documents/billing-progress";
@@ -38,6 +40,8 @@ export type ProjectQuote = {
   /** Kontingente der Aufwand-Abschnitte (ohne laufende Kosten) mit Abrechnungsstand */
   sections: QuoteSectionState[];
   budget: { type: "HOURS" | "AMOUNT"; value: number } | null;
+  /** Zahlungsplan des Angebots: Stand („2 von 3 Abschlägen gestellt“) und fällige Abschläge; null = ohne Plan */
+  plan: { text: string; due: number; done: boolean } | null;
   /** Abschnitte, deren Zeit nicht ins Stundenbudget zählt: Tagessätze (wenn das Angebot auch Stunden hat) und Pauschalen */
   outsideBudget: string[];
   /** Pauschal-Abschnitte (ohne Optionen): Zeit darauf ist wählbar, aber immer intern */
@@ -56,7 +60,7 @@ export async function quotesByProject(projectIds: string[]): Promise<Map<string,
     where: { type: "QUOTE", projectId: { in: projectIds }, finalizedAt: { not: null }, status: { notIn: ["DRAFT", "REJECTED", "CANCELLED", "SUPERSEDED"] } },
     include: {
       items: { orderBy: { position: "asc" } },
-      derivedDocuments: { where: { type: "INVOICE", status: { not: "CANCELLED" } }, select: { items: { select: { section: true, quantity: true, unitCode: true, lineNet: true } } } },
+      derivedDocuments: { where: { type: "INVOICE", status: { not: "CANCELLED" } }, select: { installmentKind: true, installmentNo: true, finalizedAt: true, items: { select: { section: true, quantity: true, unitCode: true, lineNet: true } } } },
     },
     orderBy: { issueDate: "desc" },
   });
@@ -96,7 +100,9 @@ export async function quotesByProject(projectIds: string[]): Promise<Map<string,
     const binding = q.status === "ACCEPTED" || q.derivedDocuments.length > 0;
     const budget = !binding ? null : hours > 0 ? { type: "HOURS" as const, value: hours } : net > 0 ? { type: "AMOUNT" as const, value: net } : null;
     const list = out.get(q.projectId!) ?? [];
-    list.push({ id: q.id, number: q.number, title: q.subject || q.number || "Angebot", status: q.status, issueDate: q.issueDate.toISOString().slice(0, 10), binding, sections, budget, outsideBudget, flatSections });
+    const paymentPlan = draft.structure?.paymentPlan;
+    const plan = paymentPlan ? planStatus(paymentPlan, q.derivedDocuments.map((d) => ({ installmentKind: d.installmentKind, installmentNo: d.installmentNo, finalized: !!d.finalizedAt })), todayInput()) : null;
+    list.push({ id: q.id, number: q.number, title: q.subject || q.number || "Angebot", status: q.status, issueDate: q.issueDate.toISOString().slice(0, 10), binding, sections, budget, outsideBudget, flatSections, plan });
     out.set(q.projectId!, list);
   }
   return out;

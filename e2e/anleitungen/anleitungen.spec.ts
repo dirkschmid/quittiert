@@ -303,6 +303,34 @@ test("Angebot schreiben und nachfassen", async ({ page }) => {
   done(s);
 });
 
+test("Abschläge und Schlussrechnung", async ({ page }) => {
+  const s = "abschlagsrechnungen";
+  // Zahlungsplan im Editor eines neuen Angebots
+  await go(page, "/angebote/neu");
+  await page.getByLabel("Bezeichnung Position 1").fill("Neue Website");
+  await page.getByLabel("Menge").first().fill("1");
+  await page.getByLabel("Einzelpreis netto").first().fill("8000");
+  await page.getByRole("button", { name: /Zahlungsplan mit Abschlägen/ }).click();
+  await page.getByRole("button", { name: "Zahlungsplan anlegen" }).click();
+  await page.getByLabel("Anteil in %").fill("30");
+  await page.keyboard.press("Tab");
+  await shot(page, s, [page.getByLabel("Abschlag 1: Anlass"), page.getByText(/^Abschläge zusammen/)]);
+
+  // Das festgeschriebene Angebot mit Zahlungsplan aus den Beispieldaten
+  // Lumen hat mehrere offene Angebote; das mit Zahlungsplan zeigt die Karte „Zahlungsplan“
+  await go(page, "/angebote");
+  const hrefs = await main(page).locator("li", { hasText: "Lumen Architekten" }).getByRole("link", { name: /^MD-A-/ }).evaluateAll((els) => els.map((e) => e.getAttribute("href")!));
+  for (const href of hrefs) {
+    await go(page, href);
+    if (await page.locator("#zahlungsplan").count()) break;
+  }
+  await shot(page, s, [page.getByText(/^1\. Abschlag: 30 %/).first()]);
+  const card = page.locator("#zahlungsplan");
+  await shot(page, s, [card.getByRole("button", { name: "Abschlag stellen" }).first()]);
+  await shot(page, s, [card.getByRole("button", { name: "Schlussrechnung stellen" })]);
+  done(s);
+});
+
 test("Zahlungserinnerung und Mahnung", async ({ page }) => {
   const s = "zahlungserinnerung";
   await go(page, "/rechnungen");

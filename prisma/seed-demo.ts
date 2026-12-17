@@ -1,7 +1,7 @@
 import { DEFAULT_NUMBER_TEMPLATES, renderNumber, suggestCompanyCode } from "../src/lib/number-format";
 import type { PrismaClient } from "../src/generated/prisma/client";
 import { calculate } from "../src/lib/calc";
-import { serializeStructure } from "../src/features/documents/structure";
+import { EMPTY_STRUCTURE, serializeStructure } from "../src/features/documents/structure";
 import { complexQuote } from "../src/features/documents/complex-quote";
 
 /**
@@ -89,6 +89,7 @@ export async function seedDemo(db: PrismaClient) {
     salesOrderReference?: string | null;
     subject?: string;
     supersedesId?: string;
+    structure?: string | null;
   }) => {
     const calc = calculate(opts.items);
     const c = opts.customer;
@@ -133,6 +134,7 @@ export async function seedDemo(db: PrismaClient) {
         sourceDocumentId: opts.sourceId,
         subject: opts.subject ?? null,
         supersedesId: opts.supersedesId ?? null,
+        structure: opts.structure ?? null,
         // Zahlung als eigener Datensatz (Status/paidAmount sind daraus abgeleitet)
         payments: opts.paidAt ? { create: [{ amount: calc.gross, paymentDate: opts.paidAt, method: "BANK_TRANSFER" }] } : undefined,
         items: {
@@ -225,7 +227,20 @@ export async function seedDemo(db: PrismaClient) {
     for (const [i, back] of [34, 21, 6].entries()) {
       const issue = addDays(today, -back);
       const last = i === 2;
-      const created = await createDoc({ type: "QUOTE", issue, status: last ? "OPEN" : "SUPERSEDED", customer: lumen, items: buildItems(), number: nextNumber("QUOTE", issue), subject: "Neue Website für das Büro", supersedesId: previous });
+      // Die aktuelle Fassung hat einen Zahlungsplan: Abschläge bei Auftrag und nach dem Design, Rest nach dem Livegang
+      const plan = last
+        ? serializeStructure({
+            ...EMPTY_STRUCTURE,
+            paymentPlan: {
+              rates: [
+                { label: "bei Auftrag", kind: "percent", value: 30, due: addDays(today, 7).toISOString().slice(0, 10) },
+                { label: "nach Freigabe des Designs", kind: "percent", value: 40, due: "" },
+              ],
+              finalLabel: "nach dem Livegang",
+            },
+          })
+        : null;
+      const created = await createDoc({ type: "QUOTE", issue, status: last ? "OPEN" : "SUPERSEDED", customer: lumen, items: buildItems(), number: nextNumber("QUOTE", issue), subject: "Neue Website für das Büro", supersedesId: previous, structure: plan });
       previous = created.id;
     }
   }

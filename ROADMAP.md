@@ -24,14 +24,11 @@ Wünsche und Fehler gern als [Issue](https://github.com/dirkschmid/quittiert/iss
 
 ## In Arbeit
 
-- **Anleitungen „So geht’s“.** 22 Anleitungen unter Hilfe › So geht’s, nach Bereichen, mit Bildern, die ein automatischer Durchlauf auf den Beispieldaten erzeugt; die CI merkt, wenn eine nicht mehr passt. Verlinkt an den passenden Stellen in der App. Auch auf der Webseite, mit einer Seite je Anleitung. [Details](./docs/planung.md#anleitungen-so-gehts)
-- **Übersichtlicher werden.** quittiert ist so gewachsen, dass man nicht mehr sieht, was wo geht. Darum zuerst aufräumen statt Neues bauen: ein Weg und ein Name je Aufgabe (Abrechnen, Zahlung erfassen, Abo), Abos und Anlagen als Reiter, ein Einrichtungsassistent in vier Schritten, der nur die Bereiche zeigt, die du brauchst. [Details](./docs/planung.md#übersicht-und-bedienung-landkarte)
 - **Installieren ohne Technikwissen.** Seit 0.87 gibt es eine Anleitung nur im Browser bei einem europäischen Anbieter, mit dauerhaftem Speicher und Sicherung. Als Nächstes mit Selbstständigen ohne Technikhintergrund ausprobieren und die Stolperstellen glätten. [Details](./docs/planung.md#installieren-ohne-technikwissen)
 
 ## Als Nächstes
 
 - **quittiert als Mac-App.** Herunterladen, öffnen, loslegen: die Daten liegen auf dem eigenen Mac, gesichert in einen Ordner wie iCloud Drive. Belege vom Handy kommen über einen Eingangsordner in iCloud Drive mit fertigem Kurzbefehl zum Scannen, im WLAN auch per QR-Code. Zuerst ein Prototyp zum Testen, danach signiert und mit automatischen Updates. Windows später. [Details](./docs/planung.md#quittiert-als-mac-app)
-- **Abschlagsrechnungen nach Zahlungsplan.** Im Angebot festlegen, wann welcher Anteil fällig wird, daraus Abschlags- und Schlussrechnung mit einem Klick. Baut auf der Verbindung von Projekt und Angebot auf, die Abschläge hängen dann am Projekt. Erst nach dem Aufräumen. [Details](./docs/planung.md#abschlagsrechnungen-und-zahlungsplan-im-angebot)
 
 ## Später
 

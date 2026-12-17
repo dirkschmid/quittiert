@@ -8,6 +8,7 @@ import type { DocumentStatusValue } from "@/features/documents/types";
 import { getWeeklyLimitOverview } from "@/features/limits/queries";
 import { isoWeek } from "@/features/limits/weekly-hours";
 import { buildTodos } from "./todos";
+import { dueDownPayments } from "@/features/documents/installments";
 import { authMode } from "@/lib/auth/session";
 import { backupAlarm } from "@/features/system/backup-alarm";
 import { readBackupStatus } from "@/features/system/backup-status";
@@ -270,6 +271,7 @@ export async function getDashboardData(now = new Date()): Promise<DashboardData>
     corrections: deviations.map((d) => ({ message: d.message, href: `/berichte?jahr=${d.period.from.slice(0, 4)}&zeitraum=${periodCode(d.period)}` })),
     recurringDue,
     followUps: await quoteFollowUps(now),
+    downPayments: await dueDownPayments(now),
     // Ohne gespeicherte Firmendaten ist die Besteuerung noch nicht gewählt: keine Voranmeldung ankündigen
     vat: smallBusiness || !company
       ? null

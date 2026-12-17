@@ -48,6 +48,7 @@ import { RejectDialog } from "./reject-dialog";
 import { AcceptQuoteDialog, QuoteOptionsCard } from "./quote-options-ui";
 import { optionSections } from "./accepted-options";
 import { ConvertDialog } from "./convert-dialog";
+import { PaymentPlanCard } from "./payment-plan-card";
 import { ReplaceDialog } from "./revision-dialog";
 import { ProjectLinkDialog } from "@/features/projects/project-link-dialog";
 import { createQuoteRevision, unlinkQuoteRevision } from "./revision-actions";
@@ -95,6 +96,18 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
   // Mehrteilige Angebote: Teilrechnungen je Abschnitt; stornierte Rechnungen zählen nicht als abgerechnet
   const partialInvoices = doc.derived.filter((x) => x.type === "INVOICE" && x.status !== "CANCELLED");
   const sectioned = !!d.structure?.parts.some((p) => p.sections.length > 0);
+  // Zahlungsplan: Abschläge und Schlussrechnung statt freiem Abrechnen
+  const plan = !invoiceLike && !isCancellation ? (d.structure?.paymentPlan ?? null) : null;
+  const installments = partialInvoices.filter((x) => x.installmentKind);
+  const canIssue = !!doc.finalizedAt && !superseded && doc.status !== "REJECTED";
+  const issueFinal = () =>
+    startTransition(async () => {
+      const res = await convertQuoteToInvoice(doc.id, undefined, { final: true });
+      if (res.ok && res.data) {
+        toast.success(res.message);
+        router.push(`/rechnungen/${res.data.id}`);
+      } else toast.error(res.message);
+    });
   const quoteOptions = invoiceLike ? [] : optionSections(d.structure).map((s) => ({ key: s.key, title: s.title || s.key }));
   // Optionen beauftragen geht, sobald das Angebot verbindlich ist (angenommen oder schon abgerechnet)
   const quoteBinding = !invoiceLike && (doc.status === "ACCEPTED" || partialInvoices.length > 0);
@@ -361,7 +374,14 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
             }
           />
         )}
-        {!isInvoice && !isCancellation && !superseded && sectioned && d.structure && (
+        {plan && canIssue && (
+          <Button asChild data-primary variant={installments.length ? "outline" : "default"} className="max-md:min-w-0 max-md:flex-1">
+            <a href="#zahlungsplan">
+              <ArrowRightLeft /> <span className="truncate">Abrechnen</span>
+            </a>
+          </Button>
+        )}
+        {!plan && !isInvoice && !isCancellation && !superseded && sectioned && d.structure && (
           <ConvertDialog
             quoteId={doc.id}
             structure={d.structure}
@@ -382,7 +402,8 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
             </Link>
           </Button>
         )}
-        {!isInvoice &&
+        {!plan &&
+          !isInvoice &&
           !isCancellation &&
           !superseded &&
           !sectioned &&
@@ -763,6 +784,37 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
               <XRechnungCheckList results={checks} optional={!xrechnungRequired} />
               {report && <XmlValidation report={report} />}
             </Disclosure>
+          )}
+
+          {plan && (
+            <PaymentPlanCard
+              quoteId={doc.id}
+              plan={plan}
+              quoteNet={doc.net}
+              installments={installments}
+              canIssue={canIssue}
+              finalAction={(primary) =>
+                sectioned && d.structure ? (
+                  <ConvertDialog
+                    quoteId={doc.id}
+                    structure={d.structure}
+                    items={d.items}
+                    invoices={partialInvoices}
+                    acceptedOptions={doc.acceptedOptions}
+                    final
+                    trigger={
+                      <Button size="sm" variant={primary ? "default" : "outline"}>
+                        <ArrowRightLeft /> Schlussrechnung stellen
+                      </Button>
+                    }
+                  />
+                ) : (
+                  <Button size="sm" variant={primary ? "default" : "outline"} onClick={issueFinal} disabled={pending}>
+                    {pending ? <Spinner /> : <ArrowRightLeft />} Schlussrechnung stellen
+                  </Button>
+                )
+              }
+            />
           )}
 
           {quoteBinding && quoteOptions.length > 0 && <QuoteOptionsCard documentId={doc.id} options={quoteOptions} accepted={doc.acceptedOptions} />}
