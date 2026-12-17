@@ -123,6 +123,19 @@ export const GUIDES: Guide[] = [
     ],
   },
   {
+    slug: "abschlagsrechnungen",
+    area: "Angebote und Rechnungen",
+    title: "Abschläge und Schlussrechnung",
+    summary: "Vorab einen Teil berechnen, am Ende den Rest, alles richtig verrechnet.",
+    keywords: ["Abschlag", "Abschlagsrechnung", "Anzahlung", "Vorauszahlung", "Schlussrechnung", "Zahlungsplan", "Rate"],
+    steps: [
+      { title: "Zahlungsplan anlegen", text: "Im Angebot unter „Bedingungen und Schluss“ den Zahlungsplan aufklappen. Je Abschlag einen Anteil in Prozent oder einen Betrag, den Anlass und auf Wunsch ein Datum, an dem dich das Dashboard erinnert." },
+      { title: "Im Angebot", text: "Der Zahlungsplan steht im Angebot unter der Summe, mit den Beträgen und dem Rest für die Schlussrechnung." },
+      { title: "Abschlag stellen", text: "Im festgeschriebenen Angebot steht die Karte „Zahlungsplan“. „Abschlag stellen“ legt die Abschlagsrechnung als Entwurf an. Prüfen, festschreiben, versenden." },
+      { title: "Schlussrechnung", text: "Am Ende „Schlussrechnung stellen“. Sie enthält alle Leistungen, nach Angebot oder nach erfassten Zeiten, und zieht jede gestellte Abschlagsrechnung mit Nummer, Datum und Umsatzsteuer ab." },
+    ],
+  },
+  {
     slug: "zahlungserinnerung",
     area: "Angebote und Rechnungen",
     title: "Zahlungserinnerung und Mahnung",

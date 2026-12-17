@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { paymentPlanSchema } from "./payment-plan";
 
 /**
  * Gliederung mehrteiliger Angebote (und daraus erstellter Rechnungen): Teile (A, B, C) mit Abschnitten
@@ -76,6 +77,8 @@ export const structureSchema = z
     notIncluded: lines,
     /** Satz über der Liste „Nicht enthalten“, z. B. „Diese Leistungen biete ich bei Bedarf gesondert an:“ */
     notIncludedIntro: text(300),
+    /** Zahlungsplan (Abschläge, Schlussrechnung), nur bei Angeboten; null = ohne */
+    paymentPlan: paymentPlanSchema.nullable().default(null),
   })
   .superRefine((s, ctx) => {
     const seen = new Set<string>();
@@ -91,7 +94,7 @@ export type QuoteSection = z.infer<typeof sectionSchema>;
 export type QuotePart = z.infer<typeof partSchema>;
 export type DocumentStructure = z.infer<typeof structureSchema>;
 
-export const EMPTY_STRUCTURE: DocumentStructure = { salutation: "", parts: [], costNotes: [], conditions: [], notIncluded: [], notIncludedIntro: "" };
+export const EMPTY_STRUCTURE: DocumentStructure = { salutation: "", parts: [], costNotes: [], conditions: [], notIncluded: [], notIncludedIntro: "", paymentPlan: null };
 
 export const newPart = (key: string): QuotePart => ({ key, title: "", summary: "", period: "", description: "", sections: [] });
 export const newSection = (key: string): QuoteSection => ({
@@ -126,7 +129,7 @@ export function parseStructure(json: string | null | undefined): DocumentStructu
 }
 
 export const isEmptyStructure = (s: DocumentStructure | null | undefined) =>
-  !s || (!s.salutation.trim() && s.parts.length === 0 && !s.costNotes.length && !s.conditions.length && !s.notIncluded.length);
+  !s || (!s.salutation.trim() && s.parts.length === 0 && !s.costNotes.length && !s.conditions.length && !s.notIncluded.length && !s.paymentPlan);
 
 /** Gespeichert wird ohne leere Listenpunkte (z. B. ein angefangener, leerer eigener Punkt der Konditionen) */
 const compactLines = (l: string[]) => l.map((x) => x.trim()).filter(Boolean);
@@ -153,6 +156,8 @@ export function pickSections(s: DocumentStructure, keys: Set<string>): DocumentS
     conditions: [],
     notIncluded: [],
     notIncludedIntro: "",
+    // Der Zahlungsplan gehört zum Angebot, nicht auf die Rechnung
+    paymentPlan: null,
   };
 }
 

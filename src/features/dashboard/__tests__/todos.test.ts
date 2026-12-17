@@ -142,4 +142,11 @@ describe("Wochenlimit", () => {
     expect(many[0]).toMatchObject({ title: "2 Angebote nachfassen", tone: "open", href: "/angebote", detail: "MD-A-0001 · Lumen · seit 2 Tagen abgelaufen und weitere" });
     expect(buildTodos({ ...empty, followUps: { count: 0, total: 0, first: null } })).toEqual([]);
   });
+
+  it("Fällige Abschläge: führt zum Zahlungsplan des Angebots", () => {
+    const todos = buildTodos({ ...empty, downPayments: { count: 2, total: 5000, first: { id: "q1", label: "MD-A-0001 · Lumen", text: "1. Abschlag bei Auftrag seit 01.12.2026" } } });
+    expect(todos).toEqual([
+      { id: "downpayment", tone: "open", title: "2 Abschläge stellen", detail: "MD-A-0001 · Lumen · 1. Abschlag bei Auftrag seit 01.12.2026 und weitere", amount: 5000, actionLabel: "Abschlag stellen", href: "/angebote/q1#zahlungsplan" },
+    ]);
+  });
 });

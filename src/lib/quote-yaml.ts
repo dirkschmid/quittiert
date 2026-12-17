@@ -1,6 +1,7 @@
 import { blockLine, DEFAULT_CONDITION_BLOCKS, type ConditionBlockData } from "@/features/conditions/blocks";
 import { JSON_SCHEMA, load, YAMLException } from "js-yaml";
 import { newSection, type DocumentStructure, type QuotePart, type QuoteSection } from "@/features/documents/structure";
+import { paymentPlanSchema, type PaymentPlan } from "@/features/documents/payment-plan";
 import type { DraftItem } from "@/features/documents/types";
 
 /**
@@ -121,6 +122,32 @@ function list(v: unknown): string[] {
 }
 
 /** Zahl aus 6, "6", "6,5", "1.200,50" */
+/**
+ * `zahlungsplan`: Abschläge mit `anteil` (30 oder „30 %“) oder `betrag` (netto), `anlass`, optional `datum`; dazu
+ * `schluss` (Anlass der Schlussrechnung). Auch als reine Liste der Abschläge. Unlesbares wird gemeldet, nicht erfunden.
+ */
+function parsePaymentPlan(raw: unknown, warnings: string[]): PaymentPlan | null {
+  if (raw === undefined || raw === null) return null;
+  const obj = Array.isArray(raw) ? { abschlaege: raw } : raw;
+  const ratesRaw = pick(obj, "abschlaege", "abschläge", "raten", "rates");
+  if (!Array.isArray(ratesRaw) || ratesRaw.length === 0) {
+    warnings.push("zahlungsplan ohne Abschläge, ignoriert (abschlaege: [ { anteil: 30, anlass: bei Auftrag } ]).");
+    return null;
+  }
+  const rates = ratesRaw.map((r) => {
+    const share = pick(r, "anteil", "prozent", "percent");
+    const amount = pick(r, "betrag", "amount");
+    const value = toNumber(typeof share === "string" ? share.replace("%", "") : (share ?? amount));
+    return { label: str(pick(r, "anlass", "wann", "label")), kind: share !== undefined ? ("percent" as const) : ("amount" as const), value: value ?? 0, due: fmtDate(pick(r, "datum", "faellig", "due")) };
+  });
+  const parsed = paymentPlanSchema.safeParse({ rates, finalLabel: str(pick(obj, "schluss", "schlussrechnung", "rest", "final")) });
+  if (!parsed.success || rates.some((r) => r.value <= 0)) {
+    warnings.push("zahlungsplan nicht lesbar: jeder Abschlag braucht anteil (Prozent) oder betrag (netto).");
+    return null;
+  }
+  return parsed.data;
+}
+
 export function toNumber(v: unknown): number | null {
   if (typeof v === "number") return Number.isFinite(v) ? v : null;
   if (typeof v !== "string") return null;
@@ -659,6 +686,9 @@ export function parseQuoteYaml(source: string, options: ParseOptions | Rates): Y
   const validDays = toNumber(field("gueltig_tage", "gueltigkeit_tage", "gueltigkeit"));
   const notIncluded = list(field("nicht_enthalten", "nicht_inbegriffen", "exklusive", "not_included"));
 
+  // ── Angebot: Zahlungsplan (Abschläge, Schlussrechnung) ──
+  const paymentPlan = kind === "QUOTE" ? parsePaymentPlan(field("zahlungsplan", "abschlaege", "payment_plan"), warnings) : null;
+
   // ── Rechnung: Leistungszeitraum und Zahlungsziel ──
   const periodRaw = field("leistungszeitraum", "zeitraum", "leistungsdatum", "service_period");
   const servicePeriod = kind === "INVOICE" ? periodOf(periodRaw) : null;
@@ -686,6 +716,7 @@ export function parseQuoteYaml(source: string, options: ParseOptions | Rates): Y
       notIncludedIntro:
         str(field("nicht_enthalten_einleitung", "nicht_enthalten_text")) ||
         (notIncluded.length ? (o.firstPerson !== false ? "Diese Leistungen biete ich bei Bedarf gesondert an:" : "Diese Leistungen bieten wir bei Bedarf gesondert an:") : ""),
+      paymentPlan,
     },
     items,
     sender,

@@ -4,6 +4,9 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+**Neu**
+- **Abschläge und Schlussrechnung nach Zahlungsplan:** Im Angebot unter „Bedingungen und Schluss“ legst du einen Zahlungsplan an: Abschläge in Prozent der Angebotssumme oder als Betrag, je mit Anlass („bei Auftrag“) und auf Wunsch einem Datum. Der Plan steht im Angebot unter der Summe, mit dem Rest für die Schlussrechnung. Im festgeschriebenen Angebot stellt die Karte „Zahlungsplan“ jeden Abschlag mit einem Klick als Rechnungsentwurf, bei mehreren Steuersätzen anteilig je Satz. Die Schlussrechnung enthält alle Leistungen, nach Angebot oder nach erfassten Zeiten, und zieht jede gestellte Abschlagsrechnung mit Nummer, Datum und Umsatzsteuer ab (§ 14 Abs. 5 UStG). Ihre Summe ist der Rest, Berichte, Voranmeldung, EÜR und DATEV zählen nichts doppelt. Ist das Datum eines Abschlags erreicht, erinnert das Dashboard mit „Abschlag stellen“. Auf der Projektseite steht unter dem Angebot der Stand, etwa „2 von 3 Abschlägen gestellt“, und wie viele Abschläge fällig sind. Auch im YAML-Format als `zahlungsplan`, dazu die Anleitung „Abschläge und Schlussrechnung“.
+
 **Verbessert**
 - **Anleitungen gleich auf der Hilfe-Seite:** Wer auf „Hilfe“ klickt, sieht oben direkt alle Anleitungen „So geht’s“ nach Bereichen, ohne Umweg über eine weitere Seite. Darunter folgen wie bisher „Wie die App rechnet“, die Tastenkürzel und die Begriffe von A bis Z.
 

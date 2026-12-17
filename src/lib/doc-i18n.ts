@@ -65,6 +65,7 @@ const de = {
   costNotes: "Hinweise zu den Kosten",
   conditions: "Konditionen",
   notIncluded: "Nicht enthalten",
+  paymentPlan: "Zahlungsplan",
   // Brief
   salutation: "Sehr geehrte Damen und Herren,",
   dear: (gender: "f" | "m", title: string, last: string) => (gender === "f" ? `Sehr geehrte Frau ${title}${last},` : `Sehr geehrter Herr ${title}${last},`),
@@ -164,6 +165,7 @@ const en: DocTexts = {
   costNotes: "Notes on Costs",
   conditions: "Terms",
   notIncluded: "Not Included",
+  paymentPlan: "Payment Schedule",
   salutation: "Dear Sir or Madam,",
   dear: (gender: "f" | "m", title: string, last: string) => (gender === "f" ? `Dear Ms ${title}${last},` : `Dear Mr ${title}${last},`),
   regards: "Kind regards",

@@ -1,5 +1,6 @@
 import { calculate, parseDecimal, type TaxCategory } from "@/lib/calc";
 import { isValidVatId } from "@/lib/validation";
+import { planProblem } from "./payment-plan";
 import { draftItemsToCalc } from "./mappers";
 import type { DocumentDraft } from "./types";
 
@@ -58,6 +59,10 @@ export function finalizeRequirements(d: DocumentDraft, seller: SellerFacts): Req
   if (!filled(d.buyer.name)) add("buyer", isInvoice ? "Wer bekommt die Rechnung? Empfänger fehlt." : "Wer bekommt das Angebot? Empfänger fehlt.", isInvoice ? "§ 14 Abs. 4 Nr. 1 UStG" : undefined);
   if (isInvoice && !smallInvoice && !(filled(d.buyer.street) && filled(d.buyer.zip) && filled(d.buyer.city)))
     add("buyer", "Vollständige Anschrift des Empfängers fehlt (Straße, PLZ, Ort).", "§ 14 Abs. 4 Nr. 1 UStG");
+
+  // ── Zahlungsplan (Angebot): Abschläge brauchen Anteile und lassen einen Rest für die Schlussrechnung ──
+  const plan = d.type === "QUOTE" ? planProblem(d.structure?.paymentPlan, calc.net) : null;
+  if (plan) add("items", `Zahlungsplan: ${plan}`);
 
   // ── Positionen ──
   if (d.items.length === 0) add("items", "Mindestens eine Position erforderlich.", isInvoice ? "§ 14 Abs. 4 Nr. 5 UStG" : undefined);

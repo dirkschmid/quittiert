@@ -24,6 +24,8 @@ import { applyAcceptedOptions } from "./quote-options";
 import { finalizeRequirements, requirementsToFieldErrors } from "./requirements";
 import type { DocumentDraft, DocumentStatusValue } from "./types";
 import { storeDocumentDraft } from "./persist";
+import { invoiceHeadFromQuote } from "./from-quote";
+import { downPaymentDeductions } from "./installments";
 
 export async function saveDocument(id: string | null, input: DocumentDraft, opts: { timeEntryIds?: string[] } = {}): Promise<ActionResult<{ id: string }>> {
   const result = await storeDocumentDraft(id, input, opts);
@@ -229,6 +231,8 @@ export type ConvertOptions = {
   shares?: Record<string, number>;
   time?: { section: string; entryIds: string[] }[];
   period?: { start: string; end: string };
+  /** Schlussrechnung nach Zahlungsplan: zieht die gestellten Abschlagsrechnungen ab (§ 14 Abs. 5 UStG) */
+  final?: boolean;
 };
 
 export async function convertQuoteToInvoice(quoteId: string, sections?: string[], opts: ConvertOptions = {}): Promise<ActionResult<{ id: string }>> {
@@ -341,6 +345,14 @@ export async function convertQuoteToInvoice(quoteId: string, sections?: string[]
   const order = allSections(structure).map((x) => x.section.key);
   lines.sort((a, b) => (a.section ? order.indexOf(a.section) + 1 : 0) - (b.section ? order.indexOf(b.section) + 1 : 0));
 
+  const final = !!opts.final;
+  if (final) {
+    const open = await db.document.count({ where: { sourceDocumentId: quote.id, type: "INVOICE", installmentKind: { not: null }, finalizedAt: null } });
+    if (open) return { ok: false, message: "Es gibt noch einen Entwurf einer Abschlags- oder Schlussrechnung zu diesem Angebot. Schreib ihn erst fest oder lösche ihn." };
+    if (await db.document.count({ where: { sourceDocumentId: quote.id, type: "INVOICE", installmentKind: "FINAL", status: { not: "CANCELLED" } } }))
+      return { ok: false, message: "Zu diesem Angebot gibt es schon eine Schlussrechnung." };
+    lines.push(...(await downPaymentDeductions(quote.id)));
+  }
   const totals = calculate(lines, { smallBusiness: company?.isSmallBusiness });
   const partial = (!!chosen && picked.length < quote.items.length) || timeBySection.size > 0 || Object.values(opts.shares ?? {}).some((x) => x < 100);
   const label = [...sectionKeys].join(", ");
@@ -349,44 +361,25 @@ export async function convertQuoteToInvoice(quoteId: string, sections?: string[]
   const invoice = await db.$transaction(async (tx) => {
     const created = await tx.document.create({
       data: {
-        type: "INVOICE",
-        status: "DRAFT",
-        customerId: quote.customerId,
-        // Teil- und Gesamtrechnungen gehören zum Projekt des Angebots
-        projectId: quote.projectId,
-        templateId: quote.templateId,
+        ...invoiceHeadFromQuote(quote),
+        ...(final ? { installmentKind: "FINAL" } : {}),
         issueDate: fromDateInput(today)!,
         dueDate: fromDateInput(addDays(today, termDays)),
         // Ohne Leistungsdatum im Angebot: heute vorbelegen wie bei neuen Rechnungen (Pflichtangabe § 14 Abs. 4 Nr. 6 UStG, im Editor änderbar)
         serviceDateStart: opts.period ? fromDateInput(opts.period.start) : (quote.serviceDateStart ?? fromDateInput(today)),
         serviceDateEnd: opts.period ? fromDateInput(opts.period.end) : quote.serviceDateStart ? quote.serviceDateEnd : null,
-        subject: periodLabel
+        subject: final
+          ? [quote.subject, "Schlussrechnung"].filter(Boolean).join(" – ")
+          : periodLabel
           ? [quote.subject, `Abrechnung ${periodLabel}`].filter(Boolean).join(" – ")
           : partial && label
             ? [quote.subject, `Teilrechnung ${label}`].filter(Boolean).join(" – ")
             : quote.subject,
-        buyerName: quote.buyerName,
-        buyerContact: quote.buyerContact,
-        buyerStreet: quote.buyerStreet,
-        buyerZip: quote.buyerZip,
-        buyerCity: quote.buyerCity,
-        buyerCountryCode: quote.buyerCountryCode,
-        buyerVatId: quote.buyerVatId,
-        buyerEmail: quote.buyerEmail,
-        buyerCustomerNumber: quote.buyerCustomerNumber,
-        leitwegId: quote.leitwegId,
-        buyerReference: quote.buyerReference,
-        purchaseOrderReference: quote.purchaseOrderReference,
-        salesOrderReference: quote.number, // BT-14: Bezug zum Angebot
-        contractReference: quote.contractReference,
-        taxExemptionReason: quote.taxExemptionReason,
         // Gliederung nur mit den übernommenen Abschnitten; Konditionen und „nicht enthalten“ bleiben im Angebot
         structure: structure ? serializeStructure(pickSections(structure, sectionKeys)) : null,
-        language: quote.language,
         netTotal: totals.net,
         taxTotal: totals.tax,
         grossTotal: totals.gross,
-        sourceDocumentId: quote.id,
         items: {
           create: lines.map((it, i) => ({
             position: i + 1,
@@ -413,7 +406,7 @@ export async function convertQuoteToInvoice(quoteId: string, sections?: string[]
     return created;
   });
   refresh();
-  const what = periodLabel ? `Abrechnung ${periodLabel}${label ? ` (${label})` : ""}` : partial && label ? `Teilrechnung (${label})` : "Rechnungsentwurf";
+  const what = final ? "Schlussrechnung" : periodLabel ? `Abrechnung ${periodLabel}${label ? ` (${label})` : ""}` : partial && label ? `Teilrechnung (${label})` : "Rechnungsentwurf";
   const hint = estimates ? ` ${estimates} Richtwert-Position${estimates === 1 ? "" : "en"} mit der unteren Menge übernommen – bitte die tatsächliche Menge eintragen.` : "";
   return { ok: true, message: `${what} aus Angebot erstellt.${hint}`, data: { id: invoice.id } };
 }

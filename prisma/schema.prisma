@@ -437,6 +437,10 @@ model Document {
   /// Absagegrund (PRICE, TIMING, COMPETITOR, SCOPE, NO_ANSWER, OTHER) und optionale Notiz
   rejectionReason   String?
   rejectionNote     String?
+  /// Rechnung nach Zahlungsplan: „DOWN“ = Abschlagsrechnung (installmentNo = Nummer der Rate), „FINAL“ = Schlussrechnung.
+  /// Bezug zum Angebot über sourceDocumentId
+  installmentKind   String?
+  installmentNo     Int?
   /// Angebot: beauftragte Optionen (Abschnittskennungen, durch Komma getrennt). Gehört nicht zum Inhalt des Angebots
   /// (wie der Status), daher nicht im GoBD-Trigger; Änderungen stehen im Protokoll
   acceptedOptions   String?

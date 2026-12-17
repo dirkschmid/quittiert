@@ -1,5 +1,6 @@
 import { allSections, newSection, sectionKind, splitRemark, type DocumentStructure, type QuoteSection, type SectionKind } from "@/features/documents/structure";
 import type { CalcResult } from "@/lib/calc";
+import { planLines } from "@/features/documents/payment-plan";
 import { docDate, docEur, docNumber, docTexts, type DocLang } from "@/lib/doc-i18n";
 import type { RenderItem } from "./render-model";
 
@@ -251,7 +252,11 @@ export function buildProposal(doc: Input): ProposalModel {
       extraTotal: extras.length > 1 ? { label: T.estimateTotal, amount: eurRange(r2(extras.reduce((s, x) => s + x.min + x.net, 0)), r2(extras.reduce((s, x) => s + x.max + x.net, 0))) } : null,
       options: allBuilt.filter(({ sec }) => sec.kind === "option" && sec.lines.length).map(({ sec }) => ({ label: `${titleOf(sec)} (${T.option})`, billing: billingOf(sec.key), amount: cycleAmount(sec) })),
       recurring: allBuilt.filter(({ sec }) => sec.kind === "recurring" && sec.lines.length).map(({ sec }) => ({ label: titleOf(sec), billing: billingOf(sec.key), amount: cycleAmount(sec) })),
-      notes: structure.costNotes.map((n) => n.trim()).filter(Boolean),
+      notes: [
+        ...structure.costNotes.map((n) => n.trim()).filter(Boolean),
+        // Zahlungsplan unter der Kostentabelle, in einem Satz
+        ...(structure.paymentPlan ? [`${T.paymentPlan}: ${planLines(structure.paymentPlan, calc.net, (v) => docEur(lang, v), lang).join("; ")}.`] : []),
+      ],
     },
     remarks: structure.conditions.map((c) => c.trim()).filter(Boolean).map(splitRemark),
     notIncluded: structure.notIncluded.some((x) => x.trim()) ? { intro: structure.notIncludedIntro.trim(), items: structure.notIncluded.map((x) => x.trim()).filter(Boolean) } : null,
