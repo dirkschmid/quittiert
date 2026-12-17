@@ -155,7 +155,7 @@ export function TemplateEditor({ template, company }: { template: TemplateRecord
       </div>
 
       {/* Split-View */}
-      <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col lg:flex-row">
         <Tabs defaultValue="design" className="flex max-h-[45svh] min-h-0 w-full shrink-0 flex-col gap-0 border-b bg-card lg:max-h-none lg:w-[420px] lg:border-r lg:border-b-0">
           <div className="border-b p-3">
             <TabsList className="grid w-full grid-cols-4">
