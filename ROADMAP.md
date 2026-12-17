@@ -58,6 +58,7 @@ Wünsche und Fehler gern als [Issue](https://github.com/dirkschmid/quittiert/iss
 
 | Version | Meilenstein |
 |---|---|
+| 0.105 | Zahlungsplan im Angebot mit Abschlagsrechnungen und Schlussrechnung (Abzug nach § 14 Abs. 5 UStG), Erinnerung im Dashboard, Stand auf der Projektseite, Anleitungen auf der Hilfe-Seite, Layout-Editor auf dem iPhone |
 | 0.104 | Von, Bis und Dauer passen immer zusammen (Rundung schiebt das Ende mit), Start, Ende und Dauer gekoppelt im Formular, Kontingente mit klaren Stufen |
 | 0.103 | Zeiten runden nach einer Regel (Schritt und Richtung), „ausgeschöpft“ bei genau erreichtem Kontingent |
 | 0.102 | Optionen aus dem Angebot beauftragen (beim Annehmen, später am Angebot, beim Abrechnen), Dashboard ohne unbeauftragte Optionen, Webseite mit einheitlichem Menü |
