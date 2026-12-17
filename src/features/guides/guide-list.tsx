@@ -6,7 +6,8 @@ import { useVisible } from "@/components/layout/work-profile";
 import { GUIDE_AREAS, GUIDES } from "./guides";
 
 /** Alle Anleitungen nach Bereichen; ausgeblendete Bereiche (Arbeitsweise) fallen weg. */
-export function GuideList() {
+export function GuideList({ headingLevel = "h2" }: { headingLevel?: "h2" | "h3" }) {
+  const Heading = headingLevel;
   const visible = useVisible();
   const guides = GUIDES.filter(visible);
   return (
@@ -16,9 +17,9 @@ export function GuideList() {
         if (list.length === 0) return null;
         return (
           <section key={area} aria-labelledby={`bereich-${i}`} className="space-y-3">
-            <h2 id={`bereich-${i}`} className="text-sm font-medium text-muted-foreground">
+            <Heading id={`bereich-${i}`} className="text-sm font-medium text-muted-foreground">
               {area}
-            </h2>
+            </Heading>
             <ul className="divide-y rounded-xl border bg-card">
               {list.map((g) => (
                 <li key={g.slug}>
