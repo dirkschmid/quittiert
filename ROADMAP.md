@@ -24,8 +24,6 @@ Wünsche und Fehler gern als [Issue](https://github.com/dirkschmid/quittiert/iss
 
 ## In Arbeit
 
-- **Anleitungen „So geht’s“.** 22 Anleitungen unter Hilfe › So geht’s, nach Bereichen, mit Bildern, die ein automatischer Durchlauf auf den Beispieldaten erzeugt; die CI merkt, wenn eine nicht mehr passt. Verlinkt an den passenden Stellen in der App. Auch auf der Webseite, mit einer Seite je Anleitung. [Details](./docs/planung.md#anleitungen-so-gehts)
-- **Übersichtlicher werden.** quittiert ist so gewachsen, dass man nicht mehr sieht, was wo geht. Darum zuerst aufräumen statt Neues bauen: ein Weg und ein Name je Aufgabe (Abrechnen, Zahlung erfassen, Abo), Abos und Anlagen als Reiter, ein Einrichtungsassistent in vier Schritten, der nur die Bereiche zeigt, die du brauchst. [Details](./docs/planung.md#übersicht-und-bedienung-landkarte)
 - **Installieren ohne Technikwissen.** Seit 0.87 gibt es eine Anleitung nur im Browser bei einem europäischen Anbieter, mit dauerhaftem Speicher und Sicherung. Als Nächstes mit Selbstständigen ohne Technikhintergrund ausprobieren und die Stolperstellen glätten. [Details](./docs/planung.md#installieren-ohne-technikwissen)
 
 ## Als Nächstes

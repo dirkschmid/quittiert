@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight, BookOpen, Scale } from "lucide-react";
+import { GuideList } from "@/features/guides/guide-list";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/page-header";
 import { HelpGlossary } from "@/components/help/help-glossary";
@@ -13,19 +14,16 @@ export default function Page() {
     <>
       <PageHeader title="Hilfe & Nachvollziehbarkeit" description="Anleitungen, Steuerbegriffe in einfachem Deutsch und wie die App rechnet. Allgemeine Erklärungen, keine Steuerberatung." />
       <div className="grid max-w-4xl gap-6">
-        <Link href="/hilfe/so-gehts" className="group rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          <Card className="shadow-none transition-colors group-hover:bg-muted/40">
-            <CardHeader className="flex-row items-start gap-3">
-              <BookOpen className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden />
-              <div className="flex-1 space-y-1.5">
-                <CardTitle className="flex items-center gap-1">
-                  So geht’s <ArrowUpRight className="size-4 text-muted-foreground" aria-hidden />
-                </CardTitle>
-                <CardDescription>Kurze Anleitungen mit Bildern: erste Rechnung, Projekt aus einem Angebot, in Teilen abrechnen, Belege, Bankabgleich und mehr.</CardDescription>
-              </div>
-            </CardHeader>
-          </Card>
-        </Link>
+        {/* Wer Hilfe sucht, will meist wissen, wie etwas geht: die Anleitungen zuerst, ohne Umweg über eine Karte */}
+        <section aria-labelledby="so-gehts-titel" className="space-y-4">
+          <div className="flex items-center gap-2">
+            <BookOpen className="size-5 text-muted-foreground" aria-hidden />
+            <h2 id="so-gehts-titel" className="font-heading text-xl font-medium tracking-[-0.03em]">
+              So geht’s
+            </h2>
+          </div>
+          <GuideList headingLevel="h3" />
+        </section>
         <Link href="/hilfe/wie-die-app-rechnet" className="group rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <Card className="shadow-none transition-colors group-hover:bg-muted/40">
             <CardHeader className="flex-row items-start gap-3">
