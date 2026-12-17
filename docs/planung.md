@@ -156,7 +156,9 @@ Umgesetzt (unveröffentlicht). Entscheidungen:
 - **Schlussrechnung:** alle Leistungen (nach Angebot oder erfassten Zeiten) plus je festgeschriebener, nicht stornierter Abschlagsrechnung und Steuersatz eine Abzugszeile mit Menge −1 (§ 14 Abs. 5 UStG). So sind ihre Summen der Rest, und Berichte, Ist- und Soll-Versteuerung, EÜR und DATEV zählen ohne Sonderfall richtig. Gestellt erst, wenn kein Entwurf mehr offen ist.
 - **Erinnerung:** Dashboard „Abschlag stellen“, sobald das Datum einer Rate erreicht ist und es noch keine Rechnung dazu gibt.
 
-Offen: Stand „2 von 3 Abschlägen gestellt“ auch auf der Projektseite; Abschläge vorab als Anzahlung ohne Rechnung (Zahlungseingang vor Rechnung) gibt es bewusst nicht.
+- **Projektseite:** Stand des Plans und fällige Abschläge in der Karte „Angebot“ (dieselbe Zählung wie im Angebot, `planStatus`).
+
+Nicht geplant: Abschläge vorab als Anzahlung ohne Rechnung (Zahlungseingang vor Rechnung) gibt es bewusst nicht.
 
 ## Bankimport: Spalten selbst zuordnen und weitere Banken
 

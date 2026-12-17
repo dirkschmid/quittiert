@@ -11,16 +11,10 @@ import { Spinner } from "@/components/ui/spinner";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { todayInput } from "@/lib/dates";
 import { createDownPaymentInvoice } from "./installment-actions";
-import { planTotals, type PaymentPlan } from "./payment-plan";
+import { planStatus, planTotals, type PaymentPlan } from "./payment-plan";
 
 export type InstallmentRef = { id: string; number: string | null; installmentKind: string | null; installmentNo: number | null; finalized: boolean; issueDate: string; net: number };
 
-/** „2 von 3 Abschlägen gestellt“: festgeschriebene Abschlagsrechnungen gegenüber dem Plan */
-export const installmentSummary = (plan: PaymentPlan, installments: InstallmentRef[]) => {
-  const issued = installments.filter((x) => x.installmentKind === "DOWN" && x.finalized).length;
-  const final = installments.some((x) => x.installmentKind === "FINAL" && x.finalized);
-  return final ? "Schlussrechnung gestellt" : `${issued} von ${plan.rates.length} ${plan.rates.length === 1 ? "Abschlag" : "Abschlägen"} gestellt`;
-};
 
 /**
  * Zahlungsplan im festgeschriebenen Angebot: je Abschlag der Stand (offen, Entwurf, gestellt) und der Knopf zum
@@ -73,7 +67,7 @@ export function PaymentPlanCard({
     <Card id="zahlungsplan" className="scroll-mt-20 gap-4 shadow-none" data-section="payment-plan">
       <CardHeader>
         <CardTitle>Zahlungsplan</CardTitle>
-        <CardDescription>{installmentSummary(plan, installments)}. Die Schlussrechnung enthält alle Leistungen und zieht die gestellten Abschläge ab.</CardDescription>
+        <CardDescription>{planStatus(plan, installments, today).text}. Die Schlussrechnung enthält alle Leistungen und zieht die gestellten Abschläge ab.</CardDescription>
       </CardHeader>
       <CardContent>
         <ol className="divide-y rounded-lg border">

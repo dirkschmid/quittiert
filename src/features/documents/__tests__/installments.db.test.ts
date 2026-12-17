@@ -5,6 +5,7 @@ import { assertTestDatabase } from "@/test/test-db";
 import { convertQuoteToInvoice } from "../actions";
 import { createDownPaymentInvoice } from "../installment-actions";
 import { dueDownPayments } from "../installments";
+import { quotesByProject } from "@/features/projects/project-quotes";
 import { EMPTY_STRUCTURE, serializeStructure } from "../structure";
 
 vi.mock("next/cache", () => ({ refresh: () => {}, revalidatePath: () => {}, revalidateTag: () => {} }));
@@ -120,5 +121,12 @@ describe("Abschlags- und Schlussrechnungen", () => {
     expect(due.first).toEqual({ id: q.id, label: `AB-A2-${RUN} · Frühbucher ${RUN}`, text: "1. Abschlag bei Auftrag seit 01.01.2000" });
     idOf(await createDownPaymentInvoice(q.id, 0));
     expect((await dueDownPayments(new Date())).first?.id).not.toBe(q.id);
+  });
+
+  it("Projektseite zeigt den Stand des Zahlungsplans", async () => {
+    const p = await db.project.create({ data: { customerId, name: `Website ${RUN}` } });
+    await db.document.update({ where: { id: quoteId }, data: { projectId: p.id } });
+    const [q] = (await quotesByProject([p.id])).get(p.id)!;
+    expect(q.plan).toEqual({ text: "2 von 2 Abschlägen gestellt", due: 0, done: false });
   });
 });

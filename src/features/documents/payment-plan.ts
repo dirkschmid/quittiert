@@ -68,3 +68,17 @@ export function planLines(plan: PaymentPlan, quoteNet: number, money: (n: number
     [`${en ? "Final invoice: remainder" : "Schlussrechnung: Rest"} (${money(rest)} ${en ? "net" : "netto"})`, plan.finalLabel].filter(Boolean).join(" "),
   ];
 }
+
+/**
+ * Stand des Plans: „2 von 3 Abschlägen gestellt“ (festgeschriebene Abschlagsrechnungen) oder „Schlussrechnung
+ * gestellt“. Gleich im Angebot und auf der Projektseite. `due`: Abschläge, deren Datum erreicht ist und zu denen es
+ * noch keine Rechnung gibt (auch keinen Entwurf).
+ */
+export function planStatus(plan: PaymentPlan, invoices: { installmentKind: string | null; installmentNo: number | null; finalized: boolean }[], today: string) {
+  const issued = invoices.filter((x) => x.installmentKind === "DOWN" && x.finalized).length;
+  const final = invoices.some((x) => x.installmentKind === "FINAL" && x.finalized);
+  const exists = new Set(invoices.filter((x) => x.installmentKind === "DOWN").map((x) => x.installmentNo));
+  const due = final ? 0 : plan.rates.filter((r, i) => r.due && r.due <= today && !exists.has(i + 1)).length;
+  const text = final ? "Schlussrechnung gestellt" : `${issued} von ${plan.rates.length} ${plan.rates.length === 1 ? "Abschlag" : "Abschlägen"} gestellt`;
+  return { text, due, done: final };
+}

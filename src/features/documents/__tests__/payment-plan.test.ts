@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseQuoteYaml, type ParseOptions } from "@/lib/quote-yaml";
-import { planLines, planProblem, planTotals, rateNet, type PaymentPlan } from "../payment-plan";
+import { planLines, planProblem, planStatus, planTotals, rateNet, type PaymentPlan } from "../payment-plan";
 
 const money = (n: number) => `${n.toLocaleString("de-DE", { minimumFractionDigits: 2 })} €`;
 const plan: PaymentPlan = {
@@ -45,5 +45,14 @@ zahlungsplan:
       opts,
     );
     expect(q.structure.paymentPlan).toEqual(plan);
+  });
+
+  it("Stand: gestellte Abschläge, fällige ohne Rechnung, Schlussrechnung", () => {
+    const down = (no: number, finalized: boolean) => ({ installmentKind: "DOWN", installmentNo: no, finalized });
+    expect(planStatus(plan, [], "2027-01-15")).toEqual({ text: "0 von 2 Abschlägen gestellt", due: 0, done: false });
+    // Rate 2 ab 01.02.2027 fällig; ein Entwurf zählt nicht als gestellt, aber nicht mehr als fällig
+    expect(planStatus(plan, [down(1, true)], "2027-02-01")).toEqual({ text: "1 von 2 Abschlägen gestellt", due: 1, done: false });
+    expect(planStatus(plan, [down(1, true), down(2, false)], "2027-02-01")).toEqual({ text: "1 von 2 Abschlägen gestellt", due: 0, done: false });
+    expect(planStatus(plan, [down(1, true), down(2, true), { installmentKind: "FINAL", installmentNo: null, finalized: true }], "2027-03-01")).toEqual({ text: "Schlussrechnung gestellt", due: 0, done: true });
   });
 });
