@@ -20,7 +20,8 @@ export default defineConfig({
     ...(process.env.CI ? {} : { channel: "chrome" }),
     baseURL: `http://localhost:${PORT}`,
     viewport: { width: 1280, height: 800 },
-    deviceScaleFactor: 1,
+    // Doppelte Auflösung wie die Bilder der Startseite: scharf auf Retina-Bildschirmen
+    deviceScaleFactor: 2,
     locale: "de-DE",
     timezoneId: "Europe/Berlin",
     reducedMotion: "reduce",

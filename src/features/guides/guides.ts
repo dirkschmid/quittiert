@@ -3,7 +3,7 @@ import type { WorkModule } from "@/config/navigation";
 /**
  * Anleitungen „So geht’s“: kurze Wege nach Aufgaben, je Schritt ein Satz und ein Bild. Die Bilder erzeugt
  * `npm run anleitungen` auf den Demo-Daten (e2e/anleitungen/), mit markierter Klickstelle; liegen unter
- * public/anleitungen/<slug>/<n>.jpg. Ändert sich die Oberfläche, scheitert der Lauf, statt still zu veralten.
+ * public/anleitungen/<slug>/<n>.webp. Ändert sich die Oberfläche, scheitert der Lauf, statt still zu veralten.
  * Die Zahl der Schritte hier und der Bilder im Lauf muss übereinstimmen (prüft der Lauf).
  */
 export type GuideStep = { title: string; text: string };
@@ -316,4 +316,4 @@ export const GUIDES: Guide[] = [
 ];
 
 export const guideBySlug = (slug: string) => GUIDES.find((g) => g.slug === slug);
-export const guideImage = (slug: string, index: number) => `/anleitungen/${slug}/${index + 1}.jpg`;
+export const guideImage = (slug: string, index: number) => `/anleitungen/${slug}/${index + 1}.webp`;

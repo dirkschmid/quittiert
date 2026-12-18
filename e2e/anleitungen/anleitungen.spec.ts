@@ -2,12 +2,13 @@ import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import sharp from "sharp";
 import { GUIDES } from "../../src/features/guides/guides";
 import { E2E_PASSWORD } from "./passwort";
 
 /**
  * Spielt jede Anleitung auf den Beispieldaten durch und fotografiert jeden Schritt, die Klickstelle markiert.
- * Bilder: public/anleitungen/<slug>/<n>.jpg. Findet ein Schritt seinen Knopf nicht mehr, scheitert der Lauf:
+ * Bilder: public/anleitungen/<slug>/<n>.webp (doppelte Auflösung, als PNG aufgenommen und in WebP umgewandelt). Findet ein Schritt seinen Knopf nicht mehr, scheitert der Lauf:
  * Dann ist die Anleitung veraltet und muss angepasst werden (Text in src/features/guides/guides.ts).
  */
 // Nacheinander (ein Worker), aber unabhängig: Scheitert eine Anleitung, laufen die übrigen weiter
@@ -61,7 +62,7 @@ async function shot(page: Page, slug: string, targets: Locator[] = []) {
         d.id = "anleitung-markierung";
         Object.assign(d.style, {
           position: "fixed", left: `${x - 6}px`, top: `${y - 6}px`, width: `${w + 12}px`, height: `${h + 12}px`,
-          border: "3px solid #a3e635", borderRadius: "12px", boxShadow: "0 0 0 2px rgba(10,10,10,.85), 0 0 0 9999px rgba(10,10,10,.08)",
+          border: "3px solid #a3e635", borderRadius: "12px", boxShadow: "0 0 0 2px rgba(10,10,10,.85)",
           zIndex: "2147483647", pointerEvents: "none",
         });
         document.body.appendChild(d);
@@ -70,7 +71,9 @@ async function shot(page: Page, slug: string, targets: Locator[] = []) {
     );
   }
   mkdirSync(path.join(OUT, slug), { recursive: true });
-  await page.screenshot({ path: path.join(OUT, slug, `${n}.jpg`), type: "jpeg", quality: 80 });
+  // Playwright speichert nur PNG oder JPEG: WebP ist bei gleicher Schärfe etwa halb so groß wie JPEG
+  const png = await page.screenshot({ type: "png" });
+  await sharp(png).webp({ quality: 80 }).toFile(path.join(OUT, slug, `${n}.webp`));
   await page.evaluate(() => document.getElementById("anleitung-markierung")?.remove());
 }
 
@@ -510,5 +513,5 @@ test("Mit einem KI-Assistenten arbeiten", async ({ page }) => {
 });
 
 test("jede Anleitung hat zu jedem Schritt ein Bild", () => {
-  for (const g of GUIDES) g.steps.forEach((_, i) => expect(existsSync(path.join(OUT, g.slug, `${i + 1}.jpg`)), `${g.slug} Schritt ${i + 1}`).toBe(true));
+  for (const g of GUIDES) g.steps.forEach((_, i) => expect(existsSync(path.join(OUT, g.slug, `${i + 1}.webp`)), `${g.slug} Schritt ${i + 1}`).toBe(true));
 });

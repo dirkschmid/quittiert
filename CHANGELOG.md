@@ -4,6 +4,9 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+**Verbessert**
+- **Schärfere und hellere Bilder in den Anleitungen:** Die Markierung der Klickstelle legte einen leichten Grauschleier über das ganze Bild, und die Bilder hatten nur einfache Auflösung. Jetzt bleibt die Seite hell wie in der App, die Bilder sind in doppelter Auflösung scharf auf Retina-Bildschirmen und als WebP trotzdem kaum größer als vorher.
+
 ## 0.105.1 · 18.12.2026 · Genau auf den Cent
 
 Die Projektseite zeigt den Wert der Zeiten jetzt auf den Cent genau so, wie er auf der Rechnung steht.

@@ -5,7 +5,7 @@ Schriften liegen lokal (keine Anfragen an Dritte), Screenshots zeigen erfundene 
 
 - **Screenshots neu erzeugen** (nach UI-Änderungen): `npm run build`, dann `node scripts/site-screenshots.mjs`.
   Das Skript legt eine eigene Demo-Datenbank im Temp-Ordner an, importiert den Beispiel-Kontoauszug aus
-  `docs/beispielumsaetze/` und schreibt je Ansicht eine helle und eine dunkle Fassung nach `assets/screenshots/`.
+  `docs/beispielumsaetze/` und schreibt je Ansicht eine helle und eine dunkle Fassung als WebP nach `assets/screenshots/`, das Dashboard zusätzlich als PNG (README, Vorschaubild für Links).
 - **Anleitungen** (`anleitungen/`, Abschnitt „So einfach geht’s“ in `index.html` zwischen `<!-- anleitungen:start/end -->`):
   erzeugt `npm run anleitungen` mit (oder allein `npm run site:anleitungen`) aus denselben Texten wie in der App
   (`src/features/guides/guides.ts`). Nicht von Hand ändern. Die Bilder liegen nur in `public/anleitungen/`; für die
