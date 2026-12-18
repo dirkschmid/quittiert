@@ -13,9 +13,14 @@ Voraussetzung: Alle Feature-PRs sind gemergt, `## Unveröffentlicht` im CHANGELO
 4. **CHANGELOG:** unter `## Unveröffentlicht` (bleibt leer stehen) einfügen:
    `## X.Y.Z · TT.MM.JJJJ · Titel` und einen Einleitungssatz (zwei höchstens), darunter die bisherigen Einträge (Neu, Verbessert, Behoben).
 5. **ROADMAP:** unter `## Erledigt` direkt nach der Tabellenkopfzeile `| X.Y | Meilenstein in einer Zeile |`.
-6. **Anleitungen:** `npx prisma generate`, dann `npm run anleitungen` über den Agenten **runner** (erzeugt Bilder und Website-Seiten). Neue Anleitungstexte auf der Website brauchen die Zustimmung des Nutzers.
+6. **Anleitungen nur, wo sich etwas geändert hat.** Nicht bei jedem Release alle Bilder neu erzeugen.
+   - Änderungen seit dem letzten Release: `git diff --name-only $(git describe --tags --abbrev=0)..HEAD -- src prisma/seed*.ts` und den CHANGELOG-Abschnitt lesen.
+   - Je Anleitung in `src/features/guides/guides.ts` prüfen, ob eine Änderung etwas zeigt, das in ihren Schritten zu sehen ist (Seite, Dialog, Knopf, Beschriftung, Beispieldaten). Reine Logik ohne sichtbare Folge zählt nicht.
+   - Nur diese Anleitungen über den Agenten **runner** neu erzeugen: `npx prisma generate`, dann `npx playwright test -c playwright.anleitungen.config.ts -g "Titel A|Titel B"`, danach `npm run site:anleitungen`. Bilder anderer Anleitungen, die sich dabei verändert haben, zurücksetzen (`git checkout -- public/anleitungen/<slug>`).
+   - Betrifft eine Änderung alle Seiten (Menü, Kopfzeile, Farben, Schrift), den Nutzer fragen, ob alle Bilder neu sollen.
+   - Keine betroffene Anleitung: Schritt auslassen und im PR „Anleitungen: keine Änderung“ notieren. Neue Anleitungstexte auf der Website brauchen die Zustimmung des Nutzers.
 7. **Prüfen** über **runner**: `tsc`, `npm test`, `npm run check:private`. Nur bei grün weiter.
-8. **Commit und PR:** `git add -A && git -c commit.gpgsign=false commit -m "Release X.Y.Z: Titel"`, push, `gh pr create` mit Liste der Änderungen (Version, CHANGELOG-Abschnitt mit PR-Nummern, ROADMAP, Anleitungen) und den Prüfergebnissen.
+8. **Commit und PR:** `git add -A && git -c commit.gpgsign=false commit -m "Release X.Y.Z: Titel"`, push, `gh pr create` mit Liste der Änderungen (Version, CHANGELOG-Abschnitt mit PR-Nummern, ROADMAP, erneuerte Anleitungen mit Grund) und den Prüfergebnissen.
 9. **Prüfungen abwarten** über **ci-watcher** (`gh pr checks <nr>`), dann `gh pr merge <nr> --merge`. „Base branch was modified“ oder „blocked“: Prüfungen erneut abwarten. Auto-Merge ist im Repository aus.
 10. **Tag erst nach bestätigtem Merge:**
     `[ "$(gh pr view <nr> --json state -q .state)" = MERGED ] || exit 1`

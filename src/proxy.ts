@@ -59,5 +59,5 @@ export async function proxy(req: NextRequest) {
 export const config = {
   // Alles außer Login, Next-Interna und statischen Dateien aus /public (favicon, pdf.worker …).
   // Dateiendungen sind nur außerhalb von /api frei – sonst wären z. B. /api/files/receipts/….png ungeschützt.
-  matcher: ["/((?!login|_next/static|_next/image|favicon\\.ico|(?!api/)[^?]*\\.(?:svg|png|jpg|ico|mjs|txt|webmanifest)$).*)"],
+  matcher: ["/((?!login|_next/static|_next/image|favicon\\.ico|(?!api/)[^?]*\\.(?:svg|png|jpg|webp|ico|mjs|txt|webmanifest)$).*)"],
 };

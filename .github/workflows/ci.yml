@@ -76,7 +76,7 @@ jobs:
           retention-days: 14
 
   # Anleitungen „So geht’s“ auf den Demo-Daten durchspielen: Findet ein Schritt seinen Knopf nicht mehr, ist die
-  # Anleitung veraltet und der Job wird rot. Die Bilder selbst entstehen vor dem Release lokal (npm run anleitungen).
+  # Anleitung veraltet und der Job wird rot. Die Bilder selbst entstehen lokal, beim Release nur für geänderte Bereiche.
   guides:
     name: Anleitungen
     runs-on: ubuntu-latest

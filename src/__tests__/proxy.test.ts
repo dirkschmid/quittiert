@@ -56,6 +56,7 @@ describe("Matcher: welche Pfade der Proxy prüft", () => {
     "/apple-touch-icon.png",
     "/icon-192.png",
     "/pdf.worker.min.mjs",
+    "/anleitungen/erste-rechnung/1.webp",
   ])("%s ist öffentlich (Login und statische Dateien)", (p) => {
     expect(guarded(p)).toBe(false);
   });

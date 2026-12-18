@@ -72,7 +72,7 @@ ${body}
 }
 
 const img = (g: Guide, i: number, prefix: string, lazy: boolean, alt: string) =>
-  `<img src="${prefix}bilder/${g.slug}/${i + 1}.jpg" width="1280" height="800" ${lazy ? 'loading="lazy" ' : ""}alt="${esc(alt)}">`;
+  `<img src="${prefix}bilder/${g.slug}/${i + 1}.webp" width="1280" height="800" ${lazy ? 'loading="lazy" ' : ""}alt="${esc(alt)}">`;
 
 const tryIt = `    <aside class="guide-cta">
       <p>Ausprobieren, ohne etwas zu installieren: Die Demo zeigt eine ausgedachte Firma mit denselben Daten wie diese Bilder.</p>
@@ -88,7 +88,7 @@ function guidePage(g: Guide) {
       (s, i) => `      <li class="guide-step">
         <h2><span class="guide-num" aria-hidden="true">${i + 1}</span><span class="visually-hidden">Schritt ${i + 1}: </span>${esc(s.title)}</h2>
         <p>${esc(s.text)}</p>
-        <figure class="window"><a href="bilder/${g.slug}/${i + 1}.jpg">${img(g, i, "", i > 0, `Bildschirmfoto: ${s.title}`)}</a></figure>
+        <figure class="window"><a href="bilder/${g.slug}/${i + 1}.webp">${img(g, i, "", i > 0, `Bildschirmfoto: ${s.title}`)}</a></figure>
       </li>`,
     )
     .join("\n");
