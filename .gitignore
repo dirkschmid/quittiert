@@ -77,3 +77,6 @@ next-env.d.ts
 
 # Anleitungsbilder der Webseite: Kopie von public/anleitungen, der Pages-Workflow kopiert sie beim Veröffentlichen
 /site/anleitungen/bilder/
+
+# Private Hinweise für Claude Code (eigene Instanz, Betrieb)
+CLAUDE.local.md

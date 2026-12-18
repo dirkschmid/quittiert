@@ -233,3 +233,7 @@ Die Befehlspalette (`src/components/layout/command-search.tsx`) öffnet sich üb
 - **Beträge** werden in allen gängigen Schreibweisen erkannt (`1.144,49`, `1144.49`, `97,97 €`). Ganze Zahlen wie `5057` finden 5.057,00 bis 5.057,99 € (`src/lib/search.ts`).
 - **Enter oder Klick** navigiert zum Treffer und schließt die Palette. Kunden und Projekte führen auf ihre Seiten `/kunden/<id>` und `/projekte/<id>`. Ältere Links (`/kunden?tab=projekte`, `/kunden/projekte/<id>`) leiten weiter.
 - **Groß-/Kleinschreibung:** SQLite ignoriert sie nur bei ASCII-Buchstaben. „öko“ findet „Öko“ also nicht. Mit PostgreSQL wäre das über `mode: "insensitive"` lösbar.
+
+## Mit Claude Code arbeiten
+
+`CLAUDE.md` hält die Regeln und eine Landkarte des Projekts kurz fest. Unter `.claude/agents/` liegen schmale Helfer, die viel Ausgabe vom Hauptgespräch fernhalten: `runner` (Prüfläufe, Haiku), `ci-watcher` (auf GitHub-Läufe warten, Haiku), `scout` (Code finden, Haiku), `ui-check` (Bildschirmfotos bei 390 und 1440 px prüfen, Sonnet) und `reviewer` (Diff gegen die Projektregeln, Sonnet). Wiederkehrende Abläufe stehen als Skills unter `.claude/skills/`: `release`, `neue-anleitung`, `migration`. Private Hinweise zur eigenen Instanz gehören in `CLAUDE.local.md` (nicht eingecheckt).
