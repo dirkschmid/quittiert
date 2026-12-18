@@ -58,6 +58,7 @@ Wünsche und Fehler gern als [Issue](https://github.com/dirkschmid/quittiert/iss
 
 | Version | Meilenstein |
 |---|---|
+| 0.105.2 | Anleitungsbilder hell und scharf in doppelter Auflösung als WebP |
 | 0.105.1 | Wert der Zeiten auf der Projektseite ohne Cent-Abweichung (erst die Summe wird gerundet) |
 | 0.105 | Zahlungsplan im Angebot mit Abschlagsrechnungen und Schlussrechnung (Abzug nach § 14 Abs. 5 UStG), Erinnerung im Dashboard, Stand auf der Projektseite, Anleitungen auf der Hilfe-Seite, Layout-Editor auf dem iPhone |
 | 0.104 | Von, Bis und Dauer passen immer zusammen (Rundung schiebt das Ende mit), Start, Ende und Dauer gekoppelt im Formular, Kontingente mit klaren Stufen |

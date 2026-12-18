@@ -4,6 +4,10 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+## 0.105.2 · 18.12.2026 · Klare Bilder
+
+Die Bilder in den Anleitungen „So geht’s“ sind jetzt so hell und scharf wie die App selbst.
+
 **Verbessert**
 - **Schärfere und hellere Bilder in den Anleitungen:** Die Markierung der Klickstelle legte einen leichten Grauschleier über das ganze Bild, und die Bilder hatten nur einfache Auflösung. Jetzt bleibt die Seite hell wie in der App, die Bilder sind in doppelter Auflösung scharf auf Retina-Bildschirmen und als WebP trotzdem kaum größer als vorher.
 
