@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Screenshots für die Landingpage (site/) mit Demo-Daten, hell und dunkel.
+ * Screenshots für die Landingpage (site/) mit Demo-Daten, hell und dunkel, als WebP (Dashboard auch als PNG).
  *
  *   npm run build                      # einmal, bzw. nach UI-Änderungen
  *   node scripts/site-screenshots.mjs  # schreibt nach site/assets/screenshots/
@@ -14,6 +14,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:f
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { chromium } from "playwright";
+import sharp from "sharp";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const OUT = path.join(ROOT, "site/assets/screenshots");
@@ -82,7 +83,14 @@ const settle = async (page) => {
   await page.addStyleTag({ content: "[data-sonner-toaster],[role=tooltip]{display:none!important} *{caret-color:transparent!important}" });
   await page.waitForTimeout(400);
 };
-const shot = (page, name, theme) => page.screenshot({ path: path.join(OUT, `${name}-${theme}.png`) });
+// Die Website lädt WebP (etwa ein Fünftel der PNG-Größe). Das Dashboard zusätzlich als PNG: README auf GitHub und
+// Vorschaubild für Links (og:image), weil nicht jede Plattform WebP anzeigt.
+const PNG_TOO = new Set(["dashboard"]);
+const shot = async (page, name, theme) => {
+  const png = await page.screenshot({ type: "png" });
+  await sharp(png).webp({ quality: 85 }).toFile(path.join(OUT, `${name}-${theme}.webp`));
+  if (PNG_TOO.has(name)) await sharp(png).toFile(path.join(OUT, `${name}-${theme}.png`));
+};
 
 // Kontoauszug einmal importieren (liegt danach für beide Themes in der Datenbank)
 {
@@ -100,6 +108,12 @@ const shot = (page, name, theme) => page.screenshot({ path: path.join(OUT, `${na
   if (await hide.count()) {
     await hide.first().click();
     await hide.first().waitFor({ state: "detached", timeout: 10000 });
+  }
+  // „Wie arbeitest du?“ fragt einmal nach der Arbeitsweise: mit allen Bereichen bestätigen, damit sie verschwindet
+  const title = page.getByText("Wie arbeitest du?", { exact: true });
+  if (await title.count()) {
+    await page.locator('[data-slot="card"]').filter({ has: title }).getByRole("button", { name: "Speichern" }).click();
+    await title.waitFor({ state: "detached", timeout: 10000 });
   }
   await ctx.close();
 }
