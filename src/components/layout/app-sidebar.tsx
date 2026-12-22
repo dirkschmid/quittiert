@@ -110,7 +110,7 @@ export function AppSidebar({ brand, footer, logout, update }: { brand: React.Rea
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
-      <SidebarContent>
+      <SidebarContent role="navigation" aria-label="Hauptmenü">
         {/* Nur Bereiche der Arbeitsweise (Entscheidung E5); leere Gruppen fallen weg */}
         {navGroups
           .map((g) => ({ ...g, items: g.items.filter(visible) }))

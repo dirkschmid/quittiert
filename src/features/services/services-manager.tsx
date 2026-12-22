@@ -342,8 +342,8 @@ function ServiceForm({
       ) : (
       <>
       <Field data-invalid={!!errors.title || undefined}>
-        <FieldLabel>Bezeichnung</FieldLabel>
-        <Input
+        <FieldLabel htmlFor="svc-title">Bezeichnung</FieldLabel>
+        <Input id="svc-title"
           value={d.title}
           onChange={(e) => set("title", e.target.value)}
           placeholder="z. B. Konzeption"
@@ -352,8 +352,8 @@ function ServiceForm({
         {errors.title && <FieldError>{errors.title[0]}</FieldError>}
       </Field>
       <Field>
-        <FieldLabel>Beschreibung (optional)</FieldLabel>
-        <Textarea
+        <FieldLabel htmlFor="svc-description">Beschreibung (optional)</FieldLabel>
+        <Textarea id="svc-description"
           rows={2}
           value={d.description ?? ""}
           onChange={(e) => set("description", e.target.value)}
@@ -363,8 +363,8 @@ function ServiceForm({
       </>
       )}
       <Field data-invalid={!!errors.category || undefined}>
-        <FieldLabel>Kategorie (optional)</FieldLabel>
-        <Input
+        <FieldLabel htmlFor="svc-category">Kategorie (optional)</FieldLabel>
+        <Input id="svc-category"
           value={d.category ?? ""}
           onChange={(e) => set("category", e.target.value)}
           placeholder="z. B. Beratung, Entwicklung, Hosting"
@@ -379,8 +379,8 @@ function ServiceForm({
       </Field>
       <div className="grid grid-cols-3 gap-3">
         <Field data-invalid={!!errors.defaultRate || undefined}>
-          <FieldLabel>Preis netto</FieldLabel>
-          <Input
+          <FieldLabel htmlFor="svc-rate">Preis netto</FieldLabel>
+          <Input id="svc-rate"
             value={d.defaultRate}
             onChange={(e) => set("defaultRate", e.target.value)}
             inputMode="decimal"
@@ -392,9 +392,9 @@ function ServiceForm({
           )}
         </Field>
         <Field>
-          <FieldLabel>Einheit</FieldLabel>
+          <FieldLabel htmlFor="svc-unit">Einheit</FieldLabel>
           <Select value={d.unit} onValueChange={(v) => set("unit", v)}>
-            <SelectTrigger className="w-full">
+            <SelectTrigger id="svc-unit" className="w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -407,12 +407,12 @@ function ServiceForm({
           </Select>
         </Field>
         <Field>
-          <FieldLabel>USt.</FieldLabel>
+          <FieldLabel htmlFor="svc-tax">USt.</FieldLabel>
           <Select
             value={String(d.taxRate)}
             onValueChange={(v) => set("taxRate", v as ServiceInput["taxRate"])}
           >
-            <SelectTrigger className="num w-full">
+            <SelectTrigger id="svc-tax" className="num w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

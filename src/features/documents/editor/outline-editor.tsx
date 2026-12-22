@@ -344,9 +344,9 @@ function SectionBlock({
             {kind === "richtwert" && !singleFlat && <p className="text-xs text-muted-foreground sm:col-span-2">Spannen tippst du direkt in die Menge, z. B. 5–7.</p>}
             {kind === "option" && (
               <Field>
-                <FieldLabel>Betrag</FieldLabel>
+                <FieldLabel htmlFor={`cycle-${sec.key}`}>Betrag</FieldLabel>
                 <Select value={sec.cycle || "_once"} onValueChange={(v) => onChange({ cycle: v === "_once" ? "" : (v as QuoteSection["cycle"]), ...(v === "_once" && { invoiceInterval: "", inAdvance: false }) })}>
-                  <SelectTrigger className="h-9 w-full">
+                  <SelectTrigger id={`cycle-${sec.key}`} className="h-9 w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -364,9 +364,9 @@ function SectionBlock({
               <>
                 {kind === "recurring" && (
                   <Field>
-                    <FieldLabel>Betrag</FieldLabel>
+                    <FieldLabel htmlFor={`cycle-${sec.key}`}>Betrag</FieldLabel>
                     <Select value={sec.cycle || "MONTH"} onValueChange={(v) => onChange({ cycle: v as QuoteSection["cycle"] })}>
-                      <SelectTrigger className="h-9 w-full">
+                      <SelectTrigger id={`cycle-${sec.key}`} className="h-9 w-full">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -380,9 +380,9 @@ function SectionBlock({
                   </Field>
                 )}
                 <Field>
-                  <FieldLabel>Rechnung</FieldLabel>
+                  <FieldLabel htmlFor={`interval-${sec.key}`}>Rechnung</FieldLabel>
                   <Select value={sec.invoiceInterval || "_same"} onValueChange={(v) => onChange({ invoiceInterval: v === "_same" ? "" : (v as QuoteSection["invoiceInterval"]) })}>
-                    <SelectTrigger className="h-9 w-full">
+                    <SelectTrigger id={`interval-${sec.key}`} className="h-9 w-full">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -432,9 +432,9 @@ function SectionBlock({
             <Disclosure variant="plain" title="Darstellung" summary={look || "Automatisch"}>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <Field>
-                  <FieldLabel>Abrechnungsart</FieldLabel>
+                  <FieldLabel htmlFor={`mode-${sec.key}`}>Abrechnungsart</FieldLabel>
                   <Select value={sec.mode || "_auto"} onValueChange={(v) => onChange({ mode: (v === "_auto" ? "" : v) as QuoteSection["mode"] })}>
-                    <SelectTrigger className="h-9 w-full">
+                    <SelectTrigger id={`mode-${sec.key}`} className="h-9 w-full">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>

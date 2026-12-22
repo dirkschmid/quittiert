@@ -218,11 +218,11 @@ export function ProjectDetailView({
                               <div className="min-w-0">
                                 {/* Ganze Zeile klickbar: offene Einträge bearbeiten, abgerechnete führen zur Rechnung */}
                                 {e.invoice ? (
-                                  <Link href={`/rechnungen/${e.invoice.id}`} className="block text-sm font-medium outline-none after:absolute after:inset-0 focus-visible:underline md:truncate">
+                                  <Link href={`/rechnungen/${e.invoice.id}`} className="block text-sm font-medium outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset md:truncate">
                                     {title}
                                   </Link>
                                 ) : row ? (
-                                  <button type="button" onClick={() => setEditing(row)} className="block w-full text-left text-sm font-medium outline-none after:absolute after:inset-0 focus-visible:underline md:truncate">
+                                  <button type="button" onClick={() => setEditing(row)} className="block w-full text-left text-sm font-medium outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset md:truncate">
                                     {title}
                                   </button>
                                 ) : (

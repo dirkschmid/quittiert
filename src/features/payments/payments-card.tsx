@@ -310,13 +310,13 @@ export function RecordPaymentDialog({
 
           <div className="grid grid-cols-2 gap-3">
             <Field data-invalid={!!errors.paymentDate || undefined}>
-              <FieldLabel>Zahlungsdatum</FieldLabel>
-              <Input type="date" value={date} min={issueDate} onChange={(e) => setDate(e.target.value)} className="num" />
+              <FieldLabel htmlFor="payment-date">Zahlungsdatum</FieldLabel>
+              <Input id="payment-date" type="date" value={date} min={issueDate} onChange={(e) => setDate(e.target.value)} className="num" />
             </Field>
             <Field>
-              <FieldLabel>Zahlungsart</FieldLabel>
+              <FieldLabel htmlFor="payment-method">Zahlungsart</FieldLabel>
               <Select value={method} onValueChange={(v) => setMethod(v as PaymentMethodValue)}>
-                <SelectTrigger className="w-full">
+                <SelectTrigger id="payment-method" className="w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -331,8 +331,8 @@ export function RecordPaymentDialog({
           </div>
 
           <Field>
-            <FieldLabel>Notiz (optional)</FieldLabel>
-            <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder="z. B. Abschlag 1 von 2" />
+            <FieldLabel htmlFor="payment-note">Notiz (optional)</FieldLabel>
+            <Input id="payment-note" value={note} onChange={(e) => setNote(e.target.value)} placeholder="z. B. Abschlag 1 von 2" />
           </Field>
 
           {preview && (

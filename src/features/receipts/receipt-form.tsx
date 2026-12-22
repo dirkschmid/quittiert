@@ -248,7 +248,7 @@ export function ReceiptForm({
             <ArrowLeft />
           </Link>
         </Button>
-        <span className="truncate text-sm font-semibold">{d.supplierName || receipt.file.name}</span>
+        <h1 className="truncate text-sm font-semibold">{d.supplierName || receipt.file.name}</h1>
         {isInbox ? (
           <Badge variant="warning">Zu prüfen</Badge>
         ) : isClarify ? (
@@ -341,24 +341,24 @@ export function ReceiptForm({
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field className="sm:col-span-2" data-invalid={!!err("supplierName") || undefined}>
-            <FieldLabel className="justify-between">
+            <FieldLabel htmlFor="receipt-supplier" className="justify-between">
               Lieferant <OcrBadge exact={exactSource} show={ocr("supplierName")} />
             </FieldLabel>
-            <Input value={d.supplierName} onChange={(e) => set("supplierName", e.target.value)} placeholder="z. B. Büromarkt Böttcher AG" />
+            <Input id="receipt-supplier" value={d.supplierName} onChange={(e) => set("supplierName", e.target.value)} placeholder="z. B. Büromarkt Böttcher AG" />
             {err("supplierName") && <FieldError>{err("supplierName")}</FieldError>}
           </Field>
           <Field data-invalid={!!err("receiptDate") || undefined}>
-            <FieldLabel className="justify-between">
+            <FieldLabel htmlFor="receipt-date" className="justify-between">
               Belegdatum <OcrBadge exact={exactSource} show={ocr("receiptDate")} />
             </FieldLabel>
-            <Input type="date" value={d.receiptDate} onChange={(e) => set("receiptDate", e.target.value)} className="num" />
+            <Input id="receipt-date" type="date" value={d.receiptDate} onChange={(e) => set("receiptDate", e.target.value)} className="num" />
             {err("receiptDate") && <FieldError>{err("receiptDate")}</FieldError>}
           </Field>
           <Field>
-            <FieldLabel className="justify-between">
+            <FieldLabel htmlFor="receipt-number" className="justify-between">
               Belegnummer <OcrBadge exact={exactSource} show={ocr("receiptNumber")} />
             </FieldLabel>
-            <Input value={d.receiptNumber} onChange={(e) => set("receiptNumber", e.target.value)} className="num" placeholder="Rechnungs-/Bon-Nr." />
+            <Input id="receipt-number" value={d.receiptNumber} onChange={(e) => set("receiptNumber", e.target.value)} className="num" placeholder="Rechnungs-/Bon-Nr." />
           </Field>
         </div>
 
@@ -366,11 +366,11 @@ export function ReceiptForm({
         <div className="space-y-4 rounded-lg border p-4">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field data-invalid={!!err("grossAmount") || undefined}>
-              <FieldLabelWithHelp help={smallBusiness ? "kleinunternehmer" : undefined} aside={<OcrBadge exact={exactSource} show={ocr("grossAmount")} />}>
+              <FieldLabelWithHelp htmlFor="receipt-gross" help={smallBusiness ? "kleinunternehmer" : undefined} aside={<OcrBadge exact={exactSource} show={ocr("grossAmount")} />}>
                 {smallBusiness ? "Betrag" : "Bruttobetrag"}
               </FieldLabelWithHelp>
               <div className="relative">
-                <Input
+                <Input id="receipt-gross"
                   value={d.grossAmount}
                   inputMode="decimal"
                   onChange={(e) => fromGross(e.target.value)}
@@ -386,11 +386,11 @@ export function ReceiptForm({
             {/* Kleinunternehmer ziehen keine Vorsteuer ab: Steuersatz und Aufteilung bleiben im Alltag verborgen */}
             {!smallBusiness && (
             <Field>
-              <FieldLabelWithHelp help="vorsteuer" aside={<OcrBadge exact={exactSource} show={ocr("taxRate")} />}>
+              <FieldLabelWithHelp htmlFor="receipt-tax-rate" help="vorsteuer" aside={<OcrBadge exact={exactSource} show={ocr("taxRate")} />}>
                 Steuersatz
               </FieldLabelWithHelp>
               <Select value={d.taxRate} onValueChange={(v) => setRate(v as TaxRateOption)}>
-                <SelectTrigger className="num h-10 w-full">
+                <SelectTrigger id="receipt-tax-rate" className="num h-10 w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -415,7 +415,7 @@ export function ReceiptForm({
               {d.taxLines.map((l, i) => (
                 <div key={i} className="grid grid-cols-[88px_1fr_1fr_32px] gap-2">
                   <Select value={String(l.rate)} onValueChange={(v) => setLine(i, { rate: Number(v) })}>
-                    <SelectTrigger className="num w-full">
+                    <SelectTrigger className="num w-full" aria-label={`Steuersatz Zeile ${i + 1}`}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -442,16 +442,16 @@ export function ReceiptForm({
           ) : !(showSplit || balance !== null) ? null : (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field>
-                <FieldLabel className="justify-between">
+                <FieldLabel htmlFor="receipt-net" className="justify-between">
                   Netto <OcrBadge exact={exactSource} show={ocr("netAmount")} />
                 </FieldLabel>
-                <Input value={d.netAmount} inputMode="decimal" onChange={(e) => fromNet(e.target.value)} className="num text-right" placeholder="0,00" />
+                <Input id="receipt-net" value={d.netAmount} inputMode="decimal" onChange={(e) => fromNet(e.target.value)} className="num text-right" placeholder="0,00" />
               </Field>
               <Field>
-                <FieldLabel className="justify-between">
+                <FieldLabel htmlFor="receipt-tax" className="justify-between">
                   Vorsteuer <OcrBadge exact={exactSource} show={ocr("taxAmount")} />
                 </FieldLabel>
-                <Input value={d.taxAmount} inputMode="decimal" onChange={(e) => fromTax(e.target.value)} className="num text-right" placeholder="0,00" />
+                <Input id="receipt-tax" value={d.taxAmount} inputMode="decimal" onChange={(e) => fromTax(e.target.value)} className="num text-right" placeholder="0,00" />
               </Field>
             </div>
           )}
@@ -480,10 +480,10 @@ export function ReceiptForm({
 
         <div className="space-y-3">
           <Field data-invalid={!!err("skr03Account") || undefined}>
-            <FieldLabelWithHelp help="kategorie" aside={<OcrBadge exact={exactSource} show={ocr("skr03Account")} />}>
+            <FieldLabelWithHelp htmlFor="receipt-category" help="kategorie" aside={<OcrBadge exact={exactSource} show={ocr("skr03Account")} />}>
               Kategorie
             </FieldLabelWithHelp>
-            <CategoryPicker value={d.skr03Account} onChange={(v) => set("skr03Account", v)} invalid={!!err("skr03Account")} />
+            <CategoryPicker id="receipt-category" value={d.skr03Account} onChange={(v) => set("skr03Account", v)} invalid={!!err("skr03Account")} />
             {err("skr03Account") ? (
               <FieldError>{err("skr03Account")}</FieldError>
             ) : (
@@ -525,8 +525,8 @@ export function ReceiptForm({
         </div>
 
         <Field>
-          <FieldLabel>Notiz (optional)</FieldLabel>
-          <Textarea rows={2} value={d.description} onChange={(e) => set("description", e.target.value)} placeholder="z. B. 50 % betrieblich genutzt" />
+          <FieldLabel htmlFor="receipt-note">Notiz (optional)</FieldLabel>
+          <Textarea id="receipt-note" rows={2} value={d.description} onChange={(e) => set("description", e.target.value)} placeholder="z. B. 50 % betrieblich genutzt" />
         </Field>
 
         <div className="flex min-h-14 items-center justify-between gap-4 rounded-lg border px-4 py-3">

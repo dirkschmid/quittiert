@@ -99,7 +99,33 @@ for (const theme of ["light", "dark"] as const) {
           await check(page, "/projekte/[id]");
         }
       });
+      // Formulare in Dialogen sieht der Seitenlauf nicht
+      await test.step("Dialog Neues Projekt", async () => {
+        await page.goto("/projekte");
+        await page.waitForLoadState("networkidle");
+        await page.getByRole("button", { name: "Neues Projekt" }).first().click();
+        await expect(page.getByRole("dialog").getByLabel("Projektname")).toBeFocused();
+        await check(page, "/projekte, Dialog Neues Projekt");
+      });
       await context.close();
     });
   }
 }
+
+test("Tastatur: „Zum Inhalt springen“ führt am Menü vorbei", async ({ page }) => {
+  await page.goto("/login");
+  await page.getByLabel("Passwort").fill(E2E_PASSWORD);
+  await page.keyboard.press("Enter");
+  await page.waitForURL((u) => !u.pathname.startsWith("/login"));
+  await page.goto("/rechnungen");
+  await page.waitForLoadState("networkidle");
+  await page.keyboard.press("Tab");
+  const skip = page.getByRole("link", { name: "Zum Inhalt springen" });
+  await expect(skip).toBeFocused();
+  await expect(skip).toBeInViewport();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#inhalt")).toBeFocused();
+  // Der nächste Halt liegt im Inhalt, nicht im Menü oder in der Kopfzeile
+  await page.keyboard.press("Tab");
+  expect(await page.evaluate(() => !!document.activeElement?.closest("main") && !document.activeElement.closest("header"))).toBe(true);
+});

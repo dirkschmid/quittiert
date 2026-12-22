@@ -115,7 +115,7 @@
 
   --status-paid: #047857;
   --status-paid-bg: #ecfdf5;
-  --status-open: #b45309;
+  --status-open: #a34a07; /* 4,5:1 auch auf dem grauen Seitengrund */
   --status-open-bg: #fffbeb;
   --status-overdue: #be123c;
   --status-overdue-bg: #fff1f2;
@@ -203,6 +203,10 @@
 }
 
 @layer base {
+  /* Bezug für die unsichtbare Trefferfläche (unten, pointer: coarse); hier in der Ebene, damit `absolute` gewinnt */
+  .group\/button {
+    position: relative;
+  }
   * {
     @apply border-border outline-ring/50;
   }
@@ -326,20 +330,20 @@
 /*
  * Tippflächen auf Touch-Geräten: Knöpfe sind 24 bis 32 px hoch, Apple empfiehlt 44 px. Eine unsichtbare Fläche um
  * den Knopf vergrößert die Trefferzone, ohne das Layout zu verschieben. Seitlich nur 4 px, damit sich Nachbarn mit
- * gap-2 nicht überlappen. Checkbox, Radio und Schalter bringen das schon mit (after:-inset-*).
+ * gap-2 nicht überlappen. Erkannt am Klassennamen, nicht an data-slot: In Tooltips, Menüs und Dialogen (asChild)
+ * überschreibt Radix data-slot="button" mit dem eigenen Wert. Checkbox, Radio und Schalter bringen das schon mit (after:-inset-*).
  */
 @media (pointer: coarse) {
-  [data-slot="button"],
   [data-slot="help-hint"] {
     position: relative;
   }
-  [data-slot="button"]::after {
+  .group\/button::after {
     content: "";
     position: absolute;
     inset: -6px -4px;
   }
-  [data-slot="button"][data-size="xs"]::after,
-  [data-slot="button"][data-size="icon-xs"]::after {
+  .group\/button[data-size="xs"]::after,
+  .group\/button[data-size="icon-xs"]::after {
     inset: -10px -4px;
   }
   /* Textknöpfe und kleine Symbole: dieselbe unsichtbare Trefferfläche */
