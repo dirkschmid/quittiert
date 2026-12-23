@@ -34,6 +34,8 @@ const netOf = async (d: StoredDraft) => {
   return calculate(draftItemsToCalc(d.items), { smallBusiness: company?.isSmallBusiness }).net;
 };
 
+const withoutReceipts = (items: DocumentDraft["items"]) => items.map((it) => ({ ...it, receiptId: undefined }));
+
 /** „Als wiederkehrende Rechnung speichern“ aus dem Rechnungs-Editor. */
 export async function createRecurringFromDraft(draft: DocumentDraft, meta: RecurringMeta): Promise<ActionResult<{ id: string }>> {
   const parsedDraft = documentDraftSchema.safeParse(draft);
@@ -45,6 +47,8 @@ export async function createRecurringFromDraft(draft: DocumentDraft, meta: Recur
   if (!draft.items.some((i) => i.title.trim())) return { ok: false, message: "Mindestens eine Position mit Bezeichnung" };
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { issueDate, serviceDateStart, serviceDateEnd, dueDate, validUntil, ...stored } = parsedDraft.data as DocumentDraft;
+  // Ein Beleg wird nur einmal weiterberechnet, nicht in jeder Rechnung des Abos
+  stored.items = withoutReceipts(stored.items);
   try {
     const m = parsed.data;
     const created = await db.recurringInvoice.create({
@@ -78,7 +82,7 @@ export async function updateRecurring(id: string, meta: RecurringMeta, items?: D
   if (items) {
     // Vollständige Prüfung der Positionen passiert beim Erzeugen über saveDocument
     if (!items.some((i) => i.title.trim())) return { ok: false, message: "Mindestens eine Position mit Bezeichnung" };
-    stored.items = items;
+    stored.items = withoutReceipts(items);
   }
   await db.recurringInvoice.update({
     where: { id },

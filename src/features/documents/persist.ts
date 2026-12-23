@@ -7,6 +7,7 @@ import { getCompanySettings } from "@/features/settings/queries";
 import { enableEnglishOnUse } from "@/features/settings/english";
 import { draftItemsToCalc } from "./mappers";
 import { serializeStructure } from "./structure";
+import { invoicesForReceipts } from "./receipt-billing";
 import { documentDraftSchema } from "./schema";
 import type { DocumentDraft } from "./types";
 
@@ -73,6 +74,7 @@ async function toPersistence(d: DocumentDraft) {
       // Richtwerte und Spannen nur in Angeboten (Rechnungen lehnt das Schema mit Richtwerten ohnehin ab)
       estimate: d.type === "QUOTE" && it.estimate,
       quantityMax: d.type === "QUOTE" && it.quantityMax !== null && it.quantityMax > it.quantity ? it.quantityMax : null,
+      receiptId: d.type === "INVOICE" ? it.receiptId : null,
     })),
   };
 }
@@ -110,6 +112,12 @@ export async function storeDocumentDraft(
 
 async function persistDraft(id: string | null, draft: DocumentDraft, timeEntryIds: string[] | undefined, createdVia?: string): Promise<ActionResult<{ id: string }>> {
   const { data, items } = await toPersistence(draft);
+  // Kein Beleg zweimal weiterberechnen, auch nicht über zwei gleichzeitig offene Entwürfe
+  const [taken] = await invoicesForReceipts(items.flatMap((it) => it.receiptId ?? []), id);
+  if (taken) {
+    const title = items.find((it) => it.receiptId === taken.receiptId)?.title;
+    return { ok: false, message: `Der Beleg zu „${title}“ steht schon in ${taken.number ? `Rechnung ${taken.number}` : `einem Rechnungsentwurf${taken.buyerName ? ` für ${taken.buyerName}` : ""}`}. Entferne die Position hier oder dort.` };
+  }
 
   if (id) {
     const existing = await db.document.findUnique({ where: { id }, select: { status: true } });

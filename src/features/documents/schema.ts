@@ -26,6 +26,7 @@ export const draftItemSchema = z
   section: z.string().trim().max(12).default(""),
   estimate: z.boolean().default(false),
   quantityMax: numeric.default(""),
+  receiptId: z.string().max(40).optional(),
   })
   .superRefine((it, ctx) => {
     const discount = parseDecimal(it.discountPercent);

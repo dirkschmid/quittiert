@@ -365,6 +365,15 @@ export function ItemsTable({
                   </div>
                 </div>
 
+                {it.receiptId && (
+                  <p className="mt-1 pl-7 text-xs text-muted-foreground @[26rem]:pl-14">
+                    Aus{" "}
+                    <a href={`/belege/${it.receiptId}`} target="_blank" rel="noopener" className="underline underline-offset-2 hover:text-foreground">
+                      Beleg<span className="sr-only"> zu Position {indexOf(i) + 1} (neuer Tab)</span>
+                    </a>{" "}
+                    übernommen
+                  </p>
+                )}
                 {open && (
                   <div className={cn(GRID, "mt-2")}>
                     <span className="hidden @[26rem]:block" />

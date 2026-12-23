@@ -17,6 +17,7 @@ import { quoteStats } from "./follow-up";
 import { QuoteStatsCard } from "./quote-stats-card";
 import { DocumentEditor } from "./editor/document-editor";
 import { newDraft } from "./new-draft";
+import { addReceiptItem, receiptToItem } from "./receipt-lines";
 import { getDocument, getEditorContext, listDocuments } from "./queries";
 import { changeLogFor } from "@/lib/server/change-log-query";
 import type { DocumentKind } from "./types";
@@ -122,16 +123,26 @@ export function DocumentListPage({ kind }: { kind: DocumentKind }) {
   );
 }
 
-async function NewContent({ kind }: { kind: DocumentKind }) {
+type NewParams = Promise<{ beleg?: string | string[] }>;
+
+/** `?beleg=<id>`: neue Rechnung mit diesem Beleg als erster Position (Knopf am Beleg) */
+async function NewContent({ kind, searchParams }: { kind: DocumentKind; searchParams?: NewParams }) {
   await connection();
-  const ctx = await getEditorContext(kind);
-  return <DocumentEditor id={null} initial={newDraft(kind, ctx)} context={ctx} />;
+  const [ctx, params] = await Promise.all([getEditorContext(kind), searchParams]);
+  const initial = newDraft(kind, ctx);
+  const receipt = kind === "INVOICE" ? ctx.billableReceipts.find((r) => r.id === params?.beleg) : undefined;
+  if (receipt)
+    initial.items = addReceiptItem(
+      initial.items,
+      receiptToItem(receipt, { items: [], smallBusiness: !!ctx.company?.isSmallBusiness, reverseCharge: false, defaultRate: ctx.company?.defaultTaxRate, language: initial.language }),
+    );
+  return <DocumentEditor key={receipt?.id ?? "neu"} id={null} initial={initial} context={ctx} />;
 }
 
-export function NewDocumentPage({ kind }: { kind: DocumentKind }) {
+export function NewDocumentPage({ kind, searchParams }: { kind: DocumentKind; searchParams?: NewParams }) {
   return (
     <Suspense fallback={<EditorSkeleton />}>
-      <NewContent kind={kind} />
+      <NewContent kind={kind} searchParams={searchParams} />
     </Suspense>
   );
 }

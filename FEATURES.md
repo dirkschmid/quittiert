@@ -78,6 +78,7 @@ Was quittiert heute kann, nach Bereichen. Wann etwas dazukam und was dabei zu be
 - **Hinweise zu Stolpersteinen:** Reverse Charge auf ausländischen Rechnungen, Geräte über 800 € (Abschreibung), Tanken neben der Kilometerpauschale, private Versicherungen, Privatanteil bei Telefon und Internet, Geschäftsessen mit Pflichtangaben, Geschenke an Kunden (eigene Kategorie, Grenze 50 € je Person und Jahr, Empfänger notieren) Anlass und Gäste.
 - **Klärungsbedarf:** unsichere Belege mit Notiz parken, ohne Kategorie; eigener Filter und Hinweis im Dashboard.
 - **E-Rechnungen** (XRechnung als XML in UBL oder CII, ZUGFeRD/Factur-X als PDF) werden exakt aus der Struktur gelesen, mit Prüfung der Summen, lesbarer Ansicht und XML-Quelltext.
+- **An Kunden weiterberechnen:** verbuchte Belege als Position in eine Rechnung übernehmen, vom Beleg oder aus dem Entwurf (netto mit dem Steuersatz der eigenen Leistung, als Kleinunternehmer brutto); der Beleg zeigt die Rechnung, doppeltes Weiterberechnen ist gesperrt, nach Storno ist er wieder frei.
 - Netto/Vorsteuer-Aufteilung, mehrere Steuersätze pro Beleg, als bezahlt markieren.
 
 ## Anlagen und Abschreibungen (`/anlagen`)
