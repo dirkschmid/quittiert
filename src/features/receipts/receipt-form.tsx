@@ -39,6 +39,7 @@ import { accountLabel, suggestAccountWithReason } from "@/lib/skr03";
 import { historyReason, suggestFromHistory, supplierKey, type SupplierIndex } from "@/lib/supplier-history";
 import { cn } from "@/lib/utils";
 import { deleteReceipt, saveReceipt } from "./actions";
+import { settleAmounts, singleRate, splitGross } from "./amounts";
 import { CategoryPicker } from "./category-picker";
 import { fmtAmount, type ReceiptDetail } from "./mappers";
 import { ReceiptHintsList } from "./receipt-hints-list";
@@ -86,8 +87,11 @@ export function ReceiptForm({
   changeLog?: ChangeLogView[];
 }) {
   const router = useRouter();
-  const [d, setD] = useState<ReceiptDraft>(receipt.draft);
-  const [saved, setSaved] = useState<ReceiptDraft>(receipt.draft);
+  // Offene Belege: fehlende oder (bei Kleinunternehmern unsichtbar) unstimmige Beträge ergänzen, sonst scheitert das Verbuchen
+  const [initial] = useState(() => (receipt.status === "INBOX" || receipt.status === "CLARIFY" ? settleAmounts(receipt.draft, smallBusiness) : { draft: receipt.draft, assumedRate: false }));
+  const [d, setD] = useState<ReceiptDraft>(initial.draft);
+  const [saved, setSaved] = useState<ReceiptDraft>(initial.draft);
+  const [assumedRate, setAssumedRate] = useState(initial.assumedRate);
   const [errors, setErrors] = useState<Record<string, string[] | undefined>>({});
   const [pending, startTransition] = useTransition();
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -110,10 +114,13 @@ export function ReceiptForm({
   /* ── Gekoppelte Beträge ── */
   const rate = d.taxRate === "mixed" ? null : Number(d.taxRate);
   const fromGross = (grossStr: string, r: number | null = rate) => {
+    // Kleinunternehmer sehen keine Steuersätze: aus mehreren wird beim Ändern des Betrags einer
+    if (r === null && smallBusiness) {
+      const taxRate = singleRate(d);
+      return setD((s) => ({ ...s, grossAmount: grossStr, taxRate, taxLines: [], ...splitGross(grossStr, Number(taxRate)) }));
+    }
     if (r === null) return setD((s) => ({ ...s, grossAmount: grossStr }));
-    const g = parseDecimal(grossStr);
-    const net = r2(g / (1 + r / 100));
-    setD((s) => ({ ...s, grossAmount: grossStr, netAmount: grossStr ? fmtAmount(net) : "", taxAmount: grossStr ? fmtAmount(r2(g - net)) : "" }));
+    setD((s) => ({ ...s, grossAmount: grossStr, ...splitGross(grossStr, r) }));
   };
   const fromNet = (netStr: string) => {
     if (rate === null) return;
@@ -126,6 +133,7 @@ export function ReceiptForm({
     setD((s) => ({ ...s, taxAmount: taxStr, netAmount: s.grossAmount ? fmtAmount(r2(g - parseDecimal(taxStr))) : s.netAmount }));
   };
   const setRate = (v: TaxRateOption) => {
+    setAssumedRate(false);
     if (v === "mixed") {
       const lines = d.taxLines.length > 1 ? d.taxLines : [{ rate: 19, net: "", tax: "" }, { rate: 7, net: "", tax: "" }];
       setD((s) => ({ ...s, taxRate: v, taxLines: lines }));
@@ -377,7 +385,7 @@ export function ReceiptForm({
                   onBlur={(e) => e.target.value && fromGross(fmtAmount(parseDecimal(e.target.value)))}
                   className="num h-10 pr-8 text-right text-base font-semibold"
                   placeholder="0,00"
-                  readOnly={d.taxRate === "mixed"}
+                  readOnly={d.taxRate === "mixed" && !smallBusiness}
                 />
                 <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-sm text-muted-foreground">€</span>
               </div>
@@ -390,7 +398,7 @@ export function ReceiptForm({
                 Steuersatz
               </FieldLabelWithHelp>
               <Select value={d.taxRate} onValueChange={(v) => setRate(v as TaxRateOption)}>
-                <SelectTrigger id="receipt-tax-rate" className="num h-10 w-full">
+                <SelectTrigger id="receipt-tax-rate" className="num h-10 w-full" aria-describedby={assumedRate ? "receipt-tax-rate-hint" : undefined}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -400,6 +408,11 @@ export function ReceiptForm({
                   <SelectItem value="mixed">Mehrere Steuersätze</SelectItem>
                 </SelectContent>
               </Select>
+              {assumedRate && (
+                <p id="receipt-tax-rate-hint" className="text-xs text-status-open">
+                  Steuersatz nicht erkannt, {d.taxRate} % angenommen. Vergleich ihn mit dem Beleg.
+                </p>
+              )}
             </Field>
             )}
           </div>

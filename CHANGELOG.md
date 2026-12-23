@@ -4,6 +4,9 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+**Behoben**
+- **Verbuchen ohne „Netto + Vorsteuer ergibt nicht den Bruttobetrag“:** War auf einem Beleg nur der Bruttobetrag erkannt oder fehlten im erkannten Netto etwa die Versandkosten, scheiterte „Verbuchen“. Kleinunternehmer sahen den Grund nicht, weil Netto und Vorsteuer für sie ausgeblendet sind. Für sie rechnet quittiert beides jetzt aus dem Bruttobetrag. Mit Umsatzsteuer ergänzt quittiert fehlende Werte und weist darauf hin, wenn der Steuersatz nicht erkannt wurde; widersprüchliche Beträge zeigt es weiter als Differenz an.
+
 ## 0.106.1 · 23.12.2026 · PDFs genauer gelesen
 
 Lesbare PDFs werden wieder direkt ausgelesen, auch wenn sie kurz oder in einer anderen Sprache sind.
