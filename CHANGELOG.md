@@ -4,6 +4,10 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+## 0.106.0 · 23.12.2026 · Handlungsbedarf zuerst
+
+Das Dashboard zeigt zuerst, was zu tun ist, und bedienen lässt sich quittiert am Handy und mit der Tastatur leichter. Dazu lesen sich PDFs mit kaputter Textebene jetzt richtig, und Teilrechnungen behalten ihre Kennungen.
+
 **Verbessert**
 - **Dashboard zeigt zuerst, was zu tun ist:** „Handlungsbedarf“ steht jetzt direkt unter den Kennzahlen, am Handy vor den laufenden Projekten, auf breiten Bildschirmen rechts daneben. Am Handy brechen die Zeilen darin um, statt abgeschnitten zu werden.
 - **„Erste Schritte“ kürzer:** Die Karte zeigt nur noch, was offen ist, und rückt nach der ersten festgeschriebenen Rechnung unter Kennzahlen und Handlungsbedarf. Die Frage nach der Arbeitsweise ist nur noch eine Zeile mit „Auswählen“ und „Alles behalten“.
