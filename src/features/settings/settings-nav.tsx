@@ -10,7 +10,7 @@ const ITEMS = [
   { href: "/einstellungen/leistungen", label: "Leistungskatalog" },
   { href: "/einstellungen/textbausteine", label: "Textbausteine" },
   { href: "/einstellungen/kalender", label: "Kalender" },
-  { href: "/einstellungen/bankprofile", label: "Bankprofile" },
+  { href: "/einstellungen/bankprofile", label: "Bank" },
   { href: "/einstellungen/ki-assistenten", label: "KI-Assistenten" },
   { href: "/einstellungen/system", label: "Datensicherung & System" },
 ];

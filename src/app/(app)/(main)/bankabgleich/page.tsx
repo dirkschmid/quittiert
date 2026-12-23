@@ -4,6 +4,10 @@ import { connection } from "next/server";
 import { History } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PageHeader } from "@/components/page-header";
+import Link from "next/link";
+import { bankConnectionView } from "@/features/bank/connection/config";
+import { SyncStatus } from "@/features/bank/connection/sync-status";
+import { API_IMPORT_FORMAT } from "@/features/bank/constants";
 import { ImportDropzone } from "@/features/bank/import-dropzone";
 import { UndoImportButton } from "@/features/bank/undo-import-button";
 import { getReconciliationData } from "@/features/bank/queries";
@@ -15,9 +19,20 @@ export const metadata: Metadata = { title: "Bankabgleich" };
 async function Content() {
   await connection();
   const data = await getReconciliationData();
+  const bank = bankConnectionView();
+  const usesVivid = data.imports.some((i) => i.format.startsWith("Vivid"));
   return (
     <div className="space-y-6">
+      {bank && <SyncStatus connection={bank} />}
       <ImportDropzone compact={data.transactions.length > 0} />
+      {!bank && usesVivid && (
+        <p className="text-sm text-muted-foreground">
+          Umsätze von Vivid kann quittiert auch selbst holen.{" "}
+          <Link href="/einstellungen/bankprofile" className="font-medium text-foreground underline underline-offset-2">
+            Vivid verbinden
+          </Link>
+        </p>
+      )}
       {/* Ohne Umsätze nur die Einladung zum Import – keine leeren Kennzahlen */}
       {data.transactions.length > 0 && <ReconciliationView data={data} />}
       {data.imports.length > 0 && (
@@ -39,7 +54,7 @@ async function Content() {
                   {i.imported} neu{i.duplicates ? ` · ${i.duplicates} Duplikate` : ""}
                 </span>
                 <span className="num ml-auto text-muted-foreground">{formatDateTimeShort(i.createdAt)}</span>
-                {i.imported > 0 && <UndoImportButton importId={i.id} fileName={i.fileName} count={i.imported} />}
+                {i.imported > 0 && i.format !== API_IMPORT_FORMAT && <UndoImportButton importId={i.id} fileName={i.fileName} count={i.imported} />}
               </li>
             ))}
           </ul>

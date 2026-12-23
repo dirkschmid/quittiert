@@ -153,7 +153,7 @@ export const segmentLabels: Record<string, string> = {
   leistungen: "Leistungskatalog",
   textbausteine: "Textbausteine",
   kalender: "Kalender",
-  bankprofile: "Bankprofile",
+  bankprofile: "Bank",
   jahresabschluss: "Jahresabschluss",
   "ki-assistenten": "KI-Assistenten",
   system: "Datensicherung & System",

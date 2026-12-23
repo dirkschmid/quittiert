@@ -13,6 +13,9 @@ export async function register() {
   // Sicherung nach Zeitplan (Einstellungen › System): schaut regelmäßig, ob eine fällig ist, und holt Verpasstes nach
   const { startBackupScheduler } = await import("@/features/system/scheduled-backup/scheduler");
   startBackupScheduler();
+  // Bankumsätze täglich abrufen, wenn eine Bank verbunden ist (Einstellungen › Bank)
+  const { startBankSync } = await import("@/features/bank/connection/sync");
+  startBankSync();
   // Neue Installation ohne Passwort: Einrichtungs-Code ins Protokoll, damit nur, wer den Server sieht, sie einrichtet
   const { passwordHash } = await import("@/lib/auth/session");
   if (!passwordHash()) {

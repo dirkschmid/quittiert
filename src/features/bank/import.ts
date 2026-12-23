@@ -1,7 +1,9 @@
 import "server-only";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { fromDateInput } from "@/lib/dates";
+import { alreadyCovered } from "@/lib/bank-import/overlap";
+import { API_IMPORT_FORMAT } from "./constants";
+import { fromDateInput, toDateInput } from "@/lib/dates";
 import { parseBankCsvWith, parseBankFile, profileMatches, transactionHashes, type BankCsvLayout, type BankProfileLike, type ParseResult } from "@/lib/bank-import";
 import { headerSignature, parseCsv } from "@/lib/bank-import/csv";
 import { decodeText } from "@/lib/bank-import/normalize";
@@ -119,8 +121,12 @@ export async function importBankFile(
   const foreign = parsed.transactions.length - list.length;
   const hashes = transactionHashes(list);
   const existing = new Set((await db.bankTransaction.findMany({ where: { hash: { in: hashes } }, select: { hash: true } })).map((t) => t.hash));
-  const fresh = list.map((t, i) => ({ t, hash: hashes[i] })).filter((x) => !existing.has(x.hash));
   const dates = list.map((t) => t.date).sort();
+  const unseen = list.map((t, i) => ({ ...t, t, hash: hashes[i] })).filter((x) => !existing.has(x.hash));
+  // Automatisch abgerufene Umsätze stehen vielleicht auch in der Datei, mit anderer Kennung
+  const fetched = await db.bankTransaction.findMany({ where: { import: { format: API_IMPORT_FORMAT } }, select: { date: true, amount: true, accountIban: true } });
+  const covered = alreadyCovered(unseen, fetched.map((f) => ({ date: toDateInput(f.date), amount: f.amount.toNumber(), accountIban: f.accountIban })));
+  const fresh = unseen.filter((x) => !covered.has(x));
 
   const imp = await db.bankImport.create({
     data: {

@@ -4,6 +4,9 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+**Neu**
+- **Bankumsätze automatisch abrufen (Vivid Business):** Mit einem API-Schlüssel, der nur lesen darf, holt quittiert einmal am Tag die gebuchten Umsätze der letzten 90 Tage, auf Wunsch sofort mit „Jetzt abrufen“. Einrichten unter *Einstellungen › Bank* (bisher „Bankprofile“). Was du schon als Datei importiert hast, wird nicht doppelt angelegt. Bei Kartenzahlungen in fremder Währung steht der ursprüngliche Betrag dabei. Der Schlüssel liegt nur auf deinem Server und läuft nach höchstens 180 Tagen ab, quittiert sagt dann Bescheid.
+
 **Verbessert**
 - **Fehlende Abo-Belege fallen früher auf:** Bei „Software & Abos“, „Telefon & Internet“ und „Miete & Coworking“ genügen jetzt zwei Monate in Folge, damit der Monats- und Jahresabschluss den nächsten Beleg erwartet, sonst wie bisher drei. Unterschiedliche Schreibweisen eines Lieferanten („Limited“, „Ltd“) zählen zusammen.
 
