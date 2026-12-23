@@ -175,6 +175,15 @@ export function splitRemark(s: string): { title: string; text: string } {
   return m ? { title: m[1].trim(), text: m[2].trim() } : { title: "", text: s.trim() };
 }
 
+/** Vorläufige Kennung für neue Teile und Abschnitte im Editor; `normalizeOutline` vergibt die endgültige */
+const TEMP_PREFIX = "neu";
+export const tempKey = () => `${TEMP_PREFIX}${Date.now() % 100000}${Math.floor(Math.random() * 100)}`;
+const isTempKey = (key: string) => key.startsWith(TEMP_PREFIX);
+
+/** Höchste Nummer hinter dem Präfix („B“: B1, B3 → 3), 0 ohne Treffer */
+const lastNumber = (prefix: string, keys: string[]) =>
+  Math.max(0, ...keys.map((k) => (k.startsWith(prefix) && /^\d+$/.test(k.slice(prefix.length)) ? Number(k.slice(prefix.length)) : 0)));
+
 /** Positionen, wie die Gliederung sie braucht (Editor und Tests) */
 type OutlineItem = { section: string; estimate: boolean; quantityMax: string };
 
@@ -182,18 +191,24 @@ type OutlineItem = { section: string; estimate: boolean; quantityMax: string };
  * Kennungen aus der Reihenfolge (Teile A, B, C …; Abschnitte A1, A2 …) und Positionen in Dokument-Reihenfolge:
  * erst Positionen ohne Abschnitt, dann je Abschnitt seine Positionen. Positionen folgen ihrem Abschnitt,
  * Verweise auf nicht (mehr) vorhandene Abschnitte werden gelöst. Ein Teil ohne Kennung (nur Abschnitte) bleibt ohne.
+ *
+ * `keep` für Rechnungen: Ihre Kennungen verweisen auf die Abschnitte des Angebots (danach richtet sich, was als
+ * abgerechnet gilt) und bleiben deshalb stehen. Nur neue Teile und Abschnitte bekommen eine Kennung, und zwar eine,
+ * die weder hier noch in `reserved` (Kennungen des Angebots) vorkommt.
  */
-export function normalizeOutline<I extends OutlineItem>(structure: DocumentStructure, items: I[]): { structure: DocumentStructure; items: I[] } {
+export function normalizeOutline<I extends OutlineItem>(structure: DocumentStructure, items: I[], keep?: { reserved: string[] }): { structure: DocumentStructure; items: I[] } {
   const map = new Map<string, string>();
-  let letter = 0;
+  const taken = keep ? [...keep.reserved, ...structure.parts.flatMap((p) => [p.key, ...p.sections.map((s) => s.key)])].filter((k) => !isTempKey(k)) : [];
+  let letter = keep ? Math.max(0, ...taken.filter((k) => /^[A-Z]/.test(k)).map((k) => k.charCodeAt(0) - 64)) : 0;
   const parts = structure.parts.map((p) => {
-    const key = p.key === "" && structure.parts.length === 1 ? "" : String.fromCharCode(65 + letter++);
+    const key = keep && !isTempKey(p.key) ? p.key : p.key === "" && structure.parts.length === 1 ? "" : String.fromCharCode(65 + letter++);
     const prefix = key || "A";
     return {
       ...p,
       key,
       sections: p.sections.map((s, si) => {
-        const next = `${prefix}${si + 1}`;
+        const next = !keep ? `${prefix}${si + 1}` : isTempKey(s.key) ? `${prefix}${lastNumber(prefix, taken) + 1}` : s.key;
+        if (keep) taken.push(next);
         map.set(s.key, next);
         return { ...s, key: next };
       }),
