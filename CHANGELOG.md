@@ -4,6 +4,9 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+**Verbessert**
+- **Fehlerseite auf Deutsch, die es erst selbst noch einmal versucht:** Lädt eine Seite nicht, etwa weil der Server gerade erst aufwacht oder der Tab noch von der Version vor einem Update stammt, lädt quittiert sie einmal von selbst neu. Hilft das nicht, erscheint statt der englischen Standardseite eine deutsche mit „Erneut versuchen“ und dem Weg zum Dashboard.
+
 **Behoben**
 - **Verbuchen ohne „Netto + Vorsteuer ergibt nicht den Bruttobetrag“:** War auf einem Beleg nur der Bruttobetrag erkannt oder fehlten im erkannten Netto etwa die Versandkosten, scheiterte „Verbuchen“. Kleinunternehmer sahen den Grund nicht, weil Netto und Vorsteuer für sie ausgeblendet sind. Für sie rechnet quittiert beides jetzt aus dem Bruttobetrag. Mit Umsatzsteuer ergänzt quittiert fehlende Werte und weist darauf hin, wenn der Steuersatz nicht erkannt wurde; widersprüchliche Beträge zeigt es weiter als Differenz an.
 
