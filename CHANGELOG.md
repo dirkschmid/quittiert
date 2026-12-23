@@ -4,6 +4,10 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+## 0.106.1 · 23.12.2026 · PDFs genauer gelesen
+
+Lesbare PDFs werden wieder direkt ausgelesen, auch wenn sie kurz oder in einer anderen Sprache sind.
+
 **Behoben**
 - **Lesbare PDFs gehen nicht mehr unnötig durch die Texterkennung:** Seit 0.106.0 hielt quittiert auch einwandfrei lesbare PDFs für Buchstabensalat, wenn zu wenige bekannte Wörter darin standen, etwa Fahrkarten, Parkbelege oder fremdsprachige Rechnungen. Die Texterkennung ist ungenauer und liest nur die erste Seite. Jetzt zählt der eingebettete Text auch dann, wenn ein Betrag darin steht, und quittiert kennt mehr Wörter.
 
