@@ -162,13 +162,14 @@ export function ReceiptForm({
   }, [d.grossAmount, d.netAmount, d.taxAmount]);
 
   // Rückfrage bei gemeldetem Zeitraum: dieselbe Aktion noch einmal mit `confirmed`
-  const [confirmReq, setConfirmReq] = useState<{ request: ConfirmRequest; book: boolean; clarify?: string } | null>(null);
-  const submit = (book: boolean, clarify?: string, confirmed = false) =>
+  const [confirmReq, setConfirmReq] = useState<{ request: ConfirmRequest; book: boolean; clarify?: string; close?: boolean } | null>(null);
+  // `close`: Knopf „Speichern“ bei verbuchten Belegen, danach zurück zur Übersicht (⌘S speichert nur zwischen)
+  const submit = (book: boolean, { clarify, confirmed = false, close = false }: { clarify?: string; confirmed?: boolean; close?: boolean } = {}) =>
     startTransition(async () => {
       const snapshot = d;
       const res = await saveReceipt(receipt.id, snapshot, { book, clarify, confirmed });
       if (!res.ok && res.confirm) {
-        setConfirmReq({ request: res.confirm, book, clarify });
+        setConfirmReq({ request: res.confirm, book, clarify, close });
         return;
       }
       setConfirmReq(null);
@@ -182,6 +183,7 @@ export function ReceiptForm({
       setClarifyOpen(false);
       toast.success(res.message);
       if ((book || clarify !== undefined) && isOpen) router.push(nextInboxId ? `/belege/${nextInboxId}` : "/belege");
+      else if (close) router.push("/belege");
     });
 
   const remove = () =>
@@ -634,7 +636,7 @@ export function ReceiptForm({
                   {err("clarifyNote") && <FieldError>{err("clarifyNote")}</FieldError>}
                 </Field>
                 <div className="flex justify-end">
-                  <Button size="sm" variant="outline" onClick={() => submit(false, clarifyNote)} disabled={pending}>
+                  <Button size="sm" variant="outline" onClick={() => submit(false, { clarify: clarifyNote })} disabled={pending}>
                     {pending && <Spinner />} Markieren{nextInboxId ? " & weiter" : ""}
                   </Button>
                 </div>
@@ -646,7 +648,7 @@ export function ReceiptForm({
               {pending ? <Spinner /> : <Check />} Verbuchen{nextInboxId ? " & weiter" : ""}
             </Button>
           ) : (
-            <Button onClick={() => submit(false)} className="max-md:h-11" disabled={pending || !dirty}>
+            <Button onClick={() => submit(false, { close: true })} className="max-md:h-11" disabled={pending || !dirty}>
               {pending && <Spinner />} Speichern
             </Button>
           )}
@@ -657,7 +659,7 @@ export function ReceiptForm({
         request={confirmReq?.request ?? null}
         pending={pending}
         onCancel={() => setConfirmReq(null)}
-        onConfirm={() => confirmReq && submit(confirmReq.book, confirmReq.clarify, true)}
+        onConfirm={() => confirmReq && submit(confirmReq.book, { clarify: confirmReq.clarify, close: confirmReq.close, confirmed: true })}
       />
       <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
         <AlertDialogContent>
