@@ -71,6 +71,12 @@ test("Erste zehn Minuten: Einrichtung bis zur ersten Rechnung", async ({ page })
   await expect(page.getByText(/Kleinunternehmer · ohne/)).toBeVisible();
   await expect(page.getByText(/USt-Voranmeldung/)).toHaveCount(0);
   await expect(page.getByText("3 von 5 erledigt")).toBeVisible();
+  // Nur die offenen Schritte, vor der ersten Rechnung ganz oben
+  const main = page.getByRole("main");
+  await expect(main.getByRole("link", { name: /^Layout/ })).toBeVisible();
+  await expect(main.getByRole("link", { name: /^Firmendaten/ })).toHaveCount(0);
+  const top = async (text: string) => (await main.getByText(text, { exact: true }).first().boundingBox())!.y;
+  expect(await top("3 von 5 erledigt")).toBeLessThan(await top("Handlungsbedarf"));
   await shot(page, "dashboard-eingerichtet");
   await page.goto("/belege");
   await expect(page.getByRole("navigation", { name: "Belege, Fahrten und Anlagen" }).getByRole("link", { name: "Fahrten" })).toHaveCount(0);
@@ -97,6 +103,12 @@ test("Erste zehn Minuten: Einrichtung bis zur ersten Rechnung", async ({ page })
   await expect(page.getByText(/sonst normale PDF|^\d+ Hinweise?$/).first()).toBeVisible();
   await expect(page.getByText(/Punkte? bis zur E-Rechnung/)).toBeHidden();
   await shot(page, "erste-rechnung");
+
+  // ── Nach der ersten Rechnung rücken die Schritte hinter Kennzahlen und Handlungsbedarf ──
+  await page.goto("/");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(main.getByText("3 von 5 erledigt")).toBeVisible();
+  expect(await top("3 von 5 erledigt")).toBeGreaterThan(await top("Handlungsbedarf"));
 
   expect(problems).toEqual([]);
 });

@@ -27,9 +27,9 @@ function Bar({ label, revenue, limit, state }: { label: string; revenue: number;
 export function SmallBusinessLimits({ limits }: { limits: NonNullable<DashboardData["smallBusinessLimits"]> }) {
   const tight = limits.prior.state !== "ok" || limits.current.state !== "ok";
   return (
-    <Card className="gap-0 py-0 shadow-none">
-      <CardContent className="flex flex-col gap-4 p-6 md:flex-row md:items-center md:gap-8">
-        <div className="flex shrink-0 items-center gap-1 md:w-56">
+    <Card className="@container gap-0 py-0 shadow-none">
+      <CardContent className="flex flex-col gap-4 p-6 @2xl:flex-row @2xl:items-center @2xl:gap-8">
+        <div className="flex shrink-0 items-center gap-1 @2xl:w-56">
           <IconChip icon={Landmark} className="mr-1.5" />
           <Link href="/berichte" className="text-sm font-medium underline-offset-4 hover:underline">
             Kleinunternehmer-Grenzen
