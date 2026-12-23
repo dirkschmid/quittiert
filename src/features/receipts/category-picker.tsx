@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
  * Kategorie eines Belegs wählen: zuerst die rund 12 alltäglichen Kategorien mit Beispielsatz, der Rest unter
  * „Weitere“. Kontonummern bleiben im Hintergrund (die Suche findet sie trotzdem, z. B. „4930“).
  */
-export function CategoryPicker({ value, onChange, invalid }: { value: string; onChange: (code: string) => void; invalid?: boolean }) {
+export function CategoryPicker({ id, value, onChange, invalid }: { id?: string; value: string; onChange: (code: string) => void; invalid?: boolean }) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const selectedIsMore = MORE_ACCOUNTS.some((a) => a.code === value);
@@ -48,7 +48,7 @@ export function CategoryPicker({ value, onChange, invalid }: { value: string; on
       }}
     >
       <PopoverTrigger asChild>
-        <Button type="button" variant="outline" role="combobox" aria-expanded={open} aria-invalid={invalid || undefined} aria-label={`Kategorie: ${label ?? "noch keine gewählt"}`} className="h-10 w-full justify-between font-normal">
+        <Button id={id} type="button" variant="outline" role="combobox" aria-expanded={open} aria-invalid={invalid || undefined} aria-label={`Kategorie: ${label ?? "noch keine gewählt"}`} className="h-10 w-full justify-between font-normal">
           <span className={cn("truncate", !label && "text-muted-foreground")}>{label ?? "Wofür war die Ausgabe?"}</span>
           <ChevronsUpDown className="size-4 shrink-0 opacity-50" aria-hidden />
         </Button>

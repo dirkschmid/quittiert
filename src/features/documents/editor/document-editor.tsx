@@ -22,7 +22,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Disclosure } from "@/components/disclosure";
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { Field, FieldError, FieldLabel, FieldTitle } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Kbd } from "@/components/ui/kbd";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -525,7 +525,7 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
               <div className="grid grid-cols-1 gap-x-8 gap-y-6 @xl:grid-cols-2">
               <div className="space-y-3" data-field="buyer">
                 <Field>
-                  <FieldLabel>Kunde</FieldLabel>
+                  <FieldTitle>Kunde</FieldTitle>
                   <CustomerCombobox customers={context.customers} value={draft.customerId} onSelect={selectCustomer} />
                   {errors.buyer?.map((m) => (
                     <FieldError key={m}>{m}</FieldError>
@@ -739,12 +739,12 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
               {hasZeroRate && (
                 <div className="grid grid-cols-1 gap-4 rounded-lg border bg-muted/40 p-4 sm:grid-cols-2">
                   <Field>
-                    <FieldLabel>Grund für 0 % USt.</FieldLabel>
+                    <FieldLabel htmlFor="zero-rate-reason">Grund für 0 % USt.</FieldLabel>
                     <Select
                       value={zeroCategory}
                       onValueChange={(v) => set("items", draft.items.map((it) => (it.taxRate === "0" ? { ...it, taxCategory: v as typeof it.taxCategory } : it)))}
                     >
-                      <SelectTrigger className="w-full">
+                      <SelectTrigger id="zero-rate-reason" className="w-full">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -758,8 +758,8 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
                   </Field>
                   {zeroCategory === "E" && (
                     <Field>
-                      <FieldLabel>Befreiungsgrund (erscheint auf dem Dokument)</FieldLabel>
-                      <Input value={draft.taxExemptionReason} onChange={(e) => set("taxExemptionReason", e.target.value)} placeholder="Steuerfrei nach § 4 Nr. … UStG" aria-invalid={!!errors.taxExemptionReason || undefined} />
+                      <FieldLabel htmlFor="tax-exemption-reason">Befreiungsgrund (erscheint auf dem Dokument)</FieldLabel>
+                      <Input id="tax-exemption-reason" value={draft.taxExemptionReason} onChange={(e) => set("taxExemptionReason", e.target.value)} placeholder="Steuerfrei nach § 4 Nr. … UStG" aria-invalid={!!errors.taxExemptionReason || undefined} />
                       {errors.taxExemptionReason && <FieldError>{errors.taxExemptionReason[0]}</FieldError>}
                     </Field>
                   )}
@@ -846,8 +846,8 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
             <div className="space-y-6">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field>
-                  <FieldLabel>Sprache</FieldLabel>
-                  <ToggleGroup type="single" variant="outline" value={draft.language} onValueChange={(v) => v && setDraft((d) => withLanguage(d, v as DocumentDraft["language"]))} className="w-full">
+                  <FieldTitle>Sprache</FieldTitle>
+                  <ToggleGroup type="single" variant="outline" aria-label="Sprache" value={draft.language} onValueChange={(v) => v && setDraft((d) => withLanguage(d, v as DocumentDraft["language"]))} className="w-full">
                     {DOC_LANGUAGES.map((l) => (
                       <ToggleGroupItem key={l.value} value={l.value} className="flex-1">
                         {l.label}
@@ -1079,7 +1079,7 @@ const EINVOICE_FIELDS = ["leitwegId", "buyerReference", "purchaseOrderReference"
 
 function QuickPick({ onClick, label, children }: { onClick: () => void; label: string; children: React.ReactNode }) {
   return (
-    <button type="button" className="num rounded border px-1 text-xs whitespace-nowrap text-muted-foreground hover:bg-accent" onClick={onClick} aria-label={label}>
+    <button type="button" className="tap-target num rounded border px-1 text-xs whitespace-nowrap text-muted-foreground hover:bg-accent" onClick={onClick} aria-label={label}>
       {children}
     </button>
   );

@@ -120,7 +120,7 @@ export function ImportDropzone({ compact }: { compact?: boolean }) {
       </button>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <GuideLink slug="bankabgleich" />
-        <button type="button" className="text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline" onClick={() => mapInput.current?.click()}>
+        <button type="button" className="tap-target text-xs text-muted-foreground underline decoration-muted-foreground/50 underline-offset-2 hover:text-foreground" onClick={() => mapInput.current?.click()}>
           Spalten selbst zuordnen
         </button>
         <input

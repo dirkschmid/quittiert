@@ -169,7 +169,7 @@ export function CommandSearch() {
             onClick={() => setOpen(true)}
             aria-label="Suchen"
             aria-keyshortcuts={mac ? "Meta+K" : "Control+K"}
-            className="flex size-8 shrink-0 items-center justify-center rounded-lg border bg-card text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+            className="tap-target flex size-8 shrink-0 items-center justify-center rounded-lg border bg-card text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
           >
             <Search className="size-4" aria-hidden />
           </button>

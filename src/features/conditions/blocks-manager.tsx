@@ -104,7 +104,7 @@ export function ConditionBlocksManager({ blocks, english = false }: { blocks: Co
         <Card className="gap-0 divide-y py-0 shadow-none">
           {blocks.map((b, i) => (
             <div key={b.id} className="relative flex items-start gap-3 px-4 py-3 transition-colors hover:bg-accent/40 sm:px-6">
-              <button type="button" onClick={() => open(b)} className="min-w-0 flex-1 text-left outline-none after:absolute after:inset-0 focus-visible:underline">
+              <button type="button" onClick={() => open(b)} className="min-w-0 flex-1 text-left outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset">
                 <span className="flex flex-wrap items-center gap-2">
                   <span className="font-medium">{b.title}</span>
                   <code className="rounded bg-muted px-1 text-xs text-muted-foreground">{b.key}</code>

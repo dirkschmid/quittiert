@@ -62,7 +62,7 @@ export function ListGroup({
   return (
     <section className="border-t first:border-t-0">
       <div className={cn("flex items-center", HEAD_TONES[tone])}>
-      <h3 className="min-w-0 flex-1">
+      <h2 className="min-w-0 flex-1">
         <button
           type="button"
           aria-expanded={open}
@@ -78,7 +78,7 @@ export function ListGroup({
           {sum && <span className={cn("num font-heading ml-auto text-[0.9375rem] font-semibold tracking-tight whitespace-nowrap", SUM_TONES[tone])}>{sum}</span>}
           <ChevronDown className={cn("size-4 shrink-0 text-muted-foreground transition-transform", !sum && "ml-auto", !open && "-rotate-90")} aria-hidden />
         </button>
-      </h3>
+      </h2>
       {action && <div className="shrink-0 pr-4 sm:pr-6">{action}</div>}
       </div>
       <ul id={panelId} hidden={!open}>

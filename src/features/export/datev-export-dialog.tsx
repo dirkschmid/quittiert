@@ -51,9 +51,9 @@ export function DatevExportDialog({ art, datevConfigured, defaultKind = "month" 
             </TabsList>
           </Tabs>
           <Field>
-            <FieldLabel>Zeitraum</FieldLabel>
+            <FieldLabel htmlFor="datev-period">Zeitraum</FieldLabel>
             <Select value={period.key} onValueChange={setKey}>
-              <SelectTrigger className="w-full">
+              <SelectTrigger id="datev-period" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

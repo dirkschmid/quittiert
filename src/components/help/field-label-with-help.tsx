@@ -1,6 +1,6 @@
 "use client";
 
-import { FieldLabel } from "@/components/ui/field";
+import { FieldLabel, FieldTitle } from "@/components/ui/field";
 import type { HelpId } from "@/lib/help";
 import { HelpHint } from "./help-hint";
 
@@ -12,7 +12,8 @@ export function FieldLabelWithHelp({ help, htmlFor, aside, children }: { help?: 
   return (
     <div className="flex items-center justify-between gap-2">
       <span className="flex items-center gap-1">
-        <FieldLabel htmlFor={htmlFor}>{children}</FieldLabel>
+        {/* Ohne einzelnes Feld (Umschalter-Gruppe) nur ein Titel: Ein <label> ohne Ziel verspricht etwas, das es nicht hält */}
+        {htmlFor ? <FieldLabel htmlFor={htmlFor}>{children}</FieldLabel> : <FieldTitle>{children}</FieldTitle>}
         {help && <HelpHint id={help} />}
       </span>
       {aside}

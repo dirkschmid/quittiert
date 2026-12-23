@@ -11,7 +11,7 @@ export function GuideLink({ slug, className }: { slug: string; className?: strin
   const guide = guideBySlug(slug);
   if (!guide) return null;
   return (
-    <Link href={`/hilfe/so-gehts/${slug}`} className={cn("tap-target inline-flex items-center gap-1.5 text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline", className)}>
+    <Link href={`/hilfe/so-gehts/${slug}`} className={cn("tap-target inline-flex items-center gap-1.5 text-xs text-muted-foreground underline decoration-muted-foreground/50 underline-offset-2 hover:text-foreground", className)}>
       <BookOpen className="size-3.5" aria-hidden />
       So geht’s: {guide.title}
     </Link>

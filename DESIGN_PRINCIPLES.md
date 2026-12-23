@@ -99,6 +99,8 @@ Das Ziel: Buchhaltung, die sich ruhig anfühlt. Wenig auf dem Bildschirm, eine k
 - Keine Seite scrollt horizontal, und nichts ragt aus seiner Karte. Breite Tabellen scrollen in ihrer eigenen Karte. Raster mit Spalten erst ab einem Breakpoint (`sm:grid-cols-2`) bekommen `grid-cols-1` als Grundlage, sonst drückt ein langer Inhalt die eine Spalte über den Rand.
 - Hell und dunkel sind gleichwertig. Text erreicht mindestens 4,5 : 1 Kontrast, auch auf getönten Flächen (`muted-foreground` ist darauf abgestimmt; eigene Grautöne vermeiden).
 - Klickziele mindestens 24 × 24 px (WCAG 2.2), auch kleine Pfeil- oder Löschknöpfe (`size-6`). Auf Touch-Geräten vergrößert `globals.css` die Trefferfläche von Knöpfen und Hilfe-Symbolen unsichtbar Richtung 44 px; Textknöpfe außerhalb von `Button` bekommen dafür `tap-target`.
+- Jedes `<FieldLabel>` hat ein `htmlFor` und das Feld die passende `id` (`field-label.test.ts` prüft das). Über einer Umschalter-Gruppe steht `<FieldTitle>`, die Gruppe bekommt ein `aria-label`.
+- „Zum Inhalt springen“ ist der erste Tab-Stopp jeder Seite und führt zu `#inhalt` (Layout).
 - Der Name eines Bedienelements enthält seinen sichtbaren Text (kein abweichendes `aria-label`). Auswahlfelder mit `role="combobox"` brauchen ein eigenes `aria-label`, ihr Inhalt zählt nicht als Name.
 - Tabs, die nur eine Liste filtern, bekommen `<Tabs filter>`. `ListGroup` liefert die Liste selbst: Zeilen direkt hinein, kein zusätzliches `<ul>`.
 - `npm run test:a11y` prüft alle Hauptseiten automatisch nach WCAG 2.2 AA (axe), auch in der CI.

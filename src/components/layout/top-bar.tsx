@@ -13,7 +13,7 @@ export function TopBar({ timer }: { timer?: React.ReactNode }) {
   return (
     <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-3 border-b bg-background/80 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/70">
       {/* Handy: Navigation liegt in der unteren Tab-Leiste, oben bleibt nur die Marke */}
-      <Link href="/" aria-label="Zum Dashboard" className="flex rounded-lg md:hidden">
+      <Link href="/" aria-label="Zum Dashboard" className="tap-target flex rounded-lg md:hidden">
         <LogoMark />
       </Link>
       <SidebarTrigger className="-ml-1 size-8 max-md:hidden" />

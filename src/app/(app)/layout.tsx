@@ -48,6 +48,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <HelpProvider>
       <NavCountsProvider>
       <WorkProfileProvider>
+        {/* Tastatur: am Menü und an der Kopfzeile vorbei direkt zum Inhalt; sichtbar erst mit Fokus (WCAG 2.4.1) */}
+        <a href="#inhalt" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground">
+          Zum Inhalt springen
+        </a>
         <AppSidebar {...slots} />
         {/* Vom Homescreen: PDFs und andere Dateien in eigenem Fenster, sonst gibt es keinen Weg zurück */}
         <StandaloneFileLinks />
@@ -80,6 +84,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               </Suspense>
             }
           />
+          <div id="inhalt" tabIndex={-1} className="scroll-mt-14 outline-none" />
           {children}
         </SidebarInset>
         <MobileTabBar

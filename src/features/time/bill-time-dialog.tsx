@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Field, FieldLabel } from "@/components/ui/field";
+import { Field, FieldLabel, FieldTitle } from "@/components/ui/field";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -142,9 +142,9 @@ export function BillTimeDialog({ ctx, initialCustomerId, smallBusiness, onInsert
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_auto]">
           <Field>
-            <FieldLabel>Kunde</FieldLabel>
+            <FieldLabel htmlFor="bill-customer">Kunde</FieldLabel>
             <Select value={customerId ?? ""} onValueChange={setCustomerId}>
-              <SelectTrigger className="w-full">
+              <SelectTrigger id="bill-customer" className="w-full">
                 <SelectValue placeholder="Kunde wählen" />
               </SelectTrigger>
               <SelectContent>
@@ -157,8 +157,8 @@ export function BillTimeDialog({ ctx, initialCustomerId, smallBusiness, onInsert
             </Select>
           </Field>
           <Field>
-            <FieldLabel>Positionen</FieldLabel>
-            <ToggleGroup type="single" variant="outline" value={grouping} onValueChange={(v) => v && setGrouping(v as Grouping)}>
+            <FieldTitle>Positionen</FieldTitle>
+            <ToggleGroup type="single" variant="outline" aria-label="Positionen" value={grouping} onValueChange={(v) => v && setGrouping(v as Grouping)}>
               <ToggleGroupItem value="service" className="px-3 text-xs">Nach Leistung</ToggleGroupItem>
               <ToggleGroupItem value="project" className="px-3 text-xs">Nach Projekt</ToggleGroupItem>
               <ToggleGroupItem value="single" className="px-3 text-xs">Einzeln</ToggleGroupItem>

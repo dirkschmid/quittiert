@@ -40,7 +40,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { Field, FieldError, FieldLabel, FieldTitle } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -69,6 +69,18 @@ export const PROJECT_COLORS = [
   "#0F766E",
   "#64748B",
 ];
+
+/** Farbnamen für Screenreader; ein Hex-Wert sagt vorgelesen nichts */
+const COLOR_NAMES: Record<string, string> = {
+  "#6366F1": "Indigo",
+  "#059669": "Grün",
+  "#0EA5E9": "Hellblau",
+  "#D97706": "Orange",
+  "#E11D48": "Rot",
+  "#7C3AED": "Violett",
+  "#0F766E": "Petrol",
+  "#64748B": "Graublau",
+};
 
 const STATUS_LABEL = {
   ACTIVE: "Aktiv",
@@ -401,8 +413,8 @@ function ProjectForm({
           className="sm:col-span-2"
           data-invalid={!!errors.name || undefined}
         >
-          <FieldLabel>Projektname</FieldLabel>
-          <Input
+          <FieldLabel htmlFor="project-name">Projektname</FieldLabel>
+          <Input id="project-name"
             value={d.name}
             onChange={(e) => set("name", e.target.value)}
             placeholder="z. B. Website-Relaunch"
@@ -411,12 +423,12 @@ function ProjectForm({
           {errors.name && <FieldError>{errors.name[0]}</FieldError>}
         </Field>
         <Field data-invalid={!!errors.customerId || undefined}>
-          <FieldLabel>Kunde</FieldLabel>
+          <FieldLabel htmlFor="project-customer">Kunde</FieldLabel>
           <Select
             value={d.customerId}
             onValueChange={(v) => set("customerId", v)}
           >
-            <SelectTrigger className="w-full">
+            <SelectTrigger id="project-customer" className="w-full">
               <SelectValue placeholder="Kunde wählen" />
             </SelectTrigger>
             <SelectContent>
@@ -430,12 +442,12 @@ function ProjectForm({
           {errors.customerId && <FieldError>{errors.customerId[0]}</FieldError>}
         </Field>
         <Field>
-          <FieldLabel>Status</FieldLabel>
+          <FieldLabel htmlFor="project-status">Status</FieldLabel>
           <Select
             value={d.status}
             onValueChange={(v) => set("status", v as ProjectInput["status"])}
           >
-            <SelectTrigger className="w-full">
+            <SelectTrigger id="project-status" className="w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -446,8 +458,8 @@ function ProjectForm({
           </Select>
         </Field>
         <Field className="sm:col-span-2">
-          <FieldLabel>Farbe</FieldLabel>
-          <div className="flex flex-wrap gap-2">
+          <FieldTitle>Farbe</FieldTitle>
+          <div role="group" aria-label="Farbe" className="flex flex-wrap gap-2">
             {PROJECT_COLORS.map((c) => (
               <button
                 key={c}
@@ -458,7 +470,7 @@ function ProjectForm({
                   d.color === c && "ring-2 ring-ring",
                 )}
                 style={{ background: c }}
-                aria-label={`Farbe ${c}`}
+                aria-label={COLOR_NAMES[c] ?? c}
                 aria-pressed={d.color === c}
               >
                 {d.color === c && <Check className="size-3.5 text-white" />}
@@ -467,8 +479,8 @@ function ProjectForm({
           </div>
         </Field>
         <Field>
-          <FieldLabel>Stundensatz (optional)</FieldLabel>
-          <Input
+          <FieldLabel htmlFor="project-rate">Stundensatz (optional)</FieldLabel>
+          <Input id="project-rate"
             value={d.hourlyRate ?? ""}
             onChange={(e) => set("hourlyRate", e.target.value)}
             placeholder="Standard"
@@ -478,14 +490,14 @@ function ProjectForm({
         </Field>
         {state.budgetFrom?.length ? (
           <Field>
-            <FieldLabel>Budget</FieldLabel>
+            <FieldTitle>Budget</FieldTitle>
             <p className="text-sm text-muted-foreground">
               Kommt aus dem Angebot <span className="num">{state.budgetFrom.join(", ")}</span>. Ein eigenes Budget brauchst du nicht.
             </p>
           </Field>
         ) : (
         <Field data-invalid={!!errors.budget || undefined}>
-          <FieldLabel>Budget</FieldLabel>
+          <FieldLabel htmlFor="project-budget">Budget</FieldLabel>
           <div className="flex gap-2">
             <ToggleGroup
               type="single"
@@ -496,18 +508,19 @@ function ProjectForm({
                 v && set("budgetType", v as ProjectInput["budgetType"])
               }
               className="shrink-0"
+              aria-label="Art des Budgets"
             >
-              <ToggleGroupItem value="NONE" className="px-2 text-xs">
+              <ToggleGroupItem value="NONE" aria-label="– kein Budget" className="px-2 text-xs">
                 –
               </ToggleGroupItem>
-              <ToggleGroupItem value="HOURS" className="px-2 text-xs">
+              <ToggleGroupItem value="HOURS" aria-label="h, Stunden" className="px-2 text-xs">
                 h
               </ToggleGroupItem>
-              <ToggleGroupItem value="AMOUNT" className="px-2 text-xs">
+              <ToggleGroupItem value="AMOUNT" aria-label="€, Euro netto" className="px-2 text-xs">
                 €
               </ToggleGroupItem>
             </ToggleGroup>
-            <Input
+            <Input id="project-budget"
               value={d.budget ?? ""}
               onChange={(e) => set("budget", e.target.value)}
               disabled={d.budgetType === "NONE"}
@@ -526,8 +539,8 @@ function ProjectForm({
         </Field>
         )}
         <Field className="sm:col-span-2">
-          <FieldLabel>Beschreibung (optional)</FieldLabel>
-          <Textarea
+          <FieldLabel htmlFor="project-description">Beschreibung (optional)</FieldLabel>
+          <Textarea id="project-description"
             rows={2}
             value={d.description ?? ""}
             onChange={(e) => set("description", e.target.value)}
