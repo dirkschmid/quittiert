@@ -30,6 +30,31 @@ describe("normalizeOutline", () => {
   });
 });
 
+describe("normalizeOutline in Rechnungen", () => {
+  const quote = { reserved: ["A", "A1", "A2", "B", "B1", "B2", "B3"] };
+  const invoice = { ...EMPTY_STRUCTURE, parts: [{ ...newPart("B"), sections: [newSection("B2")] }] };
+  const keys = (s: DocumentStructure) => s.parts.map((p) => [p.key, p.sections.map((x) => x.key)]);
+
+  it("Teilrechnung nur mit B2 behält B2, auch mit einer zusätzlichen Position", () => {
+    const r = normalizeOutline(invoice, [item("B2", "Konzept"), item("", "Bahnfahrt")], quote);
+    expect(keys(r.structure)).toEqual([["B", ["B2"]]]);
+    expect(r.items.map((i) => [i.title, i.section])).toEqual([["Bahnfahrt", ""], ["Konzept", "B2"]]);
+  });
+
+  it("neue Abschnitte und Teile bekommen Kennungen, die im Angebot nicht vorkommen", () => {
+    const [t1, t2, t3, t4] = ["neu1", "neu2", "neu3", "neu4"];
+    const s = { ...invoice, parts: [{ ...invoice.parts[0], sections: [newSection("B2"), newSection(t1), newSection(t2)] }, { ...newPart(t3), sections: [newSection(t4)] }] };
+    const r = normalizeOutline(s, [item(t1, "x"), item(t4, "y")], quote);
+    expect(keys(r.structure)).toEqual([["B", ["B2", "B4", "B5"]], ["C", ["C1"]]]);
+    expect(r.items.map((i) => [i.title, i.section])).toEqual([["x", "B4"], ["y", "C1"]]);
+  });
+
+  it("ein Teil ohne Kennung bleibt ohne, umsortieren ändert keine Kennung", () => {
+    const s = { ...EMPTY_STRUCTURE, parts: [{ ...newPart(""), sections: [newSection("A3"), newSection("A2")] }] };
+    expect(keys(normalizeOutline(s, [], { reserved: ["A1", "A2", "A3"] }).structure)).toEqual([["", ["A3", "A2"]]]);
+  });
+});
+
 describe("withSectionKind", () => {
   const sec = newSection("A1");
   const items = [item("A1"), { ...item("A2"), estimate: true }];

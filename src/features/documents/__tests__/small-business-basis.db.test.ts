@@ -8,7 +8,8 @@ vi.mock("next/cache", () => ({ refresh: () => {}, revalidatePath: () => {}, reva
 /** Zahlenbasis der Grenzprüfung gegen die Testdatenbank: eigenes, sonst leeres Jahr, damit andere Testdateien nicht stören. */
 assertTestDatabase(process.env.DATABASE_URL!);
 
-const YEAR = 3000 + (Date.now() % 900);
+// Bereich ab 4000 nur hier: 3100 bis 3899 nutzen elster.db.test.ts und filing.db.test.ts
+const YEAR = 4000 + (Date.now() % 900);
 const RUN = Date.now();
 let n = 0;
 async function invoice(net: number, status: string, paid: number[] = [], opts: { finalized?: boolean; year?: number } = {}) {

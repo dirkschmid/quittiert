@@ -77,7 +77,7 @@ type Props = {
   initial: DocumentDraft;
   context: EditorContext;
   /** Herkunft: Angebot (Rechnung aus Angebot) oder stornierte Rechnung (korrigierte Rechnung) */
-  source?: { id: string; number: string | null; type?: string } | null;
+  source?: { id: string; number: string | null; type?: string; sectionKeys?: string[] } | null;
   /** Name des KI-Zugangs, der den Entwurf angelegt hat (MCP) */
   createdVia?: string | null;
   /** Angebote: Dieser Entwurf ist eine neue Fassung des genannten Angebots */
@@ -152,10 +152,10 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
       // Alles wieder leer: zurück zu „keine Gliederung“, damit der Entwurf nicht als geändert gilt
       return { ...d, structure: isEmptyStructure(next) && !next.notIncludedIntro.trim() ? null : next };
     });
-  /** Gliederung und Positionen zusammen ändern: Kennungen aus der Reihenfolge, Positionen in Dokument-Reihenfolge */
+  /** Gliederung und Positionen zusammen ändern: Kennungen im Angebot aus der Reihenfolge, in Rechnungen bleiben die des Angebots */
   const setOutline = (next: DocumentStructure, items: DocumentDraft["items"]) =>
     setDraft((d) => {
-      const n = normalizeOutline(next, items);
+      const n = normalizeOutline(next, items, d.type === "INVOICE" ? { reserved: source?.sectionKeys ?? [] } : undefined);
       const empty = isEmptyStructure(n.structure) && !n.structure.notIncludedIntro.trim();
       return { ...d, structure: empty ? null : n.structure, items: n.items };
     });

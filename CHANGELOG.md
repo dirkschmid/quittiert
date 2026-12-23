@@ -8,8 +8,10 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 - **Knöpfe auf dem Handy leichter zu treffen:** Viele Knöpfe in Kopfzeile, Listen und Menüs reagierten nur auf ihrer sichtbaren Fläche von 32 px. Jetzt reicht die Trefferfläche wie bei den übrigen Knöpfen unsichtbar darüber hinaus, das Aussehen bleibt gleich.
 - **Schneller mit der Tastatur:** Der erste Druck auf Tab zeigt „Zum Inhalt springen“ und führt am Menü vorbei. Löschknöpfe haben einen deutlich sichtbaren Fokusrahmen.
 - **Bernstein für „offen“ etwas dunkler,** damit es auch auf dem grauen Seitengrund gut lesbar ist. Verweise auf Anleitungen sind unterstrichen und damit als Link erkennbar.
+- **Fahrtkosten und Auslagen in der Teilrechnung:** In Rechnungen aus einem gegliederten Angebot gibt es den Knopf „Position ohne Abschnitt“ für alles, was nicht im Angebot steht. Solche Positionen zählen bei keinem Abschnitt als abgerechnet.
 
 **Behoben**
+- **Teilrechnungen behalten die Kennungen des Angebots:** Wer in einer Teilrechnung nur mit B2 eine Position änderte oder ergänzte, bekam daraus A1. Im Angebot galt dann A1 als abgerechnet und B2 als offen. Jetzt bleibt B2 stehen, und neue Abschnitte bekommen eine Kennung, die im Angebot nicht vorkommt.
 - **Beschriftungen gehören jetzt zum Feld:** Bei Belegen, Zahlungen, Projekten, Leistungen und im Angebotseditor waren über 30 Feldnamen nicht mit ihrem Feld verbunden. Screenreader lesen sie jetzt vor, und ein Tipp auf den Namen setzt den Cursor ins Feld. Dazu eine richtige Überschrift auf der Belegseite, das Menü als Navigation und Farbnamen statt Farbcodes in der Projektfarbe.
 
 ## 0.105.2 · 18.12.2026 · Klare Bilder

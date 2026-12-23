@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ArrowDown, ArrowUp, List, MoreHorizontal, Plus, Trash2 } from "lucide-react";
 import {
   AlertDialog,
@@ -23,8 +23,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import type { CalcLine } from "@/lib/calc";
-import { newPart, newSection, SECTION_KINDS, SECTION_MODES, sectionKind, withSectionKind, type DocumentStructure, type QuotePart, type QuoteSection, type SectionKind } from "../structure";
-import type { DraftItem } from "../types";
+import { newPart, newSection, SECTION_KINDS, SECTION_MODES, sectionKind, tempKey, withSectionKind, type DocumentStructure, type QuotePart, type QuoteSection, type SectionKind } from "../structure";
+import { newItem, type DraftItem } from "../types";
 import type { CatalogService } from "./catalog-picker";
 import { ItemsTable } from "./items-table";
 import { LinesField } from "./lines-field";
@@ -60,7 +60,8 @@ type TableProps = { smallBusiness: boolean; services: CatalogService[]; reverseC
 
 /**
  * Gegliederte Angebote (und daraus erstellte Rechnungen): Teile mit Abschnitten, die Positionen stehen in ihrem
- * Abschnitt. Kennungen vergibt der Editor aus der Reihenfolge (siehe `normalizeOutline`), die Art eines Abschnitts
+ * Abschnitt. Kennungen vergibt der Editor im Angebot aus der Reihenfolge, Rechnungen behalten die des Angebots
+ * (siehe `normalizeOutline`). Die Art eines Abschnitts
  * (fest, Richtwert, Option, laufend) ist eine Wahl. Seltenes liegt unter „Details“ und „Darstellung“.
  */
 export function OutlineEditor({
@@ -92,7 +93,6 @@ export function OutlineEditor({
   const setSection = (pi: number, si: number, patch: Partial<QuoteSection>) =>
     setPart(pi, { sections: structure.parts[pi].sections.map((s, i) => (i === si ? { ...s, ...patch } : s)) });
   // Neue Teile und Abschnitte bekommen vorläufige Kennungen; normalizeOutline vergibt danach die endgültigen
-  const tempKey = () => `neu${Date.now() % 100000}${Math.floor(Math.random() * 100)}`;
   const addPart = () => setParts([...structure.parts, { ...newPart(tempKey()), sections: [newSection(tempKey())] }]);
   const addSection = (pi: number) => setPart(pi, { sections: [...structure.parts[pi].sections, newSection(tempKey())] });
   const setKind = (pi: number, si: number, kind: SectionKind) => {
@@ -139,9 +139,25 @@ export function OutlineEditor({
   };
 
   const free = items.some((it) => !it.section);
+  /** Rechnung: Zusätzliches, das nicht im Angebot steht (Fahrtkosten, Auslagen), zählt so bei keinem Abschnitt mit */
+  const rootRef = useRef<HTMLDivElement>(null);
+  const addFree = () => {
+    const item = newItem(table.smallBusiness || table.reverseCharge ? "0" : "19");
+    onChange(structure, [table.reverseCharge ? { ...item, taxCategory: "AE" } : item, ...items]);
+    // Die neue Position steht als erste im Dokument: Fokus auf ihre Bezeichnung
+    requestAnimationFrame(() => rootRef.current?.querySelector<HTMLInputElement>("input[data-title]")?.focus());
+  };
 
   return (
-    <div className="space-y-8" data-section="structure">
+    <div ref={rootRef} className="space-y-8" data-section="structure">
+      {!isQuote && !free && (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <Button type="button" variant="outline" size="sm" onClick={addFree}>
+            <Plus /> Position ohne Abschnitt
+          </Button>
+          <p className="text-xs text-muted-foreground">Für Zusätzliches, das nicht im Angebot steht, z. B. Fahrtkosten.</p>
+        </div>
+      )}
       {free && (
         <div className="space-y-2">
           <p className="text-xs font-medium text-muted-foreground">Ohne Abschnitt</p>

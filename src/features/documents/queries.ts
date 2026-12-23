@@ -78,7 +78,7 @@ export async function getDocument(id: string) {
     where: { id },
     include: {
       items: { orderBy: { position: "asc" } },
-      sourceDocument: { select: { id: true, number: true, type: true, issueDate: true } },
+      sourceDocument: { select: { id: true, number: true, type: true, issueDate: true, structure: true } },
       derivedDocuments: {
         select: { id: true, number: true, type: true, status: true, installmentKind: true, installmentNo: true, finalizedAt: true, issueDate: true, netTotal: true, items: { select: { section: true, quantity: true, unitCode: true, lineNet: true } } },
       },
@@ -143,7 +143,16 @@ export async function getDocument(id: string) {
       fee: n.fee.toNumber(),
       totalDue: n.totalDue.toNumber(),
     })),
-    source: d.sourceDocument ? { ...d.sourceDocument, issueDate: toDateInput(d.sourceDocument.issueDate) } : null,
+    source: d.sourceDocument
+      ? {
+          id: d.sourceDocument.id,
+          number: d.sourceDocument.number,
+          type: d.sourceDocument.type,
+          issueDate: toDateInput(d.sourceDocument.issueDate),
+          /** Kennungen der Teile und Abschnitte: In der Rechnung sind sie für neue Abschnitte vergeben */
+          sectionKeys: (parseStructure(d.sourceDocument.structure)?.parts ?? []).flatMap((p) => [p.key, ...p.sections.map((s) => s.key)]).filter(Boolean),
+        }
+      : null,
     project: d.project,
     customerProjects,
     cancelledBy: d.derivedDocuments.find((x) => x.type === "CANCELLATION") ?? null,

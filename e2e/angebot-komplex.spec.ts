@@ -47,6 +47,19 @@ test("Komplexes Angebot: Budget, Teilrechnung über zwei Teile, Monat im Tagessa
   // Die Rechnung gehört zum Projekt des Angebots
   await expect(page.getByRole("combobox", { name: "Projekt", exact: true })).toContainText(projectName);
 
+  // ── Zusätzliche Position (Bahnfahrt): B2 bleibt B2, sonst gälte im Angebot der falsche Abschnitt als abgerechnet ──
+  await page.getByRole("button", { name: "Position ohne Abschnitt" }).click();
+  const extra = page.locator("input[aria-label='Bezeichnung Position 1']:visible");
+  await expect(extra).toBeFocused();
+  await extra.fill("Bahnfahrt zum Workshop");
+  await page.locator("input[aria-label='Einzelpreis netto']:visible").first().fill("80");
+  await expect(page.getByText("3.280,00 €").first()).toBeVisible();
+  await page.getByRole("button", { name: /^Speichern/ }).first().click();
+  await expect(page.getByText("Entwurf gespeichert").first()).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel("Teil B", { exact: true }).getByText("B2", { exact: true }).first()).toBeVisible();
+  await expect(page.locator("input[aria-label='Bezeichnung Position 1']:visible")).toHaveValue("Bahnfahrt zum Workshop");
+
   // ── Stufe 3: Zeit auf einen Abschnitt erfassen, erscheint als „erfasst“ ──
   await page.goto(`/projekte/${projectId}`);
   await expect(page.getByRole("button", { name: "Abrechnen", exact: true })).toBeVisible();
