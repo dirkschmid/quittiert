@@ -80,7 +80,7 @@ export async function loadYearClose(year: number): Promise<YearCloseData> {
     db.timeEntry.count({ where: { billable: true, date: inYear } }),
     db.timeEntry.aggregate({ where: { billable: true, invoiced: false, date: inYear }, _sum: { durationMinutes: true } }),
     db.vatFiling.findMany({ where: { periodKey: { startsWith: `${year}-` } }, select: { periodKey: true }, distinct: ["periodKey"] }),
-    db.receipt.findMany({ where: { receiptDate: { gte: lookback, lte: end } }, select: { supplierName: true, receiptDate: true } }),
+    db.receipt.findMany({ where: { receiptDate: { gte: lookback, lte: end } }, select: { supplierName: true, receiptDate: true, skr03Account: true } }),
     // Erstes Jahr: nichts Geschäftliches aus den Jahren davor
     db.document.findFirst({ where: { issueDate: { lt: start } }, select: { id: true } }),
     db.receipt.findFirst({ where: { receiptDate: { lt: start } }, select: { id: true } }),
@@ -90,7 +90,7 @@ export async function loadYearClose(year: number): Promise<YearCloseData> {
   const now = new Date();
   const lastMonth = year < now.getFullYear() ? 12 : now.getMonth();
   const months = Array.from({ length: lastMonth }, (_, m) => `${year}-${String(m + 1).padStart(2, "0")}`);
-  const missing = missingReceipts(yearReceipts.map((r) => ({ supplier: r.supplierName, date: toDateInput(r.receiptDate!) })), months);
+  const missing = missingReceipts(yearReceipts.map((r) => ({ supplier: r.supplierName, date: toDateInput(r.receiptDate!), account: r.skr03Account })), months);
   const smallBusiness = company ? company.isSmallBusiness : true;
   const [docs, receipts, assets, vatPayments] = await Promise.all([loadDocuments(), loadReceipts(), loadAssets(), loadVatPayments()]);
   const deviations = smallBusiness ? [] : await filingDeviations(docs, receipts);

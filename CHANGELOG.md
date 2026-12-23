@@ -4,6 +4,13 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+**Verbessert**
+- **Fehlende Abo-Belege fallen früher auf:** Bei „Software & Abos“, „Telefon & Internet“ und „Miete & Coworking“ genügen jetzt zwei Monate in Folge, damit der Monats- und Jahresabschluss den nächsten Beleg erwartet, sonst wie bisher drei. Unterschiedliche Schreibweisen eines Lieferanten („Limited“, „Ltd“) zählen zusammen.
+
+**Behoben**
+- **Beträge in fremder Währung werden nicht mehr als Euro übernommen:** Lautet ein Beleg etwa auf US-Dollar, bleibt der Betrag leer, und ein Hinweis nennt den Betrag auf dem Beleg und fragt nach dem abgebuchten Euro-Betrag. Bei schon verbuchten Belegen erscheint der Hinweis, solange der fremde Betrag unverändert drinsteht.
+- **Englische Rechnungen:** Die Datumszeile („Date of issue …“) landet nicht mehr als Lieferant, Firmen mit „Limited“ oder „LLC“ werden erkannt und englische Datumsangaben wie „November 16, 2026“ gelesen. Auch Lieferanten, deren Name mit „Tel“ beginnt, werden nicht mehr übersprungen.
+
 ## 0.106.2 · 23.12.2026 · Belege ohne Umweg verbuchen
 
 Erkannte Belege lassen sich ohne Nacharbeit an den Beträgen verbuchen, und nach dem Speichern geht es zurück zur Übersicht.

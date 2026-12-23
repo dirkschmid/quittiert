@@ -64,6 +64,8 @@ export async function analyseReceipt(id: string, renderedImage?: Buffer | null) 
   }
 
   const parsed = parse(text);
+  // Fremde Währung: Beträge nicht als Euro übernehmen. Das Formular nennt sie und fragt nach dem abgebuchten Euro-Betrag.
+  if (parsed.currency) parsed.grossAmount = parsed.netAmount = parsed.taxAmount = parsed.taxLines = undefined;
 
   const detected: OcrDetected = {};
   if (parsed.supplierName) detected.supplierName = parsed.supplierName;
@@ -115,7 +117,8 @@ type ReceiptRow = NonNullable<Awaited<ReturnType<typeof db.receipt.findUnique>>>
 /** Übernimmt die Werte einer E-Rechnung 1:1. Kein Raten: Was nicht in der XML steht, bleibt leer. */
 async function applyEInvoice(r: ReceiptRow, e: EInvoice, xml: string, embedded: boolean) {
   const consistency = checkEInvoiceTotals(e);
-  const taxLines = e.taxes.map((t) => ({ rate: t.rate, net: t.base, tax: t.tax }));
+  const foreign = e.currency !== "EUR";
+  const taxLines = foreign ? [] : e.taxes.map((t) => ({ rate: t.rate, net: t.base, tax: t.tax }));
   const singleRate = e.taxes.length === 1 ? e.taxes[0].rate : null;
   const lineText = e.lines.map((l) => l.name).filter(Boolean).join(", ");
   const history = await supplierHistoryFor(r.supplierName ?? e.seller.name, r.id);
@@ -128,9 +131,12 @@ async function applyEInvoice(r: ReceiptRow, e: EInvoice, xml: string, embedded: 
   if (e.seller.name) detected.supplierName = e.seller.name;
   if (e.issueDate) detected.receiptDate = e.issueDate;
   if (e.number) detected.receiptNumber = e.number;
-  detected.grossAmount = fmtAmount(e.totals.gross);
-  detected.netAmount = fmtAmount(e.totals.net);
-  detected.taxAmount = fmtAmount(e.totals.tax);
+  // Fremde Währung: Beträge nicht als Euro übernehmen (siehe oben)
+  if (!foreign) {
+    detected.grossAmount = fmtAmount(e.totals.gross);
+    detected.netAmount = fmtAmount(e.totals.net);
+    detected.taxAmount = fmtAmount(e.totals.tax);
+  }
   detected.taxRate = taxLines.length > 1 ? "mixed" : (String(singleRate ?? 0) as OcrDetected["taxRate"]);
   if (account) detected.skr03Account = account;
 
@@ -138,7 +144,7 @@ async function applyEInvoice(r: ReceiptRow, e: EInvoice, xml: string, embedded: 
   await db.receipt.update({
     where: { id: r.id },
     data: {
-      ocrText: [e.seller.name, e.number, lineText, ...e.notes].filter(Boolean).join("\n").slice(0, 20000),
+      ocrText: [e.seller.name, e.number, lineText, foreign ? `Gesamtbetrag ${e.totals.gross.toFixed(2)} ${e.currency}` : "", ...e.notes].filter(Boolean).join("\n").slice(0, 20000),
       ocrConfidence: consistency.ok ? 100 : null,
       ocrSource: "einvoice",
       ocrDetected: JSON.stringify(detected),
@@ -151,9 +157,9 @@ async function applyEInvoice(r: ReceiptRow, e: EInvoice, xml: string, embedded: 
       dueDate: r.dueDate ?? date(e.dueDate),
       receiptNumber: keep(r.receiptNumber, e.number || null),
       description: keep(r.description, description),
-      grossAmount: r.grossAmount ?? e.totals.gross,
-      netAmount: r.netAmount ?? e.totals.net,
-      taxAmount: r.taxAmount ?? e.totals.tax,
+      grossAmount: r.grossAmount ?? (foreign ? null : e.totals.gross),
+      netAmount: r.netAmount ?? (foreign ? null : e.totals.net),
+      taxAmount: r.taxAmount ?? (foreign ? null : e.totals.tax),
       taxRate: r.taxRate ?? singleRate,
       taxLines: r.taxLines ?? (taxLines.length > 1 ? JSON.stringify(taxLines) : null),
       skr03Account: keep(r.skr03Account, account),

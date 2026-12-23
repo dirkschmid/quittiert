@@ -16,6 +16,12 @@ describe("Erwartete Belege", () => {
     expect(missingReceipts([r("A", "2026-07-01"), r("A", "2026-08-01"), r("A", "2026-10-01")], ["2026-11"])).toEqual([]);
   });
 
+  it("Abos und Verträge: zwei Monate reichen, auch bei anderer Schreibweise", () => {
+    const abo = [{ ...r("Anthropic Ireland, Limited", "2026-11-16"), account: "4964" }, { ...r("Anthropic Ireland Ltd", "2026-12-16"), account: "4964" }];
+    expect(missingReceipts(abo, ["2027-01"])).toEqual([{ supplier: "Anthropic Ireland Ltd", months: ["2027-01"] }]);
+    expect(missingReceipts(abo.map((x) => ({ ...x, account: "4673" })), ["2027-01"])).toEqual([]);
+  });
+
   it("übers Jahr: jede Lücke nach drei Monaten in Folge, auch über den Jahreswechsel", () => {
     const receipts = [r("Telekom", "2025-11-05"), r("Telekom", "2025-12-05"), r("Telekom", "2026-01-05"), r("Telekom", "2026-03-05")];
     const year = Array.from({ length: 4 }, (_, i) => `2026-${String(i + 1).padStart(2, "0")}`);

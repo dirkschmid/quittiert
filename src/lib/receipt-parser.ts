@@ -12,6 +12,8 @@ export type ParsedReceipt = {
   receiptDate?: string; // YYYY-MM-DD
   receiptNumber?: string;
   grossAmount?: number;
+  /** Währung (ISO), nur wenn der Betrag nicht in Euro ist */
+  currency?: string;
   netAmount?: number;
   taxAmount?: number;
   taxRate?: number; // 19 | 7 | 0 – bei mehreren Sätzen der mit der größten Bemessungsgrundlage
@@ -39,9 +41,45 @@ const amountsIn = (line: string) =>
 
 const lastAmount = (line: string) => amountsIn(line).at(-1);
 
+/* ── Währung ───────────────────────────────────────────────── */
+
+const CODES = "USD|CHF|GBP|SEK|NOK|DKK|PLN|CZK|HUF|JPY|CAD|AUD";
+const SYMBOLS: Record<string, string> = { $: "USD", "£": "GBP", "zł": "PLN", "¥": "JPY" };
+const BEFORE_RE = new RegExp(`(€|EUR|\\b(?:${CODES})|\\$|£|zł|¥)\\s?$`, "i");
+const AFTER_RE = new RegExp(`^\\s?(€|EUR\\b|(?:${CODES})\\b|\\$|£|zł|¥)`, "i");
+const iso = (s: string) => (s === "€" ? "EUR" : (SYMBOLS[s.toLowerCase()] ?? s.toUpperCase()));
+
+/**
+ * Fremde Währung des Bruttobetrags, sonst null. Es zählt, was direkt am Betrag steht (der ISO-Code dahinter vor dem
+ * Zeichen davor, etwa „$17.85 CAD“). Steht derselbe Betrag irgendwo in Euro, ist er in Euro.
+ */
+function foreignCurrency(lines: string[], gross: number): string | null {
+  const found: string[] = [];
+  for (const l of lines) {
+    for (const m of l.matchAll(AMOUNT_RE)) {
+      if (parseAmount(m[1]) !== gross) continue;
+      const hit = l.slice(m.index + m[0].length).match(AFTER_RE)?.[1] ?? l.slice(0, m.index).match(BEFORE_RE)?.[1];
+      if (hit) found.push(iso(hit));
+    }
+  }
+  if (found.includes("EUR")) return null;
+  if (found.length) return found.find((c) => c !== "USD") ?? found[0];
+  // Betrag ohne Währung: nur ein ausdrücklicher Vermerk zählt („Currency: USD“, „alle Beträge in CHF“)
+  const text = lines.join("\n");
+  if (/€|\bEUR\b/.test(text)) return null;
+  return text.match(new RegExp(`(?:currency|währung|beträge in|amounts in)\\s*:?\\s*(${CODES})\\b`, "i"))?.[1].toUpperCase() ?? null;
+}
+
+/** Betrag und Währung eines Belegs, der nicht auf Euro lautet, sonst null */
+export function foreignTotal(text: string): { amount: number; currency: string } | null {
+  if (!text) return null;
+  const { grossAmount, currency } = parseReceiptText(text);
+  return grossAmount !== undefined && currency ? { amount: grossAmount, currency } : null;
+}
+
 /* ── Datum ─────────────────────────────────────────────────── */
 
-const MONTHS: Record<string, number> = { januar: 1, jan: 1, februar: 2, feb: 2, märz: 3, maerz: 3, mär: 3, mar: 3, april: 4, apr: 4, mai: 5, juni: 6, jun: 6, juli: 7, jul: 7, august: 8, aug: 8, september: 9, sep: 9, sept: 9, oktober: 10, okt: 10, oct: 10, november: 11, nov: 11, dezember: 12, dez: 12, dec: 12 };
+const MONTHS: Record<string, number> = { januar: 1, january: 1, jan: 1, februar: 2, february: 2, feb: 2, märz: 3, maerz: 3, mär: 3, mar: 3, march: 3, april: 4, apr: 4, mai: 5, may: 5, juni: 6, june: 6, jun: 6, juli: 7, july: 7, jul: 7, august: 8, aug: 8, september: 9, sep: 9, sept: 9, oktober: 10, october: 10, okt: 10, oct: 10, november: 11, nov: 11, dezember: 12, december: 12, dez: 12, dec: 12 };
 
 function toIso(y: number, m: number, d: number): string | null {
   if (y < 100) y += 2000;
@@ -68,6 +106,14 @@ function datesIn(line: string): string[] {
       if (iso) out.push(iso);
     }
   }
+  // Englisch: „November 16, 2026“
+  for (const m of line.matchAll(/\b([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})\b/g)) {
+    const month = MONTHS[m[1].toLowerCase()];
+    if (month) {
+      const iso = toIso(+m[3], month, +m[2]);
+      if (iso) out.push(iso);
+    }
+  }
   return out;
 }
 
@@ -80,8 +126,8 @@ function plausibleDate(iso: string, now: Date) {
 
 /* ── Lieferant ─────────────────────────────────────────────── */
 
-const LEGAL_FORM = /\b(GmbH(?:\s*&\s*Co\.?\s*KG)?|AG|KG|OHG|UG(?:\s*\(haftungsbeschränkt\))?|e\.\s?K\.|GbR|mbH|SE|PartG(?:\s*mbB)?|Ltd\.?|Inc\.?|S\.à r\.l\.|B\.?V\.?|e\.\s?V\.)(?=\s|$|[,.])/;
-const NOT_SUPPLIER = /^(rechnung|quittung|beleg|kassenbon|bon|invoice|receipt|lieferschein|gutschrift|datum|seite|kunde|tel|fax|www\.|http|e-?mail|ust|steuer|iban|bic|summe|gesamt|netto)/i;
+const LEGAL_FORM = /\b(GmbH(?:\s*&\s*Co\.?\s*KG)?|AG|KG|OHG|UG(?:\s*\(haftungsbeschränkt\))?|e\.\s?K\.|GbR|mbH|SE|PartG(?:\s*mbB)?|Ltd\.?|Limited|LLC|PLC|Inc\.?|S\.à r\.l\.|B\.?V\.?|e\.\s?V\.)(?=\s|$|[,.])/;
+const NOT_SUPPLIER = /^(rechnung|quittung|beleg|kassenbon|bon|invoice|receipt|lieferschein|gutschrift|datum|date\b|due\b|bill(ed)? to|ship to|page\b|amount|total|subtotal|description|seite|kunde|tel(efon|\.|:|\s|$)|fax|www\.|http|e-?mail|ust|steuer|iban|bic|summe|gesamt|netto)/i;
 const ADDRESS_LIKE = /(\b\d{5}\b\s+\p{L})|(str(\.|aße|asse)\s*\d)|(\bweg\s+\d)|(\bplatz\s+\d)|(\ballee\s+\d)|(\bring\s+\d)/iu;
 
 function findSupplier(lines: string[], exclude: string[]): string | undefined {
@@ -96,6 +142,8 @@ function findSupplier(lines: string[], exclude: string[]): string | undefined {
 const clean = (s: string) =>
   s
     .replace(/\s*[|·•]\s*.*$/, "") // „Firma · Straße …“
+    .replace(/\s+(bill(ed)?|ship|sold) to\b.*$/i, "") // zweispaltig: „Firma  Bill to“
+    .replace(/,\s*(?=(Limited|Ltd|LLC|PLC|Inc)\b)/, " ") // „Firma, Limited“
     .replace(/[^\p{L}\p{N}&.,'()\- ]+/gu, " ")
     .replace(/\s{2,}/g, " ")
     .trim();
@@ -156,6 +204,9 @@ export function parseReceiptText(text: string, opts: { exclude?: string[]; now?:
     .flatMap(amountsIn)
     .filter((v) => v > 0);
   if (grossCandidates.length) result.grossAmount = Math.max(...grossCandidates);
+
+  const currency = result.grossAmount === undefined ? null : foreignCurrency(lines, result.grossAmount);
+  if (currency) result.currency = currency;
 
   // Netto ohne Satzangabe („Summe netto 17,74 €“)
   if (netByRate.size === 0) {

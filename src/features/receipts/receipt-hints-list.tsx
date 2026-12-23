@@ -7,10 +7,10 @@ import type { ReceiptHint } from "@/lib/receipt-hints";
 import { cn } from "@/lib/utils";
 
 /** Stolpersteine zum gewählten Beleg: kurz, nur wenn sie zutreffen, Details hinter ⓘ. */
-export function ReceiptHintsList({ hints }: { hints: ReceiptHint[] }) {
+export function ReceiptHintsList({ hints, label = "Hinweise zur Zuordnung" }: { hints: ReceiptHint[]; label?: string }) {
   if (!hints.length) return null;
   return (
-    <ul className="space-y-2" aria-label="Hinweise zur Zuordnung">
+    <ul className="space-y-2" aria-label={label}>
       {hints.map((h) => {
         const Icon = h.tone === "warn" ? TriangleAlert : Lightbulb;
         return (
