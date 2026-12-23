@@ -58,6 +58,7 @@ Wünsche und Fehler gern als [Issue](https://github.com/dirkschmid/quittiert/iss
 
 | Version | Meilenstein |
 |---|---|
+| 0.106.1 | Lesbare PDFs mit wenigen bekannten Wörtern werden wieder über ihre Textebene gelesen statt per OCR |
 | 0.106 | Dashboard mit Handlungsbedarf zuerst, leichtere Bedienung am Handy und per Tastatur, PDFs mit kaputter Textebene per OCR, Teilrechnungen behalten Kennungen |
 | 0.105.2 | Anleitungsbilder hell und scharf in doppelter Auflösung als WebP |
 | 0.105.1 | Wert der Zeiten auf der Projektseite ohne Cent-Abweichung (erst die Summe wird gerundet) |
