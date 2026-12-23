@@ -13,6 +13,7 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 - **Fahrtkosten und Auslagen in der Teilrechnung:** In Rechnungen aus einem gegliederten Angebot gibt es den Knopf „Position ohne Abschnitt“ für alles, was nicht im Angebot steht. Solche Positionen zählen bei keinem Abschnitt als abgerechnet.
 
 **Behoben**
+- **PDFs mit zerlegter Textebene werden jetzt per OCR gelesen:** Manche PDFs, etwa aus dem iOS-Druckdialog, sehen richtig aus, haben aber eine Schrift mit falscher Zeichenzuordnung. Der eingebettete Text ist dann Buchstabensalat, und quittiert erkannte keinen Betrag und kein Datum. Jetzt prüft die Analyse, ob die Textebene bekannte Wörter enthält, und liest das PDF sonst wie einen Scan per OCR. Lesbare PDFs laufen wie bisher über ihre Textebene.
 - **Teilrechnungen behalten die Kennungen des Angebots:** Wer in einer Teilrechnung nur mit B2 eine Position änderte oder ergänzte, bekam daraus A1. Im Angebot galt dann A1 als abgerechnet und B2 als offen. Jetzt bleibt B2 stehen, und neue Abschnitte bekommen eine Kennung, die im Angebot nicht vorkommt.
 - **Beschriftungen gehören jetzt zum Feld:** Bei Belegen, Zahlungen, Projekten, Leistungen und im Angebotseditor waren über 30 Feldnamen nicht mit ihrem Feld verbunden. Screenreader lesen sie jetzt vor, und ein Tipp auf den Namen setzt den Cursor ins Feld. Dazu eine richtige Überschrift auf der Belegseite, das Menü als Navigation und Farbnamen statt Farbcodes in der Projektfarbe.
 

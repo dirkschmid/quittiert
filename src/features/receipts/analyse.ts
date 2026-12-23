@@ -1,6 +1,6 @@
 import "server-only";
 import { db } from "@/lib/db";
-import { extractPdfTextFromBuffer } from "@/lib/pdf-text-core";
+import { extractPdfTextFromBuffer, isReadablePdfText } from "@/lib/pdf-text-core";
 import { parseReceiptText } from "@/lib/receipt-parser";
 import { checkEInvoiceTotals, einvoiceLabel, parseEInvoice, type EInvoice } from "@/lib/einvoice";
 import { extractEInvoice } from "@/lib/server/einvoice-extract";
@@ -43,7 +43,9 @@ export async function analyseReceipt(id: string, renderedImage?: Buffer | null) 
 
   if (r.mimeType === "application/pdf") {
     const pdf = await extractPdfTextFromBuffer(file);
-    if (pdf.text.replace(/\s/g, "").length >= 40) {
+    // Zerlegte Textebene (falsche Zeichenzuordnung der Schrift) nur verwerfen, wenn die OCR ein Bild bekommt
+    const readable = !renderedImage || isReadablePdfText(pdf.text);
+    if (pdf.text.replace(/\s/g, "").length >= 40 && readable) {
       text = pdf.text;
       confidence = 100;
       source = "pdf-text";
