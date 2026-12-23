@@ -25,6 +25,11 @@ describe("Lesbarkeit der PDF-Textebene", () => {
     expect(isReadablePdfText("Invoice number 123\nDate 01.02.2026\nTotal amount 12.00 EUR\nVAT 19%")).toBe(true);
   });
 
+  it("nimmt kurze und fremdsprachige Belege", () => {
+    expect(isReadablePdfText("Parkhaus Mitte\nEinfahrt 12.12.2026 09:14\nAusfahrt 12.12.2026 17:40\nEntgelt 18,00 €\ninkl. 19% MwSt 2,87 €")).toBe(true);
+    expect(isReadablePdfText("Hosting BV\nFactuur 88213\nSubtotaal € 40,00\nBTW 21% € 8,40\nTotaal € 48,40")).toBe(true);
+  });
+
   it("verwirft leeren Text", () => {
     expect(isReadablePdfText("")).toBe(false);
   });

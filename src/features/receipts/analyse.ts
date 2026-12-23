@@ -37,14 +37,18 @@ export async function analyseReceipt(id: string, renderedImage?: Buffer | null) 
   }
   if (r.mimeType === "application/xml") throw new Error("Die XML-Datei ist keine lesbare E-Rechnung");
 
+  const company = await getCompanySettings();
+  const parse = (t: string) => parseReceiptText(t, { exclude: [company?.companyName ?? "", company?.ownerName ?? ""].filter(Boolean) });
+
   let text = "";
   let confidence: number | null = null;
   let source: "pdf-text" | "ocr" = "ocr";
 
   if (r.mimeType === "application/pdf") {
     const pdf = await extractPdfTextFromBuffer(file);
-    // Zerlegte Textebene (falsche Zeichenzuordnung der Schrift) nur verwerfen, wenn die OCR ein Bild bekommt
-    const readable = !renderedImage || isReadablePdfText(pdf.text);
+    // Zerlegte Textebene (falsche Zeichenzuordnung der Schrift) nur verwerfen, wenn die OCR ein Bild bekommt. Steht ein
+    // Betrag darin, ist sie lesbar: Die Textebene ist genauer und reicht über Seite 1 hinaus, die OCR sieht nur diese.
+    const readable = !renderedImage || isReadablePdfText(pdf.text) || parse(pdf.text).grossAmount !== undefined;
     if (pdf.text.replace(/\s/g, "").length >= 40 && readable) {
       text = pdf.text;
       confidence = 100;
@@ -59,8 +63,7 @@ export async function analyseReceipt(id: string, renderedImage?: Buffer | null) 
     confidence = ocr.confidence;
   }
 
-  const company = await getCompanySettings();
-  const parsed = parseReceiptText(text, { exclude: [company?.companyName ?? "", company?.ownerName ?? ""].filter(Boolean) });
+  const parsed = parse(text);
 
   const detected: OcrDetected = {};
   if (parsed.supplierName) detected.supplierName = parsed.supplierName;

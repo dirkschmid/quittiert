@@ -28,19 +28,24 @@ export async function extractPdfTextFromBuffer(buffer: Uint8Array, maxPages = 3)
   return { text: out.join("\n\n").trim(), pages };
 }
 
-/** Häufige Wörter auf Belegen, deutsch und englisch. Dient nur dazu, lesbaren von zerlegtem Text zu trennen. */
+/** Häufige Wörter auf Belegen, vor allem deutsch und englisch, ohne zweibuchstabige (die entstehen auch in Buchstabensalat). Dient nur dazu, lesbaren von zerlegtem Text zu trennen. */
 const KNOWN_WORDS = new Set([
   "rechnung", "rechnungsnummer", "rechnungsdatum", "invoice", "receipt", "beleg", "quittung", "kassenbon",
   "datum", "date", "betrag", "amount", "gesamt", "gesamtbetrag", "summe", "total", "zwischensumme", "subtotal",
   "mwst", "ust", "steuer", "umsatzsteuer", "mehrwertsteuer", "tax", "vat", "netto", "brutto", "net", "gross",
   "eur", "euro", "preis", "price", "zahlung", "bezahlt", "payment", "paid", "nummer", "number", "kunde", "customer",
-  "gmbh", "ag", "ug", "ltd", "inc", "und", "der", "die", "das", "von", "für", "bei", "mit", "the", "and", "for", "of", "to",
+  "gmbh", "ltd", "inc", "und", "der", "die", "das", "von", "für", "bei", "mit", "the", "and", "for",
+  // Kurze Belege: Fahrkarten, Parken, Kasse
+  "inkl", "entgelt", "gebühr", "ticket", "fahrkarte", "einfahrt", "ausfahrt", "parkhaus", "uhr", "karte", "auftragsnummer", "steuernummer",
+  // Französisch, Niederländisch, Spanisch, Italienisch
+  "facture", "montant", "tva", "ttc", "factuur", "factuurdatum", "btw", "totaal", "subtotaal", "factura", "fecha", "importe", "iva", "fattura", "importo", "totale",
 ]);
 
 /**
  * Prüft, ob eine PDF-Textebene wirklich lesbar ist. Manche PDFs (etwa aus dem iOS-Druckdialog) haben eine
  * eingebettete Schrift mit falscher Zeichenzuordnung: Das Auge sieht „Rechnungsnummer“, der Text ist Buchstabensalat.
- * Solcher Text hat viele Zeichen, aber kaum ein bekanntes Wort. Dann lieber per OCR vom gerenderten Bild lesen.
+ * Solcher Text hat viele Zeichen, aber kaum ein bekanntes Wort. Die Wortliste kann nicht jeden Beleg kennen: Wer hier
+ * durchfällt, kann trotzdem lesbar sein (analyse.ts nimmt den Text auch, wenn ein Betrag darin steht).
  */
 export function isReadablePdfText(text: string): boolean {
   const words = text.toLowerCase().split(/[^a-zäöüß]+/).filter(Boolean);
