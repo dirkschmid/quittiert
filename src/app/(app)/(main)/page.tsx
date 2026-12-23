@@ -14,7 +14,7 @@ import { MonthCloseCard } from "@/features/dashboard/month-close-card";
 import { ProjectWatchCard } from "@/features/dashboard/project-watch-card";
 import { getDashboardData } from "@/features/dashboard/queries";
 import { getCompanySettings } from "@/features/settings/queries";
-import { checklistHidden, setupSteps } from "@/features/setup/checklist";
+import { checklistHidden, hasFinalizedInvoice, setupSteps } from "@/features/setup/checklist";
 import { SetupChecklist } from "@/features/setup/setup-checklist";
 import { canLoadSampleData, hasSampleData } from "@/features/sample-data/sample-data";
 import { WorkProfileCard } from "@/features/setup/work-profile-card";
@@ -22,9 +22,10 @@ import { isDemo } from "@/lib/demo";
 
 async function DashboardContent({ searchParams }: { searchParams: Promise<{ willkommen?: string }> }) {
   await connection();
-  const [data, company, steps, hidden, params, sampleOffer] = await Promise.all([getDashboardData(), getCompanySettings(), setupSteps(), checklistHidden(), searchParams, canLoadSampleData()]);
+  const [data, company, steps, hidden, invoiced, params, sampleOffer] = await Promise.all([getDashboardData(), getCompanySettings(), setupSteps(), checklistHidden(), hasFinalizedInvoice(), searchParams, canLoadSampleData()]);
   // Mit Beispieldaten gehören die Schritte zur ausgedachten Firma, nicht zu dir
   const showSetup = !hidden && !hasSampleData() && steps.some((s) => !s.done);
+  const setup = showSetup && <SetupChecklist steps={steps} welcome={params.willkommen === "1"} sampleOffer={sampleOffer} />;
   const today = new Intl.DateTimeFormat("de-DE", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Berlin" }).format(new Date());
   return (
     <>
@@ -47,24 +48,25 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<{ will
         }
       />
       <div className="space-y-8">
-        {showSetup && <SetupChecklist steps={steps} welcome={params.willkommen === "1"} sampleOffer={sampleOffer} />}
+        {/* Bis zur ersten festgeschriebenen Rechnung ist die Einrichtung das Wichtigste, danach rückt sie hinter das Tagesgeschäft */}
+        {!invoiced && setup}
         {/* Installationen von vor dem Einrichtungsassistenten: einmal nach der Arbeitsweise fragen (E5) */}
         {company && !company.workProfileAt && !isDemo() && !hasSampleData() && (
           <WorkProfileCard initial={{ usesTime: company.usesTime, usesProjects: company.usesProjects, usesTrips: company.usesTrips, usesRecurring: company.usesRecurring }} />
         )}
         <KpiBar data={data} />
-        {/* Laufende Projekte gleich unter den Kennzahlen: im Projektgeschäft das, worauf man zuerst schaut */}
-        <ProjectWatchCard projects={data.projects} />
-        {data.smallBusinessLimits && <SmallBusinessLimits limits={data.smallBusinessLimits} />}
-        {data.monthClose && <MonthCloseCard close={data.monthClose} />}
-        {data.yearClose && <YearCloseCard close={data.yearClose} />}
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-          {/* Handlungsbedarf steht im DOM und auf dem Smartphone vor dem Diagramm, ab lg rechts daneben */}
+        <div className="grid grid-cols-1 items-start gap-8 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+          {/* Handlungsbedarf steht im DOM und auf dem Smartphone gleich nach den Kennzahlen, ab xl rechts neben allem Übrigen */}
           {/* min-w-0: im einspaltigen Grid (Handy) sonst so breit wie der längste Text */}
-          <div className="min-w-0 space-y-8">
+          <div className="min-w-0 xl:col-start-2 xl:row-start-1">
             <ActionList todos={data.todos} />
           </div>
-          <div className="lg:order-first">
+          <div className="min-w-0 space-y-8 xl:col-start-1 xl:row-start-1">
+            {invoiced && setup}
+            <ProjectWatchCard projects={data.projects} />
+            {data.smallBusinessLimits && <SmallBusinessLimits limits={data.smallBusinessLimits} />}
+            {data.monthClose && <MonthCloseCard close={data.monthClose} />}
+            {data.yearClose && <YearCloseCard close={data.yearClose} />}
             <CashflowChart data={data.monthly} grossExpenses={data.available.smallBusiness} />
           </div>
         </div>
@@ -87,7 +89,7 @@ export default function DashboardPage({ searchParams }: { searchParams: Promise<
               <Skeleton key={i} className="h-36 rounded-xl" />
             ))}
           </div>
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+          <div className="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
             <Skeleton className="h-96 rounded-xl" />
             <Skeleton className="h-96 rounded-xl" />
           </div>

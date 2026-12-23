@@ -20,9 +20,9 @@ export function MonthCloseCard({ close }: { close: NonNullable<DashboardData["mo
       </p>
     );
   return (
-    <Card className="gap-0 py-0 shadow-none">
-      <CardContent className="flex flex-col gap-4 p-6 md:flex-row md:items-start md:gap-8">
-        <div className="flex shrink-0 items-center gap-3 md:w-56">
+    <Card className="@container gap-0 py-0 shadow-none">
+      <CardContent className="flex flex-col gap-4 p-6 @2xl:flex-row @2xl:items-start @2xl:gap-8">
+        <div className="flex shrink-0 items-center gap-3 @2xl:w-56">
           <ProgressRing value={close.done} max={close.checks.length} label={`${close.monthLabel}: ${close.done} von ${close.checks.length} erledigt`} />
           <div>
             <p className="font-heading text-base font-semibold">{close.monthLabel} abschließen</p>
@@ -31,7 +31,7 @@ export function MonthCloseCard({ close }: { close: NonNullable<DashboardData["mo
             </p>
           </div>
         </div>
-        <ul className="grid grid-cols-1 flex-1 gap-x-8 gap-y-2 sm:grid-cols-2">
+        <ul className="grid grid-cols-1 flex-1 gap-x-8 gap-y-2 @lg:grid-cols-2">
           {close.checks.map((c) => {
             const body = (
               <>

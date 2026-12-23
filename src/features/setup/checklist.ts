@@ -22,6 +22,11 @@ export async function checklistHidden(): Promise<boolean> {
   }
 }
 
+/** Gibt es schon eine festgeschriebene Rechnung? Dann läuft der Betrieb, und die Einrichtung rückt im Dashboard nach unten. */
+export async function hasFinalizedInvoice(): Promise<boolean> {
+  return !!(await db.document.findFirst({ where: { type: "INVOICE", finalizedAt: { not: null } }, select: { id: true } }));
+}
+
 export async function setupSteps(): Promise<SetupStep[]> {
   const [c, templates, backup] = await Promise.all([
     getCompanySettings(),

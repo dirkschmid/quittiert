@@ -109,11 +109,11 @@ const shot = async (page, name, theme) => {
     await hide.first().click();
     await hide.first().waitFor({ state: "detached", timeout: 10000 });
   }
-  // „Wie arbeitest du?“ fragt einmal nach der Arbeitsweise: mit allen Bereichen bestätigen, damit sie verschwindet
-  const title = page.getByText("Wie arbeitest du?", { exact: true });
-  if (await title.count()) {
-    await page.locator('[data-slot="card"]').filter({ has: title }).getByRole("button", { name: "Speichern" }).click();
-    await title.waitFor({ state: "detached", timeout: 10000 });
+  // „Brauchst du alle Bereiche?“ fragt einmal nach der Arbeitsweise: alles behalten, damit die Zeile verschwindet
+  const keep = page.getByRole("button", { name: "Alles behalten", exact: true });
+  if (await keep.count()) {
+    await keep.click();
+    await keep.waitFor({ state: "detached", timeout: 10000 });
   }
   await ctx.close();
 }

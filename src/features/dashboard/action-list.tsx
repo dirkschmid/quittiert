@@ -30,7 +30,7 @@ const ICON_TONES: Record<Todo["tone"], string> = {
 /** „Handlungsbedarf“: nur, was wirklich auf dich wartet. Jede Zeile ist ein Link. */
 export function ActionList({ todos }: { todos: Todo[] }) {
   return (
-    <Card className="h-full gap-2 shadow-none">
+    <Card className="gap-2 shadow-none">
       <CardHeader>
         <CardTitle>Handlungsbedarf</CardTitle>
         <CardDescription>{todos.length === 0 ? "Gerade nichts offen" : todos.length === 1 ? "Ein Punkt" : `${todos.length} Punkte`}</CardDescription>
@@ -53,7 +53,7 @@ export function ActionList({ todos }: { todos: Todo[] }) {
                     <Icon className={cn("size-4 shrink-0", ICON_TONES[todo.tone])} aria-hidden />
                     <span className="min-w-0 flex-1">
                       <span className="block text-sm font-medium">{todo.title}</span>
-                      {todo.detail && <span className="mt-0.5 block truncate text-sm text-muted-foreground">{todo.detail}</span>}
+                      {todo.detail && <span className="mt-0.5 block text-sm sm:truncate text-muted-foreground">{todo.detail}</span>}
                     </span>
                     {todo.amount !== null && <span className="num shrink-0 text-sm font-medium">{formatCurrency(todo.amount)}</span>}
                     <ChevronRight className="size-4 shrink-0 text-muted-foreground/60 transition-transform group-hover:translate-x-0.5" aria-hidden />

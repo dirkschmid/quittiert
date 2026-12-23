@@ -36,12 +36,12 @@ function Tip({ active, payload, label }: TipProps) {
 export function CashflowChart({ data, grossExpenses = false }: { data: MonthlyFigure[]; grossExpenses?: boolean }) {
   const still = useReducedMotion();
   return (
-    <Card className="h-full gap-4 shadow-none">
+    <Card className="gap-4 shadow-none">
       <CardHeader>
         <CardTitle>Einnahmen und Ausgaben</CardTitle>
         <CardDescription>Letzte 6 Monate, {grossExpenses ? "Einnahmen netto, Ausgaben brutto" : "netto"}</CardDescription>
       </CardHeader>
-      <CardContent className="flex flex-1 flex-col gap-4">
+      <CardContent className="flex flex-col gap-4">
         <div className="flex gap-5 text-sm text-muted-foreground">
           {SERIES.map((s) => (
             <span key={s.key} className="flex items-center gap-2">
@@ -50,7 +50,8 @@ export function CashflowChart({ data, grossExpenses = false }: { data: MonthlyFi
             </span>
           ))}
         </div>
-        <div className="min-h-64 w-full flex-1">
+        {/* Feste Höhe: Mit einer Mindesthöhe allein rechnet ResponsiveContainer mit 0 px und zeichnet nichts */}
+        <div className="h-64 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data} barGap={3} barCategoryGap="28%" margin={{ top: 4, right: 0, bottom: 0, left: 0 }}>
               <CartesianGrid vertical={false} stroke="var(--chart-grid)" strokeOpacity={0.6} />

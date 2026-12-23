@@ -5,6 +5,8 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 ## Unveröffentlicht
 
 **Verbessert**
+- **Dashboard zeigt zuerst, was zu tun ist:** „Handlungsbedarf“ steht jetzt direkt unter den Kennzahlen, am Handy vor den laufenden Projekten, auf breiten Bildschirmen rechts daneben. Am Handy brechen die Zeilen darin um, statt abgeschnitten zu werden.
+- **„Erste Schritte“ kürzer:** Die Karte zeigt nur noch, was offen ist, und rückt nach der ersten festgeschriebenen Rechnung unter Kennzahlen und Handlungsbedarf. Die Frage nach der Arbeitsweise ist nur noch eine Zeile mit „Auswählen“ und „Alles behalten“.
 - **Knöpfe auf dem Handy leichter zu treffen:** Viele Knöpfe in Kopfzeile, Listen und Menüs reagierten nur auf ihrer sichtbaren Fläche von 32 px. Jetzt reicht die Trefferfläche wie bei den übrigen Knöpfen unsichtbar darüber hinaus, das Aussehen bleibt gleich.
 - **Schneller mit der Tastatur:** Der erste Druck auf Tab zeigt „Zum Inhalt springen“ und führt am Menü vorbei. Löschknöpfe haben einen deutlich sichtbaren Fokusrahmen.
 - **Bernstein für „offen“ etwas dunkler,** damit es auch auf dem grauen Seitengrund gut lesbar ist. Verweise auf Anleitungen sind unterstrichen und damit als Link erkennbar.
