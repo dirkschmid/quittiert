@@ -4,6 +4,10 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+## 0.106.2 · 23.12.2026 · Belege ohne Umweg verbuchen
+
+Erkannte Belege lassen sich ohne Nacharbeit an den Beträgen verbuchen, und nach dem Speichern geht es zurück zur Übersicht.
+
 **Verbessert**
 - **Verbuchten Beleg speichern führt zurück zur Übersicht:** Nach „Speichern“ blieb der Beleg bisher offen. Jetzt geht es zurück zur Belegliste, der gewählte Filter bleibt. ⌘S und „Zwischenspeichern“ lassen den Beleg weiter offen.
 - **Fehlerseite auf Deutsch, die es erst selbst noch einmal versucht:** Lädt eine Seite nicht, etwa weil der Server gerade erst aufwacht oder der Tab noch von der Version vor einem Update stammt, lädt quittiert sie einmal von selbst neu. Hilft das nicht, erscheint statt der englischen Standardseite eine deutsche mit „Erneut versuchen“ und dem Weg zum Dashboard.
