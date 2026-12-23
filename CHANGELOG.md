@@ -4,6 +4,9 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+**Neu**
+- **Beleg in eine Rechnung übernehmen:** Eine Bahnfahrt, ein Hotel oder Material für einen Kunden kommt mit einem Klick als Position in die Rechnung, am verbuchten Beleg über „In Rechnung übernehmen“ oder im Entwurf über „Beleg übernehmen“. Text und Betrag stehen gleich drin und lassen sich ändern. Übernommen wird der Nettobetrag mit dem Steuersatz deiner Leistung, als Kleinunternehmer der Bruttobetrag. Der Beleg zeigt danach, in welcher Rechnung er steht, und lässt sich kein zweites Mal weiterberechnen. Löschst du die Position oder stornierst du die Rechnung, ist er wieder frei.
+
 **Verbessert**
 - **Fehlende Abo-Belege fallen früher auf:** Bei „Software & Abos“, „Telefon & Internet“ und „Miete & Coworking“ genügen jetzt zwei Monate in Folge, damit der Monats- und Jahresabschluss den nächsten Beleg erwartet, sonst wie bisher drei. Unterschiedliche Schreibweisen eines Lieferanten („Limited“, „Ltd“) zählen zusammen.
 

@@ -26,6 +26,7 @@ import type { DocumentDraft, DocumentStatusValue } from "./types";
 import { storeDocumentDraft } from "./persist";
 import { invoiceHeadFromQuote } from "./from-quote";
 import { downPaymentDeductions } from "./installments";
+import { invoicesForReceipts } from "./receipt-billing";
 
 export async function saveDocument(id: string | null, input: DocumentDraft, opts: { timeEntryIds?: string[] } = {}): Promise<ActionResult<{ id: string }>> {
   const result = await storeDocumentDraft(id, input, opts);
@@ -442,6 +443,9 @@ export async function createCorrectedInvoice(cancelledId: string): Promise<Actio
   }));
   const totals = calculate(lines, { smallBusiness: company?.isSmallBusiness });
 
+  // Weiterberechnete Belege bleiben verknüpft, außer sie stehen seit dem Storno schon in einer anderen Rechnung
+  const taken = new Set((await invoicesForReceipts(original.items.flatMap((it) => it.receiptId ?? []))).map((x) => x.receiptId));
+
   const draft = await db.document.create({
     data: {
       type: "INVOICE",
@@ -497,6 +501,7 @@ export async function createCorrectedInvoice(cancelledId: string): Promise<Actio
           section: it.section,
           estimate: it.estimate,
           quantityMax: it.quantityMax,
+          receiptId: it.receiptId && !taken.has(it.receiptId) ? it.receiptId : null,
         })),
       },
     },

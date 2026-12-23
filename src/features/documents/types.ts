@@ -36,6 +36,8 @@ export type DraftItem = {
   estimate: boolean;
   /** Obergrenze einer Mengenspanne, "" = keine Spanne */
   quantityMax: string;
+  /** Weiterberechneter Beleg (nur Rechnungen) */
+  receiptId?: string;
 };
 
 export type BuyerSnapshot = {

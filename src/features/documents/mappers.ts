@@ -60,6 +60,7 @@ export type DocumentRow = {
     section?: string | null;
     estimate?: boolean;
     quantityMax?: { toString(): string } | null;
+    receiptId?: string | null;
   }[];
 };
 
@@ -109,6 +110,7 @@ export function rowToDraft(d: DocumentRow): DocumentDraft {
       section: it.section ?? "",
       estimate: !!it.estimate,
       quantityMax: it.quantityMax ? toInput(it.quantityMax).replace(/\./g, "") : "",
+      ...(it.receiptId && { receiptId: it.receiptId }),
     })),
     leitwegId: d.leitwegId ?? "",
     buyerReference: d.buyerReference ?? "",
@@ -139,6 +141,7 @@ export const draftItemsToCalc = (items: DraftItem[]) =>
     section: (it.section ?? "").trim(),
     estimate: !!it.estimate,
     quantityMax: (it.quantityMax ?? "").trim() ? parseDecimal(it.quantityMax) : null,
+    receiptId: it.receiptId || null,
   }));
 
 /** Leere Texte im Entwurf bedeuten „Text aus der Vorlage verwenden“. */

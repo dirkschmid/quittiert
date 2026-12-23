@@ -75,6 +75,7 @@ export function ReceiptForm({
   hasTrips = false,
   supplierIndex = {},
   changeLog = [],
+  billedIn = null,
 }: {
   receipt: ReceiptDetail & { asset?: { id: string; name: string } | null };
   nextInboxId: string | null;
@@ -86,6 +87,8 @@ export function ReceiptForm({
   supplierIndex?: SupplierIndex;
   /** Änderungsprotokoll dieses Belegs */
   changeLog?: ChangeLogView[];
+  /** Rechnung (oder Entwurf), in der dieser Beleg weiterberechnet wird */
+  billedIn?: { id: string; number: string | null; buyerName: string | null } | null;
 }) {
   const router = useRouter();
   // Offene Belege: fehlende oder (bei Kleinunternehmern unsichtbar) unstimmige Beträge ergänzen, sonst scheitert das Verbuchen
@@ -580,6 +583,27 @@ export function ReceiptForm({
             </div>
           )}
         </div>
+
+        {/* Weiterberechnen: nur verbuchte Belege mit Betrag; Anlagen bleiben im Betrieb */}
+        {!isOpen && (billedIn || (!receipt.asset && parseDecimal(saved.grossAmount) > 0)) && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border px-4 py-3">
+            <p className="min-w-0 flex-1 basis-48 text-sm">
+              <span className="font-medium">{billedIn ? "Weiterberechnet" : "Für einen Kunden ausgelegt?"}</span>
+              <span className="block text-xs text-muted-foreground">
+                {billedIn
+                  ? [billedIn.number ? `Rechnung ${billedIn.number}` : "Rechnungsentwurf", billedIn.buyerName].filter(Boolean).join(" · ")
+                  : "Legt eine neue Rechnung mit diesem Beleg an. In einem Entwurf geht es über „Beleg übernehmen“."}
+              </span>
+            </p>
+            {billedIn || !dirty ? (
+              <Button variant="outline" size="sm" asChild>
+                <Link href={billedIn ? `/rechnungen/${billedIn.id}` : `/rechnungen/neu?beleg=${receipt.id}`}>{billedIn ? "Rechnung öffnen" : "In Rechnung übernehmen"}</Link>
+              </Button>
+            ) : (
+              <p className="text-xs text-muted-foreground">Erst speichern</p>
+            )}
+          </div>
+        )}
 
         <ChangeLogList entries={changeLog} />
 

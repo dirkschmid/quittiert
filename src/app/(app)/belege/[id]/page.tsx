@@ -8,6 +8,7 @@ import { db } from "@/lib/db";
 import { DocumentViewer } from "@/features/receipts/document-viewer";
 import { EInvoicePane } from "@/features/receipts/einvoice-view";
 import { findPossibleDuplicate, getReceipt, getSupplierIndex } from "@/features/receipts/queries";
+import { invoicesForReceipts } from "@/features/documents/receipt-billing";
 import { ReceiptForm } from "@/features/receipts/receipt-form";
 import { getCompanySettings } from "@/features/settings/queries";
 import { tripForReceipt } from "@/features/mileage/queries";
@@ -20,7 +21,7 @@ export const metadata: Metadata = { title: "Beleg erfassen" };
 async function Workspace({ params }: { params: PageProps<"/belege/[id]">["params"] }) {
   await connection();
   const { id } = await params;
-  const [receipt, next, company, duplicate, trip, tripCount, supplierIndex, changeLog] = await Promise.all([
+  const [receipt, next, company, duplicate, trip, tripCount, supplierIndex, changeLog, [billedIn]] = await Promise.all([
     getReceipt(id),
     db.receipt.findFirst({ where: { status: "INBOX", id: { not: id } }, orderBy: { createdAt: "asc" }, select: { id: true } }),
     getCompanySettings(),
@@ -29,6 +30,7 @@ async function Workspace({ params }: { params: PageProps<"/belege/[id]">["params
     db.mileageTrip.count(),
     getSupplierIndex(id),
     changeLogFor(id),
+    invoicesForReceipts([id]),
   ]);
   if (!receipt) notFound();
   // Ohne Datei (Kontoauszug genügt, Demo) wäre auf dem Handy der ganze erste Bildschirm ein leeres Feld
@@ -54,7 +56,7 @@ async function Workspace({ params }: { params: PageProps<"/belege/[id]">["params
           <MileageReceiptPanel trip={trip} number={receipt.draft.receiptNumber} sha256={receipt.file.sha256} />
         ) : (
           /* key: nach erneuter Analyse frische Formularwerte */
-          <ReceiptForm key={`${receipt.id}-${receipt.ocr.text?.length ?? 0}`} receipt={receipt} nextInboxId={next?.id ?? null} smallBusiness={!!company?.isSmallBusiness} duplicateOf={duplicate?.id ?? null} hasTrips={tripCount > 0} supplierIndex={supplierIndex} changeLog={changeLog} />
+          <ReceiptForm key={`${receipt.id}-${receipt.ocr.text?.length ?? 0}`} receipt={receipt} nextInboxId={next?.id ?? null} smallBusiness={!!company?.isSmallBusiness} duplicateOf={duplicate?.id ?? null} hasTrips={tripCount > 0} supplierIndex={supplierIndex} changeLog={changeLog} billedIn={billedIn ?? null} />
         )}
       </div>
     </div>

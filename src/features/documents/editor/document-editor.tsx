@@ -47,10 +47,12 @@ import { convertQuoteToInvoice, deleteDraft, finalizeDocument, saveDocument } fr
 import { draftItemsToCalc, draftToRenderInput, draftToXRechnungInput } from "../mappers";
 import type { EditorContext, EditorCustomer } from "../queries";
 import { type DocumentDraft, newItem, ZERO_RATE_CATEGORIES } from "../types";
+import { addReceiptItem, type BillableReceipt, receiptToItem, swapReceiptLanguage } from "../receipt-lines";
 import { XRechnungCheckList } from "../xrechnung-check-list";
 import { CustomerCombobox } from "./customer-combobox";
 import { EInvoiceFields, leitwegState } from "./einvoice-section";
 import { LinesField } from "./lines-field";
+import { ReceiptPicker } from "./receipt-picker";
 import { ConditionsList } from "@/features/conditions/conditions-list";
 import type { PlaceholderValues } from "@/features/conditions/blocks";
 import { formatCurrency, formatDate } from "@/lib/format";
@@ -215,7 +217,7 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
   /** Sprache wechseln: unveränderte Textbausteine in den Konditionen und Positionen aus dem Katalog tauschen die Sprache mit */
   function withLanguage(d: DocumentDraft, language: DocumentDraft["language"]): DocumentDraft {
     if (d.language === language) return { ...d, language };
-    const items = swapCatalogLanguage(d.items, context.services, d.language, language);
+    const items = swapReceiptLanguage(swapCatalogLanguage(d.items, context.services, d.language, language), context.billableReceipts, d.language, language);
     if (!d.structure?.conditions.length) return { ...d, language, items };
     return { ...d, language, items, structure: { ...d.structure, conditions: swapBlockLanguage(d.structure.conditions, context.conditionBlocks, language) } };
   }
@@ -257,6 +259,13 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
     });
     setPendingEntries((p) => [...new Set([...p, ...entryIds])]);
   };
+  /** Belege, die in keiner anderen Rechnung und noch nicht in diesem Entwurf stehen */
+  const openReceipts = context.billableReceipts.filter((r) => !draft.items.some((it) => it.receiptId === r.id));
+  const insertReceipt = (r: BillableReceipt) =>
+    setDraft((d) => ({
+      ...d,
+      items: addReceiptItem(d.items, receiptToItem(r, { items: d.items, smallBusiness, reverseCharge, defaultRate: company?.defaultTaxRate, language: d.language })),
+    }));
   const customerProjects = draft.customerId ? context.projects.filter((p) => p.customerId === draft.customerId) : [];
   const openMinutes = draft.customerId
     ? (context.customers.find((c) => c.id === draft.customerId)?.openMinutes ?? 0)
@@ -703,6 +712,9 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
                         }
                       />
                     )}
+                    {isInvoice && openReceipts.length > 0 && (
+                      <ReceiptPicker receipts={openReceipts} smallBusiness={smallBusiness} onPick={insertReceipt} />
+                    )}
                     {!isInvoice && !hasParts && (
                       <Button type="button" variant="ghost" size="sm" onClick={splitIntoParts}>
                         <ListTree /> In Teile gliedern
@@ -712,6 +724,7 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
                 }
               />
               )}
+              {hasParts && isInvoice && openReceipts.length > 0 && <ReceiptPicker receipts={openReceipts} smallBusiness={smallBusiness} onPick={insertReceipt} />}
               {hasParts && isInvoice && openMinutes > 0 && (
                 <BillTimeDialog
                   ctx={{

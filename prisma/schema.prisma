@@ -477,8 +477,11 @@ model DocumentItem {
   estimate        Boolean  @default(false)
   /// Obergrenze bei Mengenspannen ("5-7" → quantity 5, quantityMax 7)
   quantityMax     Decimal?
+  /// Weiterberechneter Beleg (nur Rechnungen). Ohne Fremdschlüssel: Positionen festgeschriebener Rechnungen sperrt der GoBD-Trigger
+  receiptId       String?
 
   @@index([documentId, position])
+  @@index([receiptId])
 }
 
 // ─────────────────────────────────────────────────────────────
