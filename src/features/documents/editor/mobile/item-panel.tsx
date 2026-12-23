@@ -1,0 +1,221 @@
+"use client";
+
+import { useState } from "react";
+import { ArrowDown, ArrowUp, Minus, Plus, Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Field, FieldLabel, FieldTitle } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import type { CalcLine } from "@/lib/calc";
+import { formatCurrency } from "@/lib/format";
+import { UNIT_CODES, unitLabel, type UnitCode } from "@/lib/units";
+import type { DraftItem } from "../../types";
+import type { CatalogService } from "../catalog-picker";
+import { formatOnBlur } from "../items-table";
+import { stepQuantity } from "./draft-steps";
+import { Chips, Panel } from "./panel";
+
+const COMMON_UNITS: UnitCode[] = ["HUR", "DAY", "C62", "LS"];
+const MORE_UNITS: UnitCode[] = ["MON", "KMT", "KGM", "LTR", "MTR", "MTK"];
+const units = (codes: UnitCode[]) => codes.map((value) => ({ value: value as string, label: UNIT_CODES[value].long }));
+const TAX = [
+  { value: "19", label: "19 %" },
+  { value: "7", label: "7 %" },
+  { value: "0", label: "0 %" },
+];
+const BIG = "h-12 text-base";
+
+/** Eine Position auf einer eigenen Seite: Bezeichnung, Menge, Preis; alles Seltene erscheint erst auf Wunsch */
+export function ItemPanel({
+  item,
+  line,
+  position,
+  count,
+  services,
+  smallBusiness,
+  reverseCharge,
+  zeroRateFields,
+  onChange,
+  onMove,
+  onRemove,
+  onNext,
+  onDone,
+}: {
+  item: DraftItem;
+  line?: CalcLine;
+  position: number;
+  count: number;
+  services: CatalogService[];
+  smallBusiness: boolean;
+  reverseCharge: boolean;
+  zeroRateFields: React.ReactNode;
+  onChange: (patch: Partial<DraftItem>) => void;
+  onMove: (direction: 1 | -1) => void;
+  onRemove: () => void;
+  onNext: () => void;
+  onDone: () => void;
+}) {
+  const [more, setMore] = useState({ description: !!item.description, discount: !!item.discountPercent.trim(), article: !!item.articleNumber.trim(), units: !COMMON_UNITS.includes(item.unitCode as UnitCode) });
+  // Neue Position: gleich losschreiben. Bei einer vorhandenen bleibt die Tastatur zu, sie verdeckt sonst die Hälfte.
+  const [fresh] = useState(() => !item.title.trim());
+
+  const search = item.title.trim().toLowerCase();
+  const matches = item.unitPrice.trim() ? [] : services.filter((s) => !search || `${s.title} ${s.category ?? ""}`.toLowerCase().includes(search)).slice(0, 5);
+  const pick = (s: CatalogService) => {
+    onChange({
+      title: s.title,
+      description: s.description ?? "",
+      unitCode: s.unit,
+      unitPrice: s.defaultRate.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 4 }),
+      ...(!smallBusiness && !reverseCharge && { taxRate: String(s.taxRate), taxCategory: s.taxRate > 0 ? "S" : "E" }),
+    });
+    setMore((m) => ({ ...m, description: m.description || !!s.description, units: m.units || !COMMON_UNITS.includes(s.unit as UnitCode) }));
+  };
+
+  return (
+    <Panel
+      title={`Position ${position}`}
+      description="Bezeichnung, Menge und Preis dieser Position"
+      footer={
+        <>
+          <Button variant="outline" className="h-12 text-base" onClick={onNext}>
+            <Plus /> Nächste
+          </Button>
+          <Button className="h-12 flex-1 text-base" onClick={onDone}>
+            Fertig
+          </Button>
+        </>
+      }
+    >
+      <div className="space-y-3">
+        <Field>
+          <FieldLabel htmlFor="m-item-title">Bezeichnung</FieldLabel>
+          <Textarea id="m-item-title" data-autofocus={fresh || undefined} rows={1} value={item.title} onChange={(e) => onChange({ title: e.target.value.replace(/\n/g, " ") })} placeholder="Was hast du geleistet?" className="min-h-12 py-3 text-base" />
+        </Field>
+        {matches.length > 0 && (
+          <div className="space-y-1.5">
+            <p className="text-sm text-muted-foreground">Aus deinem Leistungskatalog</p>
+            <ul className="divide-y overflow-hidden rounded-xl border bg-card">
+              {matches.map((s) => (
+                <li key={s.id}>
+                  <button type="button" onClick={() => pick(s)} className="flex min-h-12 w-full items-center gap-3 px-4 py-2 text-left text-base outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset active:bg-accent">
+                    <span className="min-w-0 flex-1">{s.title}</span>
+                    <span className="num shrink-0 text-sm text-muted-foreground">
+                      {formatCurrency(s.defaultRate)} / {unitLabel(s.unit)}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {more.description && (
+          <Field>
+            <FieldLabel htmlFor="m-item-description">Beschreibung</FieldLabel>
+            <Textarea id="m-item-description" rows={3} value={item.description} onChange={(e) => onChange({ description: e.target.value })} placeholder="Steht klein unter der Bezeichnung" className="text-base" />
+          </Field>
+        )}
+        {item.receiptId && (
+          <p className="text-sm text-muted-foreground">
+            Aus{" "}
+            <a href={`/belege/${item.receiptId}`} target="_blank" rel="noopener" className="underline underline-offset-2">
+              Beleg<span className="sr-only"> (neuer Tab)</span>
+            </a>{" "}
+            übernommen
+          </p>
+        )}
+      </div>
+
+      <Field>
+        <FieldLabel htmlFor="m-item-quantity">Menge</FieldLabel>
+        <div className="flex gap-2">
+          <Button type="button" variant="outline" className="size-12" onClick={() => onChange({ quantity: stepQuantity(item, -1), quantityMax: "" })} aria-label="Weniger">
+            <Minus />
+          </Button>
+          <Input
+            id="m-item-quantity"
+            inputMode="decimal"
+            value={item.quantity}
+            onChange={(e) => onChange({ quantity: e.target.value, quantityMax: "" })}
+            onBlur={(e) => e.target.value !== formatOnBlur(e.target.value, 0) && onChange({ quantity: formatOnBlur(e.target.value, 0) })}
+            className={`num min-w-0 flex-1 text-center ${BIG}`}
+          />
+          <Button type="button" variant="outline" className="size-12" onClick={() => onChange({ quantity: stepQuantity(item, 1), quantityMax: "" })} aria-label="Mehr">
+            <Plus />
+          </Button>
+        </div>
+        {item.quantityMax && <p className="text-sm text-muted-foreground">In der Rechnung steht {item.quantity}–{item.quantityMax}. Änderst du die Menge, entfällt die Spanne.</p>}
+      </Field>
+
+      <Field>
+        <FieldTitle>Einheit</FieldTitle>
+        <Chips label="Einheit" options={units(more.units ? [...COMMON_UNITS, ...MORE_UNITS] : COMMON_UNITS)} value={item.unitCode} onChange={(unitCode) => onChange({ unitCode })} />
+        {!more.units && <More onClick={() => setMore((m) => ({ ...m, units: true }))}>Weitere Einheiten</More>}
+      </Field>
+
+      <Field>
+        <FieldLabel htmlFor="m-item-price">{smallBusiness ? "Einzelpreis in Euro" : "Einzelpreis in Euro, netto"}</FieldLabel>
+        <Input id="m-item-price" inputMode="decimal" value={item.unitPrice} onChange={(e) => onChange({ unitPrice: e.target.value })} onBlur={(e) => onChange({ unitPrice: formatOnBlur(e.target.value, 2) })} placeholder="0,00" className={`num ${BIG}`} />
+      </Field>
+
+      {!smallBusiness && !reverseCharge && (
+        <Field>
+          <FieldTitle>Umsatzsteuer</FieldTitle>
+          <Chips label="Umsatzsteuer" options={TAX} value={item.taxRate} onChange={(taxRate) => onChange({ taxRate })} />
+          {item.taxRate === "0" && zeroRateFields}
+        </Field>
+      )}
+
+      {more.discount && (
+        <Field>
+          <FieldLabel htmlFor="m-item-discount">Rabatt in Prozent</FieldLabel>
+          <Input id="m-item-discount" inputMode="decimal" value={item.discountPercent} onChange={(e) => onChange({ discountPercent: e.target.value })} placeholder="0" className={`num ${BIG}`} />
+        </Field>
+      )}
+      {more.article && (
+        <Field>
+          <FieldLabel htmlFor="m-item-article">Artikelnummer</FieldLabel>
+          <Input id="m-item-article" value={item.articleNumber} onChange={(e) => onChange({ articleNumber: e.target.value })} className={`num ${BIG}`} />
+        </Field>
+      )}
+      {!(more.description && more.discount && more.article) && (
+        <div className="flex flex-wrap gap-x-5">
+          {!more.description && <More onClick={() => setMore((m) => ({ ...m, description: true }))}>Beschreibung</More>}
+          {!more.discount && <More onClick={() => setMore((m) => ({ ...m, discount: true }))}>Rabatt</More>}
+          {!more.article && <More onClick={() => setMore((m) => ({ ...m, article: true }))}>Artikelnummer</More>}
+        </div>
+      )}
+
+      <div className="flex items-baseline justify-between border-t pt-4">
+        <span className="text-base">Summe{!smallBusiness && " netto"}</span>
+        <span className="num text-2xl font-semibold" aria-live="polite">
+          {formatCurrency(line?.net ?? 0)}
+        </span>
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+        {count > 1 && (
+          <>
+            <Button type="button" variant="outline" className="h-11" disabled={position === 1} onClick={() => onMove(-1)}>
+              <ArrowUp /> Nach oben
+            </Button>
+            <Button type="button" variant="outline" className="h-11" disabled={position === count} onClick={() => onMove(1)}>
+              <ArrowDown /> Nach unten
+            </Button>
+          </>
+        )}
+        <Button type="button" variant="ghost" className="h-11 text-destructive" onClick={onRemove}>
+          <Trash2 /> Entfernen
+        </Button>
+      </div>
+    </Panel>
+  );
+}
+
+function More({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button type="button" onClick={onClick} className="inline-flex min-h-11 w-fit items-center gap-1 rounded text-base underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring">
+      <Plus className="size-4" aria-hidden /> {children}
+    </button>
+  );
+}

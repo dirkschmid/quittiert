@@ -1,0 +1,77 @@
+"use client";
+
+import { ChevronRight, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { cn } from "@/lib/utils";
+
+/** Bildschirmfüllende Seite für genau eine Sache: Titel oben, Inhalt scrollt, Abschluss unten in Daumennähe */
+export function Panel({ title, description, footer, children }: { title: string; description: string; footer: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <DialogContent
+      showCloseButton={false}
+      onOpenAutoFocus={(e) => {
+        // Nur wo gleich geschrieben wird (data-autofocus); sonst öffnete sich überall die Tastatur
+        const field = (e.currentTarget as HTMLElement).querySelector<HTMLElement>("[data-autofocus]");
+        if (!field) return;
+        e.preventDefault();
+        field.focus();
+      }}
+      className="inset-0 top-0 left-0 h-dvh max-h-none w-full max-w-none translate-x-0 translate-y-0 grid-rows-[auto_minmax(0,1fr)_auto] gap-0 overflow-hidden rounded-none bg-background p-0 ring-0 sm:max-w-none"
+    >
+      <div className="flex items-center gap-3 px-4 pt-[calc(0.75rem+env(safe-area-inset-top))] pb-2">
+        <div className="min-w-0 flex-1">
+          <DialogTitle className="text-xl leading-tight">{title}</DialogTitle>
+          <DialogDescription className="sr-only">{description}</DialogDescription>
+        </div>
+        <DialogClose asChild>
+          <Button variant="ghost" size="icon" className="size-11" aria-label="Schließen">
+            <X />
+          </Button>
+        </DialogClose>
+      </div>
+      <div className="space-y-6 overflow-y-auto overscroll-contain px-4 pt-3 pb-8 [&_input:not([cmdk-input])]:bg-card [&_textarea]:bg-card">{children}</div>
+      <div className="flex gap-2 border-t bg-background px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">{footer}</div>
+    </DialogContent>
+  );
+}
+
+/** Zeile in der Übersicht: zeigt, was drinsteht, ein Tipp öffnet die Seite dazu */
+export function Row({ title, sub, amount, open, onClick }: { title: string; sub?: string | null; amount?: string; /** Fehlt noch etwas? Steht statt der Unterzeile */ open?: string | null; onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} className="flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset active:bg-accent">
+      <span className="min-w-0 flex-1">
+        <span className="line-clamp-3 text-base leading-snug font-medium break-words">{title}</span>
+        {(open || sub) && <span className={cn("mt-0.5 line-clamp-2 text-sm break-words", open ? "text-status-open" : "text-muted-foreground")}>{open || sub}</span>}
+      </span>
+      {amount && <span className="num shrink-0 text-base font-medium">{amount}</span>}
+      <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+    </button>
+  );
+}
+
+export function RowGroup({ children }: { children: React.ReactNode }) {
+  return <div className="divide-y overflow-hidden rounded-xl border bg-card">{children}</div>;
+}
+
+/** Auswahl mit wenigen Möglichkeiten: alle sichtbar statt in einem Aufklappmenü */
+export function Chips<T extends string>({ label, options, value, onChange }: { label: string; options: { value: T; label: string }[]; value: T | null; onChange: (v: T) => void }) {
+  return (
+    <div role="group" aria-label={label} className="flex flex-wrap gap-2">
+      {options.map((o) => (
+        <button
+          key={o.value}
+          type="button"
+          aria-pressed={o.value === value}
+          onClick={() => onChange(o.value)}
+          className={cn(
+            "min-h-11 rounded-lg border px-4 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            o.value === value ? "border-primary bg-primary text-primary-foreground" : "bg-card",
+          )}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}

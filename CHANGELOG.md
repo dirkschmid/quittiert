@@ -5,12 +5,14 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 ## Unveröffentlicht
 
 **Neu**
+- **Rechnung am Handy Schritt für Schritt (zum Ausprobieren):** Statt vieler Felder auf einer langen Seite zeigt der Entwurf eine Übersicht, die sich wie die Rechnung liest. Ein Tipp auf Kunde, Datum oder eine Position öffnet eine eigene Seite mit nur diesen Feldern, die Zurück-Taste schließt sie wieder. „Prüfen“ zeigt vor dem Festschreiben, was noch fehlt, und führt direkt dorthin. Einschalten am Handy im Rechnungsentwurf über „Ausprobieren“, zurück geht es jederzeit im Menü. Angebote und der Editor am großen Bildschirm bleiben vorerst, wie sie sind.
 - **Beleg in eine Rechnung übernehmen:** Eine Bahnfahrt, ein Hotel oder Material für einen Kunden kommt mit einem Klick als Position in die Rechnung, am verbuchten Beleg über „In Rechnung übernehmen“ oder im Entwurf über „Beleg übernehmen“. Text und Betrag stehen gleich drin und lassen sich ändern. Übernommen wird der Nettobetrag mit dem Steuersatz deiner Leistung, als Kleinunternehmer der Bruttobetrag. Der Beleg zeigt danach, in welcher Rechnung er steht, und lässt sich kein zweites Mal weiterberechnen. Löschst du die Position oder stornierst du die Rechnung, ist er wieder frei.
 
 **Verbessert**
 - **Fehlende Abo-Belege fallen früher auf:** Bei „Software & Abos“, „Telefon & Internet“ und „Miete & Coworking“ genügen jetzt zwei Monate in Folge, damit der Monats- und Jahresabschluss den nächsten Beleg erwartet, sonst wie bisher drei. Unterschiedliche Schreibweisen eines Lieferanten („Limited“, „Ltd“) zählen zusammen.
 
 **Behoben**
+- **Mengen ab 1.000:** Beim Verlassen des Mengenfelds wurde aus 1500 (etwa Kilometern) „1.500“ und daraus beim Rechnen 1,5. Der Betrag in Angebot und Rechnung war dann zu niedrig. Jetzt bleibt die Menge erhalten. Prüf ältere Dokumente, wenn du vierstellige Mengen abgerechnet hast.
 - **Beträge in fremder Währung werden nicht mehr als Euro übernommen:** Lautet ein Beleg etwa auf US-Dollar, bleibt der Betrag leer, und ein Hinweis nennt den Betrag auf dem Beleg und fragt nach dem abgebuchten Euro-Betrag. Bei schon verbuchten Belegen erscheint der Hinweis, solange der fremde Betrag unverändert drinsteht.
 - **Englische Rechnungen:** Die Datumszeile („Date of issue …“) landet nicht mehr als Lieferant, Firmen mit „Limited“ oder „LLC“ werden erkannt und englische Datumsangaben wie „November 16, 2026“ gelesen. Auch Lieferanten, deren Name mit „Tel“ beginnt, werden nicht mehr übersprungen.
 
