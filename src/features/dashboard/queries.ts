@@ -208,10 +208,10 @@ export async function getDashboardData(now = new Date()): Promise<DashboardData>
       db.bankTransaction.count({ where: { status: "UNMATCHED", date: { lte: prevEnd } } }),
       db.timeEntry.count({ where: prevTime }),
       db.timeEntry.groupBy({ by: ["customerId"], where: { ...prevTime, invoiced: false }, _sum: { durationMinutes: true } }),
-      db.receipt.findMany({ where: { receiptDate: { gte: lookback, lte: prevEnd } }, select: { supplierName: true, receiptDate: true } }),
+      db.receipt.findMany({ where: { receiptDate: { gte: lookback, lte: prevEnd } }, select: { supplierName: true, receiptDate: true, skr03Account: true } }),
       db.monthClose.findUnique({ where: { month: prevMonth } }),
     ]);
-    const missing = missingReceipts(recentReceipts.map((r) => ({ supplier: r.supplierName, date: iso(r.receiptDate)! })), [prevMonth]);
+    const missing = missingReceipts(recentReceipts.map((r) => ({ supplier: r.supplierName, date: iso(r.receiptDate)!, account: r.skr03Account })), [prevMonth]);
     // Offene Zeiten: gehören sie zu genau einem laufenden Projekt, führt der Link direkt ins Abrechnen (Projekt, sonst Angebot)
     const openMinutes = timeOpen.reduce((s, t) => s + (t._sum.durationMinutes ?? 0), 0);
     const openCustomers = new Set(timeOpen.map((t) => t.customerId));

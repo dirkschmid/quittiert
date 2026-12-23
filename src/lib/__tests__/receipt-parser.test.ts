@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "vitest";
-import { parseAmount, parseReceiptText } from "../receipt-parser";
+import { foreignTotal, parseAmount, parseReceiptText } from "../receipt-parser";
 
 const now = new Date(2026, 10, 11);
 
@@ -125,5 +125,52 @@ describe("parseReceiptText", () => {
   it("ignoriert unplausible Daten (Zukunft)", () => {
     const r = parseReceiptText("Firma GmbH\nLieferdatum 01.01.2030\nRechnungsdatum 02.11.2026\nSumme 10,00", { now });
     assert.equal(r.receiptDate, "2026-11-02");
+  });
+});
+
+describe("Englische Rechnungen und fremde Währung", () => {
+  const invoice = (sign: string, suffix = "") => `Invoice
+Invoice number 9BF0758D-14408915
+Date of issue November 16, 2026
+Date due November 16, 2026
+Beispiel Ireland, Limited Bill to
+support@example.com
+${sign}17.85${suffix} due November 16, 2026
+Prepaid usage 1 ${sign}15.00 19% ${sign}15.00
+Subtotal ${sign}15.00
+Total excluding tax ${sign}15.00
+VAT - Germany 19% on ${sign}15.00 ${sign}2.85
+Total ${sign}17.85
+Amount due ${sign}17.85${suffix}`;
+  const read = (t: string) => parseReceiptText(t, { now: new Date(2026, 11, 1) });
+
+  it("Lieferant statt Datumszeile, englisches Datum, US-Dollar", () => {
+    const r = read(invoice("$", " USD"));
+    assert.equal(r.supplierName, "Beispiel Ireland Limited");
+    assert.equal(r.receiptDate, "2026-11-16");
+    assert.equal(r.grossAmount, 17.85);
+    assert.equal(r.currency, "USD");
+    assert.deepEqual(foreignTotal(invoice("$", " USD")), { amount: 17.85, currency: "USD" });
+  });
+
+  it("dieselbe Rechnung in Euro: keine fremde Währung", () => {
+    assert.equal(read(invoice("€")).currency, undefined);
+    assert.equal(foreignTotal(invoice("€")), null);
+  });
+
+  it("Code hinter dem Betrag zählt vor dem Zeichen, Vermerk ohne Zeichen am Betrag", () => {
+    assert.equal(read("Shop LLC\nTotal $20.00 CAD").currency, "CAD");
+    assert.equal(read("Hotel AG\nTotal CHF 120.00").currency, "CHF");
+    assert.equal(read("Shop LLC\nCurrency: GBP\nTotal 20.00").currency, "GBP");
+  });
+
+  it("Euro am Betrag gewinnt, Fremdwährung nur im Kleingedruckten zählt nicht", () => {
+    assert.equal(read("Laden GmbH\nGesamt 20,00 €\nentspricht $ 23.10").currency, undefined);
+    assert.equal(read("Laden GmbH\nSumme 20,00\nWir akzeptieren USD").currency, undefined);
+  });
+
+  it("Telekom ist ein Lieferant, eine Telefonzeile nicht", () => {
+    assert.equal(read("Telekom Deutschland GmbH\nGesamt 39,95 €").supplierName, "Telekom Deutschland GmbH");
+    assert.equal(read("Tel. 030 123456\nCafé Sonne\nSumme 4,50 €").supplierName, "Café Sonne");
   });
 });

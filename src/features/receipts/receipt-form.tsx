@@ -35,6 +35,7 @@ import { parseDecimal } from "@/lib/calc";
 import { formatCurrency, formatDate, formatDateTimeShort } from "@/lib/format";
 import { formatIban } from "@/lib/validation";
 import { receiptHints } from "@/lib/receipt-hints";
+import { foreignTotal } from "@/lib/receipt-parser";
 import { accountLabel, suggestAccountWithReason } from "@/lib/skr03";
 import { historyReason, suggestFromHistory, supplierKey, type SupplierIndex } from "@/lib/supplier-history";
 import { cn } from "@/lib/utils";
@@ -242,10 +243,15 @@ export function ReceiptForm({
   const ocrText = receipt.ocr.text ?? "";
   const history = useMemo(() => suggestFromHistory(supplierIndex[supplierKey(d.supplierName)] ?? []), [supplierIndex, d.supplierName]);
   const suggestion = useMemo(() => suggestAccountWithReason(ocrText, d.supplierName, cost, history), [ocrText, d.supplierName, cost, history]);
-  const hints = useMemo(
-    () => receiptHints({ account: d.skr03Account, cost, supplier: d.supplierName, text: `${ocrText}\n${d.description}`, hasTrips, receiptId: receipt.id, asset: receipt.asset ?? null }),
-    [d.skr03Account, cost, d.supplierName, ocrText, d.description, hasTrips, receipt.id, receipt.asset],
+  const foreign = useMemo(() => foreignTotal(ocrText), [ocrText]);
+  const gross = parseDecimal(d.grossAmount);
+  const allHints = useMemo(
+    () => receiptHints({ account: d.skr03Account, cost, supplier: d.supplierName, text: `${ocrText}\n${d.description}`, hasTrips, receiptId: receipt.id, asset: receipt.asset ?? null, foreign, gross }),
+    [d.skr03Account, cost, d.supplierName, ocrText, d.description, hasTrips, receipt.id, receipt.asset, foreign, gross],
   );
+  // Fremde Währung gehört an den Betrag, der Rest zur Kategorie
+  const currencyHints = allHints.filter((h) => h.id === "foreign-currency");
+  const hints = allHints.filter((h) => h.id !== "foreign-currency");
   const detectedCount = Object.keys(detected).length;
   const exactSource = receipt.ocr.source === "einvoice";
 
@@ -372,6 +378,7 @@ export function ReceiptForm({
           </Field>
         </div>
 
+        <ReceiptHintsList hints={currencyHints} label="Hinweis zum Betrag" />
         {/* Beträge */}
         <div className="space-y-4 rounded-lg border p-4">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

@@ -43,4 +43,8 @@ describe("Quelle der PDF-Analyse", () => {
   it("Buchstabensalat ohne Bild: Textebene wie bisher", async () => {
     expect((await analyse(SALAT, null)).source).toBe("pdf-text");
   });
+
+  it("fremde Währung: Betrag bleibt leer statt als Euro zu gelten", async () => {
+    expect((await analyse("Shop LLC\nInvoice\nDate of issue November 16, 2026\nTotal $17.85\nAmount due $17.85 USD")).gross).toBeUndefined();
+  });
 });

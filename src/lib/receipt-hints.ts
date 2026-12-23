@@ -6,7 +6,7 @@ import type { HelpId } from "./help";
  * Reine Funktion, damit sie im Formular live mitläuft und sich testen lässt. Die App entscheidet nichts,
  * sie sagt nur, was zu prüfen ist.
  */
-export type ReceiptHintId = "reverse-charge" | "gwg-over-limit" | "fuel-with-trips" | "fuel-private-car" | "private-insurance" | "insurance" | "private-share" | "entertainment" | "gift";
+export type ReceiptHintId = "foreign-currency" | "reverse-charge" | "gwg-over-limit" | "fuel-with-trips" | "fuel-private-car" | "private-insurance" | "insurance" | "private-share" | "entertainment" | "gift";
 
 export type ReceiptHint = {
   id: ReceiptHintId;
@@ -28,6 +28,9 @@ export type ReceiptHintInput = {
   text: string;
   /** Gibt es erfasste Fahrten mit Kilometerpauschale? */
   hasTrips: boolean;
+  /** Der Beleg lautet nicht auf Euro (aus dem erkannten Text) und der eingetragene Bruttobetrag */
+  foreign?: { amount: number; currency: string } | null;
+  gross?: number;
   /** Gespeicherter Beleg (für „Als Anlage erfassen“) und ggf. schon angelegte Anlage */
   receiptId?: string;
   asset?: { id: string; name: string } | null;
@@ -41,6 +44,17 @@ export function receiptHints(input: ReceiptHintInput): ReceiptHint[] {
   const { account, cost, supplier, text, hasTrips } = input;
   const all = `${supplier}\n${text}`;
   const hints: ReceiptHint[] = [];
+
+  // Verschwindet, sobald ein anderer Betrag eingetragen ist: Dann ist umgerechnet
+  if (input.foreign && (!input.gross || input.gross === input.foreign.amount)) {
+    const total = `${input.foreign.amount.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${input.foreign.currency}`;
+    hints.push({
+      id: "foreign-currency",
+      tone: "warn",
+      title: `Betrag nicht in Euro: ${total}`,
+      text: "Trag den Betrag in Euro ein, der dir abgebucht wurde. Er steht auf dem Konto- oder Kartenauszug.",
+    });
+  }
 
   if (REVERSE_CHARGE.test(all))
     hints.push({

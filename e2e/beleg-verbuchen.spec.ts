@@ -37,6 +37,24 @@ test("Erkannten Beleg ohne Änderung verbuchen", async ({ page }) => {
   await expect(page.getByText("Netto 11,97 € + Vorsteuer 2,27 €")).toBeVisible();
   await book(page);
 
+  // US-Dollar: Betrag bleibt leer, der Hinweis nennt ihn und verschwindet mit dem Euro-Betrag
+  sql(`INSERT INTO Receipt (id, status, supplierName, receiptDate, taxRate, skr03Account, fileName, filePath, mimeType, fileSize, fileSha256, ocrSource, ocrConfidence, ocrText, ocrDetected, createdAt, updatedAt)
+    VALUES ('e2e-usd', 'INBOX', 'Shop LLC', '2026-12-01T12:00:00.000+00:00', 19, '4964', 'x.pdf', '', 'application/pdf', 1, 'e2e-usd', 'pdf-text', 100, 'Shop LLC\nTotal $17.85\nAmount due $17.85 USD', '{"taxRate":"19"}', '2026-12-01T12:00:00.000+00:00', '2026-12-01T12:00:00.000+00:00')`.replace(/\\n/g, "\n"));
+  await page.goto("/belege/e2e-usd");
+  const currencyHint = page.getByText("Betrag nicht in Euro: 17,85 USD");
+  await expect(currencyHint).toBeVisible();
+  for (const width of process.env.SHOTS ? [390, 1440] : []) {
+    await page.setViewportSize({ width, height: 900 });
+    await currencyHint.scrollIntoViewIfNeeded();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await page.screenshot({ path: `${process.env.SHOTS}/usd-${width}.png` });
+  }
+  await page.getByRole("button", { name: /^Verbuchen/ }).filter({ visible: true }).first().click();
+  await expect(page.getByText("Bruttobetrag erforderlich").first()).toBeVisible();
+  await page.getByLabel("Bruttobetrag", { exact: true }).fill("15,40");
+  await expect(currencyHint).toHaveCount(0);
+  await book(page);
+
   // Kleinunternehmer: Netto ohne Versandkosten und nur Brutto
   sql("UPDATE CompanySettings SET isSmallBusiness = 1");
   try {
