@@ -55,13 +55,24 @@ test("Englisch: Schalter, Leistung mit englischer Fassung, englisches Angebot", 
     await page.goto("/angebote/neu");
     await page.getByRole("button", { name: /Weitere Angaben/ }).click();
     await page.getByRole("radio", { name: "Englisch" }).click();
+    await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "Aus Leistungskatalog" }).click();
     await page.getByPlaceholder("Leistung suchen …").fill("Logo workshop");
     await page.getByRole("option", { name: /Logo workshop/ }).click();
-    const title = page.locator("input[aria-label='Bezeichnung Position 1']:visible");
-    await expect(title).toHaveValue("Logo workshop");
+    // Aus dem Katalog kommt die Position geöffnet
+    await page.getByRole("group", { name: "Position 1 bearbeiten" }).getByRole("button", { name: "Fertig" }).click();
+    const first = page.locator("[data-item]:visible").first();
+    await expect(first).toContainText("Logo workshop");
+    await page.getByRole("button", { name: /Weitere Angaben/ }).click();
     await page.getByRole("radio", { name: "Deutsch" }).click();
-    await expect(title).toHaveValue(name);
+    await expect(first).toContainText(name);
+
+    // Handy: derselbe Katalog mit Suche, die Position öffnet sich gleich
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.getByRole("button", { name: "Aus Leistungskatalog" }).filter({ visible: true }).click();
+    await page.getByPlaceholder("Leistung suchen …").fill(name);
+    await page.getByRole("option", { name }).click();
+    await expect(page.getByRole("dialog").getByLabel("Bezeichnung", { exact: true })).toHaveValue(name);
   } finally {
     await setEnglish(page, false);
   }

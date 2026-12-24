@@ -11,7 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { formatCurrency } from "@/lib/format";
 import { UNIT_CODES, unitLabel, type UnitCode } from "@/lib/units";
 import type { DraftItem } from "../../types";
-import type { CatalogService } from "../catalog-picker";
+import { type CatalogService, fromCatalog } from "../catalog-picker";
 import { formatOnBlur } from "../items-table";
 import { quantityCommit, quantityOnBlur, quantityPatch, rangeProblem } from "../quote-steps";
 import { stepQuantity, withTaxRate } from "./draft-steps";
@@ -83,13 +83,7 @@ export function ItemPanel({
   const search = item.title.trim().toLowerCase();
   const matches = item.unitPrice.trim() ? [] : services.filter((s) => !search || `${s.title} ${s.category ?? ""}`.toLowerCase().includes(search)).slice(0, 5);
   const pick = (s: CatalogService) => {
-    onChange({
-      title: s.title,
-      description: s.description ?? "",
-      unitCode: s.unit,
-      unitPrice: s.defaultRate.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 4 }),
-      ...(!smallBusiness && !reverseCharge && { taxRate: String(s.taxRate), taxCategory: s.taxRate > 0 ? "S" : "E" }),
-    });
+    onChange(fromCatalog(s, { smallBusiness, reverseCharge }));
     setMore((m) => ({ ...m, description: m.description || !!s.description, units: m.units || !COMMON_UNITS.includes(s.unit as UnitCode) }));
   };
 

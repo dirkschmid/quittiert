@@ -13,7 +13,7 @@ import type { CalcLine } from "@/lib/calc";
 import { formatCurrency } from "@/lib/format";
 import { UNIT_CODES, unitLabel } from "@/lib/units";
 import type { DraftItem } from "../../types";
-import type { CatalogService } from "../catalog-picker";
+import { type CatalogService, fromCatalog } from "../catalog-picker";
 import { formatOnBlur } from "../items-table";
 import { withTaxRate } from "../mobile/draft-steps";
 import { quantityCommit, quantityOnBlur, quantityPatch, rangeProblem } from "../quote-steps";
@@ -91,13 +91,7 @@ export function ItemEditor({
   const search = item.title.trim().toLowerCase();
   const matches = item.unitPrice.trim() ? [] : services.filter((s) => !search || `${s.title} ${s.category ?? ""}`.toLowerCase().includes(search)).slice(0, 5);
   const pick = (s: CatalogService) => {
-    onChange({
-      title: s.title,
-      description: s.description ?? "",
-      unitCode: s.unit,
-      unitPrice: s.defaultRate.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 4 }),
-      ...(!smallBusiness && !reverseCharge && { taxRate: String(s.taxRate), taxCategory: s.taxRate > 0 ? "S" : "E" }),
-    });
+    onChange(fromCatalog(s, { smallBusiness, reverseCharge }));
     if (s.description) setMore((m) => ({ ...m, description: true }));
     requestAnimationFrame(() => {
       const quantity = field("quantity") as HTMLInputElement | null | undefined;

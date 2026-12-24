@@ -38,7 +38,7 @@ test("Beleg in eine Rechnung übernehmen", async ({ page }) => {
   await look(page, "beleg-frei");
   await take.click();
   await expect(page).toHaveURL(/rechnungen\/neu\?beleg=/);
-  await expect(page.getByLabel("Bezeichnung Position 1")).toHaveValue("Fahrtkosten");
+  await expect(page.locator("[data-item]:visible").first()).toContainText("Fahrtkosten");
 
   const picker = page.getByRole("button", { name: "Beleg übernehmen" });
   const search = page.getByPlaceholder("Lieferant, Nummer oder Betrag …");
@@ -53,8 +53,8 @@ test("Beleg in eine Rechnung übernehmen", async ({ page }) => {
   await expect(page.getByRole("option", { name: /Bahn Hinfahrt/ })).toHaveCount(0);
   await search.fill("Rückfahrt");
   await page.getByRole("option", { name: /Bahn Rückfahrt/ }).click();
-  await expect(page.getByLabel("Bezeichnung Position 2")).toHaveValue("Fahrtkosten");
-  await look(page, "beleg-rechnung", '[data-section="items"]', () => page.getByLabel("Bezeichnung Position 2").evaluate((el) => el.scrollIntoView({ block: "center" })));
+  await expect(page.locator("[data-item]:visible").nth(1)).toContainText("Fahrtkosten");
+  await look(page, "beleg-rechnung", "main", () => page.getByRole("button", { name: /Fahrtkosten/ }).filter({ visible: true }).last().evaluate((el) => el.scrollIntoView({ block: "center" })));
 
   await page.getByRole("button", { name: /speichern/i }).first().click();
   await expect(page).toHaveURL(/rechnungen\/(?!neu)[^/]+$/);
@@ -63,5 +63,5 @@ test("Beleg in eine Rechnung übernehmen", async ({ page }) => {
   await open.scrollIntoViewIfNeeded();
   await look(page, "beleg-weiterberechnet");
   await open.click();
-  await expect(page.getByLabel("Bezeichnung Position 2")).toHaveValue("Fahrtkosten");
+  await expect(page.locator("[data-item]:visible").nth(1)).toContainText("Fahrtkosten");
 });

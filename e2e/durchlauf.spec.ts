@@ -3,6 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { validateXRechnungXml } from "../src/lib/xrechnung-validator";
 import { parseEInvoice } from "../src/lib/einvoice";
 import { E2E_BACKUP_TOKEN, E2E_PASSWORD } from "../playwright.config";
+import { finalize, writeItem } from "./schreiben";
 
 /**
  * Kompletter Durchlauf auf der isolierten Testdatenbank:
@@ -65,22 +66,20 @@ test("Durchlauf: Kunde → Angebot → Rechnung → XRechnung → Storno → EÜ
 
   // ── Angebot schreiben und abschließen ──
   await page.goto("/angebote/neu");
-  await page.getByRole("combobox").filter({ hasText: "Kunde auswählen" }).click();
+  await page.getByRole("button", { name: /^Kunde wählen/ }).click();
+  await page.getByRole("complementary", { name: "Kunde" }).getByRole("combobox").first().click();
   await page.getByPlaceholder("Name, Nummer oder Ort suchen …").fill(kunde.slice(0, 18));
   await page.getByRole("option", { name: new RegExp(kunde.slice(0, 18)) }).click();
-  await page.getByLabel("Bezeichnung Position 1").first().fill("Konzeption Website");
-  await page.getByLabel("Menge").first().fill("8");
-  await page.getByLabel("Einzelpreis netto").first().fill("120");
-  await page.getByRole("button", { name: "Festschreiben" }).click();
-  await page.getByRole("alertdialog").getByRole("button", { name: "Festschreiben" }).click();
+  await page.keyboard.press("Escape");
+  await writeItem(page, "Konzeption Website", "120", "8");
+  await finalize(page);
   await expect(page.getByRole("heading", { name: /Angebot ETG-A-\d{8}-\d{4}/ })).toBeVisible();
 
   // ── Abrechnen und festschreiben ──
   await page.getByRole("button", { name: "Abrechnen", exact: true }).click();
   await expect(page).toHaveURL(/\/rechnungen\/[a-z0-9]+$/);
-  await expect(page.getByLabel("Bezeichnung Position 1").first()).toHaveValue("Konzeption Website");
-  await page.getByRole("button", { name: "Festschreiben" }).first().click();
-  await page.getByRole("alertdialog").getByRole("button", { name: "Festschreiben", exact: true }).click();
+  await expect(page.locator("[data-item]:visible").first()).toContainText("Konzeption Website");
+  await finalize(page);
   const heading = page.getByRole("heading", { name: /Rechnung ETG-R-\d{8}-\d{4}/ });
   await expect(heading).toBeVisible();
   const invoiceNumber = (await heading.innerText()).match(/ETG-R-\d{8}-\d{4}/)![0];

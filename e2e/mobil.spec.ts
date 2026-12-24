@@ -74,9 +74,16 @@ test("Smartphone: Drawer, Layout, Kamera-Upload, Entwurf löschen", async ({ pag
   // ── Angebots-Entwurf anlegen und aus der Übersicht löschen ──
   await page.goto("/angebote/neu");
   // Next hält die vorige Seite versteckt im DOM – daher nur sichtbare Felder
-  await page.locator("button:visible", { hasText: "Oder Empfänger von Hand eintragen" }).click();
-  await page.locator("input[placeholder='Firma / Name']:visible").fill("Mobil-Test GmbH");
-  await page.locator("input[aria-label='Bezeichnung Position 1']:visible").fill("Beratung");
+  const panel = page.getByRole("dialog");
+  await page.getByRole("button", { name: /^Kunde wählen/ }).filter({ visible: true }).click();
+  const byHand = panel.getByRole("button", { name: "Von Hand eintragen" });
+  await expect(byHand.or(panel.getByLabel("Firma oder Name"))).toBeVisible();
+  if (await byHand.isVisible()) await byHand.click();
+  await panel.getByLabel("Firma oder Name").fill("Mobil-Test GmbH");
+  await panel.getByRole("button", { name: "Fertig" }).click();
+  await page.getByRole("button", { name: "Position hinzufügen" }).filter({ visible: true }).click();
+  await panel.getByLabel("Bezeichnung", { exact: true }).fill("Beratung");
+  await panel.getByRole("button", { name: "Fertig" }).click();
   await page.locator("button:visible", { hasText: "Speichern" }).first().click();
   await expect(page).toHaveURL(/\/angebote\/(?!neu)[a-z0-9]+$/);
   await page.goto("/angebote");

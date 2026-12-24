@@ -30,7 +30,6 @@ test("Rechnung am Handy Schritt für Schritt", async ({ page }) => {
   await expect(page).not.toHaveURL(/login/);
 
   await page.goto("/rechnungen/neu");
-  await page.getByRole("button", { name: "Ausprobieren" }).click();
   await expect(page.getByRole("heading", { name: "Rechnung", exact: true })).toBeVisible();
   await look(page, "1-leer");
 
@@ -174,7 +173,6 @@ test("Gegliederte Rechnung am Handy", async ({ page }) => {
       ('m-2', 'm-rechnung', 2, 'Einsatztag im Team', 1, 'DAY', 800, 19, 'A2');`);
   db.close();
 
-  await page.addInitScript(() => localStorage.setItem("editor-handy", "true"));
   await page.goto("/login");
   await page.getByLabel("Passwort", { exact: true }).fill(E2E_PASSWORD);
   await page.getByRole("button", { name: "Anmelden" }).click();
@@ -227,4 +225,23 @@ test("Gegliederte Rechnung am Handy", async ({ page }) => {
   for (const heading of ["A1 Planung", "A2 Einsatz vor Ort", "Ohne Abschnitt"]) await expect(page.getByRole("heading", { name: heading })).toBeVisible();
   await expect(page.getByRole("button", { name: /Einsatztag im Team/ })).toContainText("0,5 Tag × 800,00 €");
   await expect(page.getByRole("button", { name: /Bahnfahrt/ })).toContainText("50,00 €");
+});
+
+/** Der Server kennt die Breite nicht: Seine Fassung für den großen Bildschirm darf am Handy nicht aufblitzen */
+test("Am Handy blitzt die Ansicht für den großen Bildschirm nicht auf", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  await page.goto("/login");
+  await page.getByLabel("Passwort", { exact: true }).fill(E2E_PASSWORD);
+  await page.getByRole("button", { name: "Anmelden" }).click();
+  await expect(page).not.toHaveURL(/login/);
+  // Ohne JavaScript bleibt genau das stehen, was vor dem Laden zu sehen ist
+  const still = await browser.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false, storageState: await context.storageState() });
+  const first = await still.newPage();
+  await first.goto("/rechnungen/neu");
+  await expect(first.getByRole("article", { name: "Rechnung" })).toBeHidden();
+  await page.goto("/rechnungen/neu");
+  await expect(page.getByRole("button", { name: /^Kunde wählen/ }).filter({ visible: true })).toBeVisible();
+  await still.close();
+  await context.close();
 });

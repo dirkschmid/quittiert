@@ -50,7 +50,6 @@ test("Angebot am großen Bildschirm: gliedern, Arten, Spanne, Zahlungsplan", asy
   page.on("pageerror", (e) => problems.push(e.message));
   await login(page);
   await page.goto("/angebote/neu");
-  await page.getByRole("button", { name: "Ausprobieren" }).click();
   await expect(page.getByRole("heading", { name: "Angebot", exact: true })).toBeVisible();
   await look(page, "a1-leer", WIDE);
 
@@ -103,6 +102,12 @@ test("Angebot am großen Bildschirm: gliedern, Arten, Spanne, Zahlungsplan", asy
 
   // Kleine Angebote brauchen nur Abschnitte, keinen Teil ohne Titel
   await expect(article.getByText("Teil ohne Titel")).toHaveCount(0);
+  // Eine Überschrift ist möglich, auch bei nur einem Teil
+  await nav.getByRole("button", { name: "Überschrift ergänzen" }).click();
+  await side.getByLabel("Titel", { exact: true }).fill("Neue Website");
+  await expect(article.getByText("Neue Website")).toBeVisible();
+  await side.getByLabel("Titel", { exact: true }).fill("");
+  await done.click();
 
   // Zweiter Abschnitt als Option im Monat: Die neue Position zählt nicht zur Summe
   await nav.getByRole("button", { name: "Abschnitt", exact: true }).click();
@@ -165,10 +170,6 @@ test("Angebot am großen Bildschirm: gliedern, Arten, Spanne, Zahlungsplan", asy
 
 test("Großes Angebot am großen Bildschirm und am Handy", async ({ page }) => {
   bigQuote("n-gross");
-  await page.addInitScript(() => {
-    localStorage.setItem("editor-desktop", "true");
-    localStorage.setItem("editor-handy", "true");
-  });
   await login(page);
   await page.goto("/angebote/n-gross");
   const nav = page.getByRole("navigation", { name: "Gliederung" });
@@ -188,7 +189,7 @@ test("Großes Angebot am großen Bildschirm und am Handy", async ({ page }) => {
   await page.goto("/angebote/n-gross");
   const panel = page.getByRole("dialog");
   await expect(page.getByRole("button", { name: /Betreuung und kleine Änderungen/ })).toBeVisible();
-  await expect(page.getByText("Option: C1 Schulung des Fachamts")).toBeVisible();
+  await expect(page.getByText("Option: C1 Schulung des Fachamts").filter({ visible: true })).toBeVisible();
   await look(page, "h1-gross", [390]);
   await page.getByRole("button", { name: /Nutzertests mit fünf Personen/ }).click();
   await panel.getByRole("button", { name: "Mehr", exact: true }).click();

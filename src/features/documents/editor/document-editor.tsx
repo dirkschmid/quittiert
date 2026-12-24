@@ -696,9 +696,10 @@ export function DocumentEditor({ id: savedId, initial, context, source, createdV
     </>
   );
 
-  // Neue Ansichten für Rechnung und Angebot, je für Handy und großen Bildschirm: vorerst nur, wer sie einschaltet (Merker pro Browser)
-  const [mobileEditor, setMobileEditor] = useStoredPreference<boolean>("editor-handy", false);
-  const [desktopEditor, setDesktopEditor] = useStoredPreference<boolean>("editor-desktop", false);
+  // Standard: am Handy Schritt für Schritt, am großen Bildschirm direkt im Dokument. Die bisherige Ansicht bleibt über
+  // das Menü erreichbar (Merker pro Browser; neue Namen, damit ein „zurück“ aus der Probezeit nicht mehr gilt)
+  const [mobileEditor, setMobileEditor] = useStoredPreference<boolean>("ansicht-handy", true);
+  const [desktopEditor, setDesktopEditor] = useStoredPreference<boolean>("ansicht-desktop", true);
   const isMobile = useIsMobile();
   const [panelOpen, setPanelOpen] = useState(false);
   const showMobile = mobileEditor && (isMobile || panelOpen);
@@ -767,7 +768,11 @@ export function DocumentEditor({ id: savedId, initial, context, source, createdV
         {showMobile ? (
           <DocumentMobile {...view} onPanel={setPanelOpen} />
         ) : (
-          <DocumentDesktop {...view} onOutline={setOutline} onSplit={() => splitIntoParts("")} conditionLines={structure.conditions.filter((x) => x.trim()).map((x) => fillPlaceholders(x, placeholders))} yamlImport={yamlImport} />
+          // Der Server kennt die Breite nicht: Am Handy bleibt seine Fassung unsichtbar, bis die richtige da ist. Grenze in
+          // Pixeln wie in useIsMobile: `max-md` rechnet in rem und versteckte bei großer Schrift die falsche Ansicht.
+          <div className="contents [@media(max-width:767px)]:hidden">
+            <DocumentDesktop {...view} onOutline={setOutline} onSplit={() => splitIntoParts("")} conditionLines={structure.conditions.filter((x) => x.trim()).map((x) => fillPlaceholders(x, placeholders))} yamlImport={yamlImport} />
+          </div>
         )}
         {dialogs}
       </>
@@ -838,9 +843,9 @@ export function DocumentEditor({ id: savedId, initial, context, source, createdV
           {companyNotice}
           <div className="flex items-center gap-3 rounded-lg border bg-card p-3 text-sm">
             {isMobile ? <Smartphone className="size-5 shrink-0 text-muted-foreground" aria-hidden /> : <Monitor className="size-5 shrink-0 text-muted-foreground" aria-hidden />}
-            <p className="min-w-0 flex-1">{isMobile ? `Neu: ${isInvoice ? "Rechnungen" : "Angebote"} Schritt für Schritt, fürs Handy gemacht.` : `Neu: Schreib ${isInvoice ? "die Rechnung" : "das Angebot"} direkt im Dokument, statt viele Felder auszufüllen.`}</p>
+            <p className="min-w-0 flex-1">Das ist die bisherige Ansicht. {isMobile ? "Die neue führt dich Schritt für Schritt, fürs Handy gemacht." : `In der neuen schreibst du ${isInvoice ? "die Rechnung" : "das Angebot"} direkt im Dokument.`}</p>
             <Button type="button" variant="outline" onClick={() => (isMobile ? setMobileEditor(true) : setDesktopEditor(true))}>
-              Ausprobieren
+              Zur neuen Ansicht
             </Button>
           </div>
           {/* 1. Empfänger und Daten (Kopf des Dokuments) */}

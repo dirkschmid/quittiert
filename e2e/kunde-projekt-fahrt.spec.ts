@@ -36,15 +36,15 @@ test("Kunde, Projekt und Fahrt: von dort aus weiterarbeiten", async ({ page }) =
   await expect(page).toHaveURL(/rechnungen\/neu\?kunde=/);
   await expect(main.getByText("Weiterarbeiten GmbH").filter({ visible: true }).first()).toBeVisible();
   // Speichern, zurück zum Kunden, noch eine Rechnung: leer und nicht der eben gespeicherte Entwurf (sonst entsteht ein Doppel)
-  const subject = main.getByLabel("Betreff").filter({ visible: true });
-  await subject.fill("Erster Entwurf");
+  await main.getByRole("button", { name: /Betreff ergänzen/ }).filter({ visible: true }).click();
+  await main.getByLabel("Betreff", { exact: true }).filter({ visible: true }).fill("Erster Entwurf");
   await page.keyboard.press("ControlOrMeta+s");
   await expect(page).toHaveURL(/rechnungen\/(?!neu)/);
   await page.getByRole("link", { name: "Kunden", exact: true }).filter({ visible: true }).first().click();
   await main.getByRole("link", { name: "Weiterarbeiten GmbH" }).filter({ visible: true }).click();
   await main.getByRole("link", { name: "Rechnung schreiben" }).filter({ visible: true }).click();
   await expect(page).toHaveURL(/rechnungen\/neu\?kunde=/);
-  await expect(subject).toHaveValue("");
+  await expect(main.getByRole("button", { name: /Betreff ergänzen/ }).filter({ visible: true })).toBeVisible();
 
   await page.goto("/kunden/e2e-kpf-k");
   await main.getByRole("link", { name: "Angebot erstellen" }).click();

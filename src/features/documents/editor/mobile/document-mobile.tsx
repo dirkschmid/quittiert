@@ -16,6 +16,7 @@ import type { EditorCustomer } from "../../queries";
 import type { Requirement } from "../../requirements";
 import { allSections, sectionKind } from "../../structure";
 import type { DocumentDraft, DraftItem } from "../../types";
+import { type CatalogService, CatalogPicker, fromCatalog } from "../catalog-picker";
 import { estimateOptions, itemAmount, quoteExtras, sectionAmount, sectionLabel } from "../quote-steps";
 import { BuyerFields, DateFields, docWords, type DocumentViewProps, TextFields } from "../view-fields";
 import { TotalsCard } from "../totals-card";
@@ -70,6 +71,11 @@ export function DocumentMobile(p: Props) {
     // Beim Weiterblättern leere Zeilen aufräumen, damit keine halbe Position stehen bleibt
     const next = withNewItem(draft.items, { smallBusiness: p.smallBusiness, reverseCharge: p.reverseCharge, ...at });
     patch({ items: next.items });
+    open({ page: "item", key: next.key });
+  };
+  const addFromCatalog = (s: CatalogService) => {
+    const next = withNewItem(draft.items, { smallBusiness: p.smallBusiness, reverseCharge: p.reverseCharge });
+    patch({ items: next.items.map((it) => (it.key === next.key ? { ...it, ...fromCatalog(s, p) } : it)) });
     open({ page: "item", key: next.key });
   };
 
@@ -175,6 +181,7 @@ export function DocumentMobile(p: Props) {
           !isInvoice && <p className="px-1 text-sm text-muted-foreground">Abschnitte, Optionen und laufende Kosten legst du am großen Bildschirm an.</p>
         )}
         <div className="flex flex-wrap gap-2 empty:hidden">
+          {p.catalog.length > 0 && <CatalogPicker services={p.catalog} onPick={addFromCatalog} />}
           {slots.imports}
         </div>
         {slots.notices}

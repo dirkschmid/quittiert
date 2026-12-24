@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { E2E_PASSWORD } from "../playwright.config";
+import { writeItem } from "./schreiben";
 
 /**
  * Mehrteiliges Angebot mit allen Abschnittsarten (dieselbe Gliederung wie in der Demo, complex-quote.ts) über die
@@ -41,24 +42,24 @@ test("Komplexes Angebot: Budget, Teilrechnung über zwei Teile, Monat im Tagessa
   for (const key of ["A2", "B1", "B3"]) await convert.locator("label", { hasText: key }).getByRole("checkbox").click();
   await convert.getByRole("button", { name: /Rechnungsentwurf erstellen \(2\)/ }).click();
   await expect(page).toHaveURL(/\/rechnungen\/[a-z0-9]+$/);
-  await expect(page.locator("input[aria-label='Bezeichnung Position 1']:visible")).toHaveValue("Anforderungsworkshops mit dem Fachamt");
-  await expect(page.locator("input[aria-label='Bezeichnung Position 3']:visible")).toHaveValue("B2 Barrierefreiheitsgutachten – Pauschale");
+  const items = page.locator("[data-item]:visible");
+  await expect(items.first()).toContainText("Anforderungsworkshops mit dem Fachamt");
+  await expect(items.nth(2)).toContainText("B2 Barrierefreiheitsgutachten – Pauschale");
   await expect(page.getByText("3.200,00 €").first()).toBeVisible();
   // Die Rechnung gehört zum Projekt des Angebots
-  await expect(page.getByRole("combobox", { name: "Projekt", exact: true })).toContainText(projectName);
+  await page.getByRole("article").getByRole("button").first().click();
+  const customer = page.getByRole("complementary", { name: "Kunde" });
+  await expect(customer.getByRole("button", { name: projectName })).toHaveAttribute("aria-pressed", "true");
+  await customer.getByRole("button", { name: "Fertig" }).click();
 
   // ── Zusätzliche Position (Bahnfahrt): B2 bleibt B2, sonst gälte im Angebot der falsche Abschnitt als abgerechnet ──
-  await page.getByRole("button", { name: "Position ohne Abschnitt" }).click();
-  const extra = page.locator("input[aria-label='Bezeichnung Position 1']:visible");
-  await expect(extra).toBeFocused();
-  await extra.fill("Bahnfahrt zum Workshop");
-  await page.locator("input[aria-label='Einzelpreis netto']:visible").first().fill("80");
+  await writeItem(page, "Bahnfahrt zum Workshop", "80");
   await expect(page.getByText("3.280,00 €").first()).toBeVisible();
   await page.getByRole("button", { name: /^Speichern/ }).first().click();
   await expect(page.getByText("Entwurf gespeichert").first()).toBeVisible();
   await page.reload();
-  await expect(page.getByLabel("Teil B", { exact: true }).getByText("B2", { exact: true }).first()).toBeVisible();
-  await expect(page.locator("input[aria-label='Bezeichnung Position 1']:visible")).toHaveValue("Bahnfahrt zum Workshop");
+  await expect(page.locator("#d-section-B2")).toBeVisible();
+  await expect(items.first()).toContainText("Bahnfahrt zum Workshop");
 
   // ── Stufe 3: Zeit auf einen Abschnitt erfassen, erscheint als „erfasst“ ──
   await page.goto(`/projekte/${projectId}`);
@@ -129,8 +130,8 @@ test("Komplexes Angebot: Budget, Teilrechnung über zwei Teile, Monat im Tagessa
   await expect(month.getByRole("button", { name: /Rechnungsentwurf erstellen \(2\)/ })).toBeEnabled();
   await month.getByRole("button", { name: /Rechnungsentwurf erstellen/ }).click();
   await expect(page).toHaveURL(/\/rechnungen\/[a-z0-9]+$/);
-  await expect(page.locator("input[aria-label='Bezeichnung Position 1']:visible")).toHaveValue("Anforderungen und Workshops");
-  await expect(page.locator("input[aria-label='Bezeichnung Position 2']:visible")).toHaveValue("Klickbarer Prototyp");
+  await expect(page.locator("[data-item]:visible").first()).toContainText("Anforderungen und Workshops");
+  await expect(page.locator("[data-item]:visible").nth(1)).toContainText("Klickbarer Prototyp");
   await expect(page.getByText("1.700,00 €").first()).toBeVisible(); // 2 h × 100 € + 1,5 Tage × 1.000 €
 
   expect(problems).toEqual([]);

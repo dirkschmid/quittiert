@@ -90,6 +90,23 @@ function done(slug: string) {
 
 const main = (page: Page) => page.locator("main");
 
+/** Erste Position direkt im Dokument schreiben; sie bleibt fürs Bild geöffnet */
+async function writePosition(page: Page, title: string, price: string, quantity?: string) {
+  const side = page.getByRole("complementary", { name: "Kunde" });
+  if (await side.isVisible()) await side.getByRole("button", { name: "Fertig" }).click();
+  await page.getByRole("button", { name: /^Erste Position/ }).click();
+  await page.getByLabel("Bezeichnung", { exact: true }).fill(title);
+  if (quantity) await page.getByLabel("Menge", { exact: true }).fill(quantity);
+  await page.getByLabel(/^Einzelpreis/).fill(price);
+  await page.keyboard.press("Tab");
+}
+
+/** Prüfansicht mit der fertigen Seite */
+async function check(page: Page) {
+  await page.getByRole("button", { name: "Prüfen", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Festschreiben" })).toBeVisible();
+}
+
 test("Erste Rechnung schreiben", async ({ page }) => {
   const s = "erste-rechnung";
   await go(page, "/rechnungen");
@@ -99,17 +116,16 @@ test("Erste Rechnung schreiben", async ({ page }) => {
   await page.waitForURL(/\/rechnungen\/neu/);
   await clean(page);
 
-  await page.getByRole("combobox", { name: "Kunde: noch keiner gewählt" }).click();
+  await page.getByRole("button", { name: /^Kunde wählen/ }).click();
+  await page.getByRole("complementary", { name: "Kunde" }).getByRole("combobox").first().click();
   const option = page.getByRole("option").first();
   await shot(page, s, [option]);
   await option.click();
 
-  await page.getByLabel("Bezeichnung Position 1").fill("Konzeption und Gestaltung der Startseite");
-  await page.getByLabel("Menge").first().fill("8");
-  await page.getByLabel("Einzelpreis netto").first().fill("95");
-  await page.keyboard.press("Tab");
-  await shot(page, s, [page.getByLabel("Bezeichnung Position 1"), page.getByLabel("Einzelpreis netto").first()]);
+  await writePosition(page, "Konzeption und Gestaltung der Startseite", "95", "8");
+  await shot(page, s, [page.getByRole("group", { name: "Position 1 bearbeiten" })]);
 
+  await check(page);
   await shot(page, s, [page.getByRole("button", { name: "Festschreiben" })]);
   await page.getByRole("button", { name: /^Speichern/ }).click();
   await expect(page).toHaveURL(/\/rechnungen\/[a-z0-9]+$/);
@@ -288,15 +304,14 @@ test("Angebot schreiben und nachfassen", async ({ page }) => {
   const neu = main(page).getByRole("link", { name: "Angebot erstellen" });
   await shot(page, s, [neu]);
   await open(page, neu, /\/angebote\/neu/);
-  await page.getByRole("combobox", { name: "Kunde: noch keiner gewählt" }).click();
+  await page.getByRole("button", { name: /^Kunde wählen/ }).click();
+  await page.getByRole("complementary", { name: "Kunde" }).getByRole("combobox").first().click();
   const option = page.getByRole("option").first();
   await shot(page, s, [option]);
   await option.click();
-  await page.getByLabel("Bezeichnung Position 1").fill("Konzeption und Workshop");
-  await page.getByLabel("Menge").first().fill("12");
-  await page.getByLabel("Einzelpreis netto").first().fill("110");
-  await page.keyboard.press("Tab");
-  await shot(page, s, [page.getByLabel("Bezeichnung Position 1"), page.getByLabel("Einzelpreis netto").first()]);
+  await writePosition(page, "Konzeption und Workshop", "110", "12");
+  await shot(page, s, [page.getByRole("group", { name: "Position 1 bearbeiten" })]);
+  await check(page);
   await shot(page, s, [page.getByRole("button", { name: /^Festschreiben/ })]);
   await page.getByRole("button", { name: /^Speichern/ }).click();
   await expect(page).toHaveURL(/\/angebote\/[a-z0-9]+$/);
@@ -316,10 +331,9 @@ test("Abschläge und Schlussrechnung", async ({ page }) => {
   const s = "abschlagsrechnungen";
   // Zahlungsplan im Editor eines neuen Angebots
   await go(page, "/angebote/neu");
-  await page.getByLabel("Bezeichnung Position 1").fill("Neue Website");
-  await page.getByLabel("Menge").first().fill("1");
-  await page.getByLabel("Einzelpreis netto").first().fill("8000");
-  await page.getByRole("button", { name: /Zahlungsplan mit Abschlägen/ }).click();
+  await writePosition(page, "Neue Website", "8000", "1");
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Zahlungsplan", exact: true }).click();
   await page.getByRole("button", { name: "Zahlungsplan anlegen" }).click();
   await page.getByLabel("Anteil in %").fill("30");
   await page.keyboard.press("Tab");
@@ -389,12 +403,11 @@ test("Rechnung als E-Rechnung versenden", async ({ page }) => {
 test("Abo für wiederkehrende Rechnungen", async ({ page }) => {
   const s = "abo-anlegen";
   await go(page, "/rechnungen/neu");
-  await page.getByRole("combobox", { name: "Kunde: noch keiner gewählt" }).click();
+  await page.getByRole("button", { name: /^Kunde wählen/ }).click();
+  await page.getByRole("complementary", { name: "Kunde" }).getByRole("combobox").first().click();
   await page.getByRole("option").first().click();
-  await page.getByLabel("Bezeichnung Position 1").fill("Wartung und Hosting {monat}");
-  await page.getByLabel("Einzelpreis netto").first().fill("120");
-  await page.keyboard.press("Tab");
-  await shot(page, s, [page.getByLabel("Bezeichnung Position 1"), page.getByLabel("Einzelpreis netto").first()]);
+  await writePosition(page, "Wartung und Hosting {monat}", "120");
+  await shot(page, s, [page.getByRole("group", { name: "Position 1 bearbeiten" })]);
   await page.getByRole("button", { name: "Weitere Aktionen" }).click();
   const item = page.getByRole("menuitem", { name: "Als Abo speichern" });
   await shot(page, s, [item]);
