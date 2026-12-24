@@ -5,26 +5,32 @@ import Link from "next/link";
 import { Download, BookOpen } from "lucide-react";
 import { HelpHint } from "@/components/help/help-hint";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { formatCurrency } from "@/lib/format";
 import type { ReportsData } from "./queries";
+import { filingDiffers } from "./filing-card";
+import { Step } from "./step";
 
 /**
  * Voranmeldung als Datei für Mein ELSTER: herunterladen, dort unter Datenübernahme einlesen, prüfen und absenden.
  * quittiert sendet selbst nichts. Fehlt etwas (Steuernummer, Bundesland), sagt die Karte, wo es hingehört.
  */
-export function ElsterCard({ data, year, code }: { data: ReportsData; year: number; code: string }) {
+export function ElsterStep({ data, year, code, n }: { data: ReportsData; year: number; code: string; n: number }) {
   const [help, setHelp] = useState(false);
   const correction = !!data.filing;
+  const differs = filingDiffers(data.filing);
   const href = `/api/berichte/elster?jahr=${year}&zeitraum=${code}`;
 
   return (
-    <Card size="sm" className="shadow-none">
-      <CardContent className="space-y-3 text-sm">
-        <p className="flex items-center gap-1 font-medium">
+    <Step
+      n={n}
+      done={correction && !differs}
+      title={
+        <>
           Mit Mein ELSTER abgeben <HelpHint id="mein-elster-datei" />
-        </p>
+        </>
+      }
+    >
         {data.elsterProblem ? (
           <>
             <p className="text-muted-foreground">{data.elsterProblem}</p>
@@ -35,8 +41,10 @@ export function ElsterCard({ data, year, code }: { data: ReportsData; year: numb
         ) : (
           <>
             <p className="text-muted-foreground">
-              {correction
-                ? "Die Datei ist als Berichtigung gekennzeichnet, weil du den Zeitraum schon abgegeben hast. Mein ELSTER liest alle Werte ein, du prüfst und sendest dort."
+              {differs
+                ? "Deine Zahlen haben sich seit der Abgabe geändert. Die Datei ist als Berichtigung gekennzeichnet, Mein ELSTER liest sie genauso ein."
+                : correction
+                ? "Schon abgegeben. Musst du etwas korrigieren, ist die Datei bereits als Berichtigung gekennzeichnet."
                 : "Mein ELSTER liest alle Werte aus der Datei ein, du prüfst und sendest dort."}
             </p>
             <div className="flex flex-wrap gap-2">
@@ -51,7 +59,6 @@ export function ElsterCard({ data, year, code }: { data: ReportsData; year: numb
             </div>
           </>
         )}
-      </CardContent>
       <Sheet open={help} onOpenChange={setHelp}>
         <SheetContent className="w-full gap-0 sm:max-w-lg">
           <SheetHeader className="border-b p-6">
@@ -77,6 +84,6 @@ export function ElsterCard({ data, year, code }: { data: ReportsData; year: numb
           </ol>
         </SheetContent>
       </Sheet>
-    </Card>
+    </Step>
   );
 }

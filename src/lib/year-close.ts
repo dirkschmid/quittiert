@@ -15,6 +15,8 @@ export type YearCloseCheck = {
   manual?: boolean;
   /** Bei Punkten zum Abhaken: Weg dorthin, wo man es erledigt */
   action?: { label: string; href: string };
+  /** Mehrere offene Stellen, jede einzeln erreichbar (Monate ohne Voranmeldung) */
+  links?: { label: string; href: string }[];
 };
 
 /** Punkte, die du selbst abhakst */
@@ -92,14 +94,10 @@ export function buildYearClose(i: YearCloseInput): YearClose {
     const filed = new Set(i.vat.filed);
     const missing = i.vat.expected.filter((k) => !filed.has(k));
     const deviating = i.vat.deviating.filter((k) => i.vat!.expected.includes(k));
-    const detail = missing.length
-      ? `Noch nicht als abgegeben markiert: ${missing.map(periodLabel).join(", ")}`
-      : deviating.length
-        ? `Weicht von der Abgabe ab: ${deviating.map(periodLabel).join(", ")}`
-        : null;
-    const first = missing[0] ?? deviating[0];
-    const code = first ? (first.includes("-Q") ? first.slice(5) : `M${first.slice(5, 7)}`) : null;
-    checks.push({ id: "vat", label: "Alle Voranmeldungen abgegeben", done: !missing.length && !deviating.length, detail, href: code ? `/berichte?bericht=ustva&jahr=${y}&zeitraum=${code}` : null });
+    const open = missing.length ? missing : deviating;
+    const links = open.map((k) => ({ label: periodLabel(k), href: `/berichte?bericht=ustva&jahr=${y}&zeitraum=${k.includes("-Q") ? k.slice(5) : `M${k.slice(5, 7)}`}` }));
+    const detail = open.length ? `${missing.length ? "Noch nicht als abgegeben markiert" : "Weicht von der Abgabe ab"}: ${open.map(periodLabel).join(", ")}` : null;
+    checks.push({ id: "vat", label: "Alle Voranmeldungen abgegeben", done: !missing.length && !deviating.length, detail, href: links[0]?.href ?? null, links });
   }
   if (i.firstYear)
     checks.push({

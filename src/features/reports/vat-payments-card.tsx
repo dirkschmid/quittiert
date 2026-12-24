@@ -4,6 +4,7 @@ import { useMemo, useState, useTransition } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { HelpHint } from "@/components/help/help-hint";
+import { ConfirmDialog, type Confirm } from "@/components/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -14,7 +15,7 @@ import { formatCurrency, formatDate } from "@/lib/format";
 import { vatPaymentYear, type ReportVatPayment } from "@/lib/reports";
 import type { ReportsData } from "./queries";
 import { deleteVatPayment, recordVatPayment } from "./vat-payment-actions";
-import { RULE_TEXT, todayIso } from "./vat-payment-section";
+import { deleteVatPaymentConfirm, RULE_TEXT, todayIso } from "./vat-payment-section";
 
 type Purpose = "ANNUAL" | "SPECIAL" | "OTHER";
 const PURPOSES: { value: Purpose; label: string }[] = [
@@ -36,6 +37,7 @@ const scopeOf = (v: ReportVatPayment) =>
 export function VatPaymentsCard({ data }: { data: ReportsData }) {
   const list = data.vatPaymentsCounted;
   const [open, setOpen] = useState(false);
+  const [confirm, setConfirm] = useState<Confirm | null>(null);
   const [kind, setKind] = useState<"PAYMENT" | "REFUND">("PAYMENT");
   const [purpose, setPurpose] = useState<Purpose>("ANNUAL");
   const [amount, setAmount] = useState("");
@@ -74,8 +76,10 @@ export function VatPaymentsCard({ data }: { data: ReportsData }) {
   const remove = (id: string) =>
     start(async () => {
       const r = await deleteVatPayment(id);
-      if (r.ok) toast.success(r.message);
-      else toast.error(r.message);
+      if (r.ok) {
+        toast.success(r.message);
+        document.getElementById("vpy-add")?.focus();
+      } else toast.error(r.message);
     });
 
   return (
@@ -106,7 +110,7 @@ export function VatPaymentsCard({ data }: { data: ReportsData }) {
                       {v.note ? ` · ${v.note}` : ""}
                     </span>
                   </span>
-                  <Button variant="ghost" size="icon-sm" onClick={() => remove(v.id)} disabled={pending} aria-label={`Eintrag vom ${formatDate(v.paidAt)} löschen`}>
+                  <Button variant="ghost" size="icon-sm" onClick={() => setConfirm(deleteVatPaymentConfirm(v, () => remove(v.id)))} disabled={pending} aria-label={`Eintrag vom ${formatDate(v.paidAt)} löschen`}>
                     <Trash2 />
                   </Button>
                 </li>
@@ -158,7 +162,7 @@ export function VatPaymentsCard({ data }: { data: ReportsData }) {
             )}
             <div className="flex gap-2">
               <Button size="sm" onClick={save} disabled={pending}>
-                {pending && <Spinner />} Speichern
+                {pending && <Spinner />} Zahlung erfassen
               </Button>
               <Button size="sm" variant="ghost" onClick={() => setOpen(false)} disabled={pending}>
                 Abbrechen
@@ -166,11 +170,12 @@ export function VatPaymentsCard({ data }: { data: ReportsData }) {
             </div>
           </div>
         ) : (
-          <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
+          <Button id="vpy-add" variant="outline" size="sm" onClick={() => setOpen(true)}>
             <Plus /> Zahlung ohne Voranmeldung erfassen
           </Button>
         )}
       </CardContent>
+      <ConfirmDialog confirm={confirm} onClose={() => setConfirm(null)} />
     </Card>
   );
 }

@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   ArrowDownRight,
   ArrowUpRight,
+  ChevronLeft,
   ChevronRight,
   CircleAlert,
   Check,
@@ -39,15 +40,17 @@ import type { LimitState, ReportEntry, ReportLine, VatReturnLine } from "@/lib/r
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import { HelpHint } from "@/components/help/help-hint";
-import { ElsterCard } from "./elster-card";
-import { FilingCard } from "./filing-card";
+import { ElsterStep } from "./elster-card";
+import { FilingStep } from "./filing-card";
+import { Step } from "./step";
+import { todayIso, VatPaymentStep } from "./vat-payment-section";
 import { VatPaymentsCard } from "./vat-payments-card";
 import type { ReportsData } from "./queries";
 
 /** Klartext je ELSTER-Kennziffer; die Kennziffer selbst steht klein daneben (zum Abtippen). */
 const PLAIN: Record<string, string> = {
-  kz81: "Deine Umsätze zu 19 %",
-  kz86: "Deine Umsätze zu 7 %",
+  kz81: "Deine Umsätze zu 19\u00a0%",
+  kz86: "Deine Umsätze zu 7\u00a0%",
   kz66: "Umsatzsteuer aus deinen Ausgaben (Vorsteuer)",
   kz21: "Leistungen an Firmen im EU-Ausland",
   kz60: "Umsätze, für die dein Kunde die Steuer schuldet",
@@ -184,6 +187,23 @@ function PeriodPicker({ year, code, years, onChange, phoneAction }: { year: numb
   const now = new Date();
   const defaultMonth = `M${String((year === now.getFullYear() ? now.getMonth() : 11) + 1).padStart(2, "0")}`;
   const defaultQuarter = `Q${year === now.getFullYear() ? Math.floor(now.getMonth() / 3) + 1 : 4}`;
+  // Ein Schritt vor oder zurück wie in der Zeiterfassung, auch über den Jahreswechsel; am Handy reichen die Auswahlfelder
+  const step = (by: 1 | -1): [number, string] => {
+    if (kind === "year") return [year + by, code];
+    const size = kind === "month" ? 12 : 4;
+    const i = Number(code.slice(1)) - 1 + by;
+    const n = ((i + size) % size) + 1;
+    return [year + Math.floor(i / size), kind === "month" ? `M${String(n).padStart(2, "0")}` : `Q${n}`];
+  };
+  const stepButton = (by: 1 | -1) => {
+    const [y, c] = step(by);
+    const label = kind === "month" ? (by < 0 ? "Vorheriger Monat" : "Nächster Monat") : `${by < 0 ? "Vorheriges" : "Nächstes"} ${kind === "year" ? "Jahr" : "Quartal"}`;
+    return (
+      <Button variant="ghost" size="icon-sm" className="max-sm:hidden" onClick={() => onChange(y, c)} disabled={!years.includes(y)} aria-label={label} title={label}>
+        {by < 0 ? <ChevronLeft /> : <ChevronRight />}
+      </Button>
+    );
+  };
   return (
     <div className="flex flex-wrap items-center gap-2 max-sm:w-full">
       <ToggleGroup
@@ -205,6 +225,7 @@ function PeriodPicker({ year, code, years, onChange, phoneAction }: { year: numb
           Jahr
         </ToggleGroupItem>
       </ToggleGroup>
+      {stepButton(-1)}
       {kind !== "year" && (
         <Select value={code} onValueChange={(v) => onChange(year, v)}>
           <SelectTrigger size="sm" className="w-36 bg-card max-sm:w-auto max-sm:min-w-0 max-sm:flex-1" aria-label={kind === "month" ? "Monat" : "Quartal"}>
@@ -237,6 +258,7 @@ function PeriodPicker({ year, code, years, onChange, phoneAction }: { year: numb
           ))}
         </SelectContent>
       </Select>
+      {stepButton(1)}
       {phoneAction}
     </div>
   );
@@ -333,7 +355,7 @@ function LimitBar({ title, caption, revenue, limit, state, onOpen }: { title: st
         <span>{caption}</span>
         <span className={cn("flex items-center gap-1", state === "exceeded" ? "text-status-overdue" : state === "warn" ? "text-status-open" : "")}>
           <Icon className="size-3" aria-hidden /> <span className="num">{Math.round((revenue / limit) * 100)} %</span> · {label}
-          <ChevronRight className="size-3 opacity-0 transition-opacity group-hover:opacity-100" aria-hidden />
+          <ChevronRight className="size-3" aria-hidden />
         </span>
       </div>
     </button>
@@ -346,79 +368,116 @@ function VatReturnCard({ data, onOpen, year, code }: { data: ReportsData; onOpen
   const v = data.vat;
   const refund = v.payable < 0;
   const isVatPeriod = (data.vatPeriod === "MONTHLY" && data.period.kind === "month") || (data.vatPeriod === "QUARTERLY" && data.period.kind === "quarter");
+  const today = todayIso();
+  const early = data.period.from > today ? "Der Zeitraum hat noch nicht begonnen. " : data.period.to >= today ? "Der Zeitraum läuft noch, die Werte ändern sich bis zum Ende. " : "";
+  // Zahlungen können auch ohne festgehaltene Abgabe da sein (Bankabgleich)
+  const showPayment = data.vatPayments.length > 0 || (!!data.filing && data.filing.latest.payable !== 0);
+  const paymentStep = (n: number) => <VatPaymentStep n={n} key={`${data.period.key}-${data.filing?.latest.version ?? 0}`} data={data} />;
   return (
-    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]">
-      <Card className="py-0 shadow-none">
-        <CardHeader className="border-b py-6">
-          <CardTitle className="flex items-center gap-1">
-            Umsatzsteuer-Voranmeldung · {data.period.label} <HelpHint id="ustva" />
-          </CardTitle>
-          <CardDescription className="space-y-0.5">
-            <span className="flex items-center gap-1">
-              {v.method === "IST" ? "Umsätze nach Zahlungseingang (Ist-Versteuerung)" : "Umsätze nach Rechnungsdatum (Soll-Versteuerung)"} <HelpHint id="ist-soll" />
-            </span>
-            <span className="flex items-center gap-1">
-              Die kleinen Kennziffern zeigen, wohin der Wert in ELSTER gehört <HelpHint id="kennziffer" />
-            </span>
-          </CardDescription>
-        </CardHeader>
-        <ul className="divide-y">
-          {v.lines.map((l) => (
-            <VatRow key={l.key} line={l} onOpen={() => onOpen(l)} />
-          ))}
-        </ul>
-      </Card>
+    <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
+      <div className="space-y-4">
+        <Card className="gap-0 py-0 shadow-none">
+          <CardHeader className="border-b py-6 max-sm:px-4">
+            <CardTitle className="flex items-center gap-1">
+              Umsatzsteuer-Voranmeldung · {data.period.label} <HelpHint id="ustva" />
+            </CardTitle>
+            <CardDescription className="space-y-0.5">
+              <span className="flex items-center gap-1">
+                {v.method === "IST" ? "Umsätze nach Zahlungseingang (Ist-Versteuerung)" : "Umsätze nach Rechnungsdatum (Soll-Versteuerung)"} <HelpHint id="ist-soll" />
+              </span>
+              <span className="flex items-center gap-1">
+                Die kleinen Kennziffern zeigen, wohin der Wert in ELSTER gehört <HelpHint id="kennziffer" />
+              </span>
+            </CardDescription>
+          </CardHeader>
+          <ul className="divide-y">
+            {v.lines.map((l) => (
+              <VatRow key={l.key} line={l} onOpen={() => onOpen(l)} />
+            ))}
+          </ul>
+          {/* Das Ergebnis steht als Summe unter den Zeilen, aus denen es entsteht (wie in der EÜR) */}
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-t bg-muted/30 px-4 py-4 sm:px-6">
+            <button type="button" onClick={() => onOpen(v.payableLine)} className="min-w-0 rounded-md text-left outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <span className="block text-sm font-medium">
+                {refund ? "Das bekommst du zurück" : "Das zahlst du ans Finanzamt"} <span className="num text-xs font-normal text-muted-foreground">· Kz 83</span>
+              </span>
+              <span className={cn("num flex items-center gap-1 text-3xl font-semibold tracking-tight", refund && "text-status-paid")}>
+                {formatCurrency(Math.abs(v.payable))} <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+              </span>
+              <span className="block text-xs text-muted-foreground">{v.payableLine.hint}</span>
+            </button>
+            <CopyButton label="Kz 83" value={v.payableLine.copyValue} variant="outline" />
+          </div>
+        </Card>
+        <p className="flex items-start gap-1 px-1 text-xs text-muted-foreground">
+          <span>Nicht enthalten: Einkäufe mit Reverse Charge (z. B. Adobe oder Google aus Irland), Barverkäufe ohne Rechnung und nachträgliche Berichtigungen.</span>
+          <HelpHint id="reverse-charge-eingang" className="-mt-0.5" />
+        </p>
+      </div>
 
-      <div className="space-y-6">
+      {/* Ein Ablauf, eine Karte: abgeben, festhalten, zahlen. Nur für den eigenen Voranmeldungszeitraum */}
+      {isVatPeriod ? (
         <Card className="shadow-none">
           <CardHeader>
+            <CardTitle>So gibst du ab</CardTitle>
             <CardDescription>
-              {refund ? "Das bekommst du zurück" : "Das zahlst du ans Finanzamt"} <span className="num text-xs">· Kz 83</span>
+              {early}
+              Abgabe und Zahlung bis <span className="num font-medium text-foreground">{formatDate(data.vatDue)}</span> ({data.vatDeadlineExtension ? "mit" : "ohne"}{" "}
+              <Link href="/einstellungen/steuern" className="underline underline-offset-2 hover:text-foreground">
+                Dauerfristverlängerung
+              </Link>
+              ).
             </CardDescription>
-            <button type="button" onClick={() => onOpen(v.payableLine)} className="text-left outline-none focus-visible:ring-2 focus-visible:ring-ring">
-              <span className={cn("num block text-3xl font-semibold tracking-tight", refund && "text-status-paid")}>{formatCurrency(Math.abs(v.payable))}</span>
-            </button>
           </CardHeader>
-          <CardContent className="space-y-3 text-sm text-muted-foreground">
-            <p>{v.payableLine.hint}</p>
-            <CopyButton label="Kz 83" value={v.payableLine.copyValue} variant="outline" />
+          <CardContent>
+            <ol className="divide-y text-sm">
+              <ElsterStep n={1} data={data} year={year} code={code} />
+              <FilingStep n={2} data={data} year={year} code={code} />
+              {showPayment ? (
+                paymentStep(3)
+              ) : (
+                !data.filing &&
+                v.payable !== 0 && (
+                  <Step n={3} title={refund ? "Erstattung vom Finanzamt" : "Zahlung ans Finanzamt"}>
+                    <p className="text-muted-foreground">Erfasst du hier, sobald die Abgabe festgehalten ist. Dann zählt sie in der EÜR.</p>
+                  </Step>
+                )
+              )}
+            </ol>
           </CardContent>
         </Card>
-        {isVatPeriod && <ElsterCard data={data} year={year} code={code} />}
-        {data.period.kind !== "year" && <FilingCard data={data} year={year} code={code} />}
+      ) : (
         <Card size="sm" className="shadow-none">
-          <CardContent className="space-y-2 text-xs text-muted-foreground">
-            {isVatPeriod ? (
-              <p>
-                Abgabe und Zahlung bis <span className="num font-medium text-foreground">{formatDate(data.vatDue)}</span> ({data.vatDeadlineExtension ? "mit" : "ohne"} Dauerfristverlängerung, änderbar unter Einstellungen, Steuern).
-              </p>
-            ) : (
-              <p>Dein Voranmeldungszeitraum ist {data.vatPeriod === "MONTHLY" ? "der Monat" : "das Quartal"}. Diese Ansicht fasst einen anderen Zeitraum zusammen, z. B. als Kontrolle für die Jahreserklärung.</p>
-            )}
-            <p className="flex items-start gap-1">
-              <span>Nicht enthalten: Einkäufe mit Reverse Charge (z. B. Adobe oder Google aus Irland), Barverkäufe ohne Rechnung und nachträgliche Berichtigungen.</span>
-              <HelpHint id="reverse-charge-eingang" className="-mt-0.5" />
+          <CardContent className="space-y-4 text-sm">
+            <p className="text-muted-foreground">
+            Du gibst {data.vatPeriod === "MONTHLY" ? "monatlich" : "vierteljährlich"} ab. Diese Ansicht fasst einen anderen Zeitraum zusammen, z. B. als Kontrolle für die Jahreserklärung.
             </p>
+            {/* Früher anders abgegeben (Wechsel zwischen Monat und Quartal): Die alte Abgabe bleibt festzuhalten */}
+            {data.period.kind !== "year" && (
+              <ol className="divide-y border-t pt-4">
+                <FilingStep n={1} data={data} year={year} code={code} />
+                {showPayment && paymentStep(2)}
+              </ol>
+            )}
           </CardContent>
         </Card>
-      </div>
+      )}
     </div>
   );
 }
 
 function VatRow({ line, onOpen }: { line: VatReturnLine; onOpen: () => void }) {
   return (
-    <li className="flex items-center gap-3 px-6 py-3.5 transition-colors hover:bg-muted/40">
-      <button type="button" onClick={onOpen} className="flex min-w-0 flex-1 items-center gap-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring">
+    <li className="flex items-center gap-2 px-4 py-3.5 transition-colors hover:bg-muted/40 sm:gap-3 sm:px-6">
+      <button type="button" onClick={onOpen} className="flex min-w-0 flex-1 items-center gap-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring sm:gap-3">
         <span className="min-w-0 flex-1">
           <span className="block text-sm">{plainLabel(line)}</span>
           <span className="num block text-xs text-muted-foreground">
-            {line.ref}
-            {line.tax !== undefined && <> · Steuer {formatCurrency(line.tax)}</>}
+            {[line.ref, line.tax !== undefined ? `Steuer ${formatCurrency(line.tax)}` : null, line.entries.length ? `${line.entries.length}\u00a0${line.entries.length === 1 ? "Eintrag" : "Einträge"}` : null].filter(Boolean).join(" · ")}
           </span>
         </span>
         <span className="amount text-sm font-bold">{line.key === "kz66" ? formatCurrency(line.amount) : `${line.amount.toLocaleString("de-DE")} €`}</span>
-        <span className="num w-6 shrink-0 text-right text-xs text-muted-foreground">{line.entries.length || ""}</span>
+        <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
       </button>
       <CopyButton label={line.ref ?? line.label} value={line.copyValue} />
     </li>
