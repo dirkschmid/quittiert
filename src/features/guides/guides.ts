@@ -179,7 +179,7 @@ export const GUIDES: Guide[] = [
     keywords: ["Abo", "wiederkehrend", "monatlich", "Wartung", "Betreuung", "Dauerrechnung"],
     module: "recurring",
     steps: [
-      { title: "Rechnung als Vorlage", text: "Schreibe eine Rechnung, wie sie jeden Monat aussehen soll, mit Kunde und Positionen." },
+      { title: "Rechnung als Vorlage", text: "Schreibe eine Rechnung, wie sie jeden Monat aussehen soll, oder öffne eine, die du schon gestellt hast." },
       { title: "Als Abo speichern", text: "Im Menü „Weitere Aktionen“ auf „Als Abo speichern“." },
       { title: "Rhythmus festlegen", text: "Name, Rhythmus und nächster Stichtag. Mit „Automatisch festschreiben“ ist die Rechnung am Stichtag gleich versandfertig, sonst liegt sie als Entwurf bereit. Platzhalter wie {monat} füllen sich selbst." },
     ],
@@ -206,7 +206,7 @@ export const GUIDES: Guide[] = [
     steps: [
       { title: "Fahrt erfassen", text: "Unter Belege im Reiter Fahrten auf „Fahrt erfassen“." },
       { title: "Start, Ziel, Zweck, Kilometer", text: "Von wo nach wo, wofür und wie weit. Für Hin- und Rückfahrt verdoppelt „× 2“ die Kilometer, den Betrag rechnet quittiert aus." },
-      { title: "Speichern", text: "Aus der Fahrt entsteht ein Eigenbeleg. Die Pauschale (0,30 € je km) zählt in der EÜR als Ausgabe." },
+      { title: "Fahrt erfassen", text: "Aus der Fahrt entsteht ein Eigenbeleg. Die Pauschale (0,30 € je km) zählt in der EÜR als Ausgabe." },
     ],
   },
   {
@@ -274,7 +274,7 @@ export const GUIDES: Guide[] = [
     summary: "Zeiterfassung, Projekte, Fahrten und Abos ein- oder ausblenden.",
     keywords: ["Arbeitsweise", "ausblenden", "einblenden", "Menü", "einfacher", "Bereiche"],
     steps: [
-      { title: "Wie du arbeitest", text: "Unter Einstellungen im Abschnitt „Wie du arbeitest“. Jeder Schalter sagt, was er einblendet." },
+      { title: "Wie du arbeitest", text: "Unter Einstellungen, Wie du arbeitest. Jeder Schalter sagt, was er einblendet." },
       { title: "Weniger im Menü", text: "Ausgeschaltete Bereiche verschwinden aus Menü, Suche und „Neu“. Deine Daten bleiben erhalten, einschalten geht jederzeit." },
     ],
   },
