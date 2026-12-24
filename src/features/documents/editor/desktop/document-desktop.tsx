@@ -13,7 +13,7 @@ import { formatCurrency, formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { allSections, type DocumentStructure, newPart, newSection, type QuotePart, type QuoteSection, sectionKind, tempKey, withSectionKind } from "../../structure";
 import type { DocumentDraft, DraftItem } from "../../types";
-import { CatalogPicker, type CatalogService } from "../catalog-picker";
+import { CatalogPicker, fromCatalog, type CatalogService } from "../catalog-picker";
 import { docWords, type DocumentViewProps } from "../view-fields";
 import { dissolved } from "../dissolve-outline";
 import { estimateOptions, itemAmount, quoteExtras, sectionAmount, sectionLabel } from "../quote-steps";
@@ -100,22 +100,9 @@ export function DocumentDesktop(p: Props) {
     setSide(null);
     setRow({ key: next.key, focus: "title" });
   };
-  const addFromCatalog = (s: CatalogService) => {
-    const next = withNewItem(withoutBlankItems(draft.items), { smallBusiness: p.smallBusiness, reverseCharge: p.reverseCharge });
-    patch({
-      items: next.items.map((it) =>
-        it.key === next.key
-          ? {
-              ...it,
-              title: s.title,
-              description: s.description ?? "",
-              unitCode: s.unit,
-              unitPrice: s.defaultRate.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 4 }),
-              ...(!p.smallBusiness && !p.reverseCharge && { taxRate: String(s.taxRate), taxCategory: s.taxRate > 0 ? ("S" as const) : ("E" as const) }),
-            }
-          : it,
-      ),
-    });
+  const addFromCatalog = (s: CatalogService, section?: string) => {
+    const next = withNewItem(withoutBlankItems(draft.items), { smallBusiness: p.smallBusiness, reverseCharge: p.reverseCharge, section });
+    patch({ items: next.items.map((it) => (it.key === next.key ? { ...it, ...fromCatalog(s, p) } : it)) });
     setSide(null);
     setRow({ key: next.key, focus: "quantity" });
   };
@@ -374,6 +361,7 @@ export function DocumentDesktop(p: Props) {
               onJump={(key) => document.getElementById(`d-section-${key}`)?.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}
               onAddSection={addSection}
               onAddPart={addPart}
+              onNamePart={(part) => openSide({ page: "part", part })}
               onDropItem={dropInto}
               onDissolve={isInvoice ? undefined : () => p.onOutline(...dissolved(structure, draft.items))}
             />
@@ -447,7 +435,7 @@ export function DocumentDesktop(p: Props) {
                     <Plus /> {sections.length ? "Position ohne Abschnitt" : "Position hinzufügen"}
                   </Button>
                 )}
-                {p.catalog.length > 0 && <CatalogPicker services={p.catalog} onPick={addFromCatalog} />}
+                {p.catalog.length > 0 && <CatalogPicker services={p.catalog} onPick={(s) => addFromCatalog(s)} />}
                 {slots.imports}
                 {!isInvoice && !parts.length && (
                   <Button type="button" variant="outline" size="sm" onClick={split}>
@@ -505,9 +493,12 @@ export function DocumentDesktop(p: Props) {
                           ))}
                         </EditArea>
                         {own.length > 0 && <ul className="border-t">{own.map(itemRow)}</ul>}
-                        <Button type="button" variant="outline" size="sm" className="mt-2" onClick={() => addItem({ section: section.key })}>
-                          <Plus /> Position in {section.key}
-                        </Button>
+                        <div className="mt-2 flex flex-wrap gap-2">
+                          <Button type="button" variant="outline" size="sm" onClick={() => addItem({ section: section.key })}>
+                            <Plus /> Position in {section.key}
+                          </Button>
+                          {p.catalog.length > 0 && <CatalogPicker section={section.key} services={p.catalog} onPick={(s) => addFromCatalog(s, section.key)} />}
+                        </div>
                       </div>
                     );
                   })}

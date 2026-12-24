@@ -18,8 +18,9 @@ for (const [name, viewport] of [
     await expect(page).not.toHaveURL(/login/);
 
     await page.goto("/rechnungen/neu");
-    // Handy: Statt der eingebetteten Vorschau öffnet „Vorschau ansehen“ dieselbe große Ansicht
-    await page.locator("button:visible", { hasText: viewport.width < 768 ? "Vorschau ansehen" : "Vergrößern" }).first().click({ force: true });
+    // Handy: „Vorschau ansehen“ öffnet dieselbe große Ansicht wie „Vergrößern“ beim Prüfen
+    if (viewport.width >= 768) await page.getByRole("button", { name: "Prüfen", exact: true }).click();
+    await page.getByRole("button", { name: viewport.width < 768 ? "Vorschau ansehen" : /Vergrößern|vergrößern/ }).filter({ visible: true }).first().click();
     const dialog = page.getByRole("dialog");
     await expect(dialog.locator("[data-preview-page]").first()).toBeVisible();
     // Erst messen, wenn die Öffnungsanimation (Zoom von 95 auf 100 %) vorbei ist

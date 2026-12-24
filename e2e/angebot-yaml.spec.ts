@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { extractPdfTextFromBuffer } from "../src/lib/pdf-text-core";
 import { QUOTE_YAML_EXAMPLE } from "../src/lib/quote-yaml-example";
 import { E2E_PASSWORD } from "../playwright.config";
+import { finalize } from "./schreiben";
 
 /**
  * Claude-Chat-Workflow: mehrteiliges Angebot als YAML importieren → prüfen → abschließen → PDF mit Teilen,
@@ -50,14 +51,11 @@ test("YAML-Angebot: Import → Abschluss → PDF → Teilrechnung B1 + C1", asyn
   await expect(dialog.getByText(/11 Positionen, davon 2 unverbindliche Richtwerte/)).toBeVisible();
   await dialog.getByRole("button", { name: "Angebotsentwurf anlegen" }).click();
   await expect(page).toHaveURL(/\/angebote\/[a-z0-9]+$/);
-  await expect(page.getByRole("heading", { name: "Angebotsentwurf" })).toBeVisible();
-  await expect(page.getByText("Gegliedert in Teile und Abschnitte.")).toBeVisible();
-  for (const key of ["A1", "A2", "B1", "B2", "C1"]) await expect(page.getByRole("textbox", { name: `Titel von Abschnitt ${key}` })).toBeVisible();
+  for (const key of ["A1", "A2", "B1", "B2", "C1"]) await expect(page.locator(`#d-section-${key}`)).toBeVisible();
   await shot("yaml-editor");
 
   // ── Festschreiben ──
-  await page.getByRole("button", { name: "Festschreiben" }).click();
-  await page.getByRole("alertdialog").getByRole("button", { name: "Festschreiben" }).click();
+  await finalize(page);
   await expect(page.getByRole("heading", { name: /Angebot ETG-A-\d{8}-\d{4}/ })).toBeVisible();
   await shot("yaml-angebot");
 
@@ -79,7 +77,7 @@ test("YAML-Angebot: Import → Abschluss → PDF → Teilrechnung B1 + C1", asyn
   await convert.getByRole("button", { name: /Rechnungsentwurf erstellen \(2\)/ }).click();
   await expect(page).toHaveURL(/\/rechnungen\/[a-z0-9]+$/);
   await expect(page.getByText("1.300,00 €").first()).toBeVisible(); // Pauschalen B1 500 € + C1 800 €
-  await expect(page.locator("input[aria-label='Bezeichnung Position 1']:visible")).toHaveValue("B1 Klärung und Konzept – Pauschale");
+  await expect(page.locator("[data-item]:visible").first()).toContainText("B1 Klärung und Konzept – Pauschale");
   await shot("yaml-teilrechnung");
 
   // Zurück zum Angebot: B1 und C1 gelten als abgerechnet

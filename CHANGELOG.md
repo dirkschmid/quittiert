@@ -4,6 +4,11 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+**Verbessert**
+- **Rechnungen und Angebote schreibst du jetzt direkt im Dokument**, am Handy Schritt für Schritt. Die neue Ansicht ist ab sofort Standard. Die bisherige erreichst du im Entwurf über „⋯“ › „Zur bisherigen Ansicht“, quittiert merkt sich das je Browser.
+- **Leistungskatalog in der neuen Ansicht:** am Handy mit Suche, am großen Bildschirm auch direkt je Abschnitt. Auch Angebote mit nur einem Teil können eine Überschrift bekommen.
+- **Anleitungen** für Rechnung, Angebot, Abschläge und Abo zeigen die neue Ansicht.
+
 ## 0.108.2 · 24.12.2026 · Nichts geht still verloren
 
 Ungespeicherte Änderungen sind jetzt überall geschützt, und Hinweise in Formularen verschwinden, sobald sie erledigt sind.

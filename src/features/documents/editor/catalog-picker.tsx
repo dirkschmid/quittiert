@@ -8,14 +8,24 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { catalogMatch, groupByCategory } from "@/features/services/categories";
 import { formatCurrency } from "@/lib/format";
 import { unitLabel } from "@/lib/units";
+import type { DraftItem } from "../types";
 
 export type CatalogService = { id: string; title: string; description: string | null; titleEn?: string; descriptionEn?: string | null; defaultRate: number; unit: string; taxRate: number; category?: string | null };
+
+/** Was eine Position von der Leistung übernimmt; ohne Umsatzsteuer oder bei Reverse Charge bleibt der Steuersatz der Position */
+export const fromCatalog = (s: CatalogService, opts: { smallBusiness: boolean; reverseCharge: boolean }): Partial<DraftItem> => ({
+  title: s.title,
+  description: s.description ?? "",
+  unitCode: s.unit,
+  unitPrice: s.defaultRate.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 4 }),
+  ...(!opts.smallBusiness && !opts.reverseCharge && { taxRate: String(s.taxRate), taxCategory: s.taxRate > 0 ? "S" : "E" }),
+});
 
 /**
  * Leistung aus dem Katalog per Klick als Position einfügen: Bezeichnung, Beschreibung, Preis, Einheit und Steuersatz
  * werden übernommen. Die Suche findet Bezeichnung, Beschreibung und Kategorie; die Liste ist nach Kategorie gruppiert.
  */
-export function CatalogPicker({ services, onPick }: { services: CatalogService[]; onPick: (s: CatalogService) => void }) {
+export function CatalogPicker({ services, onPick, section }: { services: CatalogService[]; onPick: (s: CatalogService) => void; /** Knopf an einem Abschnitt: kurz beschriftet */ section?: string }) {
   const [open, setOpen] = useState(false);
   const groups = groupByCategory(services);
   return (
@@ -26,7 +36,14 @@ export function CatalogPicker({ services, onPick }: { services: CatalogService[]
       description="Leistung aus dem Katalog als Position einfügen"
       trigger={
         <Button type="button" variant="outline" size="sm">
-          <Package /> Aus Leistungskatalog
+          <Package />{" "}
+          {section ? (
+            <>
+              Katalog<span className="sr-only"> für {section}</span>
+            </>
+          ) : (
+            "Aus Leistungskatalog"
+          )}
         </Button>
       }
     >

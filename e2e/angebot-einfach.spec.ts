@@ -5,6 +5,7 @@ import { E2E_PASSWORD } from "../playwright.config";
  * Einfaches Angebot für alle: Konditionen als Liste (Platzhalter schon ausgefüllt, eigener Punkt, entfernen),
  * in Teile gliedern und die Gliederung wieder auflösen.
  */
+/** Bisherige Ansicht: bleibt über das Menü erreichbar */
 test("Angebot: Konditionen als Liste, gliedern und auflösen", async ({ page }) => {
   await page.goto("/login");
   await page.getByLabel("Passwort").fill(E2E_PASSWORD);
@@ -12,6 +13,13 @@ test("Angebot: Konditionen als Liste, gliedern und auflösen", async ({ page }) 
   await expect(page).not.toHaveURL(/login/);
 
   await page.goto("/angebote/neu");
+  await page.getByRole("button", { name: "Weitere Aktionen" }).click();
+  await page.getByRole("menuitem", { name: "Zur bisherigen Ansicht" }).click();
+  await expect(page.getByRole("button", { name: "Zur neuen Ansicht" })).toBeVisible();
+  // Festschreiben ohne Angaben: keine Rückfrage, sondern zum ersten offenen Feld
+  await page.getByRole("button", { name: "Festschreiben" }).click();
+  await expect(page.locator("[data-sonner-toast]").first()).toContainText("Wer bekommt das Angebot?");
+  await expect(page.locator("[data-field=buyer]").getByRole("combobox").first()).toBeFocused();
   const conditions = page.locator('[data-field="extra-conditions"]');
   // Standard-Bausteine als Punkte, Platzhalter ausgefüllt statt {zahlungsziel}
   await expect(conditions.getByText("Zahlbar innerhalb von 14 Tagen nach Rechnungsdatum ohne Abzug.")).toBeVisible();

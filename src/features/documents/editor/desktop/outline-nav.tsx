@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowDown, ArrowUp, Plus } from "lucide-react";
+import { ArrowDown, ArrowUp, Pencil, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { DocumentStructure } from "../../structure";
@@ -25,6 +25,7 @@ export function OutlineNav({
   onJump,
   onAddSection,
   onAddPart,
+  onNamePart,
   onDropItem,
   onDissolve,
 }: {
@@ -38,6 +39,8 @@ export function OutlineNav({
   onJump: (key: string) => void;
   onAddSection: (part: number) => void;
   onAddPart: () => void;
+  /** Teil ohne Überschrift steht nicht im Dokument, benennen lässt er sich deshalb nur hier */
+  onNamePart: (part: number) => void;
   onDropItem: (section: string) => void;
   /** Zurück zur einfachen Liste, nur im Angebot */
   onDissolve?: () => void;
@@ -141,6 +144,11 @@ export function OutlineNav({
             <Button type="button" variant="outline" size="sm" className={cn("mt-1.5", many.sections && "ml-7")} onClick={() => onAddSection(index)}>
               <Plus /> Abschnitt{part.key && <span className="sr-only"> in Teil {part.key}</span>}
             </Button>
+            {!named && !many.parts && (
+              <Button type="button" variant="outline" size="sm" className={cn("mt-1.5 flex", many.sections && "ml-7")} onClick={() => onNamePart(index)}>
+                <Pencil /> Überschrift ergänzen
+              </Button>
+            )}
           </div>
         );
       })}

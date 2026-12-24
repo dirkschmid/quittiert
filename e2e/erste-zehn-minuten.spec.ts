@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import { E2E_FRESH_STORAGE_DIR } from "../src/test/test-db";
+import { finalize, writeItem } from "./schreiben";
 
 /**
  * Erste zehn Minuten mit einer wirklich frischen Installation (eigener Server ohne Passwort und ohne Daten, siehe
@@ -87,16 +88,15 @@ test("Erste zehn Minuten: Einrichtung bis zur ersten Rechnung", async ({ page })
   // ── Erste Rechnung: ohne USt, Nummer mit SLB, E-Rechnung-Check ruhig ──
   await page.goto("/rechnungen/neu");
   await expect(page.getByText("Erst noch deine Firmendaten.")).toHaveCount(0);
-  await expect(page.getByText(/voraussichtlich SLB-R-/)).toBeVisible();
-  await page.locator("button:visible", { hasText: "Oder Empfänger von Hand eintragen" }).click();
-  await page.locator("input[placeholder='Firma / Name']:visible").fill("Café Morgenrot");
-  await page.locator("input[placeholder='Straße & Hausnummer']:visible").fill("Markt 1");
-  await page.locator("input[placeholder='PLZ']:visible").fill("04109");
-  await page.locator("input[placeholder='Ort']:visible").fill("Leipzig");
-  await page.locator("input[aria-label='Bezeichnung Position 1']:visible").fill("Logo-Entwurf");
-  await page.getByLabel(/Einzelpreis/).first().fill("450");
-  await page.getByRole("button", { name: "Festschreiben" }).first().click();
-  await page.getByRole("alertdialog").getByRole("button", { name: "Festschreiben", exact: true }).click();
+  await page.getByRole("button", { name: /^Kunde wählen/ }).click();
+  const customer = page.getByRole("complementary", { name: "Kunde" });
+  await customer.getByLabel("Firma oder Name").fill("Café Morgenrot");
+  await customer.getByLabel("Straße und Hausnummer").fill("Markt 1");
+  await customer.getByLabel("PLZ").fill("04109");
+  await customer.getByLabel("Ort", { exact: true }).fill("Leipzig");
+  await customer.getByRole("button", { name: "Fertig" }).click();
+  await writeItem(page, "Logo-Entwurf", "450");
+  await finalize(page);
   await expect(page.getByRole("heading", { name: /Rechnung SLB-R-\d{8}-0001/ })).toBeVisible();
   await expect(page.getByText("Noch offen").locator("..")).toContainText("450,00 €");
   // Ohne Leitweg-ID bleibt der E-Rechnung-Check ruhig: kein roter Hinweis

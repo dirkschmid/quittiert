@@ -50,7 +50,7 @@ test("KI-Zugang: anlegen, Entwurf per MCP, sperren", async ({ page, request }) =
 
   await page.goto(link.pathname);
   await expect(page.getByText("von Claude E2E angelegt")).toBeVisible();
-  await expect(page.locator("input[value='Angebot aus dem Chat']:visible")).toBeVisible();
+  await expect(page.getByRole("article").getByText("Angebot aus dem Chat")).toBeVisible();
 
   await page.goto("/einstellungen/ki-assistenten");
   if (process.env.SHOT_DIR) await page.screenshot({ path: `${process.env.SHOT_DIR}/ki-seite.png`, fullPage: true });

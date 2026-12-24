@@ -39,7 +39,6 @@ test("Rechnung direkt im Dokument schreiben", async ({ page }) => {
   page.on("pageerror", (e) => problems.push(e.message));
   await login(page);
   await page.goto("/rechnungen/neu");
-  await page.getByRole("button", { name: "Ausprobieren" }).click();
   await expect(page.getByRole("heading", { name: "Rechnung", exact: true })).toBeVisible();
   await look(page, "1-leer");
 
@@ -138,6 +137,11 @@ test("Rechnung direkt im Dokument schreiben", async ({ page }) => {
   await page.getByRole("button", { name: "Weitere Aktionen" }).click();
   await page.getByRole("menuitem", { name: "Zur bisherigen Ansicht" }).click();
   await expect(page.getByLabel("Bezeichnung Position 1")).toHaveValue(/Konzept/);
+  // Die Wahl bleibt nach dem Neuladen, und zurück geht es auch
+  await page.reload();
+  await expect(page.getByLabel("Bezeichnung Position 1")).toHaveValue(/Konzept/);
+  await page.getByRole("button", { name: "Zur neuen Ansicht" }).click();
+  await expect(rows.first()).toContainText("270,00 €");
   expect(problems).toEqual([]);
 });
 
@@ -152,7 +156,6 @@ test("Gegliederte Rechnung am großen Bildschirm", async ({ page }) => {
       ('d-1', 'd-rechnung', 1, 'Zeitplan', 3, 'HUR', 100, 19, 'A1'),
       ('d-2', 'd-rechnung', 2, 'Einsatztag', 1, 'DAY', 800, 19, 'A2');`);
   db.close();
-  await page.addInitScript(() => localStorage.setItem("editor-desktop", "true"));
   await login(page);
   await page.goto("/rechnungen/d-rechnung");
   const nav = page.getByRole("navigation", { name: "Gliederung" });
