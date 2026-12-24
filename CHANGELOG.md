@@ -4,6 +4,13 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+**Verbessert**
+- **Rechnung am Handy, größere Felder:** „Weitere Angaben“, Konditionen und „Abschnitte bearbeiten“ haben jetzt Felder in Fingergröße mit gut lesbarer Schrift. Konditionen öffnest du mit einem Tipp, Verschieben und Entfernen stehen groß darunter.
+
+**Behoben**
+- **Bausteine am Handy erreichbar:** Die Auswahl der Bausteine öffnete sich teils außerhalb des Bildschirms und jedes Mal an anderer Stelle. Sie ist am Handy jetzt eine eigene Seite, ebenso der Leistungskatalog und „Beleg übernehmen“, auch in Angeboten.
+- **Datum und Frist am Handy:** Die Datumsfelder stehen untereinander, statt sich zu überlappen.
+
 ## 0.107.0 · 24.12.2026 · Rechnung am Handy und Belege weiterberechnen
 
 Rechnungen lassen sich am Handy Schritt für Schritt schreiben, und ausgelegte Kosten kommen direkt vom Beleg in die Rechnung. Vierstellige Mengen werden wieder richtig berechnet.

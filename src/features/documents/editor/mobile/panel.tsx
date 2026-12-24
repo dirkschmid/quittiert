@@ -5,6 +5,15 @@ import { Button } from "@/components/ui/button";
 import { DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
+/** Felder, die der Editor am großen Bildschirm mitbenutzt, sind dort klein: hier auf Fingergröße und 16 px Schrift */
+const TOUCH = [
+  "[&_[data-slot=input]]:h-12! [&_[data-slot=input]]:text-base!",
+  "[&_[data-slot=textarea]]:text-base!",
+  "[&_[data-slot=select-trigger]]:h-12! [&_[data-slot=select-trigger]]:bg-card [&_[data-slot=select-trigger]]:text-base!",
+  "[&_[data-slot=toggle-group]]:h-auto! [&_[data-slot=toggle-group-item]]:h-11! [&_[data-slot=toggle-group-item]]:text-base!",
+  "[&_[data-slot=field-label]]:text-base [&_[data-slot=field-label]_.text-xs]:text-sm [&_[data-slot=field-description]]:text-sm",
+].join(" ");
+
 /** Bildschirmfüllende Seite für genau eine Sache: Titel oben, Inhalt scrollt, Abschluss unten in Daumennähe */
 export function Panel({ title, description, footer, children }: { title: string; description: string; footer: React.ReactNode; children: React.ReactNode }) {
   return (
@@ -30,7 +39,7 @@ export function Panel({ title, description, footer, children }: { title: string;
           </Button>
         </DialogClose>
       </div>
-      <div className="space-y-6 overflow-y-auto overscroll-contain px-4 pt-3 pb-8 [&_input:not([cmdk-input])]:bg-card [&_textarea]:bg-card">{children}</div>
+      <div className={`space-y-6 overflow-x-hidden overflow-y-auto overscroll-contain px-4 pt-3 pb-8 [&_input:not([cmdk-input])]:bg-card [&_textarea]:bg-card ${TOUCH}`}>{children}</div>
       <div className="flex gap-2 border-t bg-background px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">{footer}</div>
     </DialogContent>
   );

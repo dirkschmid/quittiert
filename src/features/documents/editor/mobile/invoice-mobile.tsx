@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Check, CheckCircle2, ListTree, Lock, MoreHorizontal, Plus, Smartphone } from "lucide-react";
 import { toast } from "sonner";
+import { pickerHistory } from "@/components/picker";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
@@ -288,7 +289,7 @@ function Page({ view, open, close, patch, addItem, ...p }: PageProps) {
                 onChange={(v) => patch(v === "day" ? { serviceDateStart: draft.issueDate, serviceDateEnd: "" } : previousMonthRange(draft.issueDate))}
               />
             )}
-            <div className="grid grid-cols-1 gap-4 min-[360px]:grid-cols-2">
+            <div className="space-y-3">
               <DateInput id="m-service-start" label="Von" value={draft.serviceDateStart} onChange={(serviceDateStart) => patch({ serviceDateStart })} error={errors.serviceDateStart?.[0]} />
               <DateInput id="m-service-end" label="Bis (optional)" value={draft.serviceDateEnd} min={draft.serviceDateStart} onChange={(serviceDateEnd) => patch({ serviceDateEnd })} error={errors.serviceDateEnd?.[0]} />
             </div>
@@ -506,8 +507,14 @@ function CheckPage({ draft, calc, smallBusiness, requirements, slots, onFinalize
 function DateInput({ id, label, value, min, error, onChange }: { id: string; label: string; value: string; min?: string; error?: string; onChange: (v: string) => void }) {
   return (
     <Field data-invalid={!!error || undefined}>
-      <FieldLabel htmlFor={id}>{label}</FieldLabel>
-      <Input id={id} type="date" value={value} min={min || undefined} onChange={(e) => onChange(e.target.value)} className="num h-12 text-base" aria-invalid={!!error || undefined} />
+      {/* Name links, Datum rechts, je eine Zeile. Safari gibt Datumsfeldern eine eigene Mindestbreite, zwei nebeneinander
+          überlappen dort; appearance-none und die feste Breite halten sie im Rahmen. */}
+      <div className="flex items-center justify-between gap-3">
+        <FieldLabel htmlFor={id} className="min-w-0 flex-1 font-normal">
+          {label}
+        </FieldLabel>
+        <Input id={id} type="date" value={value} min={min || undefined} onChange={(e) => onChange(e.target.value)} className="num w-44 shrink-0 appearance-none [&::-webkit-date-and-time-value]:text-left" aria-invalid={!!error || undefined} />
+      </div>
       {error && <FieldError>{error}</FieldError>}
     </Field>
   );
@@ -537,6 +544,7 @@ function usePanels(onClosed: () => void, onPanel: (open: boolean) => void) {
 
   useEffect(() => {
     const onPop = () => {
+      if (pickerHistory.entries) return;
       if (own.current) {
         own.current = false;
         return;

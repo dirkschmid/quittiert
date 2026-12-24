@@ -102,6 +102,42 @@ test("Rechnung am Handy Schritt für Schritt", async ({ page }) => {
     await expect(panel).toBeHidden();
   }
 
+  // Bausteine: eigene Seite ohne Tastatur, ganz im Bild, auch beim zweiten Öffnen; Zurück schließt nur sie
+  await page.getByRole("button", { name: /Schlusstext und Bedingungen/ }).click();
+  const picker = page.getByRole("dialog", { name: "Bausteine wählen" });
+  const closing = page.getByRole("dialog", { name: "Schlusstext und Bedingungen" });
+  for (const round of [1, 2]) {
+    await closing.getByRole("button", { name: /^Bausteine/ }).click();
+    await expect(picker).toBeVisible();
+    await expect(picker.getByPlaceholder("Baustein suchen …")).not.toBeFocused();
+    await expect.poll(() => picker.boundingBox()).toEqual({ x: 0, y: 0, width: 390, height: 844 });
+    if (round === 1) {
+      await picker.getByRole("option").first().click();
+      await look(page, "14-bausteine");
+      await page.goBack();
+    } else await picker.getByRole("button", { name: "Fertig" }).click();
+    await expect(picker).toBeHidden();
+    await expect(closing).toBeVisible();
+  }
+  await closing.getByRole("listitem").getByRole("button", { name: /bearbeiten/ }).click();
+  await look(page, "15-kondition");
+  await closing.getByRole("button", { name: "Übernehmen" }).click();
+  await closing.getByRole("button", { name: "Fertig" }).click();
+  await expect(panel).toBeHidden();
+  await expect(page.getByRole("button", { name: /Schlusstext und Bedingungen/ })).toContainText("1 Bedingung");
+
+  // Weitere Angaben: jedes Feld mindestens 44 px hoch
+  await page.getByRole("button", { name: /Weitere Angaben/ }).click();
+  const heights = await panel.locator("input:visible, [data-slot=select-trigger], [data-slot=toggle-group-item]").evaluateAll((els) => els.map((e) => (e as HTMLElement).offsetHeight));
+  expect(heights.length).toBeGreaterThan(6);
+  expect(Math.min(...heights)).toBeGreaterThanOrEqual(44);
+  if (SHOTS) {
+    await panel.getByLabel("Deine Auftragsnummer").scrollIntoViewIfNeeded();
+    await page.screenshot({ path: `${SHOTS}/16-mehr-unten.png` });
+  }
+  await done.click();
+  await expect(panel).toBeHidden();
+
   // Ungespeichertes geht beim Verlassen nicht still verloren
   await page.getByRole("button", { name: "Zurück zur Übersicht" }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Weiter bearbeiten" }).click();
