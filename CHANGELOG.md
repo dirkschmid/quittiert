@@ -14,6 +14,7 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 - **Zahlung am Beleg:** „Zahlung erfassen“ in der Belegliste buchte sofort und nahm still das Belegdatum. Jetzt fragt die App nach dem Tag; er entscheidet, in welchem Jahr die Ausgabe zählt.
 - **Stichtag im Jahresabschluss:** Nach dem Wechsel des Jahres blieb der Stichtag der Liste „Offene Posten“ beim alten Jahr stehen.
 - **Zahlung ans Finanzamt löschen** fragt jetzt nach, weil sich damit die EÜR ändert.
+- **Layout-Editor mit Screenreader:** Schieberegler, Textfelder und Auswahlen haben jetzt einen Namen.
 - **Leistungen und Textbausteine löschen** fragt jetzt nach, wenn sie danach endgültig weg sind.
 - **Doppelter Entwurf:** Wer nach dem Speichern erneut auf „Rechnung schreiben“ oder „Angebot erstellen“ ging, sah noch einmal den alten Entwurf, und Speichern legte ihn doppelt an. Jetzt beginnt jedes neue Dokument leer.
 - **Eigenbeleg und Löschen mit Rückfrage:** „Eigenbeleg“ schrieb eine Fahrt mit einem Tipp endgültig fest, Fahrten und leere Projekte waren ohne Nachfrage gelöscht. Jetzt fragt die App vorher.
@@ -34,6 +35,7 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 - **Voranmeldung abgeben:** Datei für Mein ELSTER, Abgabe festhalten und Zahlung erfassen stehen als drei Schritte in einer Karte, mit der Frist darüber. Der Betrag steht als Summe unter den Zeilen, aus denen er entsteht. Pfeile führen zum vorherigen und nächsten Zeitraum.
 - **Jahresabschluss:** Jeder fehlende Monat der Voranmeldung lässt sich einzeln antippen. „Jahr abschließen“ führt zum ersten offenen Punkt, statt gesperrt zu sein.
 - **Hilfe durchsuchen:** „Wie die App rechnet“ und die Begriffe von A bis Z haben eine Suche. Die Regeln sind nach Abschnitten zugeklappt, statt am Handy über zwanzig Bildschirme zu laufen.
+- **Layouts am Handy bearbeiten:** Einstellungen und Vorschau haben je den ganzen Bildschirm, du wechselst oben zwischen beiden. „Speichern“ erscheint unten, sobald du etwas geändert hast. Auf mittleren Bildschirmen ist die Vorschau größer. Wer mit ungespeicherten Änderungen zurück zur Übersicht geht, wird gefragt.
 - **Textbausteine:** Die Knöpfe für Platzhalter sagen, was sie einsetzen, z. B. „Zahlungsziel in Tagen“.
 - **Leistung archivieren** lässt sich direkt in der Meldung rückgängig machen. Eine neue Version steht unter „Datensicherung & System“ ganz oben.
 - **Auswertungen:** Ein Pfeil zeigt, welche Zeilen sich öffnen lassen, und Projekte führen zur Projektseite.
