@@ -153,6 +153,15 @@ export const HELP = {
     law: "§ 9 Abs. 1 Satz 3 Nr. 4a EStG, für Betriebsausgaben entsprechend.",
     link: { label: "Zu den Fahrten", href: "/fahrten" },
   },
+  homeoffice: {
+    title: "Homeoffice-Tage",
+    short: "Für jeden Arbeitstag zu Hause zählen 6 € als Ausgabe, höchstens 1.260 € im Jahr.",
+    what: "Eine Pauschale für die Arbeit in der eigenen Wohnung. Du brauchst kein eigenes Arbeitszimmer und keine Quittungen, nur eine Liste der Tage.",
+    when: "Hast du für deine Selbständigkeit dauerhaft keinen anderen Arbeitsplatz, zählt jeder Tag, an dem du dafür zu Hause gearbeitet hast, auch wenn du am selben Tag im Büro deines Hauptjobs oder bei Kunden warst. Hast du dafür ein eigenes Büro, zählen nur Tage, an denen du überwiegend zu Hause gearbeitet hast und nicht dort warst. Je Tag gibt es die 6 € nur einmal, für alle Jobs zusammen. Setzt du ein Arbeitszimmer ab oder eine Zweitwohnung wegen des Jobs, gilt die Pauschale dafür nicht zusätzlich.",
+    app: "Die App schlägt Tage mit erfasster Zeit vor, du bestätigst sie. In der EÜR stehen sie in der Zeile für die Tagespauschale, die Liste der Tage liegt im Steuer-Paket.",
+    law: "§ 4 Abs. 5 Satz 1 Nr. 6c EStG, BMF-Schreiben vom 15.08.2023.",
+    link: { label: "Zu den Homeoffice-Tagen", href: "/homeoffice" },
+  },
   versicherungen: {
     title: "Versicherungen",
     short: "Nur betriebliche Versicherungen sind Betriebsausgaben, private nicht.",

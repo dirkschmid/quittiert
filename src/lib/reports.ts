@@ -12,6 +12,7 @@
  *   bemessen nach vereinnahmten Entgelten (netto).
  */
 
+import { countedDays, DAY_RATE, dayCount, homeOfficeAmount, homeOfficeRow, MAX_DAYS, NO_HOME_OFFICE, type HomeOfficeData } from "./home-office";
 import type { TaxCategory } from "./calc";
 import { monthPeriod, quarterPeriod, yearPeriod, type Period } from "./periods";
 import { bookValueAt, depreciationIn, type DepreciableAsset } from "./depreciation";
@@ -77,7 +78,7 @@ export type TaxProfile = { smallBusiness: boolean; method: "IST" | "SOLL" };
 /** Ein Beleg oder eine Rechnung, die in eine Summe eingeflossen ist (für den Drill-down). */
 export type ReportEntry = {
   id: string;
-  kind: "payment" | "invoice" | "receipt" | "asset" | "vat";
+  kind: "payment" | "invoice" | "receipt" | "asset" | "vat" | "homeoffice";
   href: string;
   date: string;
   title: string;
@@ -365,6 +366,7 @@ export function computeIncomeStatement(
   groupOf: (account: string | null) => { code: string; label: string },
   assets: ReportAsset[] = [],
   vatPayments: ReportVatPayment[] = [],
+  homeOffice: HomeOfficeData = NO_HOME_OFFICE,
 ): IncomeStatement {
   // ── Einnahmen: jeder Zahlungseingang im Zeitraum ──
   const smallBiz: ReportEntry[] = [];
@@ -452,6 +454,16 @@ export function computeIncomeStatement(
   if (afa.length) expenses.push({ key: "afa", ref: "AfA", label: "Abschreibungen (AfA)", amount: sum(afa.map((e) => e.amount)), entries: afa });
   const rows = euerVatRows(Number(p.from.slice(0, 4)));
   if (inputTax.length) expenses.push({ key: "vst", ref: `Zeile ${rows.inputTax}`, label: "Gezahlte Vorsteuerbeträge", amount: sum(inputTax.map((e) => e.amount)), entries: inputTax });
+
+  // Tagespauschale fürs Homeoffice: je Monat ein Eintrag, Höchstzahl über das ganze Jahr
+  const homeDays = countedDays(homeOffice).filter((d) => inRange(d, p));
+  if (homeDays.length) {
+    const months = [...new Set(homeDays.map((d) => d.slice(0, 7)))].map((m) => ({ m, days: homeDays.filter((d) => d.startsWith(m)) }));
+    const entries = months.map(({ m, days }): ReportEntry => ({
+      id: `homeoffice-${m}`, kind: "homeoffice", href: `/homeoffice?jahr=${m.slice(0, 4)}`, date: days[0], title: `Homeoffice ${m.slice(5)}/${m.slice(0, 4)}`, detail: `${dayCount(days.length)} ab diesem Datum`, amount: homeOfficeAmount(days.length),
+    }));
+    expenses.push({ key: "homeoffice", ref: `Zeile ${homeOfficeRow(Number(p.from.slice(0, 4)))}`, label: "Homeoffice (Tagespauschale)", hint: `${dayCount(homeDays.length)} zu je ${DAY_RATE} €, höchstens ${MAX_DAYS} Tage im Jahr.`, amount: homeOfficeAmount(homeDays.length), entries });
+  }
 
   const vatPaid = vatInRange("PAYMENT");
   if (vatPaid.length) expenses.push({ key: "vat-paid", ref: `Zeile ${rows.paid}`, label: "An das Finanzamt gezahlte Umsatzsteuer", amount: sum(vatPaid.map((e) => e.amount)), entries: vatPaid });

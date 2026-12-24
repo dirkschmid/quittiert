@@ -56,7 +56,7 @@ test("Seitenwechsel beginnt oben, Zurück behält die Position", async ({ page }
 
   // Bereichsreiter beginnen ebenfalls oben
   await page.goto("/belege");
-  const tabs = page.getByRole("navigation", { name: "Belege, Fahrten und Anlagen" });
+  const tabs = page.getByRole("navigation", { name: "Belege, Fahrten, Homeoffice und Anlagen" });
   await expect(tabs.getByRole("link", { name: "Fahrten" })).toBeVisible();
   await scrollTo(page, 60);
   await tabs.getByRole("link", { name: "Fahrten" }).click();

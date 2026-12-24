@@ -2,6 +2,7 @@ import "server-only";
 import { REVERSE_CHARGE } from "@/lib/receipt-hints";
 import { db } from "@/lib/db";
 import type { TaxCategory } from "@/lib/calc";
+import type { HomeOfficeData } from "@/lib/home-office";
 import { toDateInput } from "@/lib/dates";
 import { inPeriod, vatDueDate, type Period } from "@/lib/periods";
 import {
@@ -108,6 +109,12 @@ export async function loadVatPayments(): Promise<ReportVatPayment[]> {
   }));
 }
 
+/** Homeoffice-Tage und die im Hauptjob angesetzten Tage je Jahr */
+export async function loadHomeOffice(): Promise<HomeOfficeData> {
+  const [days, years] = await Promise.all([db.homeOfficeDay.findMany({ where: { atHome: true }, select: { date: true }, orderBy: { date: "asc" } }), db.homeOfficeYear.findMany()]);
+  return { days: days.map((d) => d.date), otherJobDays: Object.fromEntries(years.map((y) => [y.year, y.otherJobDays])) };
+}
+
 const accountName = (code: string | null) => accountLabel(code);
 /** EÜR-Gruppe je Konto; zusammengelegte Konten (4925 → 4920) landen in einer Zeile. */
 export const groupOf = (code: string | null) => {
@@ -122,11 +129,11 @@ import { elsterReadiness } from "@/lib/elster/readiness";
 
 /** Alles für /berichte und den Export eines Zeitraums. */
 export async function loadReports(year: number, periodCode: string | undefined) {
-  const [company, docs, receipts, assets, vatPayments] = await Promise.all([getCompanySettings(), loadDocuments(), loadReceipts(), loadAssets(), loadVatPayments()]);
+  const [company, docs, receipts, assets, vatPayments, homeOffice] = await Promise.all([getCompanySettings(), loadDocuments(), loadReceipts(), loadAssets(), loadVatPayments(), loadHomeOffice()]);
   const profile: TaxProfile = { smallBusiness: company ? company.isSmallBusiness : true, method: company?.taxationMethod ?? "IST" };
   const period: Period = parseReportPeriod(year, periodCode);
   const previous = previousYearPeriod(period);
-  const statement = computeIncomeStatement(docs, receipts, period, profile, groupOf, assets, vatPayments);
+  const statement = computeIncomeStatement(docs, receipts, period, profile, groupOf, assets, vatPayments, homeOffice);
   // Noch nicht verbuchte Belege (zu prüfen, Klärungsbedarf) im Zeitraum oder ohne Datum: fehlen in den Zahlen
   const pendingReceipts = await db.receipt.count({
     where: {
@@ -152,7 +159,7 @@ export async function loadReports(year: number, periodCode: string | undefined) 
   const undecidedReverseCharge = zeroTax
     .filter((r) => REVERSE_CHARGE.test(`${r.supplierName ?? ""}\n${r.ocrText ?? ""}\n${r.description ?? ""}`))
     .map((r) => ({ id: r.id, supplier: r.supplierName ?? "Unbekannter Lieferant", date: iso(r.receiptDate!) }));
-  const prevStatement = computeIncomeStatement(docs, receipts, previous, profile, groupOf, assets, vatPayments);
+  const prevStatement = computeIncomeStatement(docs, receipts, previous, profile, groupOf, assets, vatPayments, homeOffice);
 
   const years = new Set<number>([new Date().getFullYear(), year]);
   for (const d of docs) {
@@ -160,6 +167,8 @@ export async function loadReports(year: number, periodCode: string | undefined) 
     for (const p of d.payments) years.add(Number(p.date.slice(0, 4)));
   }
   for (const r of receipts) for (const v of [r.receiptDate, r.paidAt]) if (v) years.add(Number(v.slice(0, 4)));
+
+  for (const d of homeOffice.days) years.add(Number(d.slice(0, 4)));
 
   return {
     profile,

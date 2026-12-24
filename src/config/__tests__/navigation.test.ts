@@ -16,6 +16,7 @@ describe("Menü", () => {
   it("genau ein Punkt ist aktiv, auch auf Seiten ohne eigenen Menüpunkt", () => {
     expect(active("/")).toEqual(["Dashboard"]);
     expect(active("/fahrten")).toEqual(["Belege"]);
+    expect(active("/homeoffice")).toEqual(["Belege"]);
     expect(active("/belege/abc")).toEqual(["Belege"]);
     expect(active("/vorlagen")).toEqual(["Einstellungen"]);
     expect(active("/vorlagen/xyz")).toEqual(["Einstellungen"]);

@@ -4,6 +4,14 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+**Neu**
+- **Homeoffice-Tage** (Belege › Homeoffice): Für jeden Tag, an dem du zu Hause für deine Selbständigkeit gearbeitet hast, zählen 6 € als Ausgabe, höchstens 1.260 € im Jahr. quittiert schlägt Tage mit erfasster Zeit vor, du bestätigst sie im Kalender.
+- **Neben einer Anstellung:** Du gibst an, wie viele Homeoffice-Tage du schon im Hauptjob ansetzt, sie gehen von der Höchstzahl ab.
+- Die Tage stehen in der EÜR in der amtlichen Zeile (2026: 67, bis 2025: 66), die Liste liegt im Steuer-Paket, und der Jahresabschluss erinnert an offene Tage.
+
+**Gut zu wissen**
+- Der DATEV-Export enthält die Tagespauschale nicht, weil es dazu keinen Beleg gibt. Die Liste im Steuer-Paket reicht deiner Steuerberatung.
+
 ## 0.110.0 · 24.12.2026 · Reverse Charge in der Voranmeldung
 
 Einkäufe bei Anbietern im Ausland stehen jetzt in der Umsatzsteuer-Voranmeldung, und die EÜR nennt die Zeilen des Vordrucks 2026.

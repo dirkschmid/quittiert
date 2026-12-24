@@ -93,6 +93,12 @@ Was quittiert heute kann, nach Bereichen. Wann etwas dazukam und was dabei zu be
 - **Steuer-Paket und DATEV:** Anlagenverzeichnis je Zeitraum als CSV (wie Anlage AVEÜR: Anfangswert, Zugang, AfA, Abgang, Endwert); im DATEV-Export geht der Beleg einer Anlage auf das Anlagekonto (0490, Pkw 0320), dazu AfA (4830), Einlage (1890), Abgang (2310) und Entnahme (1800 an 8920).
 - **Anlagenverzeichnis** mit AfA und Restwert je Jahr, Link zum Beleg; AfA als eigene Zeile in der EÜR mit Drilldown, auch in Dashboard und verfügbarem Netto. Anlegen und Entfernen stehen im Änderungsprotokoll; der Beleg einer Anlage lässt sich nicht löschen.
 
+## Homeoffice (`/homeoffice`)
+- Kalender des Jahres (am Handy ein Monat) zum Antippen der Tage, an denen zu Hause gearbeitet wurde; „Heute eintragen“ mit einem Klick.
+- Vorschläge aus der Zeiterfassung: alle übernehmen, einzelne antippen oder ablehnen, mit „Rückgängig“.
+- Tagespauschale 6 € je Tag, höchstens 210 Tage im Jahr, abzüglich der Tage im Hauptjob. Ab 2023.
+- Automatisch in EÜR, verfügbarem Netto (Dashboard), Steuer-Paket (Liste als CSV) und Jahresabschluss.
+
 ## Fahrten (`/fahrten`)
 - Betriebliche Fahrten mit dem privaten Auto: Start, Ziel, Zweck, Datum, Kilometer, Satz (Standard 0,30 € je km), Betrag live.
 - Eigenbeleg als PDF mit fortlaufender Nummer `EB-JJJJ-0001`, archiviert mit SHA-256 und verbucht auf SKR03 4673 ohne Vorsteuer, damit direkt in der EÜR. Danach festgeschrieben (Trigger).

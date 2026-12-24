@@ -1,6 +1,7 @@
 import {
   BarChart3,
   FileText,
+  House,
   Laptop,
   Repeat,
   LayoutDashboard,
@@ -46,7 +47,7 @@ const invoices: NavItem = {
   keywords: ["invoice", "xrechnung", "e-rechnung"],
   badge: "overdue",
 };
-const receipts: NavItem = { title: "Belege", href: "/belege", icon: Receipt, keywords: ["ausgaben", "ocr", "quittung", "fahrten"], badge: "inbox", also: ["/fahrten", "/anlagen"] };
+const receipts: NavItem = { title: "Belege", href: "/belege", icon: Receipt, keywords: ["ausgaben", "ocr", "quittung", "fahrten"], badge: "inbox", also: ["/fahrten", "/homeoffice", "/anlagen"] };
 const bank: NavItem = {
   title: "Bankabgleich",
   href: "/bankabgleich",
@@ -77,6 +78,7 @@ const trips: NavItem = {
 };
 // Reiter ohne eigenen Menüpunkt (Entscheidung E3): über die Bereichsreiter und die Befehlspalette erreichbar
 const assets: NavItem = { title: "Anlagen", href: "/anlagen", icon: Laptop, keywords: ["afa", "abschreibung", "gerät", "laptop", "einlage", "möbel"] };
+const homeOffice: NavItem = { title: "Homeoffice", href: "/homeoffice", icon: House, keywords: ["tagespauschale", "arbeitszimmer", "zuhause", "zu hause", "pauschale", "nebenberuf"] };
 const subscriptions: NavItem = { title: "Abos", href: "/rechnungen/abos", icon: Repeat, keywords: ["wiederkehrend", "retainer", "monatlich", "abo"], module: "recurring" };
 const customers: NavItem = { title: "Kunden", href: "/kunden", icon: Users, keywords: ["kontakte", "debitoren"] };
 const templates: NavItem = { title: "Layouts", href: "/vorlagen", icon: Palette, keywords: ["template", "vorlagen", "design", "aussehen"] };
@@ -103,9 +105,10 @@ export const navGroups: NavGroupConfig[] = [
 export const RECEIPT_SECTIONS = [
   { href: "/belege", label: "Belege" },
   { href: "/fahrten", label: "Fahrten", module: "trips" as WorkModule },
+  { href: "/homeoffice", label: "Homeoffice" },
   { href: "/anlagen", label: "Anlagen" },
 ];
-export const RECEIPT_SECTIONS_LABEL = "Belege, Fahrten und Anlagen";
+export const RECEIPT_SECTIONS_LABEL = "Belege, Fahrten, Homeoffice und Anlagen";
 
 /** Bereichsreiter der Rechnungen: Abos gehören dazu, statt nur als Link erreichbar zu sein (Entscheidung E3) */
 export const INVOICE_SECTIONS = [
@@ -114,7 +117,7 @@ export const INVOICE_SECTIONS = [
 ];
 
 /** Alles, was die Befehlspalette findet: das Menü plus Seiten ohne eigenen Menüpunkt. */
-export const allNav: NavItem[] = [...navGroups.flatMap((g) => g.items), trips, assets, subscriptions, templates];
+export const allNav: NavItem[] = [...navGroups.flatMap((g) => g.items), trips, homeOffice, assets, subscriptions, templates];
 
 /** Gilt ein Menüpunkt auf dieser Seite als aktiv? Startseite nur exakt, sonst auch Unterseiten und `also`. */
 export function isNavActive(pathname: string, item: Pick<NavItem, "href" | "also">) {
@@ -166,6 +169,7 @@ export const segmentLabels: Record<string, string> = {
   abos: "Abos",
   zeiterfassung: "Zeiterfassung",
   fahrten: "Fahrten",
+  homeoffice: "Homeoffice",
   projekte: "Projekte",
 };
 

@@ -31,6 +31,7 @@ const PAGES = [
   "/projekte",
   "/zeiterfassung",
   "/fahrten",
+  "/homeoffice",
   "/vorlagen",
   "/einstellungen", "/einstellungen/steuern", "/einstellungen/dokumente", "/einstellungen/arbeitsweise",
   "/einstellungen/leistungen",
