@@ -4,6 +4,10 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+## 0.107.1 · 24.12.2026 · Rechnung am Handy besser bedienbar
+
+Korrekturen nach dem ersten Ausprobieren der neuen Rechnung am Handy.
+
 **Verbessert**
 - **Rechnung am Handy, größere Felder:** „Weitere Angaben“, Konditionen und „Abschnitte bearbeiten“ haben jetzt Felder in Fingergröße mit gut lesbarer Schrift. Konditionen öffnest du mit einem Tipp, Verschieben und Entfernen stehen groß darunter.
 
