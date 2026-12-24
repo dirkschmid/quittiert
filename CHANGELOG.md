@@ -4,6 +4,10 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+## 0.111.0 · 24.12.2026 · Homeoffice-Tage
+
+Arbeitstage zu Hause zählen jetzt als Ausgabe in der EÜR, auch wenn du neben einer Anstellung selbständig bist.
+
 **Neu**
 - **Homeoffice-Tage** (Belege › Homeoffice): Für jeden Tag, an dem du zu Hause für deine Selbständigkeit gearbeitet hast, zählen 6 € als Ausgabe, höchstens 1.260 € im Jahr. quittiert schlägt Tage mit erfasster Zeit vor, du bestätigst sie im Kalender.
 - **Neben einer Anstellung:** Du gibst an, wie viele Homeoffice-Tage du schon im Hauptjob ansetzt, sie gehen von der Höchstzahl ab.
