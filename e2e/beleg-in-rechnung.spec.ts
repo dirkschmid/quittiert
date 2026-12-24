@@ -42,12 +42,13 @@ test("Beleg in eine Rechnung übernehmen", async ({ page }) => {
 
   const picker = page.getByRole("button", { name: "Beleg übernehmen" });
   const search = page.getByPlaceholder("Lieferant, Nummer oder Betrag …");
-  await look(page, "beleg-auswahl", "[data-radix-popper-content-wrapper]", async () => {
+  await look(page, "beleg-auswahl", "[role=dialog]", async () => {
     if (await search.isVisible()) await page.keyboard.press("Escape");
     await expect(search).toBeHidden();
     await picker.evaluate((el) => el.scrollIntoView({ block: "center" }));
     await picker.click();
     await expect(search).toBeVisible();
+    await page.waitForTimeout(250); // Einblenden abwarten, sonst misst axe halbe Deckkraft
   });
   await expect(page.getByRole("option", { name: /Bahn Hinfahrt/ })).toHaveCount(0);
   await search.fill("Rückfahrt");

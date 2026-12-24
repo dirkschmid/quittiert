@@ -5,6 +5,7 @@ import { ArrowDown, ArrowUp, Check, Pencil, Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { ConditionBlockPicker } from "./block-picker";
 import { conditionLine, fillPlaceholders, parseConditionLine, PLACEHOLDERS, type ConditionBlockData, type PlaceholderValues } from "./blocks";
 
@@ -30,6 +31,8 @@ export function ConditionsList({
 }) {
   // Ein leerer Punkt bleibt nur stehen, solange er bearbeitet wird (neuer eigener Punkt); Indizes folgen `lines`
   const [editing, setEditing] = useState<number | null>(null);
+  // Am Handy öffnet ein Tipp den Punkt; Verschieben und Entfernen stehen dann groß darunter
+  const mobile = useIsMobile();
   const items = lines.map(parseConditionLine);
   const visible = items.map((it, i) => ({ it, i })).filter(({ it, i }) => it.title || it.text || i === editing);
 
@@ -61,7 +64,7 @@ export function ConditionsList({
   return (
     <div className="space-y-2" id={id}>
       <div className="flex items-center justify-between gap-2">
-        <p className="text-sm font-medium">Konditionen</p>
+        <p className="text-sm font-medium max-md:text-base">Konditionen</p>
         <ConditionBlockPicker blocks={blocks} lines={lines} onChange={onChange} lang={lang} />
       </div>
 
@@ -70,7 +73,7 @@ export function ConditionsList({
           Noch keine Konditionen. Wähle Bausteine wie Zahlung oder Abnahme oder schreib einen eigenen Punkt.
         </p>
       ) : (
-        <ol className="divide-y rounded-lg border">
+        <ol className="divide-y rounded-lg border max-md:bg-card">
           {visible.map(({ it, i }, n) => {
             const label = it.title || `Punkt ${n + 1}`;
             return (
@@ -82,7 +85,7 @@ export function ConditionsList({
                       onChange={(e) => update(i, { title: e.target.value })}
                       placeholder="Titel, z. B. Zahlung (optional)"
                       aria-label={`Titel von ${label}`}
-                      className="h-8 text-sm font-medium"
+                      className="h-8 font-medium max-md:h-12 md:text-sm"
                     />
                     <Textarea
                       value={it.text}
@@ -90,18 +93,45 @@ export function ConditionsList({
                       placeholder="Text der Kondition"
                       aria-label={`Text von ${label}`}
                       rows={2}
-                      className="text-sm"
+                      className="text-base md:text-sm"
                       autoFocus={!it.text}
                     />
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <p className="text-xs text-muted-foreground">
                         Platzhalter füllt das Dokument: {PLACEHOLDERS.map((p) => `{${p.key}}`).join(", ")}
                       </p>
-                      <Button type="button" size="sm" variant="outline" onClick={finish}>
-                        <Check /> Fertig
-                      </Button>
+                      {!mobile && (
+                        <Button type="button" size="sm" variant="outline" onClick={finish}>
+                          <Check /> Fertig
+                        </Button>
+                      )}
                     </div>
+                    {mobile && (
+                      <div className="flex gap-2">
+                        <Button type="button" variant="outline" className="size-11" onClick={() => move(i, -1)} disabled={i === 0 || !(it.title.trim() || it.text.trim())} aria-label={`${label} nach oben`}>
+                          <ArrowUp />
+                        </Button>
+                        <Button type="button" variant="outline" className="size-11" onClick={() => move(i, 1)} disabled={i === items.length - 1 || !(it.title.trim() || it.text.trim())} aria-label={`${label} nach unten`}>
+                          <ArrowDown />
+                        </Button>
+                        <Button type="button" variant="outline" className="size-11" onClick={() => remove(i)} aria-label={`${label} entfernen`}>
+                          <X />
+                        </Button>
+                        <Button type="button" variant="outline" className="h-11 flex-1 text-base" onClick={finish}>
+                          <Check /> Übernehmen
+                        </Button>
+                      </div>
+                    )}
                   </div>
+                ) : mobile ? (
+                  <button type="button" onClick={() => setEditing(i)} className="flex min-h-11 w-full items-center gap-3 rounded-sm text-left text-base outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                    <span className="min-w-0 flex-1">
+                      {it.title && <span className="block font-medium">{it.title}</span>}
+                      <span className="block text-sm text-muted-foreground">{fillPlaceholders(it.text, placeholders) || "(ohne Text)"}</span>
+                    </span>
+                    <Pencil className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                    <span className="sr-only">bearbeiten</span>
+                  </button>
                 ) : (
                   <div className="flex items-start gap-2">
                     <button type="button" onClick={() => setEditing(i)} className="min-w-0 flex-1 rounded-sm text-left text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring">
@@ -130,7 +160,7 @@ export function ConditionsList({
         </ol>
       )}
 
-      <Button type="button" variant="ghost" size="sm" onClick={addOwn}>
+      <Button type="button" variant="ghost" size="sm" className="max-md:h-11 max-md:text-base" onClick={addOwn}>
         <Plus /> Eigener Punkt
       </Button>
     </div>
