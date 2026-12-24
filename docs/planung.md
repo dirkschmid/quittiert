@@ -169,7 +169,7 @@ Seit 0.92 erledigt: „Spalten zuordnen“ mit Vorschau, Bankprofile, „Zuordnu
 
 ## Bankumsätze automatisch abrufen
 
-- **Vivid Business API** (offene Beta, API-Schlüssel, letzte 90 Tage): einfach anzubinden, keine TAN. Laut Dokumentation fehlen bei Überweisungen aber Verwendungszweck sowie Name und IBAN des Gegenübers; Zahlungseingänge ließen sich dann nur über Betrag und Datum zuordnen. Erst mit echtem Schlüssel prüfen, welche Felder kommen; bis dahin bleibt der CSV-Export. Aufwand für den Einbau etwa ein Tag.
+- **Vivid Business API** (offene Beta, API-Schlüssel, letzte 90 Tage): einfach anzubinden, keine TAN. Laut Dokumentation fehlen bei Überweisungen aber Verwendungszweck sowie Name und IBAN des Gegenübers; Zahlungseingänge ließen sich dann nur über Betrag und Datum zuordnen. Erst mit echtem Schlüssel prüfen, welche Felder kommen; bis dahin bleibt der CSV-Export. Der Zugang setzt einen kostenpflichtigen Tarif voraus. Ein erster Einbau liegt im Branch `feat/bankabruf-vivid` und ruht, bis ihn jemand mit einem solchen Konto prüfen kann.
 - **FinTS** für klassische Banken (Sparkassen, Volksbanken …): Produktregistrierung bei der Deutschen Kreditwirtschaft, TAN-Verfahren, Eigenheiten je Bank; etwa zwei bis vier Wochen. Nur, wenn sich viele Nutzer das wünschen.
 
 ## Voranmeldung an ELSTER übergeben

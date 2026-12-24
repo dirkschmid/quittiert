@@ -4,6 +4,10 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+## 0.107.0 · 24.12.2026 · Rechnung am Handy und Belege weiterberechnen
+
+Rechnungen lassen sich am Handy Schritt für Schritt schreiben, und ausgelegte Kosten kommen direkt vom Beleg in die Rechnung. Vierstellige Mengen werden wieder richtig berechnet.
+
 **Neu**
 - **Rechnung am Handy Schritt für Schritt (zum Ausprobieren):** Statt vieler Felder auf einer langen Seite zeigt der Entwurf eine Übersicht, die sich wie die Rechnung liest. Ein Tipp auf Kunde, Datum oder eine Position öffnet eine eigene Seite mit nur diesen Feldern, die Zurück-Taste schließt sie wieder. „Prüfen“ zeigt vor dem Festschreiben, was noch fehlt, und führt direkt dorthin. Einschalten am Handy im Rechnungsentwurf über „Ausprobieren“, zurück geht es jederzeit im Menü. Angebote und der Editor am großen Bildschirm bleiben vorerst, wie sie sind.
 - **Beleg in eine Rechnung übernehmen:** Eine Bahnfahrt, ein Hotel oder Material für einen Kunden kommt mit einem Klick als Position in die Rechnung, am verbuchten Beleg über „In Rechnung übernehmen“ oder im Entwurf über „Beleg übernehmen“. Text und Betrag stehen gleich drin und lassen sich ändern. Übernommen wird der Nettobetrag mit dem Steuersatz deiner Leistung, als Kleinunternehmer der Bruttobetrag. Der Beleg zeigt danach, in welcher Rechnung er steht, und lässt sich kein zweites Mal weiterberechnen. Löschst du die Position oder stornierst du die Rechnung, ist er wieder frei.
