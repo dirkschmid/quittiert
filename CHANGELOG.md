@@ -4,6 +4,9 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+**Behoben**
+- **Seitenwechsel:** Wer ein Stück gescrollt hatte und dann den Bereich wechselte, sah den Titel der neuen Seite teils unter der Kopfzeile. Jetzt beginnt jede Seite oben, „Zurück“ behält die Position.
+
 ## 0.108.1 · 24.12.2026 · Belege am Handy
 
 Am Beleg findest du am Handy sofort zurück, und das Original öffnet groß auf Tipp.

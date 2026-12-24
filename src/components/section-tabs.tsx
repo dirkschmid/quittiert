@@ -31,7 +31,6 @@ export function SectionTabs({ items, label, className }: { items: SectionTab[]; 
               <Link
                 href={i.href}
                 aria-current={active ? "page" : undefined}
-                scroll={false}
                 className={cn(
                   "-mb-px inline-flex h-10 items-center border-b-2 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:rounded-sm focus-visible:ring-[3px] focus-visible:ring-ring/50",
                   active ? "border-foreground text-foreground" : "border-transparent text-foreground/70 hover:border-foreground/30 hover:text-foreground",
