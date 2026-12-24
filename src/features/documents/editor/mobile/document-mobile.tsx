@@ -14,28 +14,31 @@ import { Textarea } from "@/components/ui/textarea";
 import { formatCount, formatCurrency, formatDate } from "@/lib/format";
 import type { EditorCustomer } from "../../queries";
 import type { Requirement } from "../../requirements";
-import { allSections } from "../../structure";
+import { allSections, sectionKind } from "../../structure";
 import type { DocumentDraft, DraftItem } from "../../types";
-import { BuyerFields, DateFields, type InvoiceViewProps, LeaveDialog, TextFields } from "../invoice-fields";
+import { estimateOptions, itemAmount, quoteExtras, sectionAmount, sectionLabel } from "../quote-steps";
+import { BuyerFields, DateFields, docWords, type DocumentViewProps, LeaveDialog, TextFields } from "../view-fields";
 import { TotalsCard } from "../totals-card";
 import { isBlankItem, itemSummary, type MobileView, requirementView, withItemStep, withNewItem, withoutBlankItems, withoutItem, withRestoredItem, withSection } from "./draft-steps";
 import { ItemPanel } from "./item-panel";
 import { Panel, Row, RowGroup } from "./panel";
 
-type Props = InvoiceViewProps & {
+type Props = DocumentViewProps & {
   /** Seite offen? Dann bleibt diese Ansicht auch im Querformat stehen */
   onPanel: (open: boolean) => void;
 };
 
 /**
- * Rechnung am Handy: Die Übersicht liest sich wie die Rechnung selbst, ein Tipp auf eine Zeile öffnet eine eigene Seite
+ * Rechnung und Angebot am Handy: Die Übersicht liest sich wie das Dokument selbst, ein Tipp auf eine Zeile öffnet eine eigene Seite
  * mit nur diesen Feldern. Der Entwurf, das Rechnen und das Speichern gehören dem DocumentEditor.
  */
-export function InvoiceMobile(p: Props) {
+export function DocumentMobile(p: Props) {
   const { draft, setDraft, calc, requirements, slots } = p;
   const { view, open, close } = usePanels(() => setDraft((d) => ({ ...d, items: withoutBlankItems(d.items) })), p.onPanel);
   const [leaving, setLeaving] = useState(false);
   const patch = (v: Partial<DocumentDraft>) => setDraft((d) => ({ ...d, ...v }));
+  const isInvoice = draft.type === "INVOICE";
+  const words = docWords(draft.type);
   const missing = (...fields: Requirement["field"][]) => requirements.some((r) => fields.includes(r.field));
 
   const sections = allSections(draft.structure);
@@ -45,11 +48,15 @@ export function InvoiceMobile(p: Props) {
   // Auch leere Abschnitte zeigen: Dort lässt sich direkt eine Position anlegen
   const groups = [
     // Wie im PDF: Positionen ohne Abschnitt stehen vor den Teilen
-    ...(free.length ? [{ key: "", part: "", title: sections.length ? "Ohne Abschnitt" : "", rows: free }] : []),
+    ...(free.length ? [{ key: "", part: "", title: sections.length ? "Ohne Abschnitt" : "", section: undefined, kind: "fest" as const, label: "", amount: formatCurrency(free.reduce((sum, r) => sum + (r.item.estimate ? 0 : (calc.lines[r.index]?.net ?? 0)), 0)), rows: free }] : []),
     ...sections.map(({ part, section }, i) => ({
       key: section.key,
       part: part !== sections[i - 1]?.part ? `${part.key} ${part.title}`.trim() : "",
       title: `${section.key} ${section.title}`,
+      section,
+      kind: sectionKind(section),
+      label: sectionLabel(section, draft.items),
+      amount: sectionAmount(section, draft.items, calc.lines, formatCurrency),
       rows: rows.filter((r) => r.item.section === section.key),
     })),
   ];
@@ -70,6 +77,7 @@ export function InvoiceMobile(p: Props) {
   const service = !draft.serviceDateStart ? "" : draft.serviceDateEnd && draft.serviceDateEnd !== draft.serviceDateStart ? `${formatDate(draft.serviceDateStart)} bis ${formatDate(draft.serviceDateEnd)}` : formatDate(draft.serviceDateStart);
   const place = [draft.buyer.street, [draft.buyer.zip, draft.buyer.city].filter(Boolean).join(" ")].filter(Boolean).join(", ");
   const conditions = draft.structure?.conditions.length ?? 0;
+  const scope = [...(draft.structure?.notIncluded ?? []), ...(draft.structure?.costNotes ?? [])].filter((x) => x.trim());
 
   return (
     <div className="space-y-5 pb-20">
@@ -80,13 +88,13 @@ export function InvoiceMobile(p: Props) {
           </Button>
         ) : (
           <Button variant="ghost" size="icon" className="-ml-2 size-11" asChild>
-            <Link href="/rechnungen" aria-label="Zurück zur Übersicht">
+            <Link href={words.base} aria-label="Zurück zur Übersicht">
               <ArrowLeft />
             </Link>
           </Button>
         )}
         <div className="min-w-0 flex-1 pt-1">
-          <h1 className="font-heading text-2xl font-medium tracking-[-0.035em]">Rechnung</h1>
+          <h1 className="font-heading text-2xl font-medium tracking-[-0.035em]">{words.noun}</h1>
           <p className="text-sm text-muted-foreground" aria-live="polite">
             {p.status}
           </p>
@@ -114,10 +122,10 @@ export function InvoiceMobile(p: Props) {
       {slots.companyNotice}
 
       <RowGroup>
-        <Row empty={!draft.buyer.name.trim()} title={draft.buyer.name.trim() || "Kunde wählen"} sub={place || (draft.buyer.name ? null : "Anschrift und Zahlungsziel kommen von selbst")} open={draft.buyer.name.trim() && missing("buyer") ? "Angaben zum Kunden fehlen noch" : null} onClick={() => open({ page: "buyer" })} />
+        <Row empty={!draft.buyer.name.trim()} title={draft.buyer.name.trim() || "Kunde wählen"} sub={place || (draft.buyer.name ? null : isInvoice ? "Anschrift und Zahlungsziel kommen von selbst" : "Anschrift und Steuerart kommen von selbst")} open={draft.buyer.name.trim() && missing("buyer") ? "Angaben zum Kunden fehlen noch" : null} onClick={() => open({ page: "buyer" })} />
         <Row
-          title={draft.issueDate ? `Rechnung vom ${formatDate(draft.issueDate)}` : "Rechnungsdatum"}
-          sub={[draft.dueDate && `Fällig am ${formatDate(draft.dueDate)}`, service && `Leistung ${service}`].filter(Boolean).join(" · ")}
+          title={draft.issueDate ? `${words.noun} vom ${formatDate(draft.issueDate)}` : `${words.noun}sdatum`}
+          sub={[isInvoice ? draft.dueDate && `Fällig am ${formatDate(draft.dueDate)}` : draft.validUntil ? `Gültig bis ${formatDate(draft.validUntil)}` : "Ohne Frist", service && `Leistung ${service}`].filter(Boolean).join(" · ")}
           open={missing("dueDate") ? "Fälligkeit fehlt noch" : missing("serviceDateStart", "serviceDateEnd") ? "Leistungszeitraum fehlt noch" : null}
           onClick={() => open({ page: "dates" })}
         />
@@ -141,7 +149,12 @@ export function InvoiceMobile(p: Props) {
             {g.title && (
               <div className="flex items-baseline justify-between gap-3 px-1 text-sm text-muted-foreground">
                 <h3 className="min-w-0 font-medium">{g.title}</h3>
-                {g.rows.length > 1 && <p className="num shrink-0">{formatCurrency(g.rows.reduce((sum, r) => sum + (calc.lines[r.index]?.net ?? 0), 0))}</p>}
+                {(g.rows.length > 1 || g.label) && (
+                  <p className="shrink-0 text-right">
+                    {g.label && <span className="block">{g.label}</span>}
+                    {g.rows.length > 0 && <span className="num">{g.amount}</span>}
+                  </p>
+                )}
               </div>
             )}
             {g.rows.length > 0 && (
@@ -150,7 +163,7 @@ export function InvoiceMobile(p: Props) {
                 sorting ? (
                   <SortRow key={item.key} title={item.title.trim() || "Ohne Bezeichnung"} onMove={(d) => patch({ items: withItemStep(draft.items, item.key, d, order) })} first={index === printed[0]?.index} last={index === printed.at(-1)?.index} />
                 ) : (
-                <Row key={item.key} title={item.title.trim() || "Ohne Bezeichnung"} sub={itemSummary(item, formatCurrency)} amount={formatCurrency(calc.lines[index]?.net ?? 0)} onClick={() => open({ page: "item", key: item.key })} />
+                <Row key={item.key} title={item.title.trim() || "Ohne Bezeichnung"} sub={`${item.estimate && g.kind === "fest" ? "Richtwert · " : ""}${itemSummary(item, formatCurrency)}`} amount={itemAmount(item, calc.lines[index], formatCurrency, g.section, draft.items)} onClick={() => open({ page: "item", key: item.key })} />
                 ),
               )}
             </RowGroup>
@@ -167,16 +180,26 @@ export function InvoiceMobile(p: Props) {
             <Plus /> {sections.length ? "Position ohne Abschnitt" : "Position hinzufügen"}
           </Button>
         )}
-        {sections.length > 0 && <p className="px-1 text-sm text-muted-foreground">Teile und Abschnitte änderst du am großen Bildschirm.</p>}
+        {sections.length > 0 ? (
+          <p className="px-1 text-sm text-muted-foreground">Teile und Abschnitte änderst du am großen Bildschirm.</p>
+        ) : (
+          !isInvoice && <p className="px-1 text-sm text-muted-foreground">Abschnitte, Optionen und laufende Kosten legst du am großen Bildschirm an.</p>
+        )}
         <div className="flex flex-wrap gap-2 empty:hidden">
           {slots.imports}
         </div>
         {slots.notices}
       </section>
 
-      {rows.length > 0 && <TotalsCard calc={calc} smallBusiness={p.smallBusiness} />}
+      {rows.length > 0 && <TotalsCard calc={calc} smallBusiness={p.smallBusiness} extras={isInvoice ? [] : quoteExtras(draft.structure, draft.items, calc.lines, formatCurrency)} />}
 
       <RowGroup>
+        {!isInvoice && (
+          <>
+            <Row empty={!p.planLines.length} title="Zahlungsplan" sub={p.planLines.join(" · ") || "Abschläge vor Projektende, optional"} open={requirements.some((r) => r.message.startsWith("Zahlungsplan")) ? "Anteile fehlen noch oder sind zu hoch" : null} onClick={() => open({ page: "plan" })} />
+            <Row empty={!scope.length} title="Nicht enthalten und Kostenhinweise" sub={scope.join(" · ") || "Optional"} onClick={() => open({ page: "scope" })} />
+          </>
+        )}
         <Row title="Schlusstext und Bedingungen" sub={[conditions > 0 && formatCount(conditions, "Bedingung", "Bedingungen"), draft.closingText.trim() || "Schlusstext aus dem Layout"].filter(Boolean).join(" · ")} onClick={() => open({ page: "closing" })} />
         <Row title="Weitere Angaben" sub={p.moreSummary} onClick={() => open({ page: "more" })} />
       </RowGroup>
@@ -222,6 +245,8 @@ type PageProps = Props & { view: MobileView; open: (v: MobileView) => void; clos
 /** Die geöffnete Seite */
 function Page({ view, open, close, patch, addItem, ...p }: PageProps) {
   const { draft, errors, slots } = p;
+  const isInvoice = draft.type === "INVOICE";
+  const words = docWords(draft.type);
   const done = (
     <Button className="h-12 flex-1 text-base" onClick={close}>
       Fertig
@@ -233,6 +258,7 @@ function Page({ view, open, close, patch, addItem, ...p }: PageProps) {
       const index = draft.items.findIndex((it) => it.key === view.key);
       const item = draft.items[index];
       if (!item) return null;
+      const own = allSections(draft.structure).find((x) => x.section.key === item.section)?.section;
       const update = (v: Partial<DraftItem>) => p.setDraft((d) => ({ ...d, items: d.items.map((it) => (it.key === item.key ? { ...it, ...v } : it)) }));
       // Verschieben innerhalb des Abschnitts, sonst passiert in gegliederten Rechnungen scheinbar nichts
       const siblings = draft.items.map((it, i) => ({ it, i })).filter(({ it }) => it.section === item.section);
@@ -253,7 +279,9 @@ function Page({ view, open, close, patch, addItem, ...p }: PageProps) {
       return (
         <ItemPanel
           item={item}
-          line={p.calc.lines[index]}
+          invoice={isInvoice}
+          estimate={estimateOptions(!isInvoice, own, item, draft.items)}
+          amount={itemAmount(item, p.calc.lines[index], formatCurrency, own, draft.items)}
           position={local + 1}
           count={siblings.length}
           services={p.catalog}
@@ -276,21 +304,21 @@ function Page({ view, open, close, patch, addItem, ...p }: PageProps) {
 
     case "dates":
       return (
-        <Panel title="Datum und Frist" description="Rechnungsdatum, Leistungszeitraum und Fälligkeit" footer={done}>
+        <Panel title="Datum und Frist" description={isInvoice ? "Rechnungsdatum, Leistungszeitraum und Fälligkeit" : "Angebotsdatum, Gültigkeit und Zeitraum"} footer={done}>
           <DateFields draft={draft} patch={patch} errors={errors} id="m" touch />
         </Panel>
       );
 
     case "text":
       return (
-        <Panel title="Betreff und Einleitung" description="Steht in der Rechnung über den Positionen" footer={done}>
+        <Panel title="Betreff und Einleitung" description={`Steht ${words.inside} über den Positionen`} footer={done}>
           <TextFields draft={draft} patch={patch} defaults={p.defaults} onSalutation={p.onSalutation} id="m" touch />
         </Panel>
       );
 
     case "closing":
       return (
-        <Panel title="Schlusstext und Bedingungen" description="Steht in der Rechnung unter der Summe" footer={done}>
+        <Panel title="Schlusstext und Bedingungen" description={`Steht ${words.inside} unter der Summe`} footer={done}>
           <Field>
             <FieldLabel htmlFor="m-closing">Schlusstext</FieldLabel>
             <Textarea id="m-closing" rows={5} value={draft.closingText} onChange={(e) => patch({ closingText: e.target.value })} placeholder={p.defaults.closing} className="text-base" />
@@ -299,9 +327,23 @@ function Page({ view, open, close, patch, addItem, ...p }: PageProps) {
         </Panel>
       );
 
+    case "plan":
+      return (
+        <Panel title="Zahlungsplan" description="Abschläge und Schlussrechnung" footer={done}>
+          {slots.plan}
+        </Panel>
+      );
+
+    case "scope":
+      return (
+        <Panel title="Nicht enthalten und Kostenhinweise" description="Steht im Angebot unter der Summe" footer={done}>
+          {slots.scope}
+        </Panel>
+      );
+
     case "more":
       return (
-        <Panel title="Weitere Angaben" description="Sprache, Design, Steuerart und E-Rechnung" footer={done}>
+        <Panel title="Weitere Angaben" description={isInvoice ? "Sprache, Design, Steuerart und E-Rechnung" : "Sprache, Design und Steuerart"} footer={done}>
           {slots.moreFields}
         </Panel>
       );
@@ -354,15 +396,15 @@ function BuyerPage({ draft, customers, onCustomer, projects, errors, reverseChar
       </Panel>
     );
   return (
-    <Panel title="Kunde" description="Empfänger der Rechnung" footer={done}>
+    <Panel title="Kunde" description={docWords(draft.type).recipient} footer={done}>
       {customers.length > 0 && (
         <Button variant="outline" className="h-12 w-full text-base" onClick={() => setChoosing(true)}>
           {draft.customerId ? "Anderen Kunden wählen" : "Aus der Kundenliste wählen"}
         </Button>
       )}
       {errors.buyer?.map((m) => <FieldError key={m}>{m}</FieldError>)}
-      {draft.customerId && <p className="text-sm text-muted-foreground">Änderungen gelten nur für diese Rechnung, nicht für den Kunden.</p>}
-      {reverseCharge && <p className="text-sm text-muted-foreground">Reverse Charge: 0 % Umsatzsteuer, der Hinweis steht auf der Rechnung.</p>}
+      {draft.customerId && <p className="text-sm text-muted-foreground">Änderungen gelten nur für {docWords(draft.type).only}, nicht für den Kunden.</p>}
+      {reverseCharge && <p className="text-sm text-muted-foreground">Reverse Charge: 0 % Umsatzsteuer, der Hinweis steht {docWords(draft.type).inside}.</p>}
       <BuyerFields draft={draft} patch={patch} projects={projects} id="m" touch />
     </Panel>
   );
@@ -389,14 +431,14 @@ function CheckPage({ draft, calc, smallBusiness, requirements, slots, onFinalize
               onFinalize();
             }}
           >
-            <Lock /> Festschreiben
+            <Lock /> {docWords(draft.type).finalize}
           </Button>
         )
       }
     >
       {points.length === 0 ? (
         <p className="flex items-center gap-2 text-base font-medium">
-          <CheckCircle2 className="size-5 text-status-paid" aria-hidden /> Alle Pflichtangaben sind da.
+          <CheckCircle2 className="size-5 text-status-paid" aria-hidden /> {draft.type === "INVOICE" ? "Alle Pflichtangaben sind da." : "Alles Nötige ist da."}
         </p>
       ) : (
         <div className="space-y-2">
@@ -420,11 +462,11 @@ function CheckPage({ draft, calc, smallBusiness, requirements, slots, onFinalize
         </div>
       )}
       <RowGroup>
-        <Row empty={!draft.buyer.name.trim()} title={draft.buyer.name.trim() || "Kunde wählen"} sub={[draft.issueDate && `vom ${formatDate(draft.issueDate)}`, draft.dueDate && `fällig am ${formatDate(draft.dueDate)}`].filter(Boolean).join(", ")} onClick={() => open({ page: "buyer", back: "check" })} />
+        <Row empty={!draft.buyer.name.trim()} title={draft.buyer.name.trim() || "Kunde wählen"} sub={[draft.issueDate && `vom ${formatDate(draft.issueDate)}`, draft.type === "INVOICE" ? draft.dueDate && `fällig am ${formatDate(draft.dueDate)}` : draft.validUntil && `gültig bis ${formatDate(draft.validUntil)}`].filter(Boolean).join(", ")} onClick={() => open({ page: "buyer", back: "check" })} />
       </RowGroup>
-      <TotalsCard calc={calc} smallBusiness={smallBusiness} />
+      <TotalsCard calc={calc} smallBusiness={smallBusiness} extras={draft.type === "INVOICE" ? [] : quoteExtras(draft.structure, draft.items, calc.lines, formatCurrency)} />
       {slots.preview}
-      {slots.eInvoice}
+      {draft.type === "INVOICE" && slots.eInvoice}
     </Panel>
   );
 }

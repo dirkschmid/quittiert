@@ -1,18 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ArrowDown, ArrowUp, List, MoreHorizontal, Plus, Trash2 } from "lucide-react";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
+import { ArrowDown, ArrowUp, MoreHorizontal, Plus, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Disclosure } from "@/components/disclosure";
@@ -26,14 +15,15 @@ import type { CalcLine } from "@/lib/calc";
 import { newPart, newSection, SECTION_KINDS, SECTION_MODES, sectionKind, tempKey, withSectionKind, type DocumentStructure, type QuotePart, type QuoteSection, type SectionKind } from "../structure";
 import { newItem, type DraftItem } from "../types";
 import type { CatalogService } from "./catalog-picker";
+import { dissolved, DissolveOutline } from "./dissolve-outline";
 import { ItemsTable } from "./items-table";
 import { LinesField } from "./lines-field";
 
-const CYCLES = [
+export const CYCLES = [
   { value: "MONTH", label: "monatlich" },
   { value: "YEAR", label: "jährlich" },
 ] as const;
-const INTERVALS = [
+export const INTERVALS = [
   { value: "", label: "wie der Betrag" },
   { value: "MONTH", label: "monatlich" },
   { value: "QUARTER", label: "quartalsweise" },
@@ -49,7 +39,7 @@ const moveIn = <T,>(list: T[], from: number, to: number) => {
 };
 
 /** Deutsche Zahl → Zahl; leer oder ungültig → null */
-const parseAmount = (v: string) => {
+export const parseAmount = (v: string) => {
   const s = v.replace(/\s|€/g, "");
   if (!s) return null;
   const n = Number(s.includes(",") ? s.replace(/\./g, "").replace(",", ".") : s);
@@ -87,7 +77,7 @@ export function OutlineEditor({
 
   const setParts = (parts: QuotePart[], nextItems = items) => onChange({ ...structure, parts }, nextItems);
   /** Zurück zur einfachen Positionsliste: Teile und Abschnitte weg, Positionen bleiben (Konditionen usw. auch) */
-  const dissolve = () => onChange({ ...structure, parts: [] }, items.map((it) => ({ ...it, section: "" })));
+  const dissolve = () => onChange(...dissolved(structure, items));
   const hasExtras = sections.some((s) => s.option || s.cycle);
   const setPart = (pi: number, patch: Partial<QuotePart>) => setParts(structure.parts.map((p, i) => (i === pi ? { ...p, ...patch } : p)));
   const setSection = (pi: number, si: number, patch: Partial<QuoteSection>) =>
@@ -233,26 +223,7 @@ export function OutlineEditor({
           <Plus /> Teil hinzufügen
         </Button>
         {isQuote && (
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <Button type="button" variant="outline" size="sm">
-                <List /> Gliederung auflösen
-              </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>Gliederung auflösen?</AlertDialogTitle>
-                <AlertDialogDescription>
-                  Das Angebot wird wieder eine einfache Liste von Positionen. Alle Positionen bleiben erhalten; Titel, Beschreibungen und Ergebnisse der Teile und Abschnitte entfallen.
-                  {hasExtras && " Positionen aus Optionen und laufenden Kosten zählen danach zur Angebotssumme."}
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Abbrechen</AlertDialogCancel>
-                <AlertDialogAction onClick={dissolve}>Gliederung auflösen</AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
+          <DissolveOutline hasExtras={hasExtras} onDissolve={dissolve} />
         )}
       </div>
     </div>

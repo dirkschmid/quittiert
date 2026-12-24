@@ -67,10 +67,12 @@ import { YamlImportDialog } from "./yaml-import-dialog";
 import { allSections, EMPTY_STRUCTURE, isEmptyStructure, newPart, newSection, normalizeOutline, type DocumentStructure } from "../structure";
 import { TotalsCard } from "./totals-card";
 import { withoutBlankItems } from "./mobile/draft-steps";
-import { InvoiceMobile } from "./mobile/invoice-mobile";
-import { InvoiceDesktop } from "./desktop/invoice-desktop";
-import type { InvoiceViewProps } from "./invoice-fields";
+import { DocumentMobile } from "./mobile/document-mobile";
+import { DocumentDesktop } from "./desktop/document-desktop";
+import type { DocumentViewProps } from "./view-fields";
 import { PaymentPlanField } from "./payment-plan-field";
+import { planLines } from "../payment-plan";
+import { withSectionKinds } from "./quote-steps";
 import { SmallBusinessNotice } from "./small-business-notice";
 import { forecastSmallBusiness } from "@/lib/small-business-guard";
 import { switchToRegularTaxation } from "@/features/settings/actions";
@@ -167,9 +169,9 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
       const empty = isEmptyStructure(n.structure) && !n.structure.notIncludedIntro.trim();
       return { ...d, structure: empty ? null : n.structure, items: n.items };
     });
-  /** Erster Teil mit einem Abschnitt; vorhandene Positionen wandern hinein */
-  const splitIntoParts = () =>
-    setOutline({ ...structure, parts: [{ ...newPart("A"), sections: [newSection("A1")] }] }, draft.items.map((it) => ({ ...it, section: "A1" })));
+  /** Erster Teil mit einem Abschnitt; vorhandene Positionen wandern hinein. Teil "" = nur Abschnitte, ohne eigene Überschrift */
+  const splitIntoParts = (part = "A") =>
+    setOutline({ ...structure, parts: [{ ...newPart(part), sections: [newSection("A1")] }] }, draft.items.map((it) => ({ ...it, section: "A1" })));
   const hasZeroRate = !smallBusiness && draft.items.some((it) => it.taxRate === "0");
   const zeroCategory = draft.items.find((it) => it.taxRate === "0")?.taxCategory ?? "E";
 
@@ -231,7 +233,7 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
   const persist = useCallback(
     async (snapshot: DocumentDraft): Promise<string | null> => {
       // Eine gerade erst geöffnete, leere Zeile der neuen Ansichten gehört nicht in den gespeicherten Entwurf
-      const content = snapshot.type === "INVOICE" ? { ...snapshot, items: withoutBlankItems(snapshot.items) } : snapshot;
+      const content = { ...snapshot, items: withoutBlankItems(snapshot.items) };
       const res = await saveDocument(id, content, { timeEntryIds: pendingEntries });
       if (!res.ok) {
         setErrors(res.fieldErrors ?? {});
@@ -591,6 +593,22 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
   const conditionsList = (
     <ConditionsList id="doc-conditions" lines={structure.conditions} onChange={(v) => setStructure({ conditions: v })} blocks={context.conditionBlocks} lang={draft.language} placeholders={placeholders} />
   );
+  const planField = <PaymentPlanField plan={structure.paymentPlan} quoteNet={calc.net} onChange={(paymentPlan) => setStructure({ paymentPlan })} />;
+  const notIncludedField = <LinesField id="doc-not-included" label="Nicht enthalten" value={structure.notIncluded} onChange={(v) => setStructure({ notIncluded: v })} placeholder="z. B. Lizenzkosten für Tools" />;
+  const costNotesField = <LinesField id="doc-cost-notes" label="Hinweise zu den Kosten" value={structure.costNotes} onChange={(v) => setStructure({ costNotes: v })} placeholder="z. B. Reisekosten kommen nach Beleg hinzu." />;
+  const notIncludedIntro = structure.notIncluded.length > 0 && (
+    <Field className="lg:col-span-2" data-field="extra-notIncluded">
+      <FieldLabel htmlFor="doc-not-included-intro">Satz über „Nicht enthalten“</FieldLabel>
+      <Input id="doc-not-included-intro" value={structure.notIncludedIntro} onChange={(e) => setStructure({ notIncludedIntro: e.target.value })} placeholder="z. B. Diese Leistungen biete ich bei Bedarf gesondert an:" />
+    </Field>
+  );
+  const scopeFields = (
+    <>
+      {notIncludedField}
+      {notIncludedIntro}
+      {costNotesField}
+    </>
+  );
   const menuItems = (
     <>
       {id && (
@@ -702,17 +720,24 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
     </>
   );
 
-  // Neue Ansichten der Rechnung, je für Handy und großen Bildschirm: vorerst nur, wer sie einschaltet (Merker pro Browser)
+  // Neue Ansichten für Rechnung und Angebot, je für Handy und großen Bildschirm: vorerst nur, wer sie einschaltet (Merker pro Browser)
   const [mobileEditor, setMobileEditor] = useStoredPreference<boolean>("editor-handy", false);
   const [desktopEditor, setDesktopEditor] = useStoredPreference<boolean>("editor-desktop", false);
   const isMobile = useIsMobile();
   const [panelOpen, setPanelOpen] = useState(false);
-  const showMobile = isInvoice && mobileEditor && (isMobile || panelOpen);
-  const showDesktop = isInvoice && desktopEditor && !isMobile && !showMobile;
+  const showMobile = mobileEditor && (isMobile || panelOpen);
+  const showDesktop = desktopEditor && !isMobile && !showMobile;
   if (showMobile || showDesktop) {
-    const view: InvoiceViewProps = {
+    const view: DocumentViewProps = {
       draft,
-      setDraft,
+      // Angebot: Positionen übernehmen die Art (fest, Richtwert, Option, laufend) des Abschnitts, in den sie kommen
+      setDraft: isInvoice
+        ? setDraft
+        : (action) =>
+            setDraft((d) => {
+              const next = typeof action === "function" ? action(d) : action;
+              return { ...next, items: withSectionKinds(d.items, next.items, next.structure) };
+            }),
       errors,
       calc,
       requirements: finalizeRequirements(draft, company),
@@ -724,8 +749,8 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
       catalog,
       defaults: {
         salutation: salutationFor(draft.buyer.contact, draft.language),
-        intro: templateText(template, "intro", true, draft.language, company?.legalForm),
-        closing: templateText(template, "closing", true, draft.language, company?.legalForm),
+        intro: templateText(template, "intro", isInvoice, draft.language, company?.legalForm),
+        closing: templateText(template, "closing", isInvoice, draft.language, company?.legalForm),
       },
       onSalutation: (salutation) => setStructure({ salutation }),
       slots: {
@@ -748,8 +773,11 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
         ),
         notices: itemNotices,
         eInvoice: <XRechnungCheckList results={checks} optional={!xrechnungRequired} />,
-        preview: showMobile ? <FitPreview mobileButton="Vorschau ansehen" inlineHidden template={template} model={model} label="Rechnung, Vorschau" /> : <FitPreview template={template} model={model} label="Rechnung, Vorschau" />,
+        preview: showMobile ? <FitPreview mobileButton="Vorschau ansehen" inlineHidden template={template} model={model} label={isInvoice ? "Rechnung, Vorschau" : "Angebot, Vorschau"} /> : <FitPreview template={template} model={model} label={isInvoice ? "Rechnung, Vorschau" : "Angebot, Vorschau"} />,
+        plan: planField,
+        scope: scopeFields,
       },
+      planLines: structure.paymentPlan ? planLines(structure.paymentPlan, calc.net, formatCurrency) : [],
       moreSummary,
       status: pending ? "Speichert …" : dirty ? "Noch nicht gespeichert" : id ? "Entwurf, gespeichert" : "Neuer Entwurf",
       canSave: !pending && (dirty || !id),
@@ -763,9 +791,9 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
     return (
       <>
         {showMobile ? (
-          <InvoiceMobile {...view} onPanel={setPanelOpen} />
+          <DocumentMobile {...view} onPanel={setPanelOpen} />
         ) : (
-          <InvoiceDesktop {...view} onOutline={setOutline} conditionLines={structure.conditions.filter((x) => x.trim()).map((x) => fillPlaceholders(x, placeholders))} yamlImport={yamlImport} />
+          <DocumentDesktop {...view} onOutline={setOutline} onSplit={() => splitIntoParts("")} conditionLines={structure.conditions.filter((x) => x.trim()).map((x) => fillPlaceholders(x, placeholders))} yamlImport={yamlImport} />
         )}
         {dialogs}
       </>
@@ -835,15 +863,13 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
         <div className="min-w-0 space-y-6">
           {/* Frische Installation: ohne Firmendaten kein Absender und keine gewählte Besteuerung */}
           {companyNotice}
-          {isInvoice && (
-            <div className="flex items-center gap-3 rounded-lg border bg-card p-3 text-sm">
-              {isMobile ? <Smartphone className="size-5 shrink-0 text-muted-foreground" aria-hidden /> : <Monitor className="size-5 shrink-0 text-muted-foreground" aria-hidden />}
-              <p className="min-w-0 flex-1">{isMobile ? "Neu: Rechnungen Schritt für Schritt, fürs Handy gemacht." : "Neu: Schreib die Rechnung direkt im Dokument, statt viele Felder auszufüllen."}</p>
-              <Button type="button" variant="outline" onClick={() => (isMobile ? setMobileEditor(true) : setDesktopEditor(true))}>
-                Ausprobieren
-              </Button>
-            </div>
-          )}
+          <div className="flex items-center gap-3 rounded-lg border bg-card p-3 text-sm">
+            {isMobile ? <Smartphone className="size-5 shrink-0 text-muted-foreground" aria-hidden /> : <Monitor className="size-5 shrink-0 text-muted-foreground" aria-hidden />}
+            <p className="min-w-0 flex-1">{isMobile ? `Neu: ${isInvoice ? "Rechnungen" : "Angebote"} Schritt für Schritt, fürs Handy gemacht.` : `Neu: Schreib ${isInvoice ? "die Rechnung" : "das Angebot"} direkt im Dokument, statt viele Felder auszufüllen.`}</p>
+            <Button type="button" variant="outline" onClick={() => (isMobile ? setMobileEditor(true) : setDesktopEditor(true))}>
+              Ausprobieren
+            </Button>
+          </div>
           {/* 1. Empfänger und Daten (Kopf des Dokuments) */}
           <Card className="shadow-none">
             <CardHeader>
@@ -1009,7 +1035,7 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
                     {timeImport}
                     {receiptImport}
                     {!isInvoice && !hasParts && (
-                      <Button type="button" variant="outline" size="sm" onClick={splitIntoParts}>
+                      <Button type="button" variant="outline" size="sm" onClick={() => splitIntoParts()}>
                         <ListTree /> In Teile gliedern
                       </Button>
                     )}
@@ -1049,17 +1075,12 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
                     >
                       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                       <div data-field="extra-notIncluded">
-                        <LinesField id="doc-not-included" label="Nicht enthalten" value={structure.notIncluded} onChange={(v) => setStructure({ notIncluded: v })} placeholder="z. B. Lizenzkosten für Tools" />
+                        {notIncludedField}
                       </div>
                       <div data-field="extra-costNotes">
-                        <LinesField id="doc-cost-notes" label="Hinweise zu den Kosten" value={structure.costNotes} onChange={(v) => setStructure({ costNotes: v })} placeholder="z. B. Reisekosten kommen nach Beleg hinzu." />
+                        {costNotesField}
                       </div>
-                      {structure.notIncluded.length > 0 && (
-                        <Field className="lg:col-span-2" data-field="extra-notIncluded">
-                          <FieldLabel htmlFor="doc-not-included-intro">Satz über „Nicht enthalten“</FieldLabel>
-                          <Input id="doc-not-included-intro" value={structure.notIncludedIntro} onChange={(e) => setStructure({ notIncludedIntro: e.target.value })} placeholder="z. B. Diese Leistungen biete ich bei Bedarf gesondert an:" />
-                        </Field>
-                      )}
+                      {notIncludedIntro}
                       </div>
                     </Disclosure>
                   </div>
@@ -1072,7 +1093,7 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
                       defaultOpen={!!structure.paymentPlan}
                       className="border-t-0"
                     >
-                      <PaymentPlanField plan={structure.paymentPlan} quoteNet={calc.net} onChange={(paymentPlan) => setStructure({ paymentPlan })} />
+                      {planField}
                     </Disclosure>
                   </div>
                 </>

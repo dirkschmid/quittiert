@@ -43,10 +43,10 @@ export function EInvoicePane({
             </ToggleGroupItem>
           )}
           <ToggleGroupItem value="visual" className="gap-1.5 px-2.5 text-xs">
-            <FileText className="size-3.5" /> Visuelle Ansicht
+            <FileText className="size-3.5" /> Lesbar
           </ToggleGroupItem>
           <ToggleGroupItem value="xml" className="gap-1.5 px-2.5 text-xs">
-            <Code2 className="size-3.5" /> XML-Quellcode
+            <Code2 className="size-3.5" /> XML
           </ToggleGroupItem>
         </ToggleGroup>
       </div>

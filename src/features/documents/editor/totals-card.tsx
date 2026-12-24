@@ -7,8 +7,8 @@ const pct = (v: number) => `${v.toLocaleString("de-DE")} %`;
 function Row({ label, value, muted, strong }: { label: string; value: string; muted?: boolean; strong?: boolean }) {
   return (
     <div className={`flex items-baseline justify-between gap-3 ${muted ? "text-muted-foreground" : ""} ${strong ? "font-medium" : ""}`}>
-      <span className="text-sm">{label}</span>
-      <span className="num text-sm">{value}</span>
+      <span className="min-w-0 text-sm break-words">{label}</span>
+      <span className="num shrink-0 text-sm">{value}</span>
     </div>
   );
 }
@@ -24,10 +24,10 @@ export function TotalsCard(props: TotalsProps) {
   );
 }
 
-type TotalsProps = { calc: CalcResult; smallBusiness: boolean; estimate?: { label: string; value: string } | null };
+type TotalsProps = { calc: CalcResult; smallBusiness: boolean; estimate?: { label: string; value: string } | null; /** Angebot: Richtwerte, Optionen, Laufendes neben der Summe */ extras?: { label: string; value: string }[] };
 
 /** Dieselben Zeilen ohne Karte, für die Summe mitten im Dokument */
-export function TotalsRows({ calc, smallBusiness, estimate }: TotalsProps) {
+export function TotalsRows({ calc, smallBusiness, estimate, extras = [] }: TotalsProps) {
   return (
     <>
         <Row label="Zwischensumme" value={formatCurrency(calc.subtotal)} />
@@ -52,6 +52,14 @@ export function TotalsRows({ calc, smallBusiness, estimate }: TotalsProps) {
           <span className="num text-2xl font-semibold tracking-tight">{formatCurrency(calc.gross)}</span>
         </div>
         {estimate && <Row label={estimate.label.replace(/^zzgl\. /, "")} value={estimate.value} muted />}
+        {extras.length > 0 && (
+          <div className="space-y-1.5 border-t pt-3">
+            <p className="text-sm">Nicht in der Summe</p>
+            {extras.map((x) => (
+              <Row key={x.label} label={x.label} value={x.value} muted />
+            ))}
+          </div>
+        )}
     </>
   );
 }

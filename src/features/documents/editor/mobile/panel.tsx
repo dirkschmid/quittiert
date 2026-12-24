@@ -54,7 +54,7 @@ export function Row({ title, sub, amount, open, empty, onClick }: { title: strin
         <span className="line-clamp-3 text-base leading-snug font-medium break-words">{title}</span>
         {(open || sub) && <span className={cn("mt-0.5 line-clamp-2 text-sm break-words", open ? "text-status-open" : "text-muted-foreground")}>{open || sub}</span>}
       </span>
-      {amount && <span className="num shrink-0 text-base font-medium">{amount}</span>}
+      {amount && <span className="num max-w-32 shrink-0 text-right text-base font-medium">{amount}</span>}
       <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
     </button>
   );

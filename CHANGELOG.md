@@ -6,8 +6,11 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 **Neu**
 - **Rechnung am großen Bildschirm direkt im Dokument schreiben** (zuschaltbar im Rechnungsentwurf mit „Ausprobieren“): Ein Klick auf eine Position macht genau diese Zeile zu Feldern, Kunde, Datum und Texte öffnen sich rechts daneben. Positionen verschiebst du am Griff, mit den Pfeiltasten oder per Knopf. Gegliederte Rechnungen haben links eine Übersicht mit Summen, in der du Teile und Abschnitte anlegst und ordnest. „Prüfen“ zeigt das fertige Dokument und was noch fehlt. Zurück geht es über das Menü „Zur bisherigen Ansicht“.
+- **Angebote in den neuen Ansichten, am Handy und am großen Bildschirm** (zuschaltbar mit „Ausprobieren“, gilt gemeinsam mit der Rechnung): Auch große Angebote lassen sich vollständig schreiben. „In Abschnitte gliedern“ legt Abschnitte und Teile an, jeder Abschnitt ist fest, Richtwert, Option oder laufend und zeigt nur die Felder, die dazu gehören. Mengenspannen haben ein eigenes Feld „bis“. Gültigkeit, Zahlungsplan, „Nicht enthalten“ und Kostenhinweise stehen an ihrer Stelle im Dokument. Unter der Summe steht, was nicht mitzählt: Richtwerte, Optionen und laufende Kosten. Am Handy änderst du Positionen, Texte und Zahlungsplan, Abschnitte legst du am großen Bildschirm an.
 
 **Behoben**
+- **Gliederung auflösen:** Die Rückfrage sagte, Optionen und laufende Kosten zählten danach zur Summe. Sie bleiben Richtwerte und zählen nicht.
+- **E-Rechnung ansehen auf mittleren Bildschirmen:** Der Reiter für das XML war abgeschnitten.
 - **Umsatzsteuersatz zurückstellen:** Wer eine Position erst auf 0 % mit Befreiungsgrund und dann wieder auf 19 oder 7 % stellte, konnte den Entwurf nicht mehr speichern.
 - **Beleg verbuchen:** Fehlt noch etwas, nennt die Meldung die offenen Angaben und springt zum ersten Feld. Am Handy ist „Verbuchen“ bzw. „Speichern“ so breit wie in den Dialogen, und bei E-Rechnungen überdecken die Hinweise keine Beschriftungen mehr.
 - **Kundenliste:** Der Hinweis auf die XRechnung liegt nicht mehr über dem Menü.

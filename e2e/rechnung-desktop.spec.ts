@@ -75,6 +75,8 @@ test("Rechnung direkt im Dokument schreiben", async ({ page }) => {
   await page.keyboard.press("Escape");
   const rows = page.locator("[data-item]");
   await expect(rows).toHaveCount(2);
+  // Der Fokus geht erst im nächsten Bild auf den Knopf, sonst nähme er ihn gleich dem Griff weg
+  await expect(page.getByRole("button", { name: "Position hinzufügen" })).toBeFocused();
 
   // Reihenfolge: mit den Pfeiltasten am Griff und durch Ziehen
   const grip = page.getByRole("button", { name: "Umsetzung verschieben" });
