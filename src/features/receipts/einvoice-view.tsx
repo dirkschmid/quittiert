@@ -54,11 +54,11 @@ export function EInvoicePane({
         {mode === "pdf" ? (
           <DocumentViewer src={src} mime={mime} available={available} />
         ) : mode === "visual" ? (
-          <div className="h-full overflow-auto p-4 sm:p-6">
+          <div tabIndex={0} role="region" aria-label="E-Rechnung, lesbar" className="h-full overflow-auto p-4 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset sm:p-6">
             <InvoiceSheet e={einvoice.data} />
           </div>
         ) : (
-          <pre className="h-full overflow-auto p-4 font-mono text-xs leading-relaxed whitespace-pre text-foreground/90">{einvoice.xml}</pre>
+          <pre tabIndex={0} role="region" aria-label="E-Rechnung, XML" className="h-full overflow-auto p-4 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset font-mono text-xs leading-relaxed whitespace-pre text-foreground/90">{einvoice.xml}</pre>
         )}
       </div>
     </div>
@@ -90,10 +90,10 @@ function InvoiceSheet({ e }: { e: EInvoice }) {
     ...(e.orderReference ? ([["Bestellnummer", e.orderReference]] as [string, string][]) : []),
   ];
   return (
-    <article className="mx-auto max-w-3xl rounded-md bg-white p-8 text-[13px] leading-relaxed text-slate-800 shadow-[0_1px_2px_rgba(0,0,0,0.06),0_8px_24px_-6px_rgba(15,23,42,0.14)] ring-1 ring-black/5">
+    <article className="mx-auto max-w-3xl rounded-md bg-white p-8 max-sm:p-4 text-[13px] leading-relaxed text-slate-800 shadow-[0_1px_2px_rgba(0,0,0,0.06),0_8px_24px_-6px_rgba(15,23,42,0.14)] ring-1 ring-black/5">
       <header className="flex flex-wrap items-start justify-between gap-6">
         <Party label="Rechnungssteller" p={e.seller} strong />
-        <div className="text-right">
+        <div className="sm:text-right">
           <p className="text-xl font-semibold text-slate-900">{e.isCreditNote ? "Gutschrift" : "Rechnung"}</p>
           <p className="text-xs text-slate-500">Typ {e.typeCode}</p>
         </div>
@@ -116,9 +116,9 @@ function InvoiceSheet({ e }: { e: EInvoice }) {
           <tr className="border-b-2 border-slate-800 text-left text-[11px] tracking-wide text-slate-600 uppercase">
             <th className="w-8 py-2 pr-2">Pos.</th>
             <th className="py-2 pr-2">Bezeichnung</th>
-            <th className="w-20 py-2 pr-2 text-right">Menge</th>
-            <th className="w-24 py-2 pr-2 text-right">Einzelpreis</th>
-            <th className="w-14 py-2 pr-2 text-right">USt.</th>
+            <th className="w-20 max-sm:hidden py-2 pr-2 text-right">Menge</th>
+            <th className="w-24 max-sm:hidden py-2 pr-2 text-right">Einzelpreis</th>
+            <th className="w-14 max-sm:hidden py-2 pr-2 text-right">USt.</th>
             <th className="w-24 py-2 text-right">Netto</th>
           </tr>
         </thead>
@@ -129,12 +129,16 @@ function InvoiceSheet({ e }: { e: EInvoice }) {
               <td className="py-2 pr-2">
                 <p className="font-medium">{l.name}</p>
                 {l.description && <p className="whitespace-pre-line text-slate-500">{l.description}</p>}
+                {/* Handy: sechs Spalten passen nicht, Menge, Preis und Steuer stehen unter der Bezeichnung */}
+                <p className="num mt-0.5 text-slate-500 sm:hidden">
+                  {l.quantity.toLocaleString("de-DE", { maximumFractionDigits: 4 })} {unitLabel(l.unitCode)} × {money(l.unitPrice)} · {l.taxRate.toLocaleString("de-DE")} % USt.
+                </p>
               </td>
-              <td className="num py-2 pr-2 text-right whitespace-nowrap">
+              <td className="num py-2 pr-2 text-right whitespace-nowrap max-sm:hidden">
                 {l.quantity.toLocaleString("de-DE", { maximumFractionDigits: 4 })} {unitLabel(l.unitCode)}
               </td>
-              <td className="num py-2 pr-2 text-right whitespace-nowrap">{money(l.unitPrice)}</td>
-              <td className="num py-2 pr-2 text-right">{l.taxRate.toLocaleString("de-DE")} %</td>
+              <td className="num py-2 pr-2 text-right whitespace-nowrap max-sm:hidden">{money(l.unitPrice)}</td>
+              <td className="num py-2 pr-2 text-right max-sm:hidden">{l.taxRate.toLocaleString("de-DE")} %</td>
               <td className="num py-2 text-right whitespace-nowrap">{money(l.net)}</td>
             </tr>
           ))}

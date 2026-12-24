@@ -4,6 +4,12 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+**Verbessert**
+- **Beleg am Handy:** Zurück, Lieferant und Status stehen jetzt ganz oben und bleiben beim Scrollen sichtbar. Das Original öffnet mit „Ansehen“ über den ganzen Bildschirm, statt klein über dem Formular zu stehen. Auch Fahrtbelege haben einen Weg zurück.
+- **Zurück-Pfeil am Handy** ist auf allen Seiten größer und als Knopf erkennbar.
+- **E-Rechnung ohne PDF am Handy:** Bezeichnung, Menge und Preis der Positionen sind lesbar, statt aus dem Bild zu laufen.
+- **Beleg oder Entwurf verlassen:** Wer mit ungespeicherten Änderungen zurück zur Übersicht geht, wird gefragt.
+
 ## 0.108.0 · 24.12.2026 · Bedienung aus einem Guss
 
 Alle Bereiche sind für Handy und großen Bildschirm überarbeitet und verhalten sich gleich. Rechnungen und Angebote schreibst du auf Wunsch direkt im Dokument.

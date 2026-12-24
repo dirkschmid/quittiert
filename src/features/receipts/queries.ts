@@ -9,7 +9,7 @@ import type { ReceiptStatusValue } from "./types";
 export async function getReceipt(id: string) {
   const r = await db.receipt.findUnique({ where: { id }, include: { asset: { select: { id: true, name: true } } } });
   if (!r) return null;
-  return { ...rowToDetail(r as unknown as ReceiptRowDb), einvoice: readEInvoice(r.einvoiceXml), asset: r.asset };
+  return { ...rowToDetail(r as unknown as ReceiptRowDb), einvoice: readEInvoice(r.einvoiceXml), asset: r.asset, thumbnail: r.thumbnailDataUrl };
 }
 
 /** Strukturierte Rechnung für Ansicht und Formular – Parsing passiert serverseitig. */

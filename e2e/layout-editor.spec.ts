@@ -49,10 +49,10 @@ test("Layout am Handy bearbeiten", async ({ page }) => {
   }
   await name.fill("Probe");
   await expect(main.getByRole("button", { name: "Weitere Aktionen" })).toBeInViewport({ ratio: 1 });
-  await main.getByRole("link", { name: "Zurück zur Übersicht" }).click();
+  await main.getByRole("button", { name: "Zurück zur Übersicht" }).click();
   await page.getByRole("button", { name: "Hier bleiben" }).click();
   await expect(name).toHaveValue("Probe");
-  await main.getByRole("link", { name: "Zurück zur Übersicht" }).click();
+  await main.getByRole("button", { name: "Zurück zur Übersicht" }).click();
   await page.getByRole("button", { name: "Verwerfen und verlassen" }).click();
   await expect(page).toHaveURL(/\/vorlagen$/);
   await expect(main.getByText(before, { exact: true }).filter({ visible: true }).first()).toBeVisible();

@@ -1,6 +1,4 @@
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { BackButton } from "@/components/back-button";
 import { CrumbName } from "./layout/crumb-name";
 import { SectionTabs, type SectionTab } from "./section-tabs";
 
@@ -31,11 +29,7 @@ export function PageHeader({
     <div className={sections ? "flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between" : "mb-8 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between"}>
       <div className="flex max-w-full min-w-0 items-start gap-2">
         {back && (
-          <Button variant="ghost" size="icon" className="-ml-2 shrink-0 sm:mt-2" asChild>
-            <Link href={back.href} aria-label={back.label}>
-              <ArrowLeft />
-            </Link>
-          </Button>
+          <BackButton href={back.href} label={back.label} className="max-md:-mt-1.5 md:-ml-2 sm:mt-2 max-md:sm:mt-0" />
         )}
         <div className="min-w-0">
           {crumb && <CrumbName label={crumb} />}

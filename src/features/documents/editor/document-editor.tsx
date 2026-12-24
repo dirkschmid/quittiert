@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useId, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRightLeft, CheckCircle2, Eye, EyeOff, FileCode2, FileDown, FileUp, ListTree, Lock, Maximize2, Minimize2, MoreHorizontal, Pencil, Repeat, Settings2, Timer, Trash2, Monitor, Smartphone, Sparkles, Info } from "lucide-react";
+import { ArrowRightLeft, CheckCircle2, Eye, EyeOff, FileCode2, FileDown, FileUp, ListTree, Lock, Maximize2, Minimize2, MoreHorizontal, Pencil, Repeat, Settings2, Timer, Trash2, Monitor, Smartphone, Sparkles, Info } from "lucide-react";
 import { useStoredPreference } from "@/lib/client/use-stored-preference";
 import { draftToYaml } from "@/lib/document-yaml";
 import { toast } from "sonner";
@@ -18,6 +18,8 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
+import { BackButton } from "@/components/back-button";
+import { ConfirmDialog, type Confirm } from "@/components/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -101,6 +103,7 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
   const [pending, startTransition] = useTransition();
   const [confirmFinalize, setConfirmFinalize] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [leaving, setLeaving] = useState<Confirm | null>(null);
   const [recurringOpen, setRecurringOpen] = useState(false);
   const [errors, setErrors] = useState<Record<string, string[] | undefined>>({});
   /** Aus der Zeiterfassung übernommene Einträge – werden beim Speichern verknüpft und als abgerechnet markiert */
@@ -613,6 +616,7 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
       {isInvoice && recurringOpen && (
         <SaveAsRecurringDialog open={recurringOpen} onOpenChange={setRecurringOpen} draft={draft} customerName={context.customers.find((c) => c.id === draft.customerId)?.companyName ?? draft.buyer.name} />
       )}
+      <ConfirmDialog confirm={leaving} onClose={() => setLeaving(null)} />
       <AlertDialog open={confirmFinalize} onOpenChange={setConfirmFinalize}>
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -761,11 +765,11 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
     <div className="space-y-6 max-md:pb-16" onFocusCapture={(e) => setActiveAnchor(fieldOf(e.target))} onBlurCapture={() => setActiveAnchor(null)}>
       {/* Kopfzeile */}
       <div className="flex flex-wrap items-center gap-3">
-        <Button variant="ghost" size="icon" asChild>
-          <Link href={base} aria-label="Zurück zur Übersicht">
-            <ArrowLeft />
-          </Link>
-        </Button>
+        <BackButton
+          href={base}
+          label="Zurück zur Übersicht"
+          onLeave={dirty ? () => setLeaving({ title: "Änderungen verwerfen?", text: "An diesem Entwurf ist etwas noch nicht gespeichert. Beim Verlassen geht es verloren.", action: "Verwerfen und verlassen", destructive: true, run: () => { setDraft(saved); router.push(base); } }) : undefined}
+        />
         <div className="mr-auto min-w-0 flex-1 basis-72">
           <div className="flex items-center gap-2">
             <h1 className="font-heading truncate text-2xl font-medium tracking-[-0.035em]">{title}</h1>
