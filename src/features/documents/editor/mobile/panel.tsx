@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight, X } from "lucide-react";
+import { ChevronRight, Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
@@ -46,9 +46,10 @@ export function Panel({ title, description, footer, children }: { title: string;
 }
 
 /** Zeile in der Übersicht: zeigt, was drinsteht, ein Tipp öffnet die Seite dazu */
-export function Row({ title, sub, amount, open, onClick }: { title: string; sub?: string | null; amount?: string; /** Fehlt noch etwas? Steht statt der Unterzeile */ open?: string | null; onClick: () => void }) {
+export function Row({ title, sub, amount, open, empty, onClick }: { title: string; /** Noch leer: Plus davor, damit das Anlegen erkennbar ist */ empty?: boolean; sub?: string | null; amount?: string; /** Fehlt noch etwas? Steht statt der Unterzeile */ open?: string | null; onClick: () => void }) {
   return (
     <button type="button" onClick={onClick} className="flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset active:bg-accent">
+      {empty && <Plus className="size-5 shrink-0" aria-hidden />}
       <span className="min-w-0 flex-1">
         <span className="line-clamp-3 text-base leading-snug font-medium break-words">{title}</span>
         {(open || sub) && <span className={cn("mt-0.5 line-clamp-2 text-sm break-words", open ? "text-status-open" : "text-muted-foreground")}>{open || sub}</span>}
@@ -64,7 +65,7 @@ export function RowGroup({ children }: { children: React.ReactNode }) {
 }
 
 /** Auswahl mit wenigen Möglichkeiten: alle sichtbar statt in einem Aufklappmenü */
-export function Chips<T extends string>({ label, options, value, onChange }: { label: string; options: { value: T; label: string }[]; value: T | null; onChange: (v: T) => void }) {
+export function Chips<T extends string>({ label, options, value, onChange, touch = true }: { /** Fingergröße; am großen Bildschirm false */ touch?: boolean; label: string; options: { value: T; label: string }[]; value: T | null; onChange: (v: T) => void }) {
   return (
     <div role="group" aria-label={label} className="flex flex-wrap gap-2">
       {options.map((o) => (
@@ -74,8 +75,9 @@ export function Chips<T extends string>({ label, options, value, onChange }: { l
           aria-pressed={o.value === value}
           onClick={() => onChange(o.value)}
           className={cn(
-            "min-h-11 rounded-lg border px-4 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring",
-            o.value === value ? "border-primary bg-primary text-primary-foreground" : "bg-card",
+            "rounded-lg border outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            touch ? "min-h-11 px-4 text-base" : "min-h-9 px-3 text-sm",
+            o.value === value ? "border-primary bg-primary text-primary-foreground" : cn("bg-card", !touch && "border-input hover:bg-muted"),
           )}
         >
           {o.label}

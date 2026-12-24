@@ -4,7 +4,14 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+**Neu**
+- **Rechnung am großen Bildschirm direkt im Dokument schreiben** (zuschaltbar im Rechnungsentwurf mit „Ausprobieren“): Ein Klick auf eine Position macht genau diese Zeile zu Feldern, Kunde, Datum und Texte öffnen sich rechts daneben. Positionen verschiebst du am Griff, mit den Pfeiltasten oder per Knopf. Gegliederte Rechnungen haben links eine Übersicht mit Summen, in der du Teile und Abschnitte anlegst und ordnest. „Prüfen“ zeigt das fertige Dokument und was noch fehlt. Zurück geht es über das Menü „Zur bisherigen Ansicht“.
+
+**Behoben**
+- **Umsatzsteuersatz zurückstellen:** Wer eine Position erst auf 0 % mit Befreiungsgrund und dann wieder auf 19 oder 7 % stellte, konnte den Entwurf nicht mehr speichern.
+
 **Verbessert**
+- **Rechnung am Handy sortieren:** „Sortieren“ über den Positionen zeigt große Pfeile, am Rand wandert eine Position in den nächsten Abschnitt. Positionen ohne Abschnitt stehen jetzt wie im PDF vor den Teilen, und Knöpfe wie „+ Beschreibung“ sind als Knöpfe erkennbar.
 - **Gegliederte Rechnung am Handy:** Jeder Abschnitt zeigt seine Summe und einen Knopf für eine neue Position, und auf der Seite einer Position verschiebst du sie in einen anderen Abschnitt. Teile und Abschnitte selbst änderst du am großen Bildschirm, dafür entfällt „Abschnitte bearbeiten“ am Handy.
 
 ## 0.107.1 · 24.12.2026 · Rechnung am Handy besser bedienbar

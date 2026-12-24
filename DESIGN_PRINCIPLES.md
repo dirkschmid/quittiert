@@ -14,11 +14,14 @@ Das Ziel: Buchhaltung, die sich ruhig anfühlt. Wenig auf dem Bildschirm, eine k
 - Wiederholte Zeilenaktionen (z. B. „Zuordnung bestätigen“ je Bankumsatz) sind `outline`. Die gefüllte Fläche bleibt der Sammelaktion der Seite vorbehalten.
 - Die Kopfzeile ist Werkzeug, nicht Aufruf: „Neu“ und die Stoppuhr sind dort bewusst zurückhaltend, damit sie nicht mit der Hauptaktion der Seite konkurrieren.
 - Löschen und Stornieren sind nie Primär-Buttons. Sie liegen im Menü und fragen nach.
+- **Aktionen stehen nie als bloßer Text im Inhalt.** Neben oder unter Texten des Dokuments ist jede Aktion ein `outline`-Knopf mit Symbol („+ Rabatt“) und kleiner gesetzt als der Inhalt. `ghost` bleibt Abbrechen, Zurück und Werkzeugleisten vorbehalten.
+- **Was das ganze Element betrifft** (verschieben, entfernen, fertig), steht in einer abgesetzten Fußzeile, nicht zwischen seinen Feldern.
+- **Anlegen, Ändern und Verschieben sind sichtbar**, nicht nur erklärt: Plus an der Stelle, an der etwas entsteht (auch im leeren Zustand), Stift an Änderbarem, Griff an Ziehbarem. Ziehen hat immer eine Alternative mit Klick und mit Tastatur. Am Handy ersetzt „Sortieren“ mit großen Pfeilen den Griff.
 
 ## 1a. Gleiches verhält sich gleich
 
 - **Klick auf eine Zeile oder Karte öffnet, was es zu ihr gibt.** Hat der Eintrag eine eigene Seite (Rechnung, Angebot, Beleg, Kunde, Projekt), öffnet der Klick die Seite. Hat er keine (Zeiteintrag, Fahrt, Leistung, Wiederkehrend, Textbaustein), öffnet der Klick auf die ganze Zeile das Bearbeiten-Fenster. Gesperrte Einträge führen dorthin, wo sie gebunden sind (abgerechnete Zeit → Rechnung, festgeschriebene Fahrt → Eigenbeleg). Nie ist nur der Titel klickbar, nie passiert gar nichts.
-- **Bearbeiten ist ein Dialog in der Mitte**, auch beim Kunden; Kopf und Fuß stehen, der Inhalt scrollt. Seitenfenster rechts zeigen nur Einblicke (die Buchungen hinter einer Berichtszeile, Rücklage, Hilfe), nie Formulare.
+- **Bearbeiten ist ein Dialog in der Mitte**, auch beim Kunden; Kopf und Fuß stehen, der Inhalt scrollt. Seitenfenster rechts zeigen nur Einblicke (die Buchungen hinter einer Berichtszeile, Rücklage, Hilfe), nie Formulare. Ausnahme ist die Rechnung am großen Bildschirm: Dort stehen die Felder zu einer Stelle des Dokuments in einer Spalte daneben, weil man beim Schreiben das Dokument sehen muss. Die Spalte sperrt nichts und schließt mit `Esc`.
 - **Navigation und Filter sehen verschieden aus.** Navigation wechselt die Seite: unterstrichene Bereichsreiter unter dem Titel (`sections` am `<PageHeader>` bzw. `<SectionTabs>`) oder ein Seitenmenü. Filter schränken nur die Liste ein: Pillen direkt über der Liste, neben Suche und Zeitraum. Zwei Reihen gleich aussehender Reiter übereinander gibt es nicht. (Ein grauer Umschalter im Titel wurde im Nutzertest übersehen und als Deko gelesen.)
 - **Was nicht klickbar ist, sieht nicht so aus.** Kennzahlen und Hinweise stehen als Text, nicht in umrandeten Pillen. Eine Pille mit Rahmen ist ein Filter oder Knopf.
 - **Zähler gehören zu dem, was darunter steht.** Filterzähler rechnen die Suche mit ein, und Kategorien überschneiden sich nicht.

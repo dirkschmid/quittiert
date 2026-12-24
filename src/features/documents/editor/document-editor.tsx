@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useId, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRightLeft, CheckCircle2, Eye, EyeOff, FileCode2, FileDown, FileUp, ListTree, Lock, Maximize2, Minimize2, MoreHorizontal, Pencil, Repeat, Settings2, Timer, Trash2, Smartphone, Sparkles, Info } from "lucide-react";
+import { ArrowLeft, ArrowRightLeft, CheckCircle2, Eye, EyeOff, FileCode2, FileDown, FileUp, ListTree, Lock, Maximize2, Minimize2, MoreHorizontal, Pencil, Repeat, Settings2, Timer, Trash2, Monitor, Smartphone, Sparkles, Info } from "lucide-react";
 import { useStoredPreference } from "@/lib/client/use-stored-preference";
 import { draftToYaml } from "@/lib/document-yaml";
 import { toast } from "sonner";
@@ -56,7 +56,7 @@ import { EInvoiceFields, leitwegState } from "./einvoice-section";
 import { LinesField } from "./lines-field";
 import { ReceiptPicker } from "./receipt-picker";
 import { ConditionsList } from "@/features/conditions/conditions-list";
-import type { PlaceholderValues } from "@/features/conditions/blocks";
+import { fillPlaceholders, type PlaceholderValues } from "@/features/conditions/blocks";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { swapBlockLanguage } from "@/features/conditions/blocks";
 import { FitPreview } from "./fit-preview";
@@ -66,7 +66,10 @@ import { OutlineEditor } from "./outline-editor";
 import { YamlImportDialog } from "./yaml-import-dialog";
 import { allSections, EMPTY_STRUCTURE, isEmptyStructure, newPart, newSection, normalizeOutline, type DocumentStructure } from "../structure";
 import { TotalsCard } from "./totals-card";
+import { withoutBlankItems } from "./mobile/draft-steps";
 import { InvoiceMobile } from "./mobile/invoice-mobile";
+import { InvoiceDesktop } from "./desktop/invoice-desktop";
+import type { InvoiceViewProps } from "./invoice-fields";
 import { PaymentPlanField } from "./payment-plan-field";
 import { SmallBusinessNotice } from "./small-business-notice";
 import { forecastSmallBusiness } from "@/lib/small-business-guard";
@@ -227,7 +230,9 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
 
   const persist = useCallback(
     async (snapshot: DocumentDraft): Promise<string | null> => {
-      const res = await saveDocument(id, snapshot, { timeEntryIds: pendingEntries });
+      // Eine gerade erst geöffnete, leere Zeile der neuen Ansichten gehört nicht in den gespeicherten Entwurf
+      const content = snapshot.type === "INVOICE" ? { ...snapshot, items: withoutBlankItems(snapshot.items) } : snapshot;
+      const res = await saveDocument(id, content, { timeEntryIds: pendingEntries });
       if (!res.ok) {
         setErrors(res.fieldErrors ?? {});
         const detail = [...new Set(Object.values(res.fieldErrors ?? {}).flatMap((v) => v ?? []))];
@@ -481,7 +486,7 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
       language={draft.language}
       onInsert={insertTime}
       trigger={
-        <Button type="button" variant="ghost" size="sm">
+        <Button type="button" variant="outline" size="sm">
           <Timer /> Zeiten übernehmen <span className="num text-muted-foreground">{formatHours(openMinutes, 1)}</span>
         </Button>
       }
@@ -617,7 +622,17 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
       </DropdownMenuItem>
     </>
   );
-  /** Rückfragen, für beide Ansichten dieselben */
+  const yamlImport = !id && context.advanced && (
+    <YamlImportDialog
+      blocks={context.conditionBlocks}
+      trigger={
+        <Button variant="outline" className="max-md:hidden">
+          <FileUp /> Aus YAML importieren
+        </Button>
+      }
+    />
+  );
+  /** Rückfragen, für alle Ansichten dieselben */
   const dialogs = (
     <>
       {isInvoice && recurringOpen && (
@@ -687,62 +702,75 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
     </>
   );
 
-  // Neuer Editor fürs Handy: vorerst nur Rechnungen und nur, wer ihn einschaltet (Merker pro Browser)
+  // Neue Ansichten der Rechnung, je für Handy und großen Bildschirm: vorerst nur, wer sie einschaltet (Merker pro Browser)
   const [mobileEditor, setMobileEditor] = useStoredPreference<boolean>("editor-handy", false);
+  const [desktopEditor, setDesktopEditor] = useStoredPreference<boolean>("editor-desktop", false);
   const isMobile = useIsMobile();
   const [panelOpen, setPanelOpen] = useState(false);
-  if (isInvoice && mobileEditor && (isMobile || panelOpen))
+  const showMobile = isInvoice && mobileEditor && (isMobile || panelOpen);
+  const showDesktop = isInvoice && desktopEditor && !isMobile && !showMobile;
+  if (showMobile || showDesktop) {
+    const view: InvoiceViewProps = {
+      draft,
+      setDraft,
+      errors,
+      calc,
+      requirements: finalizeRequirements(draft, company),
+      smallBusiness,
+      reverseCharge,
+      customers: context.customers,
+      onCustomer: selectCustomer,
+      projects: customerProjects,
+      catalog,
+      defaults: {
+        salutation: salutationFor(draft.buyer.contact, draft.language),
+        intro: templateText(template, "intro", true, draft.language, company?.legalForm),
+        closing: templateText(template, "closing", true, draft.language, company?.legalForm),
+      },
+      onSalutation: (salutation) => setStructure({ salutation }),
+      slots: {
+        origin: (originLine || createdVia) && (
+          <>
+            {originLine}
+            {createdVia && `${originLine ? " · " : ""}von ${createdVia} angelegt, bitte vor dem Festschreiben ansehen`}
+          </>
+        ),
+        menu: menuItems,
+        companyNotice,
+        moreFields,
+        zeroRateFields,
+        conditions: conditionsList,
+        imports: (
+          <>
+            {timeImport}
+            {receiptImport}
+          </>
+        ),
+        notices: itemNotices,
+        eInvoice: <XRechnungCheckList results={checks} optional={!xrechnungRequired} />,
+        preview: showMobile ? <FitPreview mobileButton="Vorschau ansehen" inlineHidden template={template} model={model} label="Rechnung, Vorschau" /> : <FitPreview template={template} model={model} label="Rechnung, Vorschau" />,
+      },
+      moreSummary,
+      status: pending ? "Speichert …" : dirty ? "Noch nicht gespeichert" : id ? "Entwurf, gespeichert" : "Neuer Entwurf",
+      canSave: !pending && (dirty || !id),
+      pending,
+      dirty,
+      onSave: save,
+      onLeave: leave,
+      onFinalize: () => setConfirmFinalize(true),
+      onClassic: () => (showMobile ? setMobileEditor(false) : setDesktopEditor(false)),
+    };
     return (
       <>
-        <InvoiceMobile
-          draft={draft}
-          setDraft={setDraft}
-          errors={errors}
-          calc={calc}
-          requirements={finalizeRequirements(draft, company)}
-          smallBusiness={smallBusiness}
-          reverseCharge={reverseCharge}
-          customers={context.customers}
-          onCustomer={selectCustomer}
-          projects={customerProjects}
-          catalog={catalog}
-          defaults={{
-            salutation: salutationFor(draft.buyer.contact, draft.language),
-            intro: templateText(template, "intro", true, draft.language, company?.legalForm),
-            closing: templateText(template, "closing", true, draft.language, company?.legalForm),
-          }}
-          onSalutation={(salutation) => setStructure({ salutation })}
-          slots={{
-            origin: originLine,
-            menu: menuItems,
-            companyNotice,
-            moreFields,
-            zeroRateFields,
-            conditions: conditionsList,
-            imports: (
-              <>
-                {timeImport}
-                {receiptImport}
-              </>
-            ),
-            notices: itemNotices,
-            eInvoice: <XRechnungCheckList results={checks} optional={!xrechnungRequired} />,
-            preview: <FitPreview mobileButton="Vorschau ansehen" inlineHidden template={template} model={model} label="Rechnung, Vorschau" />,
-          }}
-          moreSummary={moreSummary}
-          status={pending ? "Speichert …" : dirty ? "Noch nicht gespeichert" : id ? "Entwurf, gespeichert" : "Neuer Entwurf"}
-          canSave={!pending && (dirty || !id)}
-          pending={pending}
-          dirty={dirty}
-          onSave={save}
-          onLeave={leave}
-          onFinalize={() => setConfirmFinalize(true)}
-          onClassic={() => setMobileEditor(false)}
-          onPanel={setPanelOpen}
-        />
+        {showMobile ? (
+          <InvoiceMobile {...view} onPanel={setPanelOpen} />
+        ) : (
+          <InvoiceDesktop {...view} onOutline={setOutline} conditionLines={structure.conditions.filter((x) => x.trim()).map((x) => fillPlaceholders(x, placeholders))} yamlImport={yamlImport} />
+        )}
         {dialogs}
       </>
     );
+  }
 
   return (
     <div className="space-y-6 max-md:pb-16" onFocusCapture={(e) => setActiveAnchor(fieldOf(e.target))} onBlurCapture={() => setActiveAnchor(null)}>
@@ -779,16 +807,7 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
         </div>
         {/* Handy: feste Leiste über der Tab-Leiste, damit Speichern und Festschreiben beim Scrollen erreichbar bleiben */}
         <div className="flex items-center gap-2 md:shrink-0 max-md:fixed max-md:inset-x-0 max-md:bottom-[calc(4.75rem+env(safe-area-inset-bottom))] max-md:z-20 max-md:border-t max-md:bg-background/95 max-md:px-3 max-md:py-2 max-md:backdrop-blur">
-          {!id && context.advanced && (
-            <YamlImportDialog
-              blocks={context.conditionBlocks}
-              trigger={
-                <Button variant="outline" className="max-md:hidden">
-                  <FileUp /> Aus YAML importieren
-                </Button>
-              }
-            />
-          )}
+          {yamlImport}
           <span className="hidden text-xs text-muted-foreground lg:inline" aria-live="polite">
             {pending ? "Speichert …" : dirty ? "Noch nicht gespeichert" : id ? "Alles gespeichert" : ""}
           </span>
@@ -817,10 +836,10 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
           {/* Frische Installation: ohne Firmendaten kein Absender und keine gewählte Besteuerung */}
           {companyNotice}
           {isInvoice && (
-            <div className="flex items-center gap-3 rounded-lg border bg-card p-3 text-sm md:hidden">
-              <Smartphone className="size-5 shrink-0 text-muted-foreground" aria-hidden />
-              <p className="min-w-0 flex-1">Neu: Rechnungen Schritt für Schritt, fürs Handy gemacht.</p>
-              <Button type="button" variant="outline" onClick={() => setMobileEditor(true)}>
+            <div className="flex items-center gap-3 rounded-lg border bg-card p-3 text-sm">
+              {isMobile ? <Smartphone className="size-5 shrink-0 text-muted-foreground" aria-hidden /> : <Monitor className="size-5 shrink-0 text-muted-foreground" aria-hidden />}
+              <p className="min-w-0 flex-1">{isMobile ? "Neu: Rechnungen Schritt für Schritt, fürs Handy gemacht." : "Neu: Schreib die Rechnung direkt im Dokument, statt viele Felder auszufüllen."}</p>
+              <Button type="button" variant="outline" onClick={() => (isMobile ? setMobileEditor(true) : setDesktopEditor(true))}>
                 Ausprobieren
               </Button>
             </div>

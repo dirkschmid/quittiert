@@ -77,7 +77,7 @@ export function EInvoiceFields({ draft, set, customerHasLeitweg }: { draft: Docu
             </F>
           ) : (
             <div className="flex items-end">
-              <Button type="button" variant="link" size="sm" className="h-auto px-0 text-muted-foreground" onClick={() => setShowLeitweg(true)}>
+              <Button type="button" variant="outline" size="sm" className="h-auto min-h-8 py-1 text-left whitespace-normal" onClick={() => setShowLeitweg(true)}>
                 Öffentlicher Auftraggeber? Leitweg-ID eintragen
               </Button>
             </div>

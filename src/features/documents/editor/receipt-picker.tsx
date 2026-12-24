@@ -19,7 +19,7 @@ export function ReceiptPicker({ receipts, smallBusiness, onPick }: { receipts: B
       title="Beleg übernehmen"
       description="Verbuchten Beleg als Position übernehmen"
       trigger={
-        <Button type="button" variant="ghost" size="sm">
+        <Button type="button" variant="outline" size="sm">
           <Receipt /> Beleg übernehmen
         </Button>
       }
