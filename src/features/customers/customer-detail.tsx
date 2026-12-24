@@ -41,9 +41,26 @@ export function CustomerDetail({ customer: c, projects, history, showProjects = 
         back={{ href: "/kunden", label: "Zurück zu den Kunden" }}
         description={[c.customerNumber, c.city].filter(Boolean).join(" · ")}
         actions={
-          <Button variant="outline" onClick={() => setEditOpen(true)}>
-            <Pencil /> Bearbeiten
-          </Button>
+          <>
+            <Button variant="outline" onClick={() => setEditOpen(true)}>
+              <Pencil /> Bearbeiten
+            </Button>
+            {/* Dafür kommt man her: gleich mit diesem Kunden weiterarbeiten */}
+            {!c.archivedAt && (
+              <>
+                <Button variant="outline" asChild>
+                  <Link href={`/angebote/neu?kunde=${c.id}`}>
+                    <Plus /> Angebot erstellen
+                  </Link>
+                </Button>
+                <Button asChild>
+                  <Link href={`/rechnungen/neu?kunde=${c.id}`}>
+                    <Plus /> Rechnung schreiben
+                  </Link>
+                </Button>
+              </>
+            )}
+          </>
         }
       />
       {c.archivedAt && (
@@ -52,9 +69,9 @@ export function CustomerDetail({ customer: c, projects, history, showProjects = 
         </p>
       )}
 
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-3">
         {/* Listen in der Karte ohne Innenabstand (DESIGN_PRINCIPLES §5), Kennzahlen darüber mit */}
-        <Card className="gap-0 overflow-hidden py-0 shadow-none lg:col-span-2">
+        <Card className="gap-0 overflow-hidden py-0 shadow-none xl:col-span-2">
           <CardHeader className="pt-(--card-spacing)">
             <CardTitle>Verlauf</CardTitle>
           </CardHeader>
@@ -69,41 +86,6 @@ export function CustomerDetail({ customer: c, projects, history, showProjects = 
         </Card>
 
         <div className="space-y-6">
-          {showProjects && (
-          <Card className="shadow-none">
-            <CardHeader>
-              <CardTitle>
-                Projekte <span className="num font-normal text-muted-foreground">({projects.length})</span>
-              </CardTitle>
-              <CardAction>
-                <Button variant="outline" size="sm" onClick={() => setProjectDialog(newProjectState(c.id))}>
-                  <Plus /> Projekt
-                </Button>
-              </CardAction>
-            </CardHeader>
-            <CardContent>
-              {projects.length === 0 ? (
-                <p className="text-sm text-muted-foreground">Noch kein Projekt. Mit einem Projekt behältst du Stunden und Budget im Blick.</p>
-              ) : (
-                <ul className="divide-y rounded-lg border">
-                  {projects.map((p) => (
-                    <li key={p.id}>
-                      <Link href={`/projekte/${p.id}`} className="block space-y-2 px-3 py-2.5 outline-none hover:bg-accent/40 focus-visible:bg-accent/60">
-                        <span className="flex items-center gap-2">
-                          <span className="size-2.5 shrink-0 rounded-full" style={{ background: p.color }} aria-hidden />
-                          <span className="flex-1 truncate text-sm font-medium">{p.name}</span>
-                          <ProjectStatusBadge status={p.status} />
-                        </span>
-                        <BudgetProgress project={p} compact />
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </CardContent>
-          </Card>
-          )}
-
           <Card className="shadow-none">
             <CardHeader>
               <CardTitle>Kontakt</CardTitle>
@@ -129,6 +111,41 @@ export function CustomerDetail({ customer: c, projects, history, showProjects = 
               )}
             </CardContent>
           </Card>
+
+          {showProjects && (
+          <Card className="shadow-none">
+            <CardHeader>
+              <CardTitle>
+                Projekte <span className="num font-normal text-muted-foreground">({projects.length})</span>
+              </CardTitle>
+              <CardAction>
+                <Button variant="outline" size="sm" onClick={() => setProjectDialog(newProjectState(c.id))}>
+                  <Plus /> Neues Projekt
+                </Button>
+              </CardAction>
+            </CardHeader>
+            <CardContent>
+              {projects.length === 0 ? (
+                <p className="text-sm text-muted-foreground">Noch kein Projekt. Mit einem Projekt behältst du Stunden und Budget im Blick.</p>
+              ) : (
+                <ul className="divide-y rounded-lg border">
+                  {projects.map((p) => (
+                    <li key={p.id}>
+                      <Link href={`/projekte/${p.id}`} className="block space-y-2 px-3 py-2.5 outline-none hover:bg-accent/40 focus-visible:bg-accent/60">
+                        <span className="flex items-center gap-2">
+                          <span className="size-2.5 shrink-0 rounded-full" style={{ background: p.color }} aria-hidden />
+                          <span className="flex-1 truncate text-sm font-medium">{p.name}</span>
+                          <ProjectStatusBadge status={p.status} />
+                        </span>
+                        <BudgetProgress project={p} compact />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </CardContent>
+          </Card>
+          )}
         </div>
       </div>
 

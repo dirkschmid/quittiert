@@ -19,7 +19,7 @@ export function PageHeader({
   back,
 }: {
   title: string;
-  description?: string;
+  description?: React.ReactNode;
   actions?: React.ReactNode;
   sections?: { label: string; items: SectionTab[] };
   /** Name für die Brotkrumen auf Detailseiten („Nordlicht Medien“ statt „Kunde“); ohne Angabe der Titel */
@@ -28,8 +28,8 @@ export function PageHeader({
   back?: { href: string; label: string };
 }) {
   const head = (
-    <div className={sections ? "flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between" : "mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"}>
-      <div className="flex min-w-0 items-start gap-2">
+    <div className={sections ? "flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between" : "mb-8 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between"}>
+      <div className="flex max-w-full min-w-0 items-start gap-2">
         {back && (
           <Button variant="ghost" size="icon" className="-ml-2 shrink-0 sm:mt-2" asChild>
             <Link href={back.href} aria-label={back.label}>

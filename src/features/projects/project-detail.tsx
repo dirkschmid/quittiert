@@ -97,14 +97,18 @@ export function ProjectDetailView({
         title={p.name}
         crumb={p.name}
         back={{ href: "/projekte", label: "Zurück zu den Projekten" }}
-        description={p.customerName}
+        description={
+          <Link href={`/kunden/${p.customerId}`} className="inline-flex min-h-6 items-center gap-1.5 underline underline-offset-4 hover:text-foreground">
+            <Building2 className="size-3.5" aria-hidden /> {p.customerName}
+          </Link>
+        }
         actions={
           <>
-            <Button variant="outline" asChild>
-              <Link href={`/kunden/${p.customerId}`}><Building2 /> Zum Kunden</Link>
-            </Button>
             <Button variant="outline" onClick={() => setDialog(projectToState(p))}>
               <Pencil /> Bearbeiten
+            </Button>
+            <Button variant="outline" onClick={() => setAdding(true)}>
+              <Timer /> Zeit erfassen
             </Button>
             {(billingQuote || data.openMinutes > 0) &&
               billDialog(
@@ -156,12 +160,6 @@ export function ProjectDetailView({
           <Card className="gap-0 overflow-hidden py-0 shadow-none xl:col-span-2">
             <CardHeader className="border-b pt-(--card-spacing)">
               <CardTitle>Zeiten</CardTitle>
-              <CardAction>
-                {/* Direkt hier mit diesem Projekt, statt Umweg über die Zeiterfassung (DESIGN_PRINCIPLES §3); Nebenaktion: outline */}
-                <Button variant="outline" size="sm" onClick={() => setAdding(true)}>
-                  <Timer /> Zeit erfassen
-                </Button>
-              </CardAction>
             </CardHeader>
             {months.length === 0 ? (
               <CardContent className="py-6 text-sm text-muted-foreground">Noch keine Zeiten auf diesem Projekt. Wähle es beim Erfassen unter „Kunde / Projekt“.</CardContent>

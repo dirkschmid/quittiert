@@ -46,7 +46,7 @@ function LifeFields({ category, setCategory, years, setYears }: { category: stri
   const preset = presetOf(category);
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-      <div className="space-y-1.5 sm:col-span-2">
+      <div className={cn("space-y-1.5", preset ? "sm:col-span-3" : "sm:col-span-2")}>
         <Label htmlFor="asset-category">Art des Geräts</Label>
         <Select value={category} onValueChange={setCategory}>
           <SelectTrigger id="asset-category" className="w-full">
@@ -62,10 +62,13 @@ function LifeFields({ category, setCategory, years, setYears }: { category: stri
           </SelectContent>
         </Select>
       </div>
-      <div className="space-y-1.5">
-        <Label htmlFor="asset-years">Nutzungsdauer (Jahre)</Label>
-        <Input id="asset-years" inputMode="numeric" value={preset ? String(preset.years) : years} onChange={(e) => setYears(e.target.value)} disabled={!!preset} />
-      </div>
+      {/* Bei einer Vorlage steht die Dauer schon in der Auswahl */}
+      {!preset && (
+        <div className="space-y-1.5">
+          <Label htmlFor="asset-years">Nutzungsdauer (Jahre)</Label>
+          <Input id="asset-years" inputMode="numeric" value={years} onChange={(e) => setYears(e.target.value)} />
+        </div>
+      )}
       <p className="text-xs text-muted-foreground sm:col-span-3">
         {preset
           ? `${preset.example}. Quelle: ${preset.source}.${preset.fullFirstYear ? " Wird im Jahr der Anschaffung voll abgesetzt." : " Abgesetzt wird monatsgenau ab dem Anschaffungsmonat."}`
@@ -166,7 +169,7 @@ export function AssetsManager({ assets, fromReceipt, startContribution = false, 
         <CardContent>
           {assets.length === 0 ? (
             <p className="rounded-lg border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">
-              Noch keine Anlagen.
+              Noch keine Anlagen. Gekaufte Geräte kommen über ihren <Link href="/belege" className="underline underline-offset-4 hover:text-foreground">Beleg</Link> hierher, private über „Gerät aus Privatbesitz einlegen“.
               <GuideLink slug="anlagen" className="mt-2 flex justify-center" />
             </p>
           ) : (
@@ -199,6 +202,7 @@ export function AssetsManager({ assets, fromReceipt, startContribution = false, 
                       <span className="text-right">
                         <span className="num block font-medium">{formatCurrency(thisYear?.amount ?? 0)}</span>
                         <span className="block text-xs text-muted-foreground">AfA {year}</span>
+                        <span className="num block text-xs text-muted-foreground sm:hidden">Rest {formatCurrency(restEnd)}</span>
                       </span>
                       <span className="hidden text-right sm:block">
                         <span className="num block">{formatCurrency(restEnd)}</span>
@@ -279,7 +283,7 @@ export function AssetsManager({ assets, fromReceipt, startContribution = false, 
                               </AlertDialogHeader>
                               <AlertDialogFooter>
                                 <AlertDialogCancel>Abbrechen</AlertDialogCancel>
-                                <AlertDialogAction onClick={() => remove(a)}>Entfernen</AlertDialogAction>
+                                <AlertDialogAction variant="destructive" onClick={() => remove(a)}>Entfernen</AlertDialogAction>
                               </AlertDialogFooter>
                             </AlertDialogContent>
                           </AlertDialog>
