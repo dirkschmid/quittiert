@@ -1,5 +1,6 @@
 "use client";
 
+import { useFieldErrors } from "@/hooks/use-field-errors";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -111,7 +112,6 @@ export function ReceiptForm({
   const [d, setD] = useState<ReceiptDraft>(initial.draft);
   const [saved, setSaved] = useState<ReceiptDraft>(initial.draft);
   const [assumedRate, setAssumedRate] = useState(initial.assumedRate);
-  const [errors, setErrors] = useState<Record<string, string[] | undefined>>({});
   const [pending, startTransition] = useTransition();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [showText, setShowText] = useState(false);
@@ -125,6 +125,7 @@ export function ReceiptForm({
   const isOpen = isInbox || isClarify;
   const [clarifyOpen, setClarifyOpen] = useState(false);
   const [clarifyNote, setClarifyNote] = useState(receipt.clarifyNote ?? "");
+  const [errors, setErrors] = useFieldErrors({ ...d, clarifyNote }, { netAmount: ["grossAmount"], taxAmount: ["grossAmount"], taxLines: ["grossAmount"] });
   const dirty = JSON.stringify(d) !== JSON.stringify(saved);
   const ocr = (k: keyof ReceiptDraft) => detected[k] !== undefined && detected[k] === d[k];
 

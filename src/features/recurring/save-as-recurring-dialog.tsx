@@ -1,5 +1,6 @@
 "use client";
 
+import { useFieldErrors } from "@/hooks/use-field-errors";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -20,7 +21,6 @@ const firstOfNextMonth = () => {
 export function SaveAsRecurringDialog({ open, onOpenChange, draft, customerName }: { open: boolean; onOpenChange: (o: boolean) => void; draft: DocumentDraft; customerName: string }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
-  const [errors, setErrors] = useState<Record<string, string[] | undefined>>({});
   const [meta, setMeta] = useState<RecurringMeta>(() => ({
     name: draft.subject || (customerName ? `Abo ${customerName}` : ""),
     interval: "MONTHLY",
@@ -29,6 +29,7 @@ export function SaveAsRecurringDialog({ open, onOpenChange, draft, customerName 
     autoFinalize: false,
     active: true,
   }));
+  const [errors, setErrors] = useFieldErrors(meta, { nextRunDate: ["endDate"] });
 
   const save = () =>
     startTransition(async () => {

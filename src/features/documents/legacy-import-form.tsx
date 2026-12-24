@@ -1,5 +1,6 @@
 "use client";
 
+import { clearFieldError } from "@/hooks/use-field-errors";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -41,7 +42,7 @@ export function LegacyImportForm({ customers, initialType }: { customers: Custom
   const err = (k: string) => errors[k]?.map((m) => ({ message: m }));
 
   return (
-    <form action={submit} className="max-w-3xl space-y-6">
+    <form action={submit} onChange={clearFieldError(setErrors)} className="max-w-3xl space-y-6">
       <Card>
         <CardHeader>
           <CardTitle>Beleg</CardTitle>

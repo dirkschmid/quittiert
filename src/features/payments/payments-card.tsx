@@ -1,5 +1,6 @@
 "use client";
 
+import { useFieldErrors } from "@/hooks/use-field-errors";
 import { useState, useTransition } from "react";
 import { Banknote, CircleCheck, Landmark, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -185,9 +186,9 @@ export function RecordPaymentDialog({
   const [isOpen, setIsOpen] = useState(false);
   const [amount, setAmount] = useState(fmt(open));
   const [date, setDate] = useState(todayInput());
+  const [errors, setErrors] = useFieldErrors({ amount, paymentDate: date });
   const [method, setMethod] = useState<PaymentMethodValue>("BANK_TRANSFER");
   const [note, setNote] = useState("");
-  const [errors, setErrors] = useState<Record<string, string[] | undefined>>({});
   const [pending, startTransition] = useTransition();
 
   const value = parseDecimal(amount);

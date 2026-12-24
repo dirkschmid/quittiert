@@ -1,5 +1,6 @@
 "use client";
 
+import { clearFieldError } from "@/hooks/use-field-errors";
 import { useRef, useState, useTransition } from "react";
 import { ROUNDING_MODE_LABELS, ROUNDING_MODES, ROUNDING_STEPS } from "@/lib/time-rounding";
 import { toast } from "sonner";
@@ -91,7 +92,10 @@ function SectionForm({ settings, section, onDiscard }: { settings: CompanySettin
     <form
       ref={formRef}
       onSubmit={onSubmit}
-      onChange={markDirty}
+      onChange={(e) => {
+        markDirty();
+        clearFieldError(setErrors)(e);
+      }}
       className="space-y-8 pb-24"
       noValidate
     >
@@ -175,7 +179,10 @@ function SectionForm({ settings, section, onDiscard }: { settings: CompanySettin
       {section === "steuern" && (
         <>
           <FormSection title="Rücklage" description="Damit das Geld für die Steuer da ist, wenn sie fällig wird.">
-            <TaxReserveField initial={s?.taxReservePercent ?? 35} errors={err("taxReservePercent")} onChange={markDirty} />
+            <TaxReserveField initial={s?.taxReservePercent ?? 35} errors={err("taxReservePercent")} onChange={() => {
+              markDirty();
+              setErrors((x) => ({ ...x, taxReservePercent: undefined }));
+            }} />
           </FormSection>
 
           <FormSection title="Für die Steuerkanzlei" description="Brauchst du erst, wenn du Daten an DATEV übergibst.">

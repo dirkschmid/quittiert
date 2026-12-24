@@ -1,5 +1,6 @@
 "use client";
 
+import { useFieldErrors } from "@/hooks/use-field-errors";
 import { useState, useTransition } from "react";
 import { GuideLink } from "@/features/guides/guide-link";
 import { useRouter } from "next/navigation";
@@ -162,8 +163,8 @@ export function RecurringView({ rows }: { rows: RecurringRow[] }) {
 function EditDialog({ row, onClose }: { row: RecurringRow; onClose: () => void }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
-  const [errors, setErrors] = useState<Record<string, string[] | undefined>>({});
   const [meta, setMeta] = useState<RecurringMeta>({ name: row.name, interval: row.interval, nextRunDate: row.nextRunDate, endDate: row.endDate, autoFinalize: row.autoFinalize, active: row.active });
+  const [errors, setErrors] = useFieldErrors(meta, { nextRunDate: ["endDate"] });
   const [items, setItems] = useState<DocumentDraft["items"]>(row.items);
   const setItem = (i: number, patch: Partial<DocumentDraft["items"][number]>) => setItems((list) => list.map((it, n) => (n === i ? { ...it, ...patch } : it)));
   const net = items.reduce((s, it) => s + parseDecimal(it.quantity) * parseDecimal(it.unitPrice) * (1 - parseDecimal(it.discountPercent) / 100), 0);

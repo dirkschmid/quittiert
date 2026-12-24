@@ -35,6 +35,8 @@ Das Ziel: Buchhaltung, die sich ruhig anfühlt. Wenig auf dem Bildschirm, eine k
 - **Aktionen erscheinen nicht erst mit der Maus.** Was nur bei Hover sichtbar ist, gibt es am Handy nicht.
 - **Rückfrage nur vor Unwiderruflichem** (Löschen, Festschreiben), über `<ConfirmDialog>`: Titel und Knopf nennen die Handlung, der Text die Folge. Umkehrbares (Archivieren) geschieht sofort und bietet in der Meldung „Rückgängig“ an.
 - **Nichts geht still verloren.** Formulare mit eigenem Speichern melden offene Änderungen mit `useUnsavedChanges` an. Beim Verlassen, egal auf welchem Weg, fragt eine gemeinsame Rückfrage: Speichern, Nicht speichern, Weiter bearbeiten. Wechsel per Code laufen über `leavePage`.
+- **Fehlerhinweise verschwinden mit der Korrektur.** Formulare nutzen `useFieldErrors` (oder `clearFieldError` am `<form>`), geprüft wird wieder beim Speichern.
+- **Nichts raten, was teuer wird.** Kunde und Projekt sind nur vorausgewählt, wenn der Weg dorthin sie vorgibt oder es keine Wahl gibt.
 - **Kein gesperrter Hauptknopf ohne Erklärung.** Fehlt noch etwas, bleibt der Knopf bedienbar, nennt das Fehlende und führt zum ersten offenen Punkt.
 - **Fester Ablauf, nummerierte Schritte.** Gehören Handlungen in eine Reihenfolge (abgeben, festhalten, zahlen), stehen sie als `<Step>` in einer Karte, Erledigtes mit Häkchen.
 - **Vom Gegenstand aus weiterarbeiten.** Wer auf einem Kunden oder Projekt steht, legt von dort Neues an, und die Angaben sind schon eingetragen.

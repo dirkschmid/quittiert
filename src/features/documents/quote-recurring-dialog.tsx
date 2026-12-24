@@ -1,5 +1,6 @@
 "use client";
 
+import { useFieldErrors } from "@/hooks/use-field-errors";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -32,7 +33,6 @@ export function QuoteRecurringDialog({
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
-  const [errors, setErrors] = useState<Record<string, string[] | undefined>>({});
   const [meta, setMeta] = useState<RecurringMeta>(() => ({
     name: section.title || "Laufende Kosten",
     interval: FROM_SECTION[section.invoiceInterval] ?? (section.cycle === "YEAR" ? "YEARLY" : "MONTHLY"),
@@ -41,6 +41,7 @@ export function QuoteRecurringDialog({
     autoFinalize: false,
     active: true,
   }));
+  const [errors, setErrors] = useFieldErrors(meta, { nextRunDate: ["endDate"] });
 
   const save = () =>
     startTransition(async () => {

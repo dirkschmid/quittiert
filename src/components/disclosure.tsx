@@ -30,6 +30,8 @@ export function Disclosure({
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(defaultOpen);
+  // Einmal wegen eines Fehlers aufgeklappt, bleibt es offen: Der Hinweis geht beim Tippen weg, das Feld darf nicht mitgehen
+  if (forceOpen && !open) setOpen(true);
   const isOpen = open || forceOpen;
   return (
     <Collapsible.Root open={isOpen} onOpenChange={setOpen} className={cn(variant === "card" ? "rounded-xl border bg-card" : "border-t", className)}>

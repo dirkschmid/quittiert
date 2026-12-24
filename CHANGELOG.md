@@ -8,9 +8,12 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 - **Nichts geht mehr still verloren:** Wer eine Rechnung, ein Angebot, einen Beleg, ein Layout oder Einstellungen mit ungespeicherten Änderungen verlässt, wird jetzt immer gefragt, auch über Menü, Suche und (je nach Browser) die Zurück-Taste. Speichern geht direkt in der Rückfrage.
 - **Festschreiben:** Fehlt noch etwas, springt die Seite zum ersten offenen Feld, statt erst nachzufragen. Der Knopf im Angebot heißt „Festschreiben“, denn versendet wird danach.
 - **Leere Entwürfe:** „Speichern“ ist erst möglich, wenn etwas eingetragen ist.
+- **Fehlerhinweise in Formularen** verschwinden, sobald du das Feld änderst. Auch die Meldung „Da fehlt noch etwas“ bleibt nicht mehr stehen, wenn es geklappt hat.
 - **Berichte und Bankabgleich:** kürzere Einleitungen, am Handy ist mehr vom Inhalt zu sehen.
 
 **Behoben**
+- **Neues Projekt:** Es ist kein Kunde mehr vorausgewählt. So landet ein Projekt nicht unbemerkt beim falschen Kunden.
+- **Einrichtung am Handy:** Die Namen der Schritte laufen nicht mehr ineinander.
 - **Meldungen am Handy** verdecken keine Knöpfe mehr, sie stehen über den Leisten am unteren Rand.
 - **Seitenwechsel:** Wer ein Stück gescrollt hatte und dann den Bereich wechselte, sah den Titel der neuen Seite teils unter der Kopfzeile. Jetzt beginnt jede Seite oben, „Zurück“ behält die Position.
 

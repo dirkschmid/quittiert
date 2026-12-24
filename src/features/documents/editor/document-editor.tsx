@@ -1,5 +1,6 @@
 "use client";
 
+import { useFieldErrors } from "@/hooks/use-field-errors";
 import { useCallback, useEffect, useId, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -102,12 +103,12 @@ export function DocumentEditor({ id: savedId, initial, context, source, createdV
   const [createdId, setCreatedId] = useState<string | null>(null);
   const id = savedId ?? createdId;
   const [draft, setDraft] = useState(initial);
+  const [errors, setErrors] = useFieldErrors(draft);
   const [saved, setSaved] = useState(initial);
   const [pending, startTransition] = useTransition();
   const [confirmFinalize, setConfirmFinalize] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [recurringOpen, setRecurringOpen] = useState(false);
-  const [errors, setErrors] = useState<Record<string, string[] | undefined>>({});
   /** Aus der Zeiterfassung übernommene Einträge – werden beim Speichern verknüpft und als abgerechnet markiert */
   const [pendingEntries, setPendingEntries] = useState<string[]>([]);
 
@@ -212,7 +213,7 @@ export function DocumentEditor({ id: savedId, initial, context, source, createdV
       setCreatedId(res.data!.id);
       return res.data!.id;
     },
-    [id, pendingEntries],
+    [id, pendingEntries, setErrors],
   );
 
   /** Zeiten aus der Zeiterfassung als Positionen übernehmen (Kunde wird ggf. mit übernommen). */

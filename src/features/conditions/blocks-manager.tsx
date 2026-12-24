@@ -1,5 +1,6 @@
 "use client";
 
+import { useFieldErrors } from "@/hooks/use-field-errors";
 import { useState, useTransition } from "react";
 import { ArrowDown, ArrowUp, MoreHorizontal, Pencil, Plus, ScrollText, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -30,9 +31,9 @@ const EMPTY: ConditionBlockInput = { title: "", key: "", text: "", titleEn: "", 
  */
 export function ConditionBlocksManager({ blocks, english = false }: { blocks: ConditionBlockRow[]; english?: boolean }) {
   const [editing, setEditing] = useState<{ id: string | null; data: ConditionBlockInput; keyTouched: boolean } | null>(null);
+  const [errors, setErrors] = useFieldErrors(editing?.data ?? {}, { titleEn: ["textEn"] });
   // Sprache im Dialog; englische Felder gibt es nur mit „Dokumente auch auf Englisch“
   const [lang, setLang] = useState<DocLang>("DE");
-  const [errors, setErrors] = useState<Record<string, string[] | undefined>>({});
   const [confirm, setConfirm] = useState<Confirm | null>(null);
   const [pending, startTransition] = useTransition();
 
