@@ -1009,7 +1009,7 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
                     {timeImport}
                     {receiptImport}
                     {!isInvoice && !hasParts && (
-                      <Button type="button" variant="ghost" size="sm" onClick={splitIntoParts}>
+                      <Button type="button" variant="outline" size="sm" onClick={splitIntoParts}>
                         <ListTree /> In Teile gliedern
                       </Button>
                     )}

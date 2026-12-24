@@ -4,7 +4,7 @@ import { CrumbName } from "@/components/layout/crumb-name";
 import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { AlertTriangle, ArrowLeft, ArrowRightLeft, Ban, Banknote, Check, CheckCircle2, ChevronDown, CircleAlert, Clock, FileCode2, FileDown, FilePen, Lock, Mail, MessageSquareReply, MoreHorizontal, Send, ShieldCheck, ThumbsDown, ThumbsUp, TriangleAlert, Undo2, CopyPlus, Replace, Unlink } from "lucide-react";
+import { AlertTriangle, ArrowLeft, ArrowRightLeft, Ban, Banknote, Check, CheckCircle2, ChevronDown, CircleAlert, Clock, FileCode2, FileDown, FilePen, Lock, Mail, MessageSquareReply, MoreHorizontal, Send, ShieldCheck, ThumbsDown, ThumbsUp, TriangleAlert, Undo2, CopyPlus, Replace, Unlink, ArrowRight } from "lucide-react";
 import { toast } from "sonner";
 import {
   AlertDialog,
@@ -303,7 +303,7 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
         {!isCancellation && !isCancelled && !superseded && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" disabled={pending} className="max-md:px-2.5">
+              <Button variant="outline" disabled={pending} className="max-md:px-2.5">
                 Status <ChevronDown />
               </Button>
             </DropdownMenuTrigger>
@@ -468,8 +468,8 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel asChild>
-              <Button variant="ghost" onClick={() => stornoDone && router.push(`/rechnungen/${stornoDone.id}`)}>
-                Zur Stornorechnung
+              <Button variant="outline" onClick={() => stornoDone && router.push(`/rechnungen/${stornoDone.id}`)}>
+                <ArrowRight /> Zur Stornorechnung
               </Button>
             </AlertDialogCancel>
             <AlertDialogAction
@@ -542,7 +542,7 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
             </Link>{" "}
             vom <span className="num">{formatDate(revision.supersededBy.issueDate)}</span>. Diese Fassung bleibt erhalten, zählt aber nicht in deine Annahmequote.
           </p>
-          <Button variant="ghost" size="sm" onClick={unlink} disabled={pending}>
+          <Button variant="outline" size="sm" onClick={unlink} disabled={pending}>
             {pending ? <Spinner /> : <Unlink />} Verknüpfung lösen
           </Button>
         </div>
@@ -793,7 +793,7 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
               quoteNet={doc.net}
               installments={installments}
               canIssue={canIssue}
-              finalAction={(primary) =>
+              finalAction={
                 sectioned && d.structure ? (
                   <ConvertDialog
                     quoteId={doc.id}
@@ -803,13 +803,13 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
                     acceptedOptions={doc.acceptedOptions}
                     final
                     trigger={
-                      <Button size="sm" variant={primary ? "default" : "outline"}>
+                      <Button size="sm" variant="outline">
                         <ArrowRightLeft /> Schlussrechnung stellen
                       </Button>
                     }
                   />
                 ) : (
-                  <Button size="sm" variant={primary ? "default" : "outline"} onClick={issueFinal} disabled={pending}>
+                  <Button size="sm" variant="outline" onClick={issueFinal} disabled={pending}>
                     {pending ? <Spinner /> : <ArrowRightLeft />} Schlussrechnung stellen
                   </Button>
                 )

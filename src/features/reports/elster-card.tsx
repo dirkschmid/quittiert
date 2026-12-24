@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Download } from "lucide-react";
+import { Download, BookOpen } from "lucide-react";
 import { HelpHint } from "@/components/help/help-hint";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -45,8 +45,8 @@ export function ElsterCard({ data, year, code }: { data: ReportsData; year: numb
                   <Download aria-hidden /> {correction ? "Berichtigung als Datei" : "Datei für Mein ELSTER"}
                 </a>
               </Button>
-              <Button variant="ghost" size="sm" onClick={() => setHelp(true)}>
-                So geht’s
+              <Button variant="outline" size="sm" onClick={() => setHelp(true)}>
+                <BookOpen /> So geht’s
               </Button>
             </div>
           </>

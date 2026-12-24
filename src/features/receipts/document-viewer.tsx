@@ -146,7 +146,7 @@ export function DocumentViewer({ src, mime, available, emptyNote, hideDownload }
           </div>
         )}
         {available && !hideDownload && (
-          <Button variant="ghost" size="sm" className="ml-auto" asChild>
+          <Button variant="outline" size="sm" className="ml-auto" asChild>
             <a href={`${src}?download`}>
               <Download /> Original
             </a>

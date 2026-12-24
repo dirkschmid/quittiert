@@ -169,12 +169,16 @@ export function ServicesManager({ services, english = false }: { services: Servi
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-3">
+      {/* Handy: Hauptaktion zuoberst; am großen Bildschirm steht sie in der Leiste */}
+      <Button className="h-11 w-full md:hidden" onClick={() => setEditing({ id: null, data: EMPTY })}>
+        <Plus /> Leistung anlegen
+      </Button>
+      <div className="flex items-center gap-3 max-md:flex-wrap">
         <p className="text-sm text-muted-foreground">
           Gespeicherte Leistungen lassen sich in Angebote, Rechnungen und die
           Zeiterfassung übernehmen.
         </p>
-        <div className="ml-auto flex items-center gap-3">
+        <div className="ml-auto flex flex-wrap items-center gap-3">
           {archivedCount > 0 && (
             <div className="flex items-center gap-2">
               <Switch
@@ -191,7 +195,7 @@ export function ServicesManager({ services, english = false }: { services: Servi
             </div>
           )}
           <Button
-            size="sm"
+            className="max-md:hidden"
             onClick={() => setEditing({ id: null, data: EMPTY })}
           >
             <Plus /> Leistung anlegen
@@ -430,7 +434,7 @@ function ServiceForm({
           Abbrechen
         </Button>
         <Button type="submit" disabled={pending}>
-          {pending && <Spinner />} Speichern
+          {pending && <Spinner />} {state.id ? "Speichern" : "Leistung anlegen"}
         </Button>
       </DialogFooter>
     </form>

@@ -4,16 +4,7 @@ import { Meter, meterText, quotaTone } from "@/components/ui/meter";
 import { GuideLink } from "@/features/guides/guide-link";
 import { useState, useTransition } from "react";
 import Link from "next/link";
-import {
-  Check,
-  FolderKanban,
-  MoreHorizontal,
-  Pencil,
-  Plus,
-  Receipt,
-  Timer,
-  Trash2,
-} from "lucide-react";
+import { Check, FolderKanban, MoreHorizontal, Pencil, Plus, Receipt, Timer, Trash2, Eye } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -552,7 +543,7 @@ function ProjectForm({
           Abbrechen
         </Button>
         <Button type="submit" disabled={pending}>
-          {pending && <Spinner />} Speichern
+          {pending && <Spinner />} {state.id ? "Speichern" : "Projekt anlegen"}
         </Button>
       </DialogFooter>
     </form>
@@ -615,6 +606,10 @@ export function ProjectsBoard({
 
   return (
     <div className="space-y-6">
+      {/* Handy: Hauptaktion zuoberst; am großen Bildschirm steht sie in der Leiste */}
+      <Button className="h-11 w-full md:hidden" onClick={() => setDialog(newProjectState(customers[0]?.id ?? ""))}>
+        <Plus /> Neues Projekt
+      </Button>
       <div className="flex flex-wrap items-center gap-3">
         <Tabs filter
           value={filter}
@@ -637,7 +632,7 @@ export function ProjectsBoard({
           </span>
         )}
         <Button
-          className="ml-auto h-9 px-3.5"
+          className="ml-auto h-9 px-3.5 max-md:hidden"
           onClick={() => setDialog(newProjectState(customers[0]?.id ?? ""))}
         >
           <Plus /> Neues Projekt
@@ -689,13 +684,9 @@ export function ProjectsBoard({
       {filter !== "ALL" && projects.length > visible.length && (
         <p className="text-sm text-muted-foreground">
           {hiddenSummary(projects.filter((p) => p.status !== filter))}{" "}
-          <button
-            type="button"
-            onClick={() => setFilter("ALL")}
-            className="font-medium text-foreground underline underline-offset-4"
-          >
-            Alle anzeigen
-          </button>
+          <Button type="button" variant="outline" size="sm" className="ml-1" onClick={() => setFilter("ALL")}>
+            <Eye /> Alle anzeigen
+          </Button>
         </p>
       )}
       <ProjectDialog

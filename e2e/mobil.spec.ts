@@ -43,6 +43,15 @@ test("Smartphone: Drawer, Layout, Kamera-Upload, Entwurf löschen", async ({ pag
     });
     expect(sw, `${path} scrollt seitlich`).toBeLessThanOrEqual(cw + 1);
     expect(outside, `${path}: ragt über den rechten Rand`).toEqual([]);
+    // Felder in Fingergröße; in Gruppen (Suche) zählt der Rahmen, das Feld darin füllt ihn aus
+    const low = await page.evaluate(() =>
+      [...document.querySelectorAll('main [data-slot="input"], main [data-slot="input-group"], main [data-slot="select-trigger"], main .field-trigger, main select')]
+        .filter((el) => el.getAttribute("type") !== "color")
+        .map((el) => ({ h: el.getBoundingClientRect().height, name: el.getAttribute("aria-label") ?? el.id ?? el.tagName }))
+        .filter((x) => x.h > 0 && x.h < 43.5)
+        .map((x) => `${x.name}: ${x.h} px`),
+    );
+    expect(low, `${path}: Felder unter 44 px`).toEqual([]);
   }
 
   // ── Angebote als Tab, weitere Bereiche über „Mehr“ in der Leiste unten ──

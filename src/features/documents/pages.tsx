@@ -73,7 +73,7 @@ async function LegacyImportLink({ kind }: { kind: DocumentKind }) {
   const company = await getCompanySettings();
   if (!company?.advancedFeatures) return null;
   return (
-    <Button variant="ghost" asChild>
+    <Button variant="outline" asChild>
       <Link href={`/altbeleg?art=${kind === "QUOTE" ? "angebot" : "rechnung"}`}>
         <FileUp /> Altbeleg
       </Link>

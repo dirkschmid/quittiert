@@ -381,7 +381,7 @@ export function BackupScheduleForm({ initial, status }: { initial: BackupSchedul
           Speichern
         </Button>
         {initial.configured && (
-          <Button type="button" variant="ghost" onClick={runNow} disabled={running || pending}>
+          <Button type="button" variant="outline" onClick={runNow} disabled={running || pending}>
             <Play /> {running ? "Sichert …" : "Jetzt sichern"}
           </Button>
         )}

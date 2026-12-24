@@ -372,6 +372,41 @@
 }
 
 /*
+ * Felder am Handy: mindestens 44 px hoch und 16 px Schrift, wo auch immer sie stehen. Zentral hier, damit einzelne
+ * Stellen mit eigener Höhe (h-8, h-9) nicht darunter bleiben. Farbfelder sind ausgenommen.
+ */
+@media (max-width: 767px) {
+  [data-slot="input"]:not([type="color"]),
+  [data-slot="input-group"],
+  [data-slot="select-trigger"],
+  select,
+  .group\/button.field-trigger {
+    min-height: 2.75rem;
+    font-size: 1rem;
+  }
+  /* In Gruppen (Suche) füllt das Eingabefeld die ganze Höhe, sonst träfe ein Tipp am Rand daneben */
+  [data-slot="input-group"] > input {
+    align-self: stretch;
+    height: auto;
+  }
+}
+
+/*
+ * Aktionszeilen am Handy (Seitenkopf, Dialogfuß): Knöpfe 44 px hoch, die Hauptaktion füllt die Zeile. Über die Klasse
+ * des Knopfs statt data-slot, weil Radix data-slot bei Auslösern (asChild) überschreibt.
+ */
+@media (max-width: 639px) {
+  .action-row > .group\/button {
+    min-height: 2.75rem;
+  }
+  .action-row > .group\/button[data-variant="default"],
+  .action-row > .group\/button[data-variant="destructive"],
+  .action-row-even > .group\/button {
+    flex: 1 1 auto;
+  }
+}
+
+/*
  * Lesbarkeit auf dem Handy: Kleintext (text-xs) 13 statt 12 px. Gilt für Hinweise, Unterzeilen und Beschriftungen;
  * die A4-Vorschau setzt eigene Größen und bleibt unberührt.
  */

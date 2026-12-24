@@ -229,13 +229,13 @@ export function OutlineEditor({
       ))}
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-4">
-        <Button type="button" variant="ghost" size="sm" onClick={addPart}>
+        <Button type="button" variant="outline" size="sm" onClick={addPart}>
           <Plus /> Teil hinzufügen
         </Button>
         {isQuote && (
           <AlertDialog>
             <AlertDialogTrigger asChild>
-              <Button type="button" variant="ghost" size="sm" className="text-muted-foreground">
+              <Button type="button" variant="outline" size="sm">
                 <List /> Gliederung auflösen
               </Button>
             </AlertDialogTrigger>

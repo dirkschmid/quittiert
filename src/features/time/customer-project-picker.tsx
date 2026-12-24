@@ -39,7 +39,7 @@ export function CustomerProjectPicker({
       <PopoverTrigger asChild>
         <Button
           type="button"
-          variant={compact ? "ghost" : "outline"}
+          variant={compact ? "ghost" : "field"}
           role="combobox"
           aria-expanded={open}
           aria-label={compact && label ? `Kunde oder Projekt wählen, aktuell ${fullName.join(", ")}` : "Kunde oder Projekt wählen"}

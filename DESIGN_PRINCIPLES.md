@@ -23,6 +23,8 @@ Das Ziel: Buchhaltung, die sich ruhig anfühlt. Wenig auf dem Bildschirm, eine k
 - **Klick auf eine Zeile oder Karte öffnet, was es zu ihr gibt.** Hat der Eintrag eine eigene Seite (Rechnung, Angebot, Beleg, Kunde, Projekt), öffnet der Klick die Seite. Hat er keine (Zeiteintrag, Fahrt, Leistung, Wiederkehrend, Textbaustein), öffnet der Klick auf die ganze Zeile das Bearbeiten-Fenster. Gesperrte Einträge führen dorthin, wo sie gebunden sind (abgerechnete Zeit → Rechnung, festgeschriebene Fahrt → Eigenbeleg). Nie ist nur der Titel klickbar, nie passiert gar nichts.
 - **Bearbeiten ist ein Dialog in der Mitte**, auch beim Kunden; Kopf und Fuß stehen, der Inhalt scrollt. Seitenfenster rechts zeigen nur Einblicke (die Buchungen hinter einer Berichtszeile, Rücklage, Hilfe), nie Formulare. Ausnahme ist die Rechnung am großen Bildschirm: Dort stehen die Felder zu einer Stelle des Dokuments in einer Spalte daneben, weil man beim Schreiben das Dokument sehen muss. Die Spalte sperrt nichts und schließt mit `Esc`.
 - **Navigation und Filter sehen verschieden aus.** Navigation wechselt die Seite: unterstrichene Bereichsreiter unter dem Titel (`sections` am `<PageHeader>` bzw. `<SectionTabs>`) oder ein Seitenmenü. Filter schränken nur die Liste ein: Pillen direkt über der Liste, neben Suche und Zeitraum. Zwei Reihen gleich aussehender Reiter übereinander gibt es nicht. (Ein grauer Umschalter im Titel wurde im Nutzertest übersehen und als Deko gelesen.)
+- **Auswahlfelder sehen aus wie Felder.** Eine Auswahl mit Suche (Kunde, Projekt, Kategorie) bekommt `variant="field"`, nie `outline`: Pillen sind Knöpfe.
+- **Dialogfuß überall gleich:** „Abbrechen“ (`ghost`) links, daneben die Hauptaktion, am Handy breit. Beim Anlegen heißt sie nach der Handlung („Projekt anlegen“), beim Bearbeiten „Speichern“.
 - **Was nicht klickbar ist, sieht nicht so aus.** Kennzahlen und Hinweise stehen als Text, nicht in umrandeten Pillen. Eine Pille mit Rahmen ist ein Filter oder Knopf.
 - **Zähler gehören zu dem, was darunter steht.** Filterzähler rechnen die Suche mit ein, und Kategorien überschneiden sich nicht.
 - **Ausgeblendetes wird genannt.** Blendet ein voreingestellter Filter etwas aus (abgeschlossene Projekte), sagt ein Satz unter der Liste, wie viel, mit „Alle anzeigen“.
@@ -112,6 +114,8 @@ Das Ziel: Buchhaltung, die sich ruhig anfühlt. Wenig auf dem Bildschirm, eine k
 
 - **Lesbar zuerst:** Kleintext (`text-xs`) ist auf dem Handy 13 px. Keine festen Pixelgrößen unter 12 px für Text in der Oberfläche.
 - **Hauptaktion unten:** Detail- und Editorseiten legen ihre Aktionen auf dem Handy in eine feste Leiste über der Tab-Leiste (`max-md:fixed … bottom-[calc(4.75rem+env(safe-area-inset-bottom))]`), die Hauptaktion breit (`flex-1`), Nebenaktionen als Symbol mit `aria-label`. Die Seite lässt unten Platz (`max-md:pb-16`).
+- **Felder in Fingergröße:** Eingaben und Auswahlfelder sind mindestens 44 px hoch mit 16 px Schrift. Das regelt `globals.css` für alle Stellen, eigene Höhen (`h-8`, `h-9`) gelten nur ab 768 px.
+- **Anlegen zuoberst:** Auf Listenseiten steht die Hauptaktion am Handy über Suche und Filtern und nimmt die ganze Breite ein.
 - **Kein A4 in Daumengröße:** Dokumentvorschauen sind auf dem Handy ein Knopf („PDF ansehen“, „Vorschau ansehen“), keine eingebettete Seite.
 - **Nichts Wichtiges abschneiden:** Nummern und Unterzeilen dürfen auf dem Handy umbrechen (`md:truncate` statt `truncate`).
 - **Listen kompakt:** `ListRow` legt auf dem Handy Datum/Frist und Aktion in eine gemeinsame zweite Zeile.

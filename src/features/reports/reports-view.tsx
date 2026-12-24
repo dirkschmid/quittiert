@@ -101,12 +101,12 @@ export function ReportsView({ data, tab, analytics }: { data: ReportsData; tab: 
           </Button>
           {tab !== "auswertungen" && (
             <>
-              <Button variant="ghost" size="sm" asChild>
+              <Button variant="outline" size="sm" asChild>
                 <a href={exportHref("pdf")}>
                   <FileDown /> PDF
                 </a>
               </Button>
-              <Button variant="ghost" size="sm" asChild>
+              <Button variant="outline" size="sm" asChild>
                 <a href={exportHref("csv")}>
                   <FileSpreadsheet /> CSV
                 </a>

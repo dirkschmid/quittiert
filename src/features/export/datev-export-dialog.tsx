@@ -27,7 +27,7 @@ export function DatevExportDialog({ art, datevConfigured, defaultKind = "month" 
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button variant="ghost" className="h-9 text-muted-foreground">
+        <Button variant="outline" className="h-9">
           <FileSpreadsheet /> DATEV-Export
         </Button>
       </DialogTrigger>

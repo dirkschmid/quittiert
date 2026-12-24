@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import {
   AlertDialog,
@@ -13,6 +14,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { removeSampleDataAction } from "./actions";
 
@@ -30,9 +32,9 @@ export function RemoveSampleData() {
     });
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className="font-medium whitespace-nowrap underline underline-offset-2">
-        Beispieldaten entfernen
-      </button>
+      <Button type="button" variant="outline" size="sm" onClick={() => setOpen(true)}>
+        <Trash2 /> Beispieldaten entfernen
+      </Button>
       <AlertDialog open={open} onOpenChange={(o) => !pending && setOpen(o)}>
         <AlertDialogContent>
           <AlertDialogHeader>

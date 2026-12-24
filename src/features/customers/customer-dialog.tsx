@@ -269,7 +269,7 @@ function CustomerForm({ customer, onDone }: { customer: CustomerRow | null; onDo
         </Disclosure>
       </div>
 
-      <div className="flex justify-end gap-2 border-t px-6 py-4">
+      <div className="flex justify-end gap-2 border-t px-6 py-4 action-row">
         <Button type="button" variant="ghost" onClick={onDone} disabled={pending}>
           Abbrechen
         </Button>

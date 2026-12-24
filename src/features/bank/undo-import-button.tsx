@@ -1,8 +1,10 @@
 "use client";
 
 import { useTransition } from "react";
+import { Undo2 } from "lucide-react";
 import { toast } from "sonner";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { undoBankImport } from "./profile-actions";
 
@@ -18,9 +20,9 @@ export function UndoImportButton({ importId, fileName, count }: { importId: stri
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <button type="button" className="font-medium text-foreground underline-offset-2 hover:underline" disabled={pending}>
-          {pending ? <Spinner className="size-3" /> : "Zurücknehmen"}
-        </button>
+        <Button type="button" variant="outline" size="sm" disabled={pending}>
+          {pending ? <Spinner /> : <Undo2 />} Zurücknehmen
+        </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>

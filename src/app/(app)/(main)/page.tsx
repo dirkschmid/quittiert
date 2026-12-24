@@ -34,7 +34,7 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<{ will
         description={`${company?.companyName || "Dein Unternehmen"} · ${today}`}
         actions={
           <>
-            <Button variant="ghost" asChild>
+            <Button variant="outline" asChild>
               <Link href="/belege/neu">
                 <Upload /> Beleg hochladen
               </Link>

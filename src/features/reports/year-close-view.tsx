@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, ChevronRight, Circle, FileArchive, FileDown, FileSpreadsheet, Lock, LockOpen } from "lucide-react";
+import { CheckCircle2, ChevronRight, Circle, FileArchive, FileDown, FileSpreadsheet, Lock, LockOpen, ArrowRight } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -120,8 +120,8 @@ export function YearCloseView({ data, years }: { data: YearCloseData; years: num
                 <Row label="Ausgaben" value={formatCurrency(data.figures.expenses)} />
                 <Row label="Überschuss" value={formatCurrency(data.figures.profit)} strong />
               </dl>
-              <Button variant="link" className="mt-2 h-auto px-0" asChild>
-                <Link href={`/berichte?bericht=euer&jahr=${y}&zeitraum=J`}>EÜR mit allen Buchungen ansehen</Link>
+              <Button variant="outline" className="mt-2" asChild>
+                <Link href={`/berichte?bericht=euer&jahr=${y}&zeitraum=J`}><ArrowRight /> EÜR mit allen Buchungen ansehen</Link>
               </Button>
             </CardContent>
           </Card>
@@ -163,19 +163,19 @@ export function YearCloseView({ data, years }: { data: YearCloseData; years: num
                   <FileArchive /> Steuer-Paket {y} (.zip)
                 </a>
               </Button>
-              <Button variant="ghost" asChild>
+              <Button variant="outline" asChild>
                 <a href={`/api/berichte/export?bericht=euer&jahr=${y}&zeitraum=J&format=pdf`}>
                   <FileDown /> EÜR als PDF
                 </a>
               </Button>
               {data.datevConfigured ? (
                 <>
-                  <Button variant="ghost" asChild>
+                  <Button variant="outline" asChild>
                     <a href={`/api/export/datev?art=rechnungen&von=${y}-01-01&bis=${y}-12-31`}>
                       <FileSpreadsheet /> DATEV: Rechnungen {y}
                     </a>
                   </Button>
-                  <Button variant="ghost" asChild>
+                  <Button variant="outline" asChild>
                     <a href={`/api/export/datev?art=belege&von=${y}-01-01&bis=${y}-12-31`}>
                       <FileSpreadsheet /> DATEV: Belege {y}
                     </a>

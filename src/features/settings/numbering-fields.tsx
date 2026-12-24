@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Wand2 } from "lucide-react";
+import { Wand2, RotateCcw } from "lucide-react";
 import { Disclosure } from "@/components/disclosure";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
@@ -118,15 +118,15 @@ export function NumberingFields({
           {changed && (
             <Button
               type="button"
-              variant="ghost"
+              variant="outline"
               size="sm"
-              className="justify-self-start text-muted-foreground"
+              className="justify-self-start"
               onClick={() => {
                 setTemplates(DEFAULT_NUMBER_TEMPLATES);
                 onChange();
               }}
             >
-              Standardvorlagen wiederherstellen
+              <RotateCcw /> Standardvorlagen wiederherstellen
             </Button>
           )}
         </div>

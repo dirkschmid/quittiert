@@ -116,7 +116,7 @@ export function YamlImportDialog({ trigger, blocks = [] }: { trigger: React.Reac
             <Button type="button" variant="outline" size="sm" onClick={() => fileRef.current?.click()}>
               <FileUp /> Datei wählen
             </Button>
-            <Button type="button" variant="ghost" size="sm" onClick={copySpec}>
+            <Button type="button" variant="outline" size="sm" onClick={copySpec}>
               <ClipboardCopy /> Format für KI-Assistenten kopieren
             </Button>
             <Button type="button" variant="secondary" size="sm" className="ml-auto" onClick={() => check(source)} disabled={checking || !source.trim()}>

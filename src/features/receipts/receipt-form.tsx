@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, BadgeCheck, Check, ChevronDown, Copy, FileText, MessageCircleQuestion, MoreHorizontal, Plus, RefreshCw, Save, ShieldCheck, Sparkles, Trash2, X } from "lucide-react";
+import { ArrowLeft, BadgeCheck, Check, ChevronDown, Copy, FileText, MessageCircleQuestion, MoreHorizontal, Plus, RefreshCw, Save, ShieldCheck, Sparkles, Trash2, X, SlidersHorizontal } from "lucide-react";
 import { toast } from "sonner";
 import {
   AlertDialog,
@@ -459,7 +459,7 @@ export function ReceiptForm({
                 </div>
               ))}
               {d.taxLines.length < 4 && (
-                <Button variant="ghost" size="sm" onClick={() => setD((s) => ({ ...s, taxLines: [...s.taxLines, { rate: 0, net: "", tax: "" }] }))}>
+                <Button variant="outline" size="sm" onClick={() => setD((s) => ({ ...s, taxLines: [...s.taxLines, { rate: 0, net: "", tax: "" }] }))}>
                   <Plus /> Steuersatz hinzufügen
                 </Button>
               )}
@@ -488,9 +488,9 @@ export function ReceiptForm({
             </span>
             {balance === null ? (
               d.taxRate !== "mixed" ? (
-                <button type="button" onClick={() => setShowSplit((v) => !v)} className="rounded text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline" aria-expanded={showSplit}>
-                  {showSplit ? "Ausblenden" : "Anpassen"}
-                </button>
+                <Button type="button" variant="outline" size="sm" onClick={() => setShowSplit((v) => !v)} aria-expanded={showSplit}>
+                  <SlidersHorizontal /> {showSplit ? "Ausblenden" : "Anpassen"}
+                </Button>
               ) : d.grossAmount ? (
                 <span className="inline-flex items-center gap-1 text-status-paid">
                   <Check className="size-3.5" /> stimmt

@@ -680,7 +680,7 @@ export function FooterPanel({
                 >
                   <Wand2 /> Als Freitext bearbeiten
                 </Button>
-                <Button type="button" variant="ghost" size="sm" asChild>
+                <Button type="button" variant="outline" size="sm" asChild>
                   <Link href="/einstellungen">
                     Firmendaten ändern <ArrowUpRight />
                   </Link>

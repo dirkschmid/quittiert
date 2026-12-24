@@ -3,7 +3,7 @@
 import { useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Repeat } from "lucide-react";
+import { Repeat, ArrowRight } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -28,8 +28,8 @@ export function RecurringDueBanner({ count, showLink = true }: { count: number; 
         <span className="num">{count}</span> {count === 1 ? "fällige Abo-Rechnung" : "fällige Abo-Rechnungen"} bereit zum Erstellen
       </p>
       {showLink && (
-        <Button variant="ghost" size="sm" asChild>
-          <Link href="/rechnungen/abos">Ansehen</Link>
+        <Button variant="outline" size="sm" asChild>
+          <Link href="/rechnungen/abos"><ArrowRight /> Ansehen</Link>
         </Button>
       )}
       <Button size="sm" variant="outline" onClick={run} disabled={pending}>

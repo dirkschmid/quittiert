@@ -107,7 +107,7 @@ export function AiAccessManager({ accesses, mcpUrl }: { accesses: AiAccessItem[]
               {!a.revokedAt && (
                 <AlertDialog>
                   <AlertDialogTrigger asChild>
-                    <Button variant="ghost" size="sm" disabled={pending}>
+                    <Button variant="outline" size="sm" disabled={pending}>
                       <Ban /> Sperren
                     </Button>
                   </AlertDialogTrigger>
