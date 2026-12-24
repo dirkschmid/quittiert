@@ -58,6 +58,7 @@ Wünsche und Fehler gern als [Issue](https://github.com/dirkschmid/quittiert/iss
 
 | Version | Meilenstein |
 |---|---|
+| 0.107 | Rechnung am Handy Schritt für Schritt (zum Ausprobieren), Belege als Position weiterberechnen, Belege in fremder Währung erkennen, Mengen ab 1.000 richtig berechnet |
 | 0.106.2 | Belege verbuchen, auch wenn nur der Bruttobetrag erkannt ist, Speichern führt zur Übersicht, deutsche Fehlerseite mit eigenem zweiten Versuch |
 | 0.106.1 | Lesbare PDFs mit wenigen bekannten Wörtern werden wieder über ihre Textebene gelesen statt per OCR |
 | 0.106 | Dashboard mit Handlungsbedarf zuerst, leichtere Bedienung am Handy und per Tastatur, PDFs mit kaputter Textebene per OCR, Teilrechnungen behalten Kennungen |
