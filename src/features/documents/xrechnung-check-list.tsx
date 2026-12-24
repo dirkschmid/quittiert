@@ -1,8 +1,9 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, CircleAlert, TriangleAlert } from "lucide-react";
+import { CheckCircle2, CircleAlert, TriangleAlert, Eye, EyeOff } from "lucide-react";
 import type { CheckResult } from "@/lib/xrechnung-check";
 import { cn } from "@/lib/utils";
 
@@ -79,9 +80,9 @@ export function XRechnungCheckList({ results, compact, optional }: { results: Ch
         ))}
       </ul>}
       {passed > 0 && (
-        <button type="button" onClick={() => setShowPassed((v) => !v)} className="rounded text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline" aria-expanded={showPassed}>
-          {showPassed ? "Erfüllte Punkte ausblenden" : `${passed} erfüllte ${passed === 1 ? "Punkt" : "Punkte"} anzeigen`}
-        </button>
+        <Button type="button" variant="outline" size="sm" onClick={() => setShowPassed((v) => !v)} aria-expanded={showPassed}>
+          {showPassed ? <EyeOff /> : <Eye />} {showPassed ? "Erfüllte Punkte ausblenden" : `${passed} erfüllte ${passed === 1 ? "Punkt" : "Punkte"} anzeigen`}
+        </Button>
       )}
     </div>
   );

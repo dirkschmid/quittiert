@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, ChevronDown, ChevronUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -70,8 +70,8 @@ function RowButton({ onClick, children }: { onClick?: () => void; children: Reac
 function MoreToggle({ shown, total, onToggle }: { shown: boolean; total: number; onToggle: () => void }) {
   if (total <= LIMIT) return null;
   return (
-    <Button variant="ghost" size="sm" className="mt-1" onClick={onToggle}>
-      {shown ? "Weniger anzeigen" : `Alle ${total} anzeigen`}
+    <Button variant="outline" size="sm" className="mt-1" onClick={onToggle}>
+      {shown ? <ChevronUp /> : <ChevronDown />} {shown ? "Weniger anzeigen" : `Alle ${total} anzeigen`}
     </Button>
   );
 }

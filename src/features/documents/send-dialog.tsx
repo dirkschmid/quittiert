@@ -83,12 +83,12 @@ export function SendDialog({
                 <span className="hidden sm:inline">Versand-Paket herunterladen (.zip)</span>
               </a>
             </Button>
-            <Button variant="ghost" size="sm" asChild>
-              <a href={`/api/dokumente/${documentId}/pdf`}>Nur PDF</a>
+            <Button variant="outline" size="sm" asChild>
+              <a href={`/api/dokumente/${documentId}/pdf`}><FileDown /> Nur PDF</a>
             </Button>
             {xml?.ready && (
-              <Button variant="ghost" size="sm" asChild>
-                <a href={`/api/dokumente/${documentId}/xrechnung`}>Nur XML</a>
+              <Button variant="outline" size="sm" asChild>
+                <a href={`/api/dokumente/${documentId}/xrechnung`}><FileCode2 /> Nur XML</a>
               </Button>
             )}
           </div>

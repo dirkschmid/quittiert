@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { trackableSections } from "@/features/time/quote-sections";
 import Link from "next/link";
-import { ArrowRightLeft, CalendarDays, Pencil, Receipt, Timer } from "lucide-react";
+import { ArrowRightLeft, CalendarDays, Pencil, Receipt, Timer, Building2, ListTree } from "lucide-react";
 import { ListGroup } from "@/components/list/list-group";
 import { PageHeader } from "@/components/page-header";
 import { StatusBadge } from "@/components/status-badge";
@@ -99,8 +99,8 @@ export function ProjectDetailView({
         description={p.customerName}
         actions={
           <>
-            <Button variant="ghost" asChild>
-              <Link href={`/kunden/${p.customerId}`}>Zum Kunden</Link>
+            <Button variant="outline" asChild>
+              <Link href={`/kunden/${p.customerId}`}><Building2 /> Zum Kunden</Link>
             </Button>
             <Button variant="outline" onClick={() => setDialog(projectToState(p))}>
               <Pencil /> Bearbeiten
@@ -247,8 +247,8 @@ export function ProjectDetailView({
             )}
             {months.length > 3 && (
               <div className="border-t px-4 py-2">
-                <Button variant="ghost" size="sm" onClick={() => setAllMonths(!allMonths)}>
-                  {allMonths ? "Nur die letzten drei Monate" : `Alle ${months.length} Monate anzeigen`}
+                <Button variant="outline" size="sm" onClick={() => setAllMonths(!allMonths)}>
+                  <ListTree /> {allMonths ? "Nur die letzten drei Monate" : `Alle ${months.length} Monate anzeigen`}
                 </Button>
               </div>
             )}

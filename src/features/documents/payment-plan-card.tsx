@@ -35,8 +35,8 @@ export function PaymentPlanCard({
   /** Abschlags- und Schlussrechnungen aus diesem Angebot, ohne stornierte */
   installments: InstallmentRef[];
   canIssue: boolean;
-  /** Knopf für die Schlussrechnung; `primary`: alle Abschläge sind gestellt, sie ist der nächste Schritt */
-  finalAction: (primary: boolean) => React.ReactNode;
+  /** Knopf für die Schlussrechnung */
+  finalAction: React.ReactNode;
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -45,8 +45,6 @@ export function PaymentPlanCard({
   const finalInvoice = installments.find((x) => x.installmentKind === "FINAL");
   const downOf = (no: number) => installments.find((x) => x.installmentKind === "DOWN" && x.installmentNo === no);
   const drafts = installments.some((x) => !x.finalized);
-  // Hervorgehoben ist nur der nächste Schritt: der erste offene Abschlag (DESIGN_PRINCIPLES: eine Hauptaktion)
-  const next = plan.rates.findIndex((_, i) => !downOf(i + 1));
 
   const issue = (i: number) =>
     start(async () => {
@@ -88,7 +86,7 @@ export function PaymentPlanCard({
                 {inv ? (
                   invoiceLink(inv)
                 ) : (
-                  <Button size="sm" variant={i === next ? "default" : "outline"} disabled={!canIssue || pending || !!finalInvoice} onClick={() => issue(i)}>
+                  <Button size="sm" variant="outline" disabled={!canIssue || pending || !!finalInvoice} onClick={() => issue(i)}>
                     {pending ? <Spinner /> : <FilePlus2 />} Abschlag stellen
                   </Button>
                 )}
@@ -103,7 +101,7 @@ export function PaymentPlanCard({
                 {finalInvoice && (finalInvoice.finalized ? <>, gestellt am {formatDate(finalInvoice.issueDate)}</> : <>, Entwurf</>)}
               </span>
             </div>
-            {finalInvoice ? invoiceLink(finalInvoice) : canIssue && !drafts ? finalAction(next === -1) : null}
+            {finalInvoice ? invoiceLink(finalInvoice) : canIssue && !drafts ? finalAction : null}
           </li>
         </ol>
         {!finalInvoice && drafts && <p className="mt-2 text-xs text-muted-foreground">Die Schlussrechnung ist möglich, sobald kein Entwurf mehr offen ist.</p>}

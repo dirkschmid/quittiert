@@ -1,9 +1,10 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { useRef, useState } from "react";
 import { GuideLink } from "@/features/guides/guide-link";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, CircleAlert, FileUp, Landmark } from "lucide-react";
+import { CheckCircle2, CircleAlert, FileUp, Landmark, Columns3 } from "lucide-react";
 import { toast } from "sonner";
 import { Spinner } from "@/components/ui/spinner";
 import { formatDate } from "@/lib/format";
@@ -101,7 +102,7 @@ export function ImportDropzone({ compact }: { compact?: boolean }) {
           {busy ? <Spinner className="size-4" /> : compact ? <FileUp className="size-4 text-muted-foreground" /> : <Landmark className="size-5 text-muted-foreground" />}
         </div>
         <div className="min-w-0">
-          <p className={cn("font-semibold", compact ? "text-sm" : "text-base")}>{busy ? "Lese Umsätze ein …" : dragging ? "Jetzt loslassen" : "Zieh deinen Kontoauszug hierher oder klick zum Auswählen"}</p>
+          <p className={cn("font-semibold", compact ? "text-sm" : "text-base")}>{busy ? "Lese Umsätze ein …" : dragging ? "Jetzt loslassen" : <><span className="md:hidden">Kontoauszug auswählen</span><span className="max-md:hidden">Zieh deinen Kontoauszug hierher oder klick zum Auswählen</span></>}</p>
           <p className={cn("text-muted-foreground", compact ? "text-xs" : "mx-auto mt-1 max-w-md text-sm")}>
             CSV oder CAMT.053 aus deinem Online-Banking, von jeder Bank. Kennt quittiert das Format nicht, ordnest du die Spalten einmal zu. Doppelt hochladen ist kein Problem.
           </p>
@@ -120,9 +121,9 @@ export function ImportDropzone({ compact }: { compact?: boolean }) {
       </button>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <GuideLink slug="bankabgleich" />
-        <button type="button" className="tap-target text-xs text-muted-foreground underline decoration-muted-foreground/50 underline-offset-2 hover:text-foreground" onClick={() => mapInput.current?.click()}>
-          Spalten selbst zuordnen
-        </button>
+        <Button type="button" variant="outline" size="sm" onClick={() => mapInput.current?.click()}>
+          <Columns3 /> Spalten selbst zuordnen
+        </Button>
         <input
           ref={mapInput}
           type="file"
@@ -148,16 +149,17 @@ export function ImportDropzone({ compact }: { compact?: boolean }) {
               </span>
               {/* Nur wenn der Import etwas gebracht hat: Ersetzen trifft sonst nichts */}
               {r.ok && r.csv && !!r.imported && r.file && r.importId && (
-                <button
+                <Button
                   type="button"
-                  className="shrink-0 font-medium text-foreground underline-offset-2 hover:underline"
+                  variant="outline"
+                  size="sm"
                   onClick={() => {
                     setReplace({ importId: r.importId!, layout: r.layout ?? null });
                     setQueue([r.file!]);
                   }}
                 >
-                  Zuordnung prüfen
-                </button>
+                  <Columns3 /> Zuordnung prüfen
+                </Button>
               )}
             </li>
           ))}

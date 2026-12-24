@@ -3,7 +3,7 @@
 import { useScrollFade } from "@/hooks/use-scroll-fade";
 import { useDeferredValue, useState, useTransition } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, CheckCheck, CircleSlash, FileText, Landmark, Link2Off, Receipt, RotateCcw, Search, Sparkles } from "lucide-react";
+import { ArrowRight, Check, CheckCheck, CircleSlash, FileText, Landmark, Link2Off, Receipt, RotateCcw, Search, Sparkles, ListFilter, Link2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Stat } from "@/components/stat";
@@ -179,7 +179,7 @@ function MatchRow({ t, targets, vatPeriods }: { t: BankTransactionRow; targets: 
             <p className="truncate text-sm">{t.linked.name}</p>
             <div className="mt-auto flex items-center justify-between">
               <span className="num text-xs text-muted-foreground">Betrag {formatCurrency(t.linked.gross)} · {t.matchedAt && formatDate(t.matchedAt)}</span>
-              <Button variant="ghost" size="sm" onClick={() => run(() => unmatch(t.id))} disabled={pending}>
+              <Button variant="outline" size="sm" onClick={() => run(() => unmatch(t.id))} disabled={pending}>
                 <Link2Off /> Zuordnung aufheben
               </Button>
             </div>
@@ -195,7 +195,7 @@ function MatchRow({ t, targets, vatPeriods }: { t: BankTransactionRow; targets: 
             </div>
             <p className="text-xs text-muted-foreground">EÜR Zeile {t.vat.kind === "PAYMENT" ? "58" : "18"}{t.vat.periodKey ? ` · Zeitraum ${t.vat.periodKey}` : ""}</p>
             <div className="mt-auto flex justify-end">
-              <Button variant="ghost" size="sm" onClick={() => run(() => unmatch(t.id))} disabled={pending}>
+              <Button variant="outline" size="sm" onClick={() => run(() => unmatch(t.id))} disabled={pending}>
                 <Link2Off /> Zuordnung aufheben
               </Button>
             </div>
@@ -207,7 +207,7 @@ function MatchRow({ t, targets, vatPeriods }: { t: BankTransactionRow; targets: 
             <span className="flex items-center gap-2 text-sm text-muted-foreground">
               <CircleSlash className="size-4" /> Ignoriert
             </span>
-            <Button variant="ghost" size="sm" onClick={() => run(() => setIgnored(t.id, false))} disabled={pending}>
+            <Button variant="outline" size="sm" onClick={() => run(() => setIgnored(t.id, false))} disabled={pending}>
               <RotateCcw /> Wiederherstellen
             </Button>
           </CardContent>
@@ -245,7 +245,7 @@ function MatchRow({ t, targets, vatPeriods }: { t: BankTransactionRow; targets: 
               {incoming ? (
                 <>
                   <ManualPicker targets={compatible} onPick={(x) => run(() => confirmMatch(t.id, { type: x.type, id: x.id }))} />
-                  <Button variant="ghost" size="sm" onClick={() => run(() => setIgnored(t.id, true))} disabled={pending}>
+                  <Button variant="outline" size="sm" onClick={() => run(() => setIgnored(t.id, true))} disabled={pending}>
                     <CircleSlash /> Ignorieren
                   </Button>
                 </>
@@ -374,8 +374,8 @@ function SuggestionCard({
           {alternatives.length > 1 && (
             <Popover>
               <PopoverTrigger asChild>
-                <Button variant="ghost" size="sm" className="text-muted-foreground">
-                  {alternatives.length - 1} weitere
+                <Button variant="outline" size="sm">
+                  <ListFilter /> {alternatives.length - 1} weitere
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="w-80 p-1" align="start">
@@ -395,7 +395,7 @@ function SuggestionCard({
             </Popover>
           )}
           {manual}
-          <Button variant="ghost" size="sm" className="ml-auto text-muted-foreground" onClick={onIgnore} disabled={pending}>
+          <Button variant="outline" size="sm" className="sm:ml-auto" onClick={onIgnore} disabled={pending}>
             <CircleSlash /> Ignorieren
           </Button>
         </div>
@@ -410,8 +410,8 @@ function ManualPicker({ targets, onPick }: { targets: MatchTarget[]; onPick: (t:
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button variant="ghost" size="sm" className="text-muted-foreground" disabled={!targets.length}>
-          Manuell zuordnen
+        <Button variant="outline" size="sm" disabled={!targets.length}>
+          <Link2 /> Manuell zuordnen
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-96 p-0" align="start">

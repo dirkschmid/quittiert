@@ -31,7 +31,7 @@ test("Englisch: Schalter, Leistung mit englischer Fassung, englisches Angebot", 
   await expect(dialog.getByRole("group", { name: "Sprache der Texte" })).toHaveCount(0);
   await dialog.getByPlaceholder("z. B. Konzeption").fill(name);
   await dialog.getByPlaceholder("0,00").fill("480");
-  await dialog.getByRole("button", { name: "Speichern" }).click();
+  await dialog.getByRole("button", { name: "Leistung anlegen" }).click();
   await expect(dialog).toBeHidden();
 
   try {

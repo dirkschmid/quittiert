@@ -122,7 +122,7 @@ export function DunningCard({
           </>
         )}
         {last && (
-          <Button variant="ghost" size="sm" className="w-full" onClick={() => copyText(last)}>
+          <Button variant="outline" size="sm" className="w-full" onClick={() => copyText(last)}>
             {copied === last.id ? <Check /> : <Copy />} Mahntext für Proton Mail kopieren
           </Button>
         )}

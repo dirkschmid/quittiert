@@ -82,8 +82,8 @@ export function PaymentPlanField({ plan, quoteNet, onChange }: { plan: PaymentPl
         <Button type="button" variant="outline" size="sm" disabled={plan.rates.length >= 12} onClick={() => onChange({ ...plan, rates: [...plan.rates, newPlanRate()] })}>
           <Plus /> Abschlag hinzufügen
         </Button>
-        <Button type="button" variant="ghost" size="sm" onClick={() => onChange(null)}>
-          Zahlungsplan entfernen
+        <Button type="button" variant="outline" size="sm" onClick={() => onChange(null)}>
+          <Trash2 /> Zahlungsplan entfernen
         </Button>
       </div>
       <Field>

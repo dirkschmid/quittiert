@@ -64,6 +64,10 @@ export function ConditionBlocksManager({ blocks, english = false }: { blocks: Co
 
   return (
     <div className="space-y-6">
+      {/* Handy: Hauptaktion zuoberst; am großen Bildschirm steht sie in der Leiste */}
+      <Button className="h-11 w-full md:hidden" onClick={() => open(null)}>
+        <Plus /> Baustein anlegen
+      </Button>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="max-w-2xl space-y-1 text-sm text-muted-foreground">
           <p>
@@ -80,7 +84,7 @@ export function ConditionBlocksManager({ blocks, english = false }: { blocks: Co
             .
           </p>
         </div>
-        <Button onClick={() => open(null)}>
+        <Button className="max-md:hidden" onClick={() => open(null)}>
           <Plus /> Baustein anlegen
         </Button>
       </div>
@@ -246,7 +250,7 @@ export function ConditionBlocksManager({ blocks, english = false }: { blocks: Co
                   Abbrechen
                 </Button>
                 <Button type="submit" disabled={pending}>
-                  {pending && <Spinner />} Speichern
+                  {pending && <Spinner />} {editing.id ? "Speichern" : "Baustein anlegen"}
                 </Button>
               </DialogFooter>
             </form>

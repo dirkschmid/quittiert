@@ -11,6 +11,7 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 - **Umsatzsteuersatz zurückstellen:** Wer eine Position erst auf 0 % mit Befreiungsgrund und dann wieder auf 19 oder 7 % stellte, konnte den Entwurf nicht mehr speichern.
 
 **Verbessert**
+- **Bedienung in allen Bereichen vereinheitlicht:** Eingabefelder und Auswahlen sind am Handy überall groß genug zum Tippen. Aktionen wie „Anpassen“, „DATEV-Export“ oder „Alle anzeigen“ sind als Knöpfe erkennbar, die Auswahl von Kunde, Projekt und Kategorie als Felder. „Anlegen“ steht am Handy auf jeder Liste oben, und Dialoge haben überall denselben Fuß.
 - **Rechnung am Handy sortieren:** „Sortieren“ über den Positionen zeigt große Pfeile, am Rand wandert eine Position in den nächsten Abschnitt. Positionen ohne Abschnitt stehen jetzt wie im PDF vor den Teilen, und Knöpfe wie „+ Beschreibung“ sind als Knöpfe erkennbar.
 - **Gegliederte Rechnung am Handy:** Jeder Abschnitt zeigt seine Summe und einen Knopf für eine neue Position, und auf der Seite einer Position verschiebst du sie in einen anderen Abschnitt. Teile und Abschnitte selbst änderst du am großen Bildschirm, dafür entfällt „Abschnitte bearbeiten“ am Handy.
 

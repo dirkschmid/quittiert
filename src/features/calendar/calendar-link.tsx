@@ -52,7 +52,7 @@ export function CalendarLink({ url }: { url: string }) {
         </Button>
         <AlertDialog>
           <AlertDialogTrigger asChild>
-            <Button variant="ghost" disabled={pending}>
+            <Button variant="outline" disabled={pending}>
               <RefreshCw /> Neuen Link erzeugen
             </Button>
           </AlertDialogTrigger>

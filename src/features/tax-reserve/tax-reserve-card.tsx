@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { PiggyBank, Plus } from "lucide-react";
+import { PiggyBank, Plus, Pencil } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -113,8 +113,8 @@ export function TaxReserveCard({ summary, year, monthLabel }: { summary: TaxRese
             <Button variant="outline" size="sm" onClick={() => open("add")}>
               <Plus /> Betrag zurückgelegt
             </Button>
-            <Button variant="link" size="sm" className="px-0 text-muted-foreground" onClick={() => open("set")}>
-              Stand korrigieren
+            <Button variant="outline" size="sm" onClick={() => open("set")}>
+              <Pencil /> Stand korrigieren
             </Button>
           </div>
         )}

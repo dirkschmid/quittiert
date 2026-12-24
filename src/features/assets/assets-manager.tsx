@@ -4,7 +4,7 @@ import { useMemo, useState, useTransition } from "react";
 import { GuideLink } from "@/features/guides/guide-link";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronDown, HardDrive, Plus, Trash2 } from "lucide-react";
+import { ChevronDown, HardDrive, Plus, Trash2, Undo2 } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -240,8 +240,8 @@ export function AssetsManager({ assets, fromReceipt, startContribution = false, 
                         )}
                         <div className="flex flex-wrap items-center gap-2">
                           {a.disposedAt ? (
-                            <Button variant="ghost" size="sm" onClick={() => undo(a)} disabled={pending}>
-                              Abgang zurücknehmen
+                            <Button variant="outline" size="sm" onClick={() => undo(a)} disabled={pending}>
+                              <Undo2 /> Abgang zurücknehmen
                             </Button>
                           ) : (
                             <Button
@@ -263,7 +263,7 @@ export function AssetsManager({ assets, fromReceipt, startContribution = false, 
                           )}
                           <AlertDialog>
                             <AlertDialogTrigger asChild>
-                              <Button variant="ghost" size="sm" disabled={pending}>
+                              <Button variant="outline" size="sm" disabled={pending}>
                                 <Trash2 /> Anlage entfernen
                               </Button>
                             </AlertDialogTrigger>

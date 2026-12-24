@@ -109,6 +109,10 @@ export function TripsManager({ trips }: { trips: TripRow[] }) {
 
   return (
     <div className="space-y-4">
+      {/* Handy: Hauptaktion zuoberst; am großen Bildschirm steht sie in der Leiste */}
+      <Button className="h-11 w-full md:hidden" onClick={() => setEditing({ id: null, data: emptyTrip() })}>
+        <Plus /> Fahrt erfassen
+      </Button>
       <div className="flex flex-wrap items-center gap-3">
         <p className="text-sm text-muted-foreground">
           {thisYear.length ? (
@@ -120,13 +124,13 @@ export function TripsManager({ trips }: { trips: TripRow[] }) {
             "Betriebliche Fahrten mit deinem privaten Auto, abgerechnet mit der Kilometerpauschale."
           )}
         </p>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex flex-wrap items-center gap-2">
           {open.length > 1 && (
             <Button variant="outline" size="sm" disabled={busy !== null} onClick={() => run("all", createAllMileageReceipts)}>
               {busy === "all" ? <Spinner /> : <FileCheck2 />} Alle {open.length} als Eigenbeleg
             </Button>
           )}
-          <Button size="sm" onClick={() => setEditing({ id: null, data: emptyTrip() })}>
+          <Button className="max-md:hidden" onClick={() => setEditing({ id: null, data: emptyTrip() })}>
             <Plus /> Fahrt erfassen
           </Button>
         </div>
@@ -282,7 +286,7 @@ function TripForm({ state, places, onClose }: { state: { id: string | null; data
           Abbrechen
         </Button>
         <Button type="submit" disabled={pending}>
-          {pending && <Spinner />} Speichern
+          {pending && <Spinner />} {state.id ? "Speichern" : "Fahrt erfassen"}
         </Button>
       </DialogFooter>
     </form>

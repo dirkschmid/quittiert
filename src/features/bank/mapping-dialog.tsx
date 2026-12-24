@@ -312,14 +312,14 @@ function MappingForm({
           </p>
         )}
 
-        <DialogFooter className="flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <DialogFooter className="flex-col flex-nowrap items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-2">
             <Label className="flex items-center gap-2 text-sm font-normal">
               <Checkbox checked={remember} onCheckedChange={(v) => setRemember(v === true)} /> Als Bankprofil merken
             </Label>
             {remember && <Input aria-label="Name des Bankprofils" value={profileName} onChange={(e) => setProfileName(e.target.value)} className="h-8 w-44" maxLength={80} />}
           </div>
-          <div className="flex gap-2">
+          <div className="action-row flex gap-2">
             <Button variant="ghost" onClick={onClose} disabled={busy}>
               Abbrechen
             </Button>

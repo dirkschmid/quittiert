@@ -24,7 +24,7 @@ export function CustomerCombobox({
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button variant="outline" role="combobox" aria-expanded={open} aria-label={`Kunde: ${selected ? name(selected) : "noch keiner gewählt"}`} className="h-9 w-full justify-between font-normal">
+        <Button variant="field" role="combobox" aria-expanded={open} aria-label={`Kunde: ${selected ? name(selected) : "noch keiner gewählt"}`} className="h-9 w-full">
           {selected ? (
             <span className="flex min-w-0 items-center gap-2">
               <span className="truncate">{name(selected)}</span>

@@ -127,6 +127,10 @@ export function CustomersView({ customers, focusCustomerId = null }: { customers
   return (
     <>
       <div className="mb-6 flex flex-col gap-3 xl:flex-row xl:items-center">
+        {/* Handy: Hauptaktion zuoberst wie auf allen Listenseiten, die Zeile mit dem Archiv-Schalter bleibt schmal */}
+        <Button onClick={openNew} className="h-11 md:hidden">
+          <Plus /> Kunde anlegen
+        </Button>
         <InputGroup className="h-9 bg-card xl:max-w-xs">
           <InputGroupAddon>
             <Search />
@@ -168,7 +172,7 @@ export function CustomersView({ customers, focusCustomerId = null }: { customers
           <Label htmlFor="show-archived" className="text-sm font-normal text-muted-foreground">
             Archivierte <span className="num">({counts.archived})</span>
           </Label>
-          <Button onClick={openNew} className="ml-auto h-9 px-3.5 xl:ml-3">
+          <Button onClick={openNew} className="ml-auto h-9 px-3.5 max-md:hidden xl:ml-3">
             <Plus /> Kunde anlegen
           </Button>
         </div>

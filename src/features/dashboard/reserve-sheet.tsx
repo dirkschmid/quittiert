@@ -1,5 +1,6 @@
 "use client";
 
+import { PiggyBank } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { TaxReserveCard } from "@/features/tax-reserve/tax-reserve-card";
@@ -10,8 +11,8 @@ export function ReserveSheet({ taxReserve, label = "Rücklage ansehen", classNam
   return (
     <Sheet>
       <SheetTrigger asChild>
-        <Button variant="ghost" size="sm" className={className ?? "-ml-2 self-start text-muted-foreground"}>
-          {label}
+        <Button variant="outline" size="sm" className={className ?? "self-start"}>
+          <PiggyBank /> {label}
         </Button>
       </SheetTrigger>
       <SheetContent className="w-full gap-0 sm:max-w-lg">

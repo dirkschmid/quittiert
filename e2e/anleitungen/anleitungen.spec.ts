@@ -423,7 +423,7 @@ test("Fahrten mit dem eigenen Auto", async ({ page }) => {
   await dialog.getByPlaceholder("z. B. Workshop mit Muster GmbH").fill("Workshop mit dem Fachamt");
   await dialog.getByPlaceholder("0", { exact: true }).fill("23");
   await shot(page, s, [dialog.getByPlaceholder("z. B. Büro Musterstadt"), dialog.getByRole("button", { name: /Kilometer verdoppeln/ })]);
-  await shot(page, s, [dialog.getByRole("button", { name: "Speichern" })]);
+  await shot(page, s, [dialog.getByRole("button", { name: "Fahrt erfassen" })]);
   done(s);
 });
 
