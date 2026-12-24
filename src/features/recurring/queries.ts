@@ -46,3 +46,16 @@ export async function countDueRecurring() {
   });
   return rows.reduce((s, r) => s + dueDates(toDateInput(r.nextRunDate), r.interval as RecurringInterval, today, r.endDate ? toDateInput(r.endDate) : null).length, 0);
 }
+
+/** Festgeschriebene Rechnungen als Vorlage für „Neues Abo“: neueste zuerst, ohne Abschläge und Stornos. */
+export async function listRecurringSources() {
+  const rows = await db.document.findMany({
+    where: { type: "INVOICE", finalizedAt: { not: null }, status: { not: "CANCELLED" }, installmentKind: null, customerId: { not: null }, legacy: false },
+    orderBy: [{ issueDate: "desc" }, { createdAt: "desc" }],
+    take: 30,
+    select: { id: true, number: true, buyerName: true, subject: true, netTotal: true },
+  });
+  return rows.map((r) => ({ id: r.id, number: r.number ?? "", customer: r.buyerName ?? "", subject: r.subject ?? "", net: r.netTotal.toNumber() }));
+}
+
+export type RecurringSource = Awaited<ReturnType<typeof listRecurringSources>>[number];

@@ -62,7 +62,7 @@ export function DunningCard({
       await navigator.clipboard.writeText(`Betreff: ${m.subject}\n\n${m.body}`);
       setCopied(n.id);
       setTimeout(() => setCopied((c) => (c === n.id ? null : c)), 2000);
-      toast.success("Mahntext kopiert", { description: "Betreff steht in der ersten Zeile. Jetzt in Proton Mail einfügen und das PDF anhängen." });
+      toast.success("Mahntext kopiert", { description: "Betreff steht in der ersten Zeile. Jetzt in deine E-Mail einfügen und das PDF anhängen." });
     } catch {
       toast.error("Kopieren nicht möglich");
     }
@@ -73,7 +73,7 @@ export function DunningCard({
       const res = await createDunningNotice(documentId);
       setConfirm(false);
       if (!res.ok) return void toast.error(res.message);
-      toast.success(res.message, { description: "PDF herunterladen und den Mahntext kopieren – beides findest du unten in der Karte." });
+      toast.success(res.message, { description: "PDF und E-Mail-Text findest du unter „Mahnwesen“." });
       router.refresh();
     });
 
@@ -86,45 +86,43 @@ export function DunningCard({
           <BellRing className="size-4 text-status-overdue" aria-hidden /> Mahnwesen
         </CardTitle>
         <CardDescription>
-          {canCreate ? `${originalDueDate ? `Fällig am ${formatDate(originalDueDate)}, jetzt überfällig` : "Überfällig"}. Offen: ${formatCurrency(open)}.` : notices.length && open <= 0 ? "Bezahlt – keine weitere Mahnung nötig." : "Alle Stufen verschickt."}
+          {open <= 0 ? "Bezahlt, keine weitere Mahnung nötig." : notices.length === 0 ? "Noch keine Erinnerung erstellt." : !next ? "Alle drei Stufen sind erstellt." : deadlineRunning ? `Die Frist läuft noch bis ${formatDate(last!.dueDate)}.` : canCreate ? "Die Frist ist abgelaufen. Zeit für den nächsten Schritt." : "Im Moment nichts zu tun."}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         {notices.length > 0 && (
-          <ol className="space-y-2.5">
+          <ol className="space-y-4">
             {notices.map((n) => (
-              <li key={n.id} className="flex items-center gap-2 text-sm">
-                <span className="num flex size-6 shrink-0 items-center justify-center rounded-full bg-status-overdue-bg text-xs font-medium text-status-overdue">{n.level}</span>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate font-medium">{DUNNING_LEVELS[n.level].short}</p>
-                  <p className="num text-xs text-muted-foreground">
-                    {formatDate(n.issuedAt)} · {formatCurrency(n.totalDue)} bis {formatDate(n.dueDate)}
-                  </p>
+              <li key={n.id} className="space-y-2 text-sm">
+                <div className="flex items-center gap-2.5">
+                  <span className="num flex size-6 shrink-0 items-center justify-center rounded-full bg-status-overdue-bg text-xs font-medium text-status-overdue">{n.level}</span>
+                  <div className="min-w-0 flex-1">
+                    <p className="font-medium">{DUNNING_LEVELS[n.level].short}</p>
+                    <p className="num text-xs text-muted-foreground">
+                      {formatDate(n.issuedAt)} · {formatCurrency(n.totalDue)} bis {formatDate(n.dueDate)}
+                    </p>
+                  </div>
                 </div>
-                <Button variant="ghost" size="icon-sm" asChild>
-                  <a href={`/api/dokumente/${documentId}/mahnungen/${n.id}`} aria-label={`${DUNNING_LEVELS[n.level].short} als PDF`}>
-                    <FileDown />
-                  </a>
-                </Button>
-                <Button variant="ghost" size="icon-sm" onClick={() => copyText(n)} aria-label="Mahntext für Proton Mail kopieren" className={cn(copied === n.id && "text-status-paid")}>
-                  {copied === n.id ? <Check /> : <Copy />}
-                </Button>
+                <div className="flex flex-wrap gap-2 pl-8.5">
+                  <Button variant="outline" size="sm" asChild>
+                    <a href={`/api/dokumente/${documentId}/mahnungen/${n.id}`}>
+                      <FileDown /> PDF<span className="sr-only"> {DUNNING_LEVELS[n.level].short} herunterladen</span>
+                    </a>
+                  </Button>
+                  <Button variant="outline" size="sm" onClick={() => copyText(n)}>
+                    {copied === n.id ? <Check /> : <Copy />} E-Mail-Text kopieren<span className="sr-only"> ({DUNNING_LEVELS[n.level].short})</span>
+                  </Button>
+                </div>
               </li>
             ))}
           </ol>
         )}
         {canCreate && next && (
           <>
-            {deadlineRunning && <p className="text-xs text-status-open">Die Frist der letzten Mahnung läuft noch bis {formatDate(last!.dueDate)}.</p>}
             <Button variant="outline" className="w-full" onClick={() => setConfirm(true)} disabled={pending}>
               {pending ? <Spinner /> : <BellRing />} {DUNNING_LEVELS[next].action}
             </Button>
           </>
-        )}
-        {last && (
-          <Button variant="outline" size="sm" className="w-full" onClick={() => copyText(last)}>
-            {copied === last.id ? <Check /> : <Copy />} Mahntext für Proton Mail kopieren
-          </Button>
         )}
       </CardContent>
 

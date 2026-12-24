@@ -2,10 +2,10 @@
 
 import { useState, useTransition } from "react";
 import { GuideLink } from "@/features/guides/guide-link";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CirclePause, Clock, MoreHorizontal, Pause, Pencil, Play, Plus, Repeat, Trash2, Zap } from "lucide-react";
+import { CirclePause, Clock, MoreHorizontal, Pause, Pencil, Play, Repeat, Trash2, Zap } from "lucide-react";
 import { toast } from "sonner";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -28,6 +28,7 @@ export function RecurringView({ rows }: { rows: RecurringRow[] }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [editing, setEditing] = useState<RecurringRow | null>(null);
+  const [deleting, setDeleting] = useState<RecurringRow | null>(null);
   const run = (fn: () => Promise<{ ok: boolean; message: string }>) =>
     startTransition(async () => {
       const r = await fn();
@@ -51,14 +52,9 @@ export function RecurringView({ rows }: { rows: RecurringRow[] }) {
               <Repeat />
             </EmptyMedia>
             <EmptyTitle>Einmal einrichten, jeden Monat abrechnen</EmptyTitle>
-            <EmptyDescription>Schreib die Rechnung wie gewohnt und wähle im ⋯-Menü „Als Abo speichern“.</EmptyDescription>
+            <EmptyDescription>Wähle eine Rechnung, die sich wiederholt, und leg fest, wie oft. Zum Stichtag liegt die nächste bereit.</EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
-            <Button variant="outline" asChild>
-              <Link href="/rechnungen/neu">
-                <Plus /> Rechnung schreiben
-              </Link>
-            </Button>
             <GuideLink slug="abo-anlegen" />
           </EmptyContent>
         </Empty>
@@ -98,7 +94,7 @@ export function RecurringView({ rows }: { rows: RecurringRow[] }) {
                     <Button variant="outline" size="sm" disabled={pending} onClick={() => run(() => runDueRecurring(r.id))}>
                       {pending && <Spinner />} {r.dueCount > 1 ? `${r.dueCount} erstellen` : "Jetzt erstellen"}
                     </Button>
-                  ) : null
+                  ) : groups[0].id === "due" ? null : undefined
                 }
                 menu={
                   <DropdownMenu>
@@ -126,8 +122,8 @@ export function RecurringView({ rows }: { rows: RecurringRow[] }) {
                         )}
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
-                      <DropdownMenuItem variant="destructive" onSelect={() => run(() => deleteRecurring(r.id))}>
-                        <Trash2 /> Abo löschen
+                      <DropdownMenuItem variant="destructive" onSelect={() => setDeleting(r)}>
+                        <Trash2 /> Abo löschen …
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
@@ -137,6 +133,26 @@ export function RecurringView({ rows }: { rows: RecurringRow[] }) {
           </ListGroup>
         ))}
       </Card>
+      <AlertDialog open={!!deleting} onOpenChange={(o) => !o && setDeleting(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Abo „{deleting?.name}“ löschen?</AlertDialogTitle>
+            <AlertDialogDescription>Danach entstehen keine neuen Rechnungen mehr. Bereits erstellte bleiben erhalten. Soll es nur ruhen, wähle „Pausieren“.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Abbrechen</AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              onClick={() => {
+                const id = deleting?.id;
+                if (id) run(() => deleteRecurring(id));
+              }}
+            >
+              <Trash2 /> Löschen
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
       {editing && <EditDialog key={editing.id} row={editing} onClose={() => setEditing(null)} />}
     </>
   );
@@ -180,12 +196,24 @@ function EditDialog({ row, onClose }: { row: RecurringRow; onClose: () => void }
         </label>
         <div className="space-y-2">
           <p className="text-sm font-medium">Positionen</p>
-          <div className="space-y-2">
+          {/* Handy: Bezeichnung über die ganze Breite, Menge und Preis darunter */}
+          <div className="space-y-3 sm:space-y-2">
+            <div className="hidden grid-cols-[minmax(0,1fr)_5rem_7rem] gap-2 text-xs text-muted-foreground sm:grid" aria-hidden>
+              <span>Bezeichnung</span>
+              <span className="text-right">Menge</span>
+              <span className="text-right">Einzelpreis</span>
+            </div>
             {items.map((it, i) => (
-              <div key={it.key} className="grid grid-cols-[minmax(0,1fr)_5rem_7rem] gap-2">
-                <Input value={it.title} onChange={(e) => setItem(i, { title: e.target.value })} aria-label={`Position ${i + 1}: Bezeichnung`} />
-                <Input value={it.quantity} onChange={(e) => setItem(i, { quantity: e.target.value })} className="num text-right" inputMode="decimal" aria-label={`Position ${i + 1}: Menge`} />
-                <Input value={it.unitPrice} onChange={(e) => setItem(i, { unitPrice: e.target.value })} className="num text-right" inputMode="decimal" aria-label={`Position ${i + 1}: Einzelpreis`} />
+              <div key={it.key} className="grid grid-cols-2 gap-2 max-sm:rounded-lg max-sm:border max-sm:p-3 sm:grid-cols-[minmax(0,1fr)_5rem_7rem]">
+                <Input value={it.title} onChange={(e) => setItem(i, { title: e.target.value })} className="max-sm:col-span-2" aria-label={`Position ${i + 1}: Bezeichnung`} />
+                <div className="space-y-1">
+                  <span className="text-xs text-muted-foreground sm:hidden" aria-hidden>Menge</span>
+                  <Input value={it.quantity} onChange={(e) => setItem(i, { quantity: e.target.value })} className="num text-right" inputMode="decimal" aria-label={`Position ${i + 1}: Menge`} />
+                </div>
+                <div className="space-y-1">
+                  <span className="text-xs text-muted-foreground sm:hidden" aria-hidden>Einzelpreis</span>
+                  <Input value={it.unitPrice} onChange={(e) => setItem(i, { unitPrice: e.target.value })} className="num text-right" inputMode="decimal" aria-label={`Position ${i + 1}: Einzelpreis`} />
+                </div>
               </div>
             ))}
           </div>

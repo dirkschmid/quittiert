@@ -9,6 +9,9 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 - **Angebote in den neuen Ansichten, am Handy und am großen Bildschirm** (zuschaltbar mit „Ausprobieren“, gilt gemeinsam mit der Rechnung): Auch große Angebote lassen sich vollständig schreiben. „In Abschnitte gliedern“ legt Abschnitte und Teile an, jeder Abschnitt ist fest, Richtwert, Option oder laufend und zeigt nur die Felder, die dazu gehören. Mengenspannen haben ein eigenes Feld „bis“. Gültigkeit, Zahlungsplan, „Nicht enthalten“ und Kostenhinweise stehen an ihrer Stelle im Dokument. Unter der Summe steht, was nicht mitzählt: Richtwerte, Optionen und laufende Kosten. Am Handy änderst du Positionen, Texte und Zahlungsplan, Abschnitte legst du am großen Bildschirm an.
 
 **Behoben**
+- **Zahlung aus der Rechnungsliste:** „Zahlung erfassen“ buchte dort sofort den ganzen Betrag mit dem heutigen Datum. Jetzt öffnet sich derselbe Dialog wie in der Rechnung, mit Betrag und Datum zum Prüfen.
+- **Zahlung entfernen am Handy:** Der Papierkorb war nur mit der Maus zu sehen.
+- **Verlauf:** Dort stand „versendet“, obwohl die Rechnung nur festgeschrieben war. Bei Angeboten verwies der Hinweis auf eine Stornorechnung statt auf eine neue Fassung.
 - **Einstellungen verwerfen:** „Verwerfen“ stellte Schalter und Auswahlen auf den Stand beim Öffnen der Seite zurück, nicht auf den zuletzt gespeicherten, und das nächste Speichern übernahm das. Jetzt gilt immer der gespeicherte Stand.
 - **Gliederung auflösen:** Die Rückfrage sagte, Optionen und laufende Kosten zählten danach zur Summe. Sie bleiben Richtwerte und zählen nicht.
 - **E-Rechnung ansehen auf mittleren Bildschirmen:** Der Reiter für das XML war abgeschnitten.
@@ -19,6 +22,9 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 **Verbessert**
 - **Einstellungen aufgeteilt:** Aus der langen Seite „Unternehmen“ sind vier kurze geworden: Unternehmen (alles, was auf der Rechnung steht), Steuern, Dokumente & Nummern und Wie du arbeitest. Wer mit offenen Änderungen den Bereich wechselt, wird vorher gefragt.
+- **Fertige Rechnungen und Angebote ansehen:** Bei Rechnungen stehen der offene Betrag und die Fälligkeit zuerst, danach Mahnwesen und Zahlungen. Doppelte Angaben sind weg. „Versenden“ trägt am Handy seinen Namen, und das Statusmenü entfällt bei Rechnungen, weil der Status den Zahlungen und der Fälligkeit folgt.
+- **Mahnwesen:** PDF und E-Mail-Text stehen als Knöpfe an jeder Stufe, erstellte Mahnungen erscheinen im Verlauf.
+- **Neues Abo aus einer vorhandenen Rechnung:** „Neues Abo“ unter Abos zeigt deine letzten Rechnungen zur Auswahl, und jede festgeschriebene Rechnung hat „Als Abo speichern“ im Menü. Vor dem Löschen eines Abos fragt die App nach.
 - **Zeiterfassung am Handy:** „Zeit erfassen“ öffnet große Felder und merkt sich Kunde und Projekt für den nächsten Eintrag, solange die Seite offen ist. Deine Einträge beginnen schon auf dem ersten Bildschirm.
 - **Dashboard am Handy:** Die Kennzahlen brauchen weniger Platz, der Handlungsbedarf rückt nach oben. Auf mittleren Bildschirmen stoßen große Beträge nicht mehr an den Rand.
 - **Berichte am Handy:** Zeitraum und Export passen in zwei Zeilen, Steuer-Paket, PDF und CSV liegen unter „Export“.

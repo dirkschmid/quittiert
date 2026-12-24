@@ -14,7 +14,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Meter } from "@/components/ui/meter";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
@@ -41,14 +41,14 @@ export type PaymentView = {
 };
 
 type Props = {
-  documentId: string;
   gross: number;
   paid: number;
   open: number;
   overpaid: number;
   overdue: boolean;
   payments: PaymentView[];
-  issueDate: string;
+  /** Fälligkeit als Satz, z. B. „Fällig am 06.12.2026, seit 18 Tagen“ */
+  due?: string | null;
   /** Stornierte Rechnung: Zahlungen nur anzeigen */
   readOnly?: boolean;
 };
@@ -56,8 +56,8 @@ type Props = {
 const fmt = (v: number) => v.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const r2 = (v: number) => Math.round(v * 100) / 100;
 
-/** Zahlungsübersicht: Brutto, bezahlt, offener Rest, Verlauf aller (Teil-)Zahlungen. */
-export function PaymentsCard({ documentId, gross, paid, open, overpaid, overdue, payments, issueDate, readOnly }: Props) {
+/** Zahlungsübersicht: offener Rest mit Fälligkeit, darunter alle (Teil-)Zahlungen. Erfasst wird über die Hauptaktion der Seite. */
+export function PaymentsCard({ gross, paid, open, overpaid, overdue, payments, due, readOnly }: Props) {
   const [, startTransition] = useTransition();
   const [toDelete, setToDelete] = useState<PaymentView | null>(null);
   const progress = gross > 0 ? Math.min(1, paid / gross) : 0;
@@ -78,41 +78,24 @@ export function PaymentsCard({ documentId, gross, paid, open, overpaid, overdue,
     <Card className="gap-4 shadow-none">
       <CardHeader>
         <CardTitle>Zahlungen</CardTitle>
-        <CardAction>
-          {open > 0 && !readOnly && (
-            <RecordPaymentDialog
-              documentId={documentId}
-              gross={gross}
-              paid={paid}
-              open={open}
-              issueDate={issueDate}
-              trigger={
-                <Button variant="ghost" size="icon" className="-mt-1 -mr-2" aria-label="Zahlung erfassen" title="Zahlung erfassen">
-                  <Plus />
-                </Button>
-              }
-            />
-          )}
-        </CardAction>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="space-y-1.5 text-sm">
-          <Row label="Rechnungsbetrag (brutto)" value={formatCurrency(gross)} />
-          <Row label="Bisher bezahlt" value={formatCurrency(paid)} muted={paid === 0} />
-          <div className="flex items-baseline justify-between border-t pt-2">
-            <span className="font-medium">{open > 0 ? "Offener Restbetrag" : "Offen"}</span>
-            <span className={cn("num text-xl font-semibold tracking-tight", open > 0 ? (overdue ? "text-status-overdue" : "text-foreground") : "text-status-paid")}>
+        <div className="space-y-2">
+          <div className="flex items-baseline justify-between gap-3">
+            <span className="text-sm text-muted-foreground">{open > 0 ? "Noch offen" : "Offen"}</span>
+            <span className={cn("num font-heading text-2xl font-medium tracking-[-0.04em]", open > 0 ? (overdue ? "text-status-overdue" : "text-foreground") : "text-status-paid")}>
               {formatCurrency(open)}
             </span>
           </div>
-        </div>
-
-        <div className="space-y-1">
-          <Meter value={Math.round(progress * 100)} max={100} size="md" tone={progress >= 1 ? "done" : "accent"} label="Bezahlt" />
-          <p className="num text-xs text-muted-foreground">
-            {Math.round(progress * 100)} % bezahlt
-            {overdue && open > 0 && <span className="text-status-overdue"> · Fälligkeit überschritten</span>}
-          </p>
+          {due && <p className={cn("text-right text-sm", overdue && open > 0 ? "text-status-overdue" : "text-muted-foreground")}>{due}</p>}
+          {paid > 0 && open > 0 && (
+            <>
+              <Meter value={Math.round(progress * 100)} max={100} size="md" tone={progress >= 1 ? "done" : "accent"} label="Bezahlt" />
+              <p className="num text-sm text-muted-foreground">
+                {formatCurrency(paid)} von {formatCurrency(gross)} bezahlt
+              </p>
+            </>
+          )}
         </div>
 
         {overpaid > 0 && (
@@ -124,7 +107,7 @@ export function PaymentsCard({ documentId, gross, paid, open, overpaid, overdue,
         {payments.length > 0 ? (
           <ul className="divide-y rounded-lg border">
             {payments.map((p) => (
-              <li key={p.id} className="group flex items-center gap-3 py-2 pr-1.5 pl-3">
+              <li key={p.id} className="flex items-center gap-3 py-2 pr-1.5 pl-3">
                 <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-status-paid-bg text-status-paid">
                   {p.fromBank ? <Landmark className="size-3.5" /> : <Banknote className="size-3.5" />}
                 </div>
@@ -140,7 +123,8 @@ export function PaymentsCard({ documentId, gross, paid, open, overpaid, overdue,
                 {!readOnly && <Button
                   variant="ghost"
                   size="icon"
-                  className="opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
+                  className="text-muted-foreground"
+                  title="Zahlung entfernen"
                   onClick={() => setToDelete(p)}
                   aria-label="Zahlung entfernen"
                 >
@@ -150,7 +134,7 @@ export function PaymentsCard({ documentId, gross, paid, open, overpaid, overdue,
             ))}
           </ul>
         ) : (
-          <p className="text-xs text-muted-foreground">Noch kein Geld eingegangen. Sobald etwas kommt, trägst du es hier ein, auch in Teilbeträgen.</p>
+          <p className="text-sm text-muted-foreground">Noch kein Geld eingegangen. Über „Zahlung erfassen“ trägst du auch Teilbeträge ein.</p>
         )}
 
         {open <= 0 && (
@@ -179,15 +163,6 @@ export function PaymentsCard({ documentId, gross, paid, open, overpaid, overdue,
         </AlertDialogContent>
       </AlertDialog>
     </Card>
-  );
-}
-
-function Row({ label, value, muted }: { label: string; value: string; muted?: boolean }) {
-  return (
-    <div className="flex justify-between gap-3">
-      <span className="text-muted-foreground">{label}</span>
-      <span className={cn("num", muted && "text-muted-foreground")}>{value}</span>
-    </div>
   );
 }
 

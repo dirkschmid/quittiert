@@ -86,6 +86,7 @@ test("Einstellungen: Wechsel mit offenen Änderungen fragt nach, jede Seite spei
   const side = page.getByRole("navigation", { name: "Bereiche der Einstellungen" });
   const term = page.getByLabel("Zahlungsziel (Tage)");
   const before = await term.inputValue();
+  // „form:visible“: Verlassene Seiten bleiben ausgeblendet im Dokument, ihre Speicherleiste zählt nicht
   await term.fill("19");
   await side.getByRole("link", { name: "Steuern" }).click();
   const ask = page.getByRole("alertdialog");
@@ -100,7 +101,7 @@ test("Einstellungen: Wechsel mit offenen Änderungen fragt nach, jede Seite spei
   await term.fill(before);
   await page.getByRole("button", { name: "Speichern", exact: true }).click();
   await expect(page.getByText("Einstellungen gespeichert")).toBeVisible();
-  await expect(page.locator("form .opacity-0").getByText("Noch nicht gespeichert")).toBeAttached();
+  await expect(page.locator("form:visible .opacity-0").getByText("Noch nicht gespeichert")).toBeAttached();
 
   // Verwerfen beim Wechsel verwirft wirklich, auch wenn die Seite im Speicher bleibt
   await expect(term).toHaveValue(before);
@@ -118,12 +119,12 @@ test("Einstellungen: Wechsel mit offenen Änderungen fragt nach, jede Seite spei
   const flipped = start === "true" ? "false" : "true";
   await sw.click();
   await saved.click();
-  await expect(page.locator("form .opacity-0").getByText("Noch nicht gespeichert")).toBeAttached();
+  await expect(page.locator("form:visible .opacity-0").getByText("Noch nicht gespeichert")).toBeAttached();
   await term.fill("88");
   await page.getByRole("button", { name: "Verwerfen", exact: true }).click();
   await expect(term).toHaveValue(before);
   await expect(sw).toHaveAttribute("aria-checked", flipped);
   await sw.click();
   await saved.click();
-  await expect(page.locator("form .opacity-0").getByText("Noch nicht gespeichert")).toBeAttached();
+  await expect(page.locator("form:visible .opacity-0").getByText("Noch nicht gespeichert")).toBeAttached();
 });

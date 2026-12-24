@@ -102,6 +102,8 @@ export async function getDocument(id: string) {
     status: d.status as DocumentStatusValue,
     effectiveStatus: effectiveStatus(d.type, d.status as DocumentStatusValue, d.dueDate),
     number: d.number,
+    /** Abschlags- oder Schlussrechnung aus einem Zahlungsplan */
+    installment: !!d.installmentKind,
     finalizedAt: d.finalizedAt?.toISOString() ?? null,
     smallBusiness: d.smallBusiness,
     paidAt: d.paidAt?.toISOString() ?? null,
@@ -137,6 +139,7 @@ export async function getDocument(id: string) {
       id: n.id,
       level: n.level as 1 | 2 | 3,
       issuedAt: toDateInput(n.issuedAt),
+      createdAt: n.issuedAt.toISOString(),
       dueDate: toDateInput(n.dueDate),
       gross: n.invoiceGross.toNumber(),
       paid: n.paidAmount.toNumber(),
