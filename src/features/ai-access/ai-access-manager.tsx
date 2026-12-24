@@ -120,7 +120,7 @@ export function AiAccessManager({ accesses, mcpUrl }: { accesses: AiAccessItem[]
                     </AlertDialogHeader>
                     <AlertDialogFooter>
                       <AlertDialogCancel>Abbrechen</AlertDialogCancel>
-                      <AlertDialogAction onClick={() => revoke(a)}>Sperren</AlertDialogAction>
+                      <AlertDialogAction variant="destructive" onClick={() => revoke(a)}>Zugang sperren</AlertDialogAction>
                     </AlertDialogFooter>
                   </AlertDialogContent>
                 </AlertDialog>

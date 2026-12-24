@@ -92,11 +92,12 @@ Jeder Bereich wird einmal ganz hinterfragt, am Handy und am großen Bildschirm g
 | Fahrten, Anlagen | umgestellt |
 | Berichte (Inhalte), Jahresabschluss | umgestellt |
 | Bankabgleich | umgestellt |
-| Regeln, Bankprofile | offen |
+| Regeln, Bankprofile | umgestellt |
 | Abos, Mahnwesen | umgestellt |
-| Übrige Einstellungen (Leistungen, Textbausteine, Kalender, KI, System), Layouts | offen |
+| Übrige Einstellungen (Leistungen, Textbausteine, Kalender, KI, System), Layouts (Übersicht) | umgestellt |
+| Layout-Editor | offen |
 | Ansicht festgeschriebener Rechnungen und Angebote | umgestellt, mit „Als versendet markieren“ |
-| Einrichtung, Anmeldung, Hilfe | offen |
+| Einrichtung, Anmeldung, Hilfe | umgestellt |
 
 ## Anleitungen „So geht's“
 

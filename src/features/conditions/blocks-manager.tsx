@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { ArrowDown, ArrowUp, MoreHorizontal, Pencil, Plus, ScrollText, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
+import { ConfirmDialog, type Confirm } from "@/components/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -17,7 +18,8 @@ import { Spinner } from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { deleteConditionBlock, moveConditionBlock, saveConditionBlock, type ConditionBlockInput } from "./actions";
-import { keyFromTitle, PLACEHOLDERS } from "./blocks";
+import { keyFromTitle } from "./blocks";
+import { PlaceholderButtons } from "./placeholder-buttons";
 import type { ConditionBlockRow } from "./queries";
 
 const EMPTY: ConditionBlockInput = { title: "", key: "", text: "", titleEn: "", textEn: "", defaultOn: false };
@@ -31,6 +33,7 @@ export function ConditionBlocksManager({ blocks, english = false }: { blocks: Co
   // Sprache im Dialog; englische Felder gibt es nur mit „Dokumente auch auf Englisch“
   const [lang, setLang] = useState<DocLang>("DE");
   const [errors, setErrors] = useState<Record<string, string[] | undefined>>({});
+  const [confirm, setConfirm] = useState<Confirm | null>(null);
   const [pending, startTransition] = useTransition();
 
   const open = (b: ConditionBlockRow | null) => {
@@ -71,18 +74,9 @@ export function ConditionBlocksManager({ blocks, english = false }: { blocks: Co
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="max-w-2xl space-y-1 text-sm text-muted-foreground">
           <p>
-            Textbausteine für die Konditionen in Angeboten und Rechnungen{english ? ", auf Deutsch und Englisch" : ""}. Im Editor hakst du sie unter „Konditionen“ an{english ? ", eingefügt wird die Sprache des Dokuments" : ""}; im YAML nennst du sie über ihr Kürzel
-            (<code className="rounded bg-muted px-1">konditionen: bausteine: [zahlung, mitwirkung]</code>).
+            Feste Sätze für die Konditionen in Angeboten und Rechnungen{english ? ", auf Deutsch und Englisch" : ""}. Beim Schreiben fügst du sie mit einem Klick ein.
           </p>
-          <p>
-            Platzhalter füllt das Dokument selbst: {PLACEHOLDERS.map((p, i) => (
-              <span key={p.key}>
-                {i > 0 && ", "}
-                <code className="rounded bg-muted px-1">{`{${p.key}}`}</code> ({p.label})
-              </span>
-            ))}
-            .
-          </p>
+          <p>Angaben in geschweiften Klammern, z. B. {"{zahlungsziel}"}, füllt das Dokument selbst aus.</p>
         </div>
         <Button className="max-md:hidden" onClick={() => open(null)}>
           <Plus /> Baustein anlegen
@@ -141,7 +135,9 @@ export function ConditionBlocksManager({ blocks, english = false }: { blocks: Co
                     <ArrowDown /> Nach unten
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem variant="destructive" onSelect={() => run(() => deleteConditionBlock(b.id))}>
+                  <DropdownMenuItem variant="destructive" onSelect={() =>
+                      setConfirm({ title: `Baustein „${b.title}“ löschen?`, text: "Bestehende Angebote und Rechnungen behalten ihren Text.", action: "Baustein löschen", destructive: true, run: () => run(() => deleteConditionBlock(b.id)) })
+                    }>
                     <Trash2 /> Löschen
                   </DropdownMenuItem>
                 </DropdownMenuContent>
@@ -151,6 +147,7 @@ export function ConditionBlocksManager({ blocks, english = false }: { blocks: Co
         </Card>
       )}
 
+      <ConfirmDialog confirm={confirm} onClose={() => setConfirm(null)} />
       <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
         <DialogContent className="data-[size=default]:sm:max-w-lg">
           <DialogHeader>
@@ -181,19 +178,7 @@ export function ConditionBlocksManager({ blocks, english = false }: { blocks: Co
                   <Field data-invalid={!!errors.textEn || undefined}>
                     <FieldLabel htmlFor="cb-text-en">Text (englisch)</FieldLabel>
                     <Textarea id="cb-text-en" rows={5} value={editing.data.textEn} onChange={(e) => set({ textEn: e.target.value })} placeholder="e.g. Once the work is complete, please review it within 14 days." />
-                    <div className="flex flex-wrap gap-1">
-                      {PLACEHOLDERS.map((p) => (
-                        <button
-                          key={p.key}
-                          type="button"
-                          className="rounded border px-1.5 text-xs text-muted-foreground hover:bg-accent"
-                          onClick={() => set({ textEn: `${editing.data.textEn}${editing.data.textEn && !editing.data.textEn.endsWith(" ") ? " " : ""}{${p.key}}` })}
-                          title={p.label}
-                        >
-                          {`{${p.key}}`}
-                        </button>
-                      ))}
-                    </div>
+                    <PlaceholderButtons text={editing.data.textEn ?? ""} onChange={(textEn) => set({ textEn })} />
                     {errors.textEn && <FieldError>{errors.textEn[0]}</FieldError>}
                   </Field>
                 </>
@@ -213,19 +198,7 @@ export function ConditionBlocksManager({ blocks, english = false }: { blocks: Co
                   <Field data-invalid={!!errors.text || undefined}>
                     <FieldLabel htmlFor="cb-text">Text</FieldLabel>
                     <Textarea id="cb-text" rows={5} value={editing.data.text} onChange={(e) => set({ text: e.target.value })} placeholder="z. B. Nach Fertigstellung prüfen Sie die Leistung innerhalb von 14 Tagen." />
-                    <div className="flex flex-wrap gap-1">
-                      {PLACEHOLDERS.map((p) => (
-                        <button
-                          key={p.key}
-                          type="button"
-                          className="rounded border px-1.5 text-xs text-muted-foreground hover:bg-accent"
-                          onClick={() => set({ text: `${editing.data.text}${editing.data.text && !editing.data.text.endsWith(" ") ? " " : ""}{${p.key}}` })}
-                          title={p.label}
-                        >
-                          {`{${p.key}}`}
-                        </button>
-                      ))}
-                    </div>
+                    <PlaceholderButtons text={editing.data.text} onChange={(text) => set({ text })} />
                     {errors.text && <FieldError>{errors.text[0]}</FieldError>}
                   </Field>
                 </>
@@ -238,7 +211,7 @@ export function ConditionBlocksManager({ blocks, english = false }: { blocks: Co
                   onChange={(e) => setEditing((s) => (s ? { ...s, keyTouched: true, data: { ...s.data, key: e.target.value.toLowerCase() } } : s))}
                   className="font-mono"
                 />
-                <FieldDescription className="text-xs">So nennst du den Baustein im YAML.</FieldDescription>
+                <FieldDescription className="text-xs">Damit nennst du den Baustein, wenn ein Assistent oder eine YAML-Datei das Angebot schreibt.</FieldDescription>
                 {errors.key && <FieldError>{errors.key[0]}</FieldError>}
               </Field>
               <label className="flex items-center gap-2 text-sm">

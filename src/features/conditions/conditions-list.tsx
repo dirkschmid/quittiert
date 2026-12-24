@@ -7,7 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { ConditionBlockPicker } from "./block-picker";
-import { conditionLine, fillPlaceholders, parseConditionLine, PLACEHOLDERS, type ConditionBlockData, type PlaceholderValues } from "./blocks";
+import { conditionLine, fillPlaceholders, parseConditionLine, type ConditionBlockData, type PlaceholderValues } from "./blocks";
+import { PlaceholderButtons } from "./placeholder-buttons";
 
 /**
  * Konditionen als Liste statt Textfeld: Jeder Punkt zeigt Titel und fertigen Text (Platzhalter wie {zahlungsziel}
@@ -96,10 +97,8 @@ export function ConditionsList({
                       className="text-base md:text-sm"
                       autoFocus={!it.text}
                     />
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="text-xs text-muted-foreground">
-                        Platzhalter füllt das Dokument: {PLACEHOLDERS.map((p) => `{${p.key}}`).join(", ")}
-                      </p>
+                    <div className="flex flex-wrap items-end justify-between gap-2">
+                      <PlaceholderButtons text={it.text} onChange={(text) => update(i, { text })} />
                       {!mobile && (
                         <Button type="button" size="sm" variant="outline" onClick={finish}>
                           <Check /> Fertig
