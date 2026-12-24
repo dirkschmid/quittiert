@@ -8,6 +8,7 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 - **Nichts geht mehr still verloren:** Wer eine Rechnung, ein Angebot, einen Beleg, ein Layout oder Einstellungen mit ungespeicherten Änderungen verlässt, wird jetzt immer gefragt, auch über Menü, Suche und (je nach Browser) die Zurück-Taste. Speichern geht direkt in der Rückfrage.
 - **Festschreiben:** Fehlt noch etwas, springt die Seite zum ersten offenen Feld, statt erst nachzufragen. Der Knopf im Angebot heißt „Festschreiben“, denn versendet wird danach.
 - **Leere Entwürfe:** „Speichern“ ist erst möglich, wenn etwas eingetragen ist.
+- **Berichte und Bankabgleich:** kürzere Einleitungen, am Handy ist mehr vom Inhalt zu sehen.
 
 **Behoben**
 - **Meldungen am Handy** verdecken keine Knöpfe mehr, sie stehen über den Leisten am unteren Rand.
