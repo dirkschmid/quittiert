@@ -1,7 +1,5 @@
 "use client";
 
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel, FieldTitle } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -18,7 +16,7 @@ import { Chips } from "./mobile/panel";
 export const docWords = (type: DocumentDraft["type"]) =>
   type === "INVOICE"
     ? { noun: "Rechnung", base: "/rechnungen", inside: "in der Rechnung", only: "diese Rechnung", recipient: "Empfänger der Rechnung", finalize: "Festschreiben" }
-    : { noun: "Angebot", base: "/angebote", inside: "im Angebot", only: "dieses Angebot", recipient: "Empfänger des Angebots", finalize: "Festschreiben & senden" };
+    : { noun: "Angebot", base: "/angebote", inside: "im Angebot", only: "dieses Angebot", recipient: "Empfänger des Angebots", finalize: "Festschreiben" };
 
 /** Was der DocumentEditor den beiden neuen Ansichten (Handy und Desktop) gibt */
 export type DocumentViewProps = {
@@ -44,10 +42,7 @@ export type DocumentViewProps = {
   status: string;
   canSave: boolean;
   pending: boolean;
-  dirty: boolean;
   onSave: () => void;
-  /** Zurück zur Liste, auf Wunsch vorher speichern */
-  onLeave: (save: boolean) => void;
   onFinalize: () => void;
   onClassic: () => void;
 };
@@ -203,28 +198,5 @@ function DateInput({ id, label, value, min, error, onChange }: { id: string; lab
       </div>
       {error && <FieldError>{error}</FieldError>}
     </Field>
-  );
-}
-
-/** Zurück mit ungespeicherten Änderungen: erst fragen */
-export function LeaveDialog({ open, onOpenChange, pending, onLeave }: { open: boolean; onOpenChange: (open: boolean) => void } & Pick<DocumentViewProps, "pending" | "onLeave">) {
-  return (
-    <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Entwurf speichern?</AlertDialogTitle>
-          <AlertDialogDescription>Deine letzten Änderungen sind noch nicht gespeichert.</AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>Weiter bearbeiten</AlertDialogCancel>
-          <Button variant="outline" disabled={pending} onClick={() => onLeave(false)}>
-            Nicht speichern
-          </Button>
-          <AlertDialogAction disabled={pending} onClick={() => onLeave(true)}>
-            Speichern
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
   );
 }

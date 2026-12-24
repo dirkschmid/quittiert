@@ -11,7 +11,7 @@ export async function LogoutSlot() {
   return (
     <SidebarMenu>
       <SidebarMenuItem>
-        <form action={logout}>
+        <form action={logout} data-leaves="">
           <SidebarMenuButton type="submit" size="sm" tooltip="Abmelden" className="text-muted-foreground">
             <LogOut />
             <span>Abmelden</span>

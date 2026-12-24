@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { ROUNDING_MODE_LABELS, ROUNDING_MODES, ROUNDING_STEPS } from "@/lib/time-rounding";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -12,7 +12,7 @@ import type { FieldErrors } from "@/lib/action-result";
 import { formatIban } from "@/lib/validation";
 import { saveCompanySettings } from "./actions";
 import type { SettingsSection } from "./schema";
-import { setDiscard } from "./unsaved";
+import { useUnsavedChanges } from "@/components/unsaved-changes";
 import { TaxProfileField } from "./tax-profile-field";
 import { TaxReserveField } from "./tax-reserve-field";
 import { WorkProfileFields, type WorkProfile } from "@/features/setup/work-profile-fields";
@@ -43,52 +43,47 @@ function SectionForm({ settings, section, onDiscard }: { settings: CompanySettin
   const formRef = useRef<HTMLFormElement>(null);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [dirty, setDirty] = useState(false);
+  // Gespeichert, aber das Formular ist noch nicht neu aufgebaut
+  const [stored, setStored] = useState(false);
+  const markDirty = () => {
+    setDirty(true);
+    setStored(false);
+  };
   const [pending, startTransition] = useTransition();
   const s = settings;
   const [advanced, setAdvanced] = useState(!!s?.advancedFeatures);
   const [work, setWork] = useState<WorkProfile>({ usesTime: s?.usesTime ?? true, usesProjects: s?.usesProjects ?? true, usesTrips: s?.usesTrips ?? true, usesRecurring: s?.usesRecurring ?? true });
   const [structured, setStructured] = useState(!!s?.quoteStartStructured);
   const [english, setEnglish] = useState(!!s?.documentsEnglish);
-  const discardRef = useRef(onDiscard);
-  useEffect(() => {
-    discardRef.current = onDiscard;
-  });
-  // Wechsel des Bereichs mit offenen Änderungen fragt nach (settings-nav.tsx)
-  useEffect(() => {
-    if (!dirty) return;
-    setDiscard(() => discardRef.current());
-    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
-    window.addEventListener("beforeunload", warn);
-    return () => {
-      setDiscard(null);
-      window.removeEventListener("beforeunload", warn);
-    };
-  }, [dirty]);
 
   const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const fd = new FormData(e.currentTarget);
     startTransition(async () => {
-      const res = await saveCompanySettings(section, fd);
-      if (res.ok) {
-        setErrors({});
-        // Die Leiste bleibt, bis der gespeicherte Stand da ist und das Formular neu aufbaut; nachfragen muss niemand mehr
-        setDiscard(null);
-        toast.success(res.message);
-      } else {
-        const fieldErrors = res.fieldErrors ?? {};
-        setErrors(fieldErrors);
-        // Fehler ohne sichtbares Feld (z. B. Switches) zumindest im Toast nennen
-        const form = formRef.current;
-        const unshown = Object.entries(fieldErrors)
-          .filter(([name]) => !form?.querySelector(`#f-${name}-error`) && !form?.querySelector(`input[name="${name}"]:not([type=hidden])`))
-          .map(([, msgs]) => msgs?.[0]);
-        toast.error(res.message, { description: unshown.filter(Boolean).join(" · ") || undefined });
-        const first = Object.keys(fieldErrors)[0];
-        if (first) form?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
-      }
+      await store();
     });
   };
+  const store = async () => {
+    const res = await saveCompanySettings(section, new FormData(formRef.current!));
+    if (res.ok) {
+      setErrors({});
+      // Die Leiste bleibt, bis der gespeicherte Stand da ist und das Formular neu aufbaut; nachfragen muss niemand mehr
+      setStored(true);
+      toast.success(res.message);
+    } else {
+      const fieldErrors = res.fieldErrors ?? {};
+      setErrors(fieldErrors);
+      // Fehler ohne sichtbares Feld (z. B. Switches) zumindest im Toast nennen
+      const form = formRef.current;
+      const unshown = Object.entries(fieldErrors)
+        .filter(([name]) => !form?.querySelector(`#f-${name}-error`) && !form?.querySelector(`input[name="${name}"]:not([type=hidden])`))
+        .map(([, msgs]) => msgs?.[0]);
+      toast.error(res.message, { description: unshown.filter(Boolean).join(" · ") || undefined });
+      const first = Object.keys(fieldErrors)[0];
+      if (first) form?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
+    }
+    return res.ok;
+  };
+  useUnsavedChanges(dirty && !stored, { save: store, discard: onDiscard });
 
   const err = (name: string) => errors[name];
 
@@ -96,7 +91,7 @@ function SectionForm({ settings, section, onDiscard }: { settings: CompanySettin
     <form
       ref={formRef}
       onSubmit={onSubmit}
-      onChange={() => setDirty(true)}
+      onChange={markDirty}
       className="space-y-8 pb-24"
       noValidate
     >
@@ -124,7 +119,7 @@ function SectionForm({ settings, section, onDiscard }: { settings: CompanySettin
             <TextField name="taxOffice" label="Finanzamt" placeholder="Musterstadt" defaultValue={s?.taxOffice ?? ""} errors={err("taxOffice")} description="Erscheint in der Fußzeile „Editorial“ als „FA Musterstadt“." fieldClassName="sm:col-span-3" />
             <Field className="sm:col-span-3" data-invalid={!!err("taxState") || undefined}>
               <FieldLabel htmlFor="f-taxState">Bundesland des Finanzamts</FieldLabel>
-              <Select name="taxState" defaultValue={s?.taxState ?? undefined} onValueChange={() => setDirty(true)}>
+              <Select name="taxState" defaultValue={s?.taxState ?? undefined} onValueChange={() => markDirty()}>
                 <SelectTrigger id="f-taxState" className="w-full" aria-invalid={!!err("taxState") || undefined}>
                   <SelectValue placeholder="Auswählen" />
                 </SelectTrigger>
@@ -172,7 +167,7 @@ function SectionForm({ settings, section, onDiscard }: { settings: CompanySettin
               method={s?.taxationMethod ?? "IST"}
               vatPeriod={s?.vatPeriod ?? "MONTHLY"}
               deadlineExtension={!!s?.vatDeadlineExtension}
-              onChange={() => setDirty(true)}
+              onChange={markDirty}
             />
           </FormSection>
       )}
@@ -180,7 +175,7 @@ function SectionForm({ settings, section, onDiscard }: { settings: CompanySettin
       {section === "steuern" && (
         <>
           <FormSection title="Rücklage" description="Damit das Geld für die Steuer da ist, wenn sie fällig wird.">
-            <TaxReserveField initial={s?.taxReservePercent ?? 35} errors={err("taxReservePercent")} onChange={() => setDirty(true)} />
+            <TaxReserveField initial={s?.taxReservePercent ?? 35} errors={err("taxReservePercent")} onChange={markDirty} />
           </FormSection>
 
           <FormSection title="Für die Steuerkanzlei" description="Brauchst du erst, wenn du Daten an DATEV übergibst.">
@@ -220,7 +215,7 @@ function SectionForm({ settings, section, onDiscard }: { settings: CompanySettin
                 checked={structured}
                 onCheckedChange={(v) => {
                   setStructured(v);
-                  setDirty(true);
+                  markDirty();
                 }}
               />
             </div>
@@ -239,7 +234,7 @@ function SectionForm({ settings, section, onDiscard }: { settings: CompanySettin
                 checked={english}
                 onCheckedChange={(v) => {
                   setEnglish(v);
-                  setDirty(true);
+                  markDirty();
                 }}
               />
             </div>
@@ -257,7 +252,7 @@ function SectionForm({ settings, section, onDiscard }: { settings: CompanySettin
                 },
               }}
               errors={err}
-              onChange={() => setDirty(true)}
+              onChange={markDirty}
             />
           </FormSection>
 
@@ -279,7 +274,7 @@ function SectionForm({ settings, section, onDiscard }: { settings: CompanySettin
                 value={work}
                 onChange={(next) => {
                   setWork(next);
-                  setDirty(true);
+                  markDirty();
                 }}
               />
             </div>
@@ -290,7 +285,7 @@ function SectionForm({ settings, section, onDiscard }: { settings: CompanySettin
             {/* Zeiten runden: eine Regel für alle Einträge, beim Speichern (src/lib/time-rounding.ts) */}
             <Field className="sm:col-span-3">
               <FieldLabel htmlFor="f-timeRoundingStep">Zeiten runden auf</FieldLabel>
-              <Select name="timeRoundingStep" defaultValue={String(s?.timeRoundingStep ?? 1)} onValueChange={() => setDirty(true)}>
+              <Select name="timeRoundingStep" defaultValue={String(s?.timeRoundingStep ?? 1)} onValueChange={() => markDirty()}>
                 <SelectTrigger id="f-timeRoundingStep" className="w-full">
                   <SelectValue />
                 </SelectTrigger>
@@ -306,7 +301,7 @@ function SectionForm({ settings, section, onDiscard }: { settings: CompanySettin
             </Field>
             <Field className="sm:col-span-3">
               <FieldLabel htmlFor="f-timeRoundingMode">Richtung</FieldLabel>
-              <Select name="timeRoundingMode" defaultValue={s?.timeRoundingMode ?? "nearest"} onValueChange={() => setDirty(true)}>
+              <Select name="timeRoundingMode" defaultValue={s?.timeRoundingMode ?? "nearest"} onValueChange={() => markDirty()}>
                 <SelectTrigger id="f-timeRoundingMode" className="w-full">
                   <SelectValue />
                 </SelectTrigger>
@@ -337,7 +332,7 @@ function SectionForm({ settings, section, onDiscard }: { settings: CompanySettin
                 checked={advanced}
                 onCheckedChange={(v) => {
                   setAdvanced(v);
-                  setDirty(true);
+                  markDirty();
                 }}
               />
             </div>

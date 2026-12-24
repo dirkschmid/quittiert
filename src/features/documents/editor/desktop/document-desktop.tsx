@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 import { allSections, type DocumentStructure, newPart, newSection, type QuotePart, type QuoteSection, sectionKind, tempKey, withSectionKind } from "../../structure";
 import type { DocumentDraft, DraftItem } from "../../types";
 import { CatalogPicker, type CatalogService } from "../catalog-picker";
-import { docWords, type DocumentViewProps, LeaveDialog } from "../view-fields";
+import { docWords, type DocumentViewProps } from "../view-fields";
 import { dissolved } from "../dissolve-outline";
 import { estimateOptions, itemAmount, quoteExtras, sectionAmount, sectionLabel } from "../quote-steps";
 import { isBlankItem, itemSummary, type MobileView, requirementView, withItemAt, withItemStep, withNewItem, withoutBlankItems, withoutItem, withRestoredItem, withSection } from "../mobile/draft-steps";
@@ -48,7 +48,6 @@ export function DocumentDesktop(p: Props) {
   const [row, setRow] = useState<{ key: string; focus: ItemField } | null>(null);
   const [side, setSide] = useState<Side | null>(null);
   const [checking, setChecking] = useState(false);
-  const [leaving, setLeaving] = useState(false);
   const [drag, setDrag] = useState<string | null>(null);
   const [over, setOver] = useState<string | null>(null);
   const root = useRef<HTMLDivElement>(null);
@@ -296,7 +295,7 @@ export function DocumentDesktop(p: Props) {
       }}
     >
       <header className="sticky top-14 z-10 -mx-2 flex flex-wrap items-center gap-x-3 gap-y-2 bg-background px-2 py-3">
-        <BackButton href={words.base} label="Zurück zur Übersicht" onLeave={p.dirty ? () => setLeaving(true) : undefined} />
+        <BackButton href={words.base} label="Zurück zur Übersicht" />
         <div className="mr-auto min-w-0">
           <h1 className="font-heading text-2xl font-medium tracking-[-0.035em]">{checking ? `${words.noun} prüfen` : words.noun}</h1>
           <p className="text-sm text-muted-foreground">
@@ -621,7 +620,6 @@ export function DocumentDesktop(p: Props) {
         )}
       </div>
 
-      <LeaveDialog open={leaving} onOpenChange={setLeaving} pending={p.pending} onLeave={p.onLeave} />
     </div>
   );
 }

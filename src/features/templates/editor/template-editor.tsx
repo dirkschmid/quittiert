@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Copy, Eye, LayoutTemplate, MoreHorizontal, Palette, PanelBottom, RotateCcw, SlidersHorizontal, Star, Table2, Trash2 } from "lucide-react";
+import { leavePage, useUnsavedChanges } from "@/components/unsaved-changes";
 import { toast } from "sonner";
 import {
   AlertDialog,
@@ -51,7 +52,6 @@ export function TemplateEditor({ template, company }: { template: TemplateRecord
   const [config, setConfig] = useState<TemplateConfig>(template.config);
   const [pending, startTransition] = useTransition();
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [leaving, setLeaving] = useState(false);
   // Handy: eine Ansicht zur Zeit über die volle Höhe statt zweier halber mit je eigenem Scrollen
   const [view, setView] = useState<"edit" | "preview">("edit");
 
@@ -66,24 +66,27 @@ export function TemplateEditor({ template, company }: { template: TemplateRecord
 
   const set: SetField = useCallback((key, value) => setConfig((c) => ({ ...c, [key]: value })), []);
 
+  const store = useCallback(
+    async (snapshot: TemplateConfig) => {
+      const res = await updateTemplate(template.id, snapshot);
+      if (res.ok) {
+        setSaved(snapshot);
+        toast.success(res.message);
+      } else toast.error(res.message, { description: Object.values(res.fieldErrors ?? {})[0]?.[0] });
+      return res.ok;
+    },
+    [template.id],
+  );
   const save = useCallback(() => {
     if (pending) return;
     const snapshot = config;
     // Vorher merken: Während des Speicherns ist der Knopf gesperrt und gibt den Fokus ab
     const fromButton = !!document.activeElement?.closest("[data-save]");
     startTransition(async () => {
-      const res = await updateTemplate(template.id, snapshot);
-      if (res.ok) {
-        setSaved(snapshot);
-        // Wer per ⌘S mitten im Feld speichert, bleibt dort
-        if (fromButton) menuRef.current?.focus();
-        toast.success(res.message);
-      } else {
-        const first = Object.values(res.fieldErrors ?? {})[0]?.[0];
-        toast.error(res.message, { description: first });
-      }
+      // Wer per ⌘S mitten im Feld speichert, bleibt dort
+      if ((await store(snapshot)) && fromButton) menuRef.current?.focus();
     });
-  }, [config, pending, template.id]);
+  }, [config, pending, store]);
 
   // ⌘S / Strg+S speichert
   useEffect(() => {
@@ -97,13 +100,7 @@ export function TemplateEditor({ template, company }: { template: TemplateRecord
     return () => window.removeEventListener("keydown", onKey);
   }, [dirty, save]);
 
-  // Warnung beim Verlassen mit ungespeicherten Änderungen
-  useEffect(() => {
-    if (!dirty) return;
-    const onBeforeUnload = (e: BeforeUnloadEvent) => e.preventDefault();
-    window.addEventListener("beforeunload", onBeforeUnload);
-    return () => window.removeEventListener("beforeunload", onBeforeUnload);
-  }, [dirty]);
+  useUnsavedChanges(dirty, { save: () => store(config), discard: () => setConfig(saved) });
 
   const run = (fn: () => Promise<{ ok: boolean; message: string; data?: { id: string } }>, after?: (id?: string) => void) =>
     startTransition(async () => {
@@ -118,7 +115,7 @@ export function TemplateEditor({ template, company }: { template: TemplateRecord
     <div className={`flex h-[calc(100svh-3.5rem)] min-h-0 flex-col max-md:h-[calc(100svh-8.25rem-env(safe-area-inset-bottom))] ${templateFontVariables}`}>
       {/* Kopfzeile */}
       <div className="flex h-14 shrink-0 items-center gap-3 border-b bg-card px-4">
-        <BackButton href="/vorlagen" label="Zurück zur Übersicht" onLeave={dirty ? () => setLeaving(true) : undefined} />
+        <BackButton href="/vorlagen" label="Zurück zur Übersicht" />
         <Input
           value={config.name}
           onChange={(e) => set("name", e.target.value)}
@@ -159,7 +156,7 @@ export function TemplateEditor({ template, company }: { template: TemplateRecord
               <DropdownMenuItem disabled={template.isDefault} onSelect={() => run(() => setDefaultTemplate(template.id))}>
                 <Star /> Als Standard festlegen
               </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => run(() => duplicateTemplate(template.id), (id) => id && router.push(`/vorlagen/${id}`))}>
+              <DropdownMenuItem onSelect={() => leavePage(() => run(() => duplicateTemplate(template.id), (id) => id && router.push(`/vorlagen/${id}`)))}>
                 <Copy /> Duplizieren
               </DropdownMenuItem>
               <DropdownMenuSeparator />
@@ -249,26 +246,6 @@ export function TemplateEditor({ template, company }: { template: TemplateRecord
         </AlertDialogContent>
       </AlertDialog>
 
-      <AlertDialog open={leaving} onOpenChange={setLeaving}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Änderungen verwerfen?</AlertDialogTitle>
-            <AlertDialogDescription>Am Layout ist etwas noch nicht gespeichert. Beim Verlassen geht es verloren.</AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Hier bleiben</AlertDialogCancel>
-            <AlertDialogAction
-              variant="destructive"
-              onClick={() => {
-                setConfig(saved);
-                router.push("/vorlagen");
-              }}
-            >
-              Verwerfen und verlassen
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </div>
   );
 }

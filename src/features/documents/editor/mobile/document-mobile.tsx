@@ -17,7 +17,7 @@ import type { Requirement } from "../../requirements";
 import { allSections, sectionKind } from "../../structure";
 import type { DocumentDraft, DraftItem } from "../../types";
 import { estimateOptions, itemAmount, quoteExtras, sectionAmount, sectionLabel } from "../quote-steps";
-import { BuyerFields, DateFields, docWords, type DocumentViewProps, LeaveDialog, TextFields } from "../view-fields";
+import { BuyerFields, DateFields, docWords, type DocumentViewProps, TextFields } from "../view-fields";
 import { TotalsCard } from "../totals-card";
 import { isBlankItem, itemSummary, type MobileView, requirementView, withItemStep, withNewItem, withoutBlankItems, withoutItem, withRestoredItem, withSection } from "./draft-steps";
 import { ItemPanel } from "./item-panel";
@@ -35,7 +35,6 @@ type Props = DocumentViewProps & {
 export function DocumentMobile(p: Props) {
   const { draft, setDraft, calc, requirements, slots } = p;
   const { view, open, close } = usePanels(() => setDraft((d) => ({ ...d, items: withoutBlankItems(d.items) })), p.onPanel);
-  const [leaving, setLeaving] = useState(false);
   const patch = (v: Partial<DocumentDraft>) => setDraft((d) => ({ ...d, ...v }));
   const isInvoice = draft.type === "INVOICE";
   const words = docWords(draft.type);
@@ -82,7 +81,7 @@ export function DocumentMobile(p: Props) {
   return (
     <div className="space-y-5 pb-20">
       <header className="flex items-start gap-1">
-        <BackButton href={words.base} label="Zurück zur Übersicht" onLeave={p.dirty ? () => setLeaving(true) : undefined} />
+        <BackButton href={words.base} label="Zurück zur Übersicht" />
         <div className="min-w-0 flex-1 pt-1">
           <h1 className="font-heading text-2xl font-medium tracking-[-0.035em]">{words.noun}</h1>
           <p className="text-sm text-muted-foreground" aria-live="polite">
@@ -210,7 +209,6 @@ export function DocumentMobile(p: Props) {
         {view && <Page key={view.page === "item" ? view.key : view.page} {...p} view={view} open={open} close={close} patch={patch} addItem={addItem} />}
       </Dialog>
 
-      <LeaveDialog open={leaving} onOpenChange={setLeaving} pending={p.pending} onLeave={p.onLeave} />
     </div>
   );
 }

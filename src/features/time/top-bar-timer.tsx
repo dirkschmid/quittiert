@@ -1,5 +1,6 @@
 "use client";
 
+import { leavePage } from "@/components/unsaved-changes";
 import { useCallback, useEffect, useState, useSyncExternalStore, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -180,7 +181,7 @@ export function TopBarTimer({ ctx }: { ctx: TrackerContext }) {
         const who = ctx.projects.find((p) => p.id === projectId)?.name ?? ctx.customers.find((c) => c.id === customerId)?.name;
         toast.success(`${formatDuration(minutes)} h erfasst`, {
           description: `${state.description || "Tätigkeit"} · ${who}${quoteSection ? ` · ${quoteSection}` : ""}`,
-          action: { label: "Anzeigen", onClick: () => router.push("/zeiterfassung") },
+          action: { label: "Anzeigen", onClick: () => leavePage(() => router.push("/zeiterfassung")) },
         });
         write(IDLE);
         setPanel(null);

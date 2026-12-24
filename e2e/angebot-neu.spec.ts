@@ -150,7 +150,7 @@ test("Angebot am großen Bildschirm: gliedern, Arten, Spanne, Zahlungsplan", asy
 
   await page.getByRole("button", { name: /^Speichern/ }).click();
   await expect(page).toHaveURL(/angebote\/(?!neu)/);
-  await expect(page.getByText("Entwurf, gespeichert")).toBeVisible();
+  await expect(page.getByText("Entwurf, gespeichert").filter({ visible: true })).toBeVisible();
   await page.reload();
   await expect(nav.getByRole("button", { name: /A2 Betreuung/ })).toContainText("Option 80,00 € pro Monat");
   await expect(article.getByText("Lizenzen")).toBeVisible();
@@ -221,7 +221,7 @@ test("Großes Angebot am großen Bildschirm und am Handy", async ({ page }) => {
   await look(page, "h6-pruefen", [390]);
   await panel.getByRole("button", { name: "Schließen" }).click();
   await page.getByRole("button", { name: "Speichern", exact: true }).click();
-  await expect(page.getByText("Entwurf, gespeichert")).toBeVisible();
+  await expect(page.getByText("Entwurf, gespeichert").filter({ visible: true })).toBeVisible();
   await page.reload();
   await expect(page.getByRole("button", { name: /Nutzertests mit fünf Personen/ })).toContainText("9–12 Std.");
   await expect(page.getByRole("button", { name: /Handbuch/ })).toBeVisible();

@@ -18,6 +18,7 @@ import { UpdateSlot } from "@/components/layout/update-slot";
 import { TimerSlot } from "@/features/time/timer-slot";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { HelpProvider } from "@/components/help/help-provider";
+import { UnsavedGuard } from "@/components/unsaved-changes";
 import { ScrollToTop } from "@/components/layout/scroll-to-top";
 import { StandaloneFileLinks } from "@/components/layout/standalone-file-links";
 
@@ -56,6 +57,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <AppSidebar {...slots} />
         {/* Vom Homescreen: PDFs und andere Dateien in eigenem Fenster, sonst gibt es keinen Weg zurück */}
         <StandaloneFileLinks />
+        <UnsavedGuard />
         <Suspense fallback={null}>
           <ScrollToTop />
         </Suspense>

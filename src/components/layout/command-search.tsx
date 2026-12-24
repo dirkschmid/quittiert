@@ -1,5 +1,6 @@
 "use client";
 
+import { leavePage } from "@/components/unsaved-changes";
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, BookOpen, CircleAlert, FileText, FolderKanban, Keyboard, Play, Receipt, ScrollText, Search, Timer, Undo2, User, UserPlus, type LucideIcon } from "lucide-react";
@@ -104,7 +105,7 @@ export function CommandSearch() {
   const go = useCallback(
     (href: string) => {
       onOpenChange(false);
-      router.push(href);
+      leavePage(() => router.push(href));
     },
     [router, onOpenChange],
   );
