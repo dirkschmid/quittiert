@@ -4,6 +4,10 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+## 0.108.0 · 24.12.2026 · Bedienung aus einem Guss
+
+Alle Bereiche sind für Handy und großen Bildschirm überarbeitet und verhalten sich gleich. Rechnungen und Angebote schreibst du auf Wunsch direkt im Dokument.
+
 **Neu**
 - **Als versendet markieren:** Nach dem Abschicken über dein Mailprogramm hältst du im Dialog „Versenden“ oder direkt an der Rechnung oder am Angebot fest, dass es raus ist, auch mit früherem Datum. Bis dahin ist „Versenden“ die Hauptaktion, und die Liste zeigt „nicht versendet“. Was vor diesem Update festgeschrieben wurde, gilt als versendet.
 - **Rechnung am großen Bildschirm direkt im Dokument schreiben** (zuschaltbar im Rechnungsentwurf mit „Ausprobieren“): Ein Klick auf eine Position macht genau diese Zeile zu Feldern, Kunde, Datum und Texte öffnen sich rechts daneben. Positionen verschiebst du am Griff, mit den Pfeiltasten oder per Knopf. Gegliederte Rechnungen haben links eine Übersicht mit Summen, in der du Teile und Abschnitte anlegst und ordnest. „Prüfen“ zeigt das fertige Dokument und was noch fehlt. Zurück geht es über das Menü „Zur bisherigen Ansicht“.

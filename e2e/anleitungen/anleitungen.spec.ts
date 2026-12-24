@@ -45,11 +45,17 @@ async function shot(page: Page, slug: string, targets: Locator[] = []) {
   // Hinweise („5 Umsätze importiert“) abwarten, sie lägen sonst über der markierten Stelle
   await expect(page.locator("[data-sonner-toast]")).toHaveCount(0, { timeout: 12_000 });
   await clean(page);
+  // Dialoge zu Ende einfahren lassen, sonst sitzt die Markierung daneben
+  await page.evaluate(() => Promise.race([
+    Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => null))),
+    new Promise((r) => setTimeout(r, 1500)),
+  ]).then(() => null));
   if (targets.length) {
     // Ziel ganz ins Bild holen, bei Bedarf in die Mitte (nicht an den unteren Rand)
     await targets[0].evaluate((el) => {
       const r = el.getBoundingClientRect();
-      if (r.top < 0 || r.bottom > innerHeight - 48) el.scrollIntoView({ block: "center" });
+      // 64 px: nicht unter der Kopfzeile
+      if ((r.top < 64 && !el.closest("[role=dialog]")) || r.top < 0 || r.bottom > innerHeight - 48) el.scrollIntoView({ block: "center" });
     });
     const boxes = (await Promise.all(targets.map((t) => t.boundingBox()))).filter((b) => b !== null);
     const x = Math.min(...boxes.map((b) => b.x));
@@ -374,7 +380,7 @@ test("Rechnung als E-Rechnung versenden", async ({ page }) => {
   await shot(page, s, [send]);
   await send.click();
   const dialog = page.getByRole("dialog");
-  await shot(page, s, [dialog.getByRole("link", { name: /Versand-Paket herunterladen/ }), dialog.getByRole("button", { name: "E-Mail-Text kopieren" })]);
+  await shot(page, s, [dialog.getByRole("link", { name: /Versand-Paket herunterladen/ }), dialog.getByRole("textbox").last()]);
   await page.keyboard.press("Escape");
   await shot(page, s, [page.getByRole("button", { name: /E-Rechnung-Check/ })]);
   done(s);
