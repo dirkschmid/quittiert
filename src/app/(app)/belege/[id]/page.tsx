@@ -1,12 +1,10 @@
-import { cn } from "@/lib/utils";
 import type { Metadata } from "next";
 import { Reveal } from "@/components/reveal";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Spinner } from "@/components/ui/spinner";
 import { db } from "@/lib/db";
-import { DocumentViewer } from "@/features/receipts/document-viewer";
-import { EInvoicePane } from "@/features/receipts/einvoice-view";
+import { ReceiptOriginalPane, type Original } from "@/features/receipts/receipt-original";
 import { findPossibleDuplicate, getReceipt, getSupplierIndex } from "@/features/receipts/queries";
 import { invoicesForReceipts } from "@/features/documents/receipt-billing";
 import { ReceiptForm } from "@/features/receipts/receipt-form";
@@ -33,30 +31,28 @@ async function Workspace({ params }: { params: PageProps<"/belege/[id]">["params
     invoicesForReceipts([id]),
   ]);
   if (!receipt) notFound();
-  // Ohne Datei (Kontoauszug genügt, Demo) wäre auf dem Handy der ganze erste Bildschirm ein leeres Feld
-  const noFile = !receipt.einvoice && !receipt.file.available;
+  const original: Original = {
+    id: receipt.id,
+    file: { name: receipt.file.name, mime: receipt.file.mime, available: receipt.file.available },
+    einvoice: receipt.einvoice,
+    einvoiceFormat: receipt.einvoiceFormat ?? null,
+    thumbnail: receipt.thumbnail,
+    emptyNote: receipt.file.name === STATEMENT_FILE_NAME ? { title: "Kein eigener Beleg", text: "Nachweis ist der Kontoauszug. Angelegt im Bankabgleich." } : undefined,
+  };
   return (
-    // Handy: normale, scrollende Seite (Beleg oben, Formular darunter), die Aktionsleiste klebt über der Tab-Leiste.
-    // Feste Höhen gingen hier schief: Safari-Leisten, kleine iPhones oder ein Hinweisband schoben die Aktionen unter die Tab-Leiste.
-    <div className={cn("grid h-[calc(100svh-3.5rem)] min-h-0 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(320px,45svh)_1fr] max-md:h-auto lg:grid-cols-[minmax(0,1fr)_460px] lg:grid-rows-1", noFile ? "max-md:grid-rows-[auto]" : "max-md:grid-rows-[minmax(240px,36svh)_auto]")}>
-      <div className={cn("min-h-0 min-w-0 border-b lg:border-r lg:border-b-0", noFile && "max-md:hidden")}>
-        {receipt.einvoice ? (
-          <EInvoicePane src={`/api/belege/${receipt.id}/datei`} mime={receipt.file.mime} available={receipt.file.available} format={receipt.einvoiceFormat ?? "E-Rechnung"} einvoice={receipt.einvoice} />
-        ) : (
-          <DocumentViewer
-            src={`/api/belege/${receipt.id}/datei`}
-            mime={receipt.file.mime}
-            available={receipt.file.available}
-            emptyNote={receipt.file.name === STATEMENT_FILE_NAME ? { title: "Kein eigener Beleg", text: "Nachweis ist der Kontoauszug. Angelegt im Bankabgleich." } : undefined}
-          />
-        )}
+    // Unter 1024 px nur die Angaben, das Original öffnet per Knopf im Kopf (receipt-original.tsx).
+    // Handy: normale, scrollende Seite, die Aktionsleiste klebt über der Tab-Leiste. Feste Höhen gingen hier schief:
+    // Safari-Leisten, kleine iPhones oder ein Hinweisband schoben die Aktionen unter die Tab-Leiste.
+    <div className="grid h-[calc(100svh-3.5rem)] min-h-0 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] max-md:h-auto max-md:grid-rows-[auto] lg:grid-cols-[minmax(0,1fr)_460px]">
+      <div className="min-h-0 min-w-0 border-r bg-muted/50 max-lg:hidden dark:bg-background">
+        <ReceiptOriginalPane original={original} />
       </div>
       <div className="min-h-0">
         {trip ? (
-          <MileageReceiptPanel trip={trip} number={receipt.draft.receiptNumber} sha256={receipt.file.sha256} />
+          <MileageReceiptPanel original={original} trip={trip} number={receipt.draft.receiptNumber} sha256={receipt.file.sha256} />
         ) : (
           /* key: nach erneuter Analyse frische Formularwerte */
-          <ReceiptForm key={`${receipt.id}-${receipt.ocr.text?.length ?? 0}`} receipt={receipt} nextInboxId={next?.id ?? null} smallBusiness={!!company?.isSmallBusiness} duplicateOf={duplicate?.id ?? null} hasTrips={tripCount > 0} supplierIndex={supplierIndex} changeLog={changeLog} billedIn={billedIn ?? null} />
+          <ReceiptForm key={`${receipt.id}-${receipt.ocr.text?.length ?? 0}`} receipt={receipt} original={original} nextInboxId={next?.id ?? null} smallBusiness={!!company?.isSmallBusiness} duplicateOf={duplicate?.id ?? null} hasTrips={tripCount > 0} supplierIndex={supplierIndex} changeLog={changeLog} billedIn={billedIn ?? null} />
         )}
       </div>
     </div>

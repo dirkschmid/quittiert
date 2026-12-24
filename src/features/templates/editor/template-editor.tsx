@@ -1,9 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Copy, Eye, LayoutTemplate, MoreHorizontal, Palette, PanelBottom, RotateCcw, SlidersHorizontal, Star, Table2, Trash2 } from "lucide-react";
+import { Copy, Eye, LayoutTemplate, MoreHorizontal, Palette, PanelBottom, RotateCcw, SlidersHorizontal, Star, Table2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import {
   AlertDialog,
@@ -16,6 +15,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
+import { BackButton } from "@/components/back-button";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -118,19 +118,7 @@ export function TemplateEditor({ template, company }: { template: TemplateRecord
     <div className={`flex h-[calc(100svh-3.5rem)] min-h-0 flex-col max-md:h-[calc(100svh-8.25rem-env(safe-area-inset-bottom))] ${templateFontVariables}`}>
       {/* Kopfzeile */}
       <div className="flex h-14 shrink-0 items-center gap-3 border-b bg-card px-4">
-        <Button variant="ghost" size="icon" className="size-8" asChild>
-          <Link
-            href="/vorlagen"
-            aria-label="Zurück zur Übersicht"
-            onClick={(e) => {
-              if (!dirty || e.metaKey || e.ctrlKey || e.shiftKey) return;
-              e.preventDefault();
-              setLeaving(true);
-            }}
-          >
-            <ArrowLeft />
-          </Link>
-        </Button>
+        <BackButton href="/vorlagen" label="Zurück zur Übersicht" onLeave={dirty ? () => setLeaving(true) : undefined} />
         <Input
           value={config.name}
           onChange={(e) => set("name", e.target.value)}

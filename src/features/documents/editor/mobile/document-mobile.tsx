@@ -1,10 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
-import { ArrowDown, ArrowLeft, ArrowUp, ArrowUpDown, Check, CheckCircle2, Lock, MoreHorizontal, Plus, Smartphone } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, Check, CheckCircle2, Lock, MoreHorizontal, Plus, Smartphone } from "lucide-react";
 import { toast } from "sonner";
 import { pickerHistory } from "@/components/picker";
+import { BackButton } from "@/components/back-button";
 import { Button } from "@/components/ui/button";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Dialog } from "@/components/ui/dialog";
@@ -82,17 +82,7 @@ export function DocumentMobile(p: Props) {
   return (
     <div className="space-y-5 pb-20">
       <header className="flex items-start gap-1">
-        {p.dirty ? (
-          <Button variant="ghost" size="icon" className="-ml-2 size-11" aria-label="Zurück zur Übersicht" onClick={() => setLeaving(true)}>
-            <ArrowLeft />
-          </Button>
-        ) : (
-          <Button variant="ghost" size="icon" className="-ml-2 size-11" asChild>
-            <Link href={words.base} aria-label="Zurück zur Übersicht">
-              <ArrowLeft />
-            </Link>
-          </Button>
-        )}
+        <BackButton href={words.base} label="Zurück zur Übersicht" onLeave={p.dirty ? () => setLeaving(true) : undefined} />
         <div className="min-w-0 flex-1 pt-1">
           <h1 className="font-heading text-2xl font-medium tracking-[-0.035em]">{words.noun}</h1>
           <p className="text-sm text-muted-foreground" aria-live="polite">

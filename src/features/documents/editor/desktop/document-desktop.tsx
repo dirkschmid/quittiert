@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
-import { ArrowLeft, CheckCircle2, ListTree, Lock, Monitor, MoreHorizontal, Plus } from "lucide-react";
+import { CheckCircle2, ListTree, Lock, Monitor, MoreHorizontal, Plus } from "lucide-react";
 import { toast } from "sonner";
+import { BackButton } from "@/components/back-button";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Kbd } from "@/components/ui/kbd";
@@ -296,17 +296,7 @@ export function DocumentDesktop(p: Props) {
       }}
     >
       <header className="sticky top-14 z-10 -mx-2 flex flex-wrap items-center gap-x-3 gap-y-2 bg-background px-2 py-3">
-        {p.dirty ? (
-          <Button variant="ghost" size="icon" aria-label="Zurück zur Übersicht" onClick={() => setLeaving(true)}>
-            <ArrowLeft />
-          </Button>
-        ) : (
-          <Button variant="ghost" size="icon" asChild>
-            <Link href={words.base} aria-label="Zurück zur Übersicht">
-              <ArrowLeft />
-            </Link>
-          </Button>
-        )}
+        <BackButton href={words.base} label="Zurück zur Übersicht" onLeave={p.dirty ? () => setLeaving(true) : undefined} />
         <div className="mr-auto min-w-0">
           <h1 className="font-heading text-2xl font-medium tracking-[-0.035em]">{checking ? `${words.noun} prüfen` : words.noun}</h1>
           <p className="text-sm text-muted-foreground">

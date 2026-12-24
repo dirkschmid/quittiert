@@ -128,6 +128,8 @@ Das Ziel: Buchhaltung, die sich ruhig anfühlt. Wenig auf dem Bildschirm, eine k
 - **Halbe Breite nur für Kurzes:** Zwei Karten nebeneinander tragen am Handy Titel, Zahl und einen Satz. Rechenwege und Aufstellungen liegen dahinter.
 - **Anlegen zuoberst:** Auf Listenseiten steht die Hauptaktion am Handy über Suche und Filtern und nimmt die ganze Breite ein.
 - **Kein A4 in Daumengröße:** Dokumentvorschauen sind auf dem Handy ein Knopf („PDF ansehen“, „Vorschau ansehen“), keine eingebettete Seite.
+- **Zurück immer oben links neben dem Titel:** über `<BackButton>`, 44 px mit Rand, nie unter einer Vorschau oder mitten auf der Seite. Offene Änderungen fragen vorher nach (`onLeave`).
+- **Originale auf Tipp:** Beleg oder PDF öffnen über den ganzen Bildschirm, die Zurück-Taste des Telefons schließt nur diese Ansicht. Muss man beim Ausfüllen vergleichen, bleibt der Knopf im haftenden Kopf.
 - **Nichts Wichtiges abschneiden:** Nummern und Unterzeilen dürfen auf dem Handy umbrechen (`md:truncate` statt `truncate`).
 - **Listen kompakt:** `ListRow` legt auf dem Handy Datum/Frist und Aktion in eine gemeinsame zweite Zeile.
 - **Kopfzeile ruhig:** Auf dem Handy nur Marke, Stoppuhr (ruhend nur der Start-Knopf) und Suche; Hell/Dunkel liegt unter „Mehr“.

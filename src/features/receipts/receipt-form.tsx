@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, BadgeCheck, Check, ChevronDown, Copy, FileText, MessageCircleQuestion, MoreHorizontal, Plus, RefreshCw, Save, ShieldCheck, Sparkles, Trash2, X, SlidersHorizontal } from "lucide-react";
+import { BadgeCheck, Check, ChevronDown, Copy, FileText, MessageCircleQuestion, MoreHorizontal, Plus, RefreshCw, Save, ShieldCheck, Sparkles, Trash2, X, SlidersHorizontal } from "lucide-react";
 import { toast } from "sonner";
 import {
   AlertDialog,
@@ -24,6 +24,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuShortc
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { HelpHint } from "@/components/help/help-hint";
 import { FieldLabelWithHelp } from "@/components/help/field-label-with-help";
+import { ConfirmDialog, type Confirm } from "@/components/confirm-dialog";
 import { ConfirmRequestDialog } from "@/components/confirm-request-dialog";
 import { ChangeLogList } from "@/components/change-log-list";
 import type { ChangeLogView } from "@/lib/server/change-log-query";
@@ -43,6 +44,7 @@ import { deleteReceipt, saveReceipt } from "./actions";
 import { settleAmounts, singleRate, splitGross } from "./amounts";
 import { CategoryPicker } from "./category-picker";
 import { fmtAmount, type ReceiptDetail } from "./mappers";
+import { ReceiptHead, type Original } from "./receipt-original";
 import { ReceiptHintsList } from "./receipt-hints-list";
 import type { ReceiptDraft, TaxRateOption } from "./types";
 
@@ -80,6 +82,7 @@ const FIELD_IDS = [
 
 export function ReceiptForm({
   receipt,
+  original,
   nextInboxId,
   smallBusiness = false,
   duplicateOf = null,
@@ -89,6 +92,7 @@ export function ReceiptForm({
   billedIn = null,
 }: {
   receipt: ReceiptDetail & { asset?: { id: string; name: string } | null };
+  original: Original;
   nextInboxId: string | null;
   smallBusiness?: boolean;
   duplicateOf?: string | null;
@@ -110,6 +114,7 @@ export function ReceiptForm({
   const [errors, setErrors] = useState<Record<string, string[] | undefined>>({});
   const [pending, startTransition] = useTransition();
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [leaving, setLeaving] = useState<Confirm | null>(null);
   const [showText, setShowText] = useState(false);
   // Netto/Vorsteuer ergeben sich aus Brutto + Satz – Felder nur auf Wunsch oder bei Abweichung
   const [showSplit, setShowSplit] = useState(false);
@@ -243,6 +248,8 @@ export function ReceiptForm({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      // Über dem Formular liegt das Original oder eine Rückfrage
+      if (document.querySelector('[role="dialog"], [role="alertdialog"]')) return;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") {
         e.preventDefault();
         if (!pending) submit(false);
@@ -255,6 +262,14 @@ export function ReceiptForm({
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   });
+
+  // Neu laden oder schließen mit offenen Änderungen: Der Browser fragt nach
+  useEffect(() => {
+    if (!dirty) return;
+    const h = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", h);
+    return () => window.removeEventListener("beforeunload", h);
+  }, [dirty]);
 
   const err = (k: string) => errors[k]?.[0];
   // Was als Ausgabe zählt: netto, bei Kleinunternehmern brutto (für GWG-Grenze und Vorschlag)
@@ -277,13 +292,7 @@ export function ReceiptForm({
   return (
     <div className="flex h-full min-h-0 flex-col bg-card max-md:h-auto">
       {/* Kopf */}
-      <div className="flex h-12 shrink-0 items-center gap-2 border-b px-4">
-        <Button variant="ghost" size="icon" className="size-8 max-md:size-11" asChild>
-          <Link href="/belege" aria-label="Zurück">
-            <ArrowLeft />
-          </Link>
-        </Button>
-        <h1 className="truncate text-sm font-semibold">{d.supplierName || receipt.file.name}</h1>
+      <ReceiptHead original={original} title={d.supplierName || receipt.file.name} onLeave={dirty ? () => setLeaving({ title: "Änderungen verwerfen?", text: "An diesem Beleg ist etwas noch nicht gespeichert. Beim Verlassen geht es verloren.", action: "Verwerfen und verlassen", destructive: true, run: () => { setD(saved); router.push("/belege"); } }) : undefined}>
         {isInbox ? (
           <Badge variant="warning">Zu prüfen</Badge>
         ) : isClarify ? (
@@ -295,10 +304,10 @@ export function ReceiptForm({
             <Check className="size-3" /> Verbucht
           </Badge>
         )}
-        <span className="ml-auto text-xs text-muted-foreground">{pending ? "Speichert …" : dirty ? "Noch nicht gespeichert" : ""}</span>
-      </div>
+        <span className="text-xs text-muted-foreground lg:ml-auto">{pending ? "Speichert …" : dirty ? "Noch nicht gespeichert" : ""}</span>
+      </ReceiptHead>
 
-      <div className="min-h-0 flex-1 space-y-6 overflow-y-auto p-6 max-md:flex-none max-md:overflow-visible max-md:p-4 max-md:pb-24">
+      <div className="min-h-0 flex-1 space-y-6 overflow-y-auto p-6 max-md:flex-none max-md:[&_:is(input,select,textarea,button)]:scroll-mt-36 max-md:overflow-visible max-md:p-4 max-md:pb-24">
         {isClarify && receipt.clarifyNote && (
           <div className="flex items-start gap-2.5 rounded-lg border border-status-open/30 bg-status-open-bg p-3 text-sm">
             <MessageCircleQuestion className="mt-0.5 size-4 shrink-0 text-status-open" aria-hidden />
@@ -702,6 +711,7 @@ export function ReceiptForm({
         </div>
       </div>
 
+      <ConfirmDialog confirm={leaving} onClose={() => setLeaving(null)} />
       <ConfirmRequestDialog
         request={confirmReq?.request ?? null}
         pending={pending}

@@ -156,7 +156,10 @@ export function DocumentViewer({ src, mime, available, emptyNote, hideDownload }
 
       <div
         ref={containerRef}
-        className="relative min-h-0 flex-1 overflow-auto"
+        tabIndex={0}
+        role="region"
+        aria-label="Beleg, scrollbar"
+        className="relative min-h-0 flex-1 overflow-auto outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
         style={{ backgroundImage: "radial-gradient(var(--border) 1px, transparent 1px)", backgroundSize: "16px 16px" }}
       >
         {!available ? (

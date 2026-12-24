@@ -4,7 +4,7 @@ import { CrumbName } from "@/components/layout/crumb-name";
 import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { BellRing, Repeat, ArrowLeft, ArrowRightLeft, Ban, Banknote, Check, CheckCircle2, ChevronDown, CircleAlert, Clock, FileCode2, FileDown, FilePen, Lock, Mail, MessageSquareReply, MoreHorizontal, Send, ShieldCheck, ThumbsDown, ThumbsUp, TriangleAlert, Undo2, CopyPlus, Replace, Unlink, ArrowRight } from "lucide-react";
+import { BellRing, Repeat, ArrowRightLeft, Ban, Banknote, Check, CheckCircle2, ChevronDown, CircleAlert, Clock, FileCode2, FileDown, FilePen, Lock, Mail, MessageSquareReply, MoreHorizontal, Send, ShieldCheck, ThumbsDown, ThumbsUp, TriangleAlert, Undo2, CopyPlus, Replace, Unlink, ArrowRight } from "lucide-react";
 import { toast } from "sonner";
 import {
   AlertDialog,
@@ -16,6 +16,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { BackButton } from "@/components/back-button";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -274,11 +275,7 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
   return (
     <div className="space-y-6 max-md:pb-16">
       <div className="flex flex-wrap items-center gap-3">
-        <Button variant="ghost" size="icon" asChild>
-          <Link href={base} aria-label={base === "/angebote" ? "Zurück zu den Angeboten" : "Zurück zu den Rechnungen"}>
-            <ArrowLeft />
-          </Link>
-        </Button>
+        <BackButton href={base} label={base === "/angebote" ? "Zurück zu den Angeboten" : "Zurück zu den Rechnungen"} />
         <div className="mr-auto min-w-0 flex-1 basis-72">
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
             {/* Handy: Dokumentart klein darüber, die Nummer ganz und gut lesbar */}
