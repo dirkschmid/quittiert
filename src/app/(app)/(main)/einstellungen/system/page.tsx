@@ -28,7 +28,7 @@ async function UpdateCard() {
   const update = await availableUpdate();
   if (!update) return null;
   return (
-    <Card id="update" className="scroll-mt-20 border-info/30 bg-info-bg shadow-none">
+    <Card id="update" className="scroll-mt-20 lg:col-span-2 border-info/30 bg-info-bg shadow-none">
       <CardHeader>
         <CardTitle>
           Version <span className="num">{update.version}</span> ist verfügbar
@@ -176,6 +176,10 @@ async function ExternalBackup() {
 export default function Page() {
   return (
     <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+      {/* Eine neue Version steht zuerst: der einzige Punkt hier, der etwas von dir will */}
+      <Reveal fallback={null}>
+        <UpdateCard />
+      </Reveal>
       <Card className="shadow-none">
         <CardHeader>
           <CardTitle>Datensicherung</CardTitle>
@@ -208,9 +212,6 @@ export default function Page() {
       </Reveal>
       <Reveal fallback={<Skeleton className="h-80 rounded-xl" />}>
         <Health />
-      </Reveal>
-      <Reveal fallback={null}>
-        <UpdateCard />
       </Reveal>
       <Reveal fallback={<Skeleton className="h-64 rounded-xl lg:col-span-2" />}>
         <AccessLogCard />

@@ -84,7 +84,7 @@ function ProfileRow({ p }: { p: Row }) {
               </AlertDialogHeader>
               <AlertDialogFooter>
                 <AlertDialogCancel>Abbrechen</AlertDialogCancel>
-                <AlertDialogAction onClick={remove}>Löschen</AlertDialogAction>
+                <AlertDialogAction variant="destructive" onClick={remove}>Bankprofil löschen</AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>

@@ -16,6 +16,7 @@ import { Badge } from "@/components/ui/badge";
 import { ListGroup } from "@/components/list/list-group";
 import { ListRow } from "@/components/list/list-row";
 import { groupByCategory } from "./categories";
+import { ConfirmDialog, type Confirm } from "@/components/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
@@ -84,6 +85,7 @@ export function ServicesManager({ services, english = false }: { services: Servi
     data: ServiceInput;
   } | null>(null);
   const [showArchived, setShowArchived] = useState(false);
+  const [confirm, setConfirm] = useState<Confirm | null>(null);
   const [, startTransition] = useTransition();
   const visible = services.filter((s) => showArchived || !s.archived);
   const archivedCount = services.filter((s) => s.archived).length;
@@ -94,6 +96,17 @@ export function ServicesManager({ services, english = false }: { services: Servi
       if (r.ok) toast.success(r.message);
       else toast.error(r.message);
     });
+
+  /** Benutzte Leistungen wandern ins Archiv (umkehrbar), unbenutzte verschwinden ganz: nur davor wird gefragt */
+  const remove = (s: ServiceRow) => {
+    if (s.usage)
+      return startTransition(async () => {
+        const r = await deleteService(s.id);
+        if (r.ok) toast.success(r.message, { action: { label: "Rückgängig", onClick: () => run(() => restoreService(s.id)) } });
+        else toast.error(r.message);
+      });
+    setConfirm({ title: `Leistung „${s.title}“ löschen?`, text: "Sie verschwindet aus dem Katalog. Geschriebene Angebote und Rechnungen behalten ihre Positionen.", action: "Leistung löschen", destructive: true, run: () => run(() => deleteService(s.id)) });
+  };
 
   const edit = (s: ServiceRow) =>
     setEditing({
@@ -119,7 +132,7 @@ export function ServicesManager({ services, english = false }: { services: Servi
     <ListRow
       key={s.id}
       onOpen={() => edit(s)}
-      className={cn(s.archived && "opacity-60")}
+      className={cn(s.archived && "bg-muted/40")}
       title={s.title}
       subtitle={
         <span className="flex items-center gap-2">
@@ -144,7 +157,7 @@ export function ServicesManager({ services, english = false }: { services: Servi
       menu={
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" className="size-8" aria-label="Aktionen">
+            <Button variant="ghost" size="icon" className="size-8" aria-label={`Aktionen zu ${s.title}`}>
               <MoreHorizontal />
             </Button>
           </DropdownMenuTrigger>
@@ -157,7 +170,7 @@ export function ServicesManager({ services, english = false }: { services: Servi
                 <ArchiveRestore /> Wiederherstellen
               </DropdownMenuItem>
             ) : (
-              <DropdownMenuItem variant={s.usage ? "default" : "destructive"} onSelect={() => run(() => deleteService(s.id))}>
+              <DropdownMenuItem variant={s.usage ? "default" : "destructive"} onSelect={() => remove(s)}>
                 {s.usage ? <Archive /> : <Trash2 />} {s.usage ? "Archivieren" : "Löschen"}
               </DropdownMenuItem>
             )}
@@ -239,6 +252,7 @@ export function ServicesManager({ services, english = false }: { services: Servi
         )}
       </Card>
 
+      <ConfirmDialog confirm={confirm} onClose={() => setConfirm(null)} />
       <ServiceDialog state={editing} categories={categories} english={english} onClose={() => setEditing(null)} />
     </div>
   );
