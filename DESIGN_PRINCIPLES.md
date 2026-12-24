@@ -33,6 +33,8 @@ Das Ziel: Buchhaltung, die sich ruhig anfühlt. Wenig auf dem Bildschirm, eine k
 - **Eine Handlung, ein Ablauf.** Derselbe Knopf tut überall dasselbe. „Zahlung erfassen“ öffnet in der Liste und in der Rechnung denselben Dialog und bucht nie sofort.
 - **Jede Angabe einmal.** Detailseiten beginnen mit dem, was noch zu tun ist (offener Betrag, Frist). Was im Dokument daneben steht, wiederholt die Spalte nicht.
 - **Aktionen erscheinen nicht erst mit der Maus.** Was nur bei Hover sichtbar ist, gibt es am Handy nicht.
+- **Rückfrage nur vor Unwiderruflichem** (Löschen, Festschreiben), über `<ConfirmDialog>`: Titel und Knopf nennen die Handlung, der Text die Folge. Umkehrbares (Archivieren) geschieht sofort und bietet in der Meldung „Rückgängig“ an.
+- **Vom Gegenstand aus weiterarbeiten.** Wer auf einem Kunden oder Projekt steht, legt von dort Neues an, und die Angaben sind schon eingetragen.
 - **Ein Vorgang, eine Karte.** Was zusammen entschieden wird (Bankumsatz und Vorschlag), steht in einer Karte. Die Bestätigung steht beim Vorschlag, alle anderen Wege im abgesetzten Fuß, in fester Reihenfolge.
 - **Eine Handlung, ein Name.** Der Knopf in der Liste heißt wie die Handlung auf der Seite dahinter (überfällig → „Zahlungserinnerung“, „1. Mahnung“ wie im Mahnwesen).
 

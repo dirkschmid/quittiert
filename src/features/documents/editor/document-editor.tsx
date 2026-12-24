@@ -47,9 +47,10 @@ import { FieldLabelWithHelp } from "@/components/help/field-label-with-help";
 import { convertQuoteToInvoice, deleteDraft, finalizeDocument, saveDocument } from "../actions";
 import { draftItemsToCalc, draftToRenderInput, draftToXRechnungInput } from "../mappers";
 import type { EditorContext, EditorCustomer } from "../queries";
+import { applyCustomer, applyLanguage, applyTaxMode, customerNotes } from "../draft-customer";
 import { type DocumentDraft, newItem, ZERO_RATE_CATEGORIES } from "../types";
 import { finalizeRequirements } from "../requirements";
-import { addReceiptItem, type BillableReceipt, receiptToItem, swapReceiptLanguage } from "../receipt-lines";
+import { addReceiptItem, type BillableReceipt, receiptToItem } from "../receipt-lines";
 import { XRechnungCheckList } from "../xrechnung-check-list";
 import { CustomerCombobox } from "./customer-combobox";
 import { EInvoiceFields, leitwegState } from "./einvoice-section";
@@ -58,7 +59,6 @@ import { ReceiptPicker } from "./receipt-picker";
 import { ConditionsList } from "@/features/conditions/conditions-list";
 import { fillPlaceholders, type PlaceholderValues } from "@/features/conditions/blocks";
 import { formatCurrency, formatDate } from "@/lib/format";
-import { swapBlockLanguage } from "@/features/conditions/blocks";
 import { FitPreview } from "./fit-preview";
 import { SaveAsRecurringDialog } from "@/features/recurring/save-as-recurring-dialog";
 import { ItemsTable } from "./items-table";
@@ -78,7 +78,7 @@ import { forecastSmallBusiness } from "@/lib/small-business-guard";
 import { switchToRegularTaxation } from "@/features/settings/actions";
 import { useLimitExceedance, WeeklyLimitNotice } from "@/features/limits/weekly-limit-notice";
 import { formatLimitHours, isoWeek } from "@/features/limits/weekly-hours";
-import { localizeCatalog, swapCatalogLanguage } from "@/features/services/catalog-language";
+import { localizeCatalog } from "@/features/services/catalog-language";
 import { templateText } from "@/features/templates/default-texts";
 import { trackDemo } from "@/lib/demo-track";
 
@@ -177,58 +177,15 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
 
   // EU Reverse Charge: alle Positionen 0 % mit Steuerkategorie AE (Steuerschuldnerschaft des Leistungsempfängers)
   const reverseCharge = draft.items.length > 0 && draft.items.every((it) => it.taxCategory === "AE");
-  const withTaxMode = (items: DocumentDraft["items"], rc: boolean) =>
-    items.map((it) =>
-      rc
-        ? { ...it, taxRate: "0" as const, taxCategory: "AE" as const }
-        : it.taxCategory === "AE"
-          ? { ...it, taxRate: (smallBusiness ? "0" : "19") as DocumentDraft["items"][number]["taxRate"], taxCategory: (smallBusiness ? "E" : "S") as DocumentDraft["items"][number]["taxCategory"] }
-          : it,
-    );
+  const withTaxMode = (items: DocumentDraft["items"], rc: boolean) => applyTaxMode(items, rc, smallBusiness);
   const setReverseCharge = (on: boolean) => setDraft((d) => ({ ...d, items: withTaxMode(d.items, on) }));
 
   const selectCustomer = (c: EditorCustomer) => {
-    const name = c.companyName ?? c.contactName ?? "";
-    const terms = c.paymentTermDays ?? company?.paymentTermDays ?? 14;
-    setDraft((d) => ({
-      ...d,
-      customerId: c.id,
-      // Ein Projekt gehört zu einem Kunden: beim Kundenwechsel nur behalten, wenn es passt
-      projectId: context.projects.find((p) => p.id === d.projectId)?.customerId === c.id ? d.projectId : null,
-      buyer: {
-        name,
-        contact: c.type === "COMPANY" ? (c.contactName ?? "") : "",
-        street: c.street ?? "",
-        zip: c.zip ?? "",
-        city: c.city ?? "",
-        countryCode: c.countryCode,
-        vatId: c.vatId ?? "",
-        email: c.email ?? "",
-        customerNumber: c.customerNumber,
-      },
-      leitwegId: c.leitwegId ?? "",
-      buyerReference: c.leitwegId ? "" : (c.buyerReference ?? d.buyerReference),
-      dueDate: d.type === "INVOICE" && d.issueDate ? addDays(d.issueDate, terms) : d.dueDate,
-      // Sprache und Steuerart kommen vom Kunden; unveränderte Textbausteine wechseln mit der Sprache
-      language: c.language,
-      structure: withLanguage(d, c.language).structure,
-      items: taxModeFor(withLanguage(d, c.language).items, c.reverseCharge),
-    }));
-    if (c.leitwegId) toast.info("Leitweg-ID übernommen – Rechnung wird als XRechnung vorbereitet");
-    if (c.reverseCharge) toast.info("EU Reverse Charge übernommen – 0 % USt., Hinweis steht auf dem Dokument");
+    setDraft((d) => applyCustomer(d, c, { ...context, company }));
+    for (const n of customerNotes(c)) toast.info(n);
   };
 
-  /** Reverse Charge vom Kunden übernehmen (oder zurücknehmen, wenn alle Positionen noch auf AE stehen) */
-  const taxModeFor = (items: DocumentDraft["items"], reverseCharge: boolean) =>
-    reverseCharge || items.every((it) => it.taxCategory === "AE") ? withTaxMode(items, reverseCharge) : items;
-
-  /** Sprache wechseln: unveränderte Textbausteine in den Konditionen und Positionen aus dem Katalog tauschen die Sprache mit */
-  function withLanguage(d: DocumentDraft, language: DocumentDraft["language"]): DocumentDraft {
-    if (d.language === language) return { ...d, language };
-    const items = swapReceiptLanguage(swapCatalogLanguage(d.items, context.services, d.language, language), context.billableReceipts, d.language, language);
-    if (!d.structure?.conditions.length) return { ...d, language, items };
-    return { ...d, language, items, structure: { ...d.structure, conditions: swapBlockLanguage(d.structure.conditions, context.conditionBlocks, language) } };
-  }
+  const withLanguage = (d: DocumentDraft, language: DocumentDraft["language"]) => applyLanguage(d, language, context);
 
   const persist = useCallback(
     async (snapshot: DocumentDraft): Promise<string | null> => {

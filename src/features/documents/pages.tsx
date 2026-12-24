@@ -16,6 +16,8 @@ import { DocumentsList } from "./documents-list";
 import { quoteStats } from "./follow-up";
 import { QuoteStatsCard } from "./quote-stats-card";
 import { DocumentEditor } from "./editor/document-editor";
+import { NewDocumentEditor } from "./editor/new-document-editor";
+import { applyCustomer, customerNotes } from "./draft-customer";
 import { newDraft } from "./new-draft";
 import { addReceiptItem, receiptToItem } from "./receipt-lines";
 import { getDocument, getEditorContext, listDocuments } from "./queries";
@@ -123,20 +125,22 @@ export function DocumentListPage({ kind }: { kind: DocumentKind }) {
   );
 }
 
-type NewParams = Promise<{ beleg?: string | string[] }>;
+type NewParams = Promise<{ beleg?: string | string[]; kunde?: string | string[] }>;
 
-/** `?beleg=<id>`: neue Rechnung mit diesem Beleg als erster Position (Knopf am Beleg) */
+/** `?beleg=<id>`: neue Rechnung mit diesem Beleg als erster Position (Knopf am Beleg). `?kunde=<id>`: Kunde schon gewählt (Knöpfe am Kunden) */
 async function NewContent({ kind, searchParams }: { kind: DocumentKind; searchParams?: NewParams }) {
   await connection();
   const [ctx, params] = await Promise.all([getEditorContext(kind), searchParams]);
-  const initial = newDraft(kind, ctx);
+  const customer = ctx.customers.find((c) => c.id === params?.kunde);
+  const blank = newDraft(kind, ctx);
+  const initial = customer ? applyCustomer(blank, customer, ctx) : blank;
   const receipt = kind === "INVOICE" ? ctx.billableReceipts.find((r) => r.id === params?.beleg) : undefined;
   if (receipt)
     initial.items = addReceiptItem(
       initial.items,
       receiptToItem(receipt, { items: [], smallBusiness: !!ctx.company?.isSmallBusiness, reverseCharge: false, defaultRate: ctx.company?.defaultTaxRate, language: initial.language }),
     );
-  return <DocumentEditor key={receipt?.id ?? "neu"} id={null} initial={initial} context={ctx} />;
+  return <NewDocumentEditor key={receipt?.id ?? customer?.id ?? "neu"} initial={initial} context={ctx} notes={customer ? customerNotes(customer) : []} />;
 }
 
 export function NewDocumentPage({ kind, searchParams }: { kind: DocumentKind; searchParams?: NewParams }) {

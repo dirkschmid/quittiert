@@ -3,6 +3,6 @@ import { NewDocumentPage } from "@/features/documents/pages";
 
 export const metadata: Metadata = { title: "Neues Angebot" };
 
-export default function Page() {
-  return <NewDocumentPage kind="QUOTE" />;
+export default function Page({ searchParams }: { searchParams: Promise<{ kunde?: string | string[] }> }) {
+  return <NewDocumentPage kind="QUOTE" searchParams={searchParams} />;
 }

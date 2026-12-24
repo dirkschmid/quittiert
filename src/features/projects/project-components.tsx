@@ -4,8 +4,9 @@ import { Meter, meterText, quotaTone } from "@/components/ui/meter";
 import { GuideLink } from "@/features/guides/guide-link";
 import { useState, useTransition } from "react";
 import Link from "next/link";
-import { Check, FolderKanban, MoreHorizontal, Pencil, Plus, Receipt, Timer, Trash2, Eye } from "lucide-react";
+import { Check, FolderKanban, MoreHorizontal, Pencil, Plus, Receipt, Trash2, Eye } from "lucide-react";
 import { toast } from "sonner";
+import { ConfirmDialog, type Confirm } from "@/components/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -170,6 +171,7 @@ export function ProjectCard({
   onEdit: (p: ProjectRow) => void;
 }) {
   const [, startTransition] = useTransition();
+  const [confirm, setConfirm] = useState<Confirm | null>(null);
   const remove = () =>
     startTransition(async () => {
       const r = await deleteProject(project.id);
@@ -210,7 +212,7 @@ export function ProjectCard({
                 variant="ghost"
                 size="icon"
                 className="relative z-10 -mt-1.5 -mr-2"
-                aria-label="Aktionen"
+                aria-label={`Aktionen für ${project.name}`}
               >
                 <MoreHorizontal />
               </Button>
@@ -218,11 +220,6 @@ export function ProjectCard({
             <DropdownMenuContent align="end">
               <DropdownMenuItem onSelect={() => onEdit(project)}>
                 <Pencil /> Bearbeiten
-              </DropdownMenuItem>
-              <DropdownMenuItem asChild>
-                <Link href={`/projekte/${project.id}`}>
-                  <Timer /> Zeiten ansehen
-                </Link>
               </DropdownMenuItem>
               {project.value - project.invoicedValue > 0 && (
                 <DropdownMenuItem asChild>
@@ -236,7 +233,7 @@ export function ProjectCard({
               <DropdownMenuItem
                 variant="destructive"
                 disabled={project.entryCount > 0}
-                onSelect={remove}
+                onSelect={() => setConfirm({ title: `${project.name} löschen?`, text: "Das Projekt hat noch keine Zeiten. Es lässt sich nicht wiederherstellen.", action: "Projekt löschen", destructive: true, run: remove })}
               >
                 <Trash2 /> Löschen
               </DropdownMenuItem>
@@ -268,6 +265,7 @@ export function ProjectCard({
           )}
         </p>
       </CardContent>
+      <ConfirmDialog confirm={confirm} onClose={() => setConfirm(null)} />
     </Card>
   );
 }

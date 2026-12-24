@@ -12,6 +12,8 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 **Behoben**
 - **Zahlung aus der Rechnungsliste:** „Zahlung erfassen“ buchte dort sofort den ganzen Betrag mit dem heutigen Datum. Jetzt öffnet sich derselbe Dialog wie in der Rechnung, mit Betrag und Datum zum Prüfen.
 - **Zahlung am Beleg:** „Zahlung erfassen“ in der Belegliste buchte sofort und nahm still das Belegdatum. Jetzt fragt die App nach dem Tag; er entscheidet, in welchem Jahr die Ausgabe zählt.
+- **Doppelter Entwurf:** Wer nach dem Speichern erneut auf „Rechnung schreiben“ oder „Angebot erstellen“ ging, sah noch einmal den alten Entwurf, und Speichern legte ihn doppelt an. Jetzt beginnt jedes neue Dokument leer.
+- **Eigenbeleg und Löschen mit Rückfrage:** „Eigenbeleg“ schrieb eine Fahrt mit einem Tipp endgültig fest, Fahrten und leere Projekte waren ohne Nachfrage gelöscht. Jetzt fragt die App vorher.
 - **Zahlung entfernen am Handy:** Der Papierkorb war nur mit der Maus zu sehen.
 - **Verlauf:** Dort stand „versendet“, obwohl die Rechnung nur festgeschrieben war. Bei Angeboten verwies der Hinweis auf eine Stornorechnung statt auf eine neue Fassung.
 - **Listen auf mittleren Bildschirmen:** Das Menü „⋯“ rutschte bei Angeboten in eine eigene Zeile.
@@ -26,6 +28,11 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 **Verbessert**
 - **Einstellungen aufgeteilt:** Aus der langen Seite „Unternehmen“ sind vier kurze geworden: Unternehmen (alles, was auf der Rechnung steht), Steuern, Dokumente & Nummern und Wie du arbeitest. Wer mit offenen Änderungen den Bereich wechselt, wird vorher gefragt.
 - **Fertige Rechnungen und Angebote ansehen:** Bei Rechnungen stehen der offene Betrag und die Fälligkeit zuerst, danach Mahnwesen und Zahlungen. Doppelte Angaben sind weg. „Versenden“ trägt am Handy seinen Namen, und das Statusmenü entfällt bei Rechnungen, weil der Status den Zahlungen und der Fälligkeit folgt.
+- **Vom Kunden aus schreiben:** Auf der Kundenseite stehen „Rechnung schreiben“ und „Angebot erstellen“. Kunde, Anschrift, Zahlungsziel, Sprache und Steuerart sind schon eingetragen.
+- **Projektseite:** „Zeit erfassen“ steht oben, auch am Handy. Der Kundenname führt zum Kunden.
+- **Fahrten:** „Nochmal erfassen“ übernimmt eine frühere Fahrt mit dem heutigen Datum.
+- **Anlagen:** Der Restwert ist auch am Handy in der Liste zu sehen, und die Nutzungsdauer steht nur noch einmal im Formular.
+- **Kunden archivieren** lässt sich direkt in der Meldung rückgängig machen.
 - **Bankabgleich:** Umsatz und Vorschlag stehen zusammen in einer Karte, mit einer deutlichen Bestätigung. Die übrigen Wege liegen darunter, „Ignorieren“ immer an derselben Stelle. „Manuell zuordnen“ zeigt weitere passende Vorschläge zuerst, die Umsatzsteuer-Zahlung fragt in einem eigenen Dialog nach dem Zeitraum.
 - **Belege am Handy:** Die Liste beginnt weiter oben, „Bezahlt“ steht direkt bei den Beträgen, und „Speichern“ erscheint erst, wenn du etwas geändert hast.
 - **Mahnwesen:** PDF und E-Mail-Text stehen als Knöpfe an jeder Stufe, erstellte Mahnungen erscheinen im Verlauf.

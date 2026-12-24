@@ -3,8 +3,9 @@
 import { useEffect, useState, useTransition } from "react";
 import { GuideLink } from "@/features/guides/guide-link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Car, CheckCircle2, FileCheck2, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
+import { Car, CheckCircle2, Copy, FileCheck2, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { ConfirmDialog, type Confirm } from "@/components/confirm-dialog";
 import { Disclosure } from "@/components/disclosure";
 import { ListGroup } from "@/components/list/list-group";
 import { ListRow } from "@/components/list/list-row";
@@ -41,6 +42,7 @@ export function TripsManager({ trips }: { trips: TripRow[] }) {
     if (searchParams.has("neu")) router.replace(pathname, { scroll: false });
   }, [searchParams, router, pathname]);
   const [busy, setBusy] = useState<string | null>(null);
+  const [confirm, setConfirm] = useState<Confirm | null>(null);
   const [, startTransition] = useTransition();
 
   const open = trips.filter((t) => !t.receipt);
@@ -64,6 +66,11 @@ export function TripsManager({ trips }: { trips: TripRow[] }) {
   const edit = (t: TripRow) =>
     setEditing({ id: t.id, data: { date: t.date, startLocation: t.startLocation, endLocation: t.endLocation, purpose: t.purpose, kilometers: t.kilometers.toLocaleString("de-DE", { maximumFractionDigits: 1 }), ratePerKm: de(t.ratePerKm) } });
 
+  /** Dieselbe Strecke noch einmal: alles übernehmen, nur das Datum ist heute */
+  const repeat = (t: TripRow) =>
+    setEditing({ id: null, data: { date: todayInput(), startLocation: t.startLocation, endLocation: t.endLocation, purpose: t.purpose, kilometers: t.kilometers.toLocaleString("de-DE", { maximumFractionDigits: 1 }), ratePerKm: de(t.ratePerKm) } });
+  const LOCKED = "Danach lässt sich nichts mehr ändern oder löschen. Prüf vorher Strecke, Zweck und Kilometer.";
+
   const row = (t: TripRow) => (
     <ListRow
       key={t.id}
@@ -80,30 +87,35 @@ export function TripsManager({ trips }: { trips: TripRow[] }) {
       amount={formatCurrency(t.totalAmount)}
       amountNote={`${de(t.ratePerKm)} € je km`}
       action={
-        t.receipt ? undefined : (
-          <Button variant="outline" size="sm" disabled={busy !== null} onClick={() => run(t.id, () => createMileageReceipt(t.id))}>
+        t.receipt ? null : (
+          <Button variant="outline" size="sm" disabled={busy !== null} onClick={() => setConfirm({ title: "Eigenbeleg erstellen?", text: `${t.startLocation} → ${t.endLocation}, ${km(t.kilometers)}, ${formatCurrency(t.totalAmount)}. ${LOCKED}`, action: "Eigenbeleg erstellen", run: () => run(t.id, () => createMileageReceipt(t.id)) })}>
             {busy === t.id ? <Spinner /> : <FileCheck2 />} Eigenbeleg
           </Button>
         )
       }
       menu={
-        t.receipt ? undefined : (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="size-8" aria-label="Aktionen">
-                <MoreHorizontal />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem onSelect={() => edit(t)}>
-                <Pencil /> Bearbeiten
-              </DropdownMenuItem>
-              <DropdownMenuItem variant="destructive" onSelect={() => run(`del-${t.id}`, () => deleteTrip(t.id))}>
-                <Trash2 /> Löschen
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        )
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" size="icon" className="size-8" aria-label={`Aktionen zur Fahrt nach ${t.endLocation}`}>
+              <MoreHorizontal />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem onSelect={() => repeat(t)}>
+              <Copy /> Nochmal erfassen
+            </DropdownMenuItem>
+            {!t.receipt && (
+              <>
+                <DropdownMenuItem onSelect={() => edit(t)}>
+                  <Pencil /> Bearbeiten
+                </DropdownMenuItem>
+                <DropdownMenuItem variant="destructive" onSelect={() => setConfirm({ title: "Fahrt löschen?", text: `${t.startLocation} → ${t.endLocation} am ${formatDate(t.date)}. Das lässt sich nicht rückgängig machen.`, action: "Fahrt löschen", destructive: true, run: () => run(`del-${t.id}`, () => deleteTrip(t.id)) })}>
+                  <Trash2 /> Löschen
+                </DropdownMenuItem>
+              </>
+            )}
+          </DropdownMenuContent>
+        </DropdownMenu>
       }
     />
   );
@@ -123,7 +135,7 @@ export function TripsManager({ trips }: { trips: TripRow[] }) {
         )}
         <div className="ml-auto flex flex-wrap items-center gap-2">
           {open.length > 1 && (
-            <Button variant="outline" size="sm" disabled={busy !== null} onClick={() => run("all", createAllMileageReceipts)}>
+            <Button variant="outline" size="sm" disabled={busy !== null} onClick={() => setConfirm({ title: `${open.length} Eigenbelege erstellen?`, text: `Alle offenen Fahrten, zusammen ${formatCurrency(openSum)}. ${LOCKED}`, action: "Eigenbelege erstellen", run: () => run("all", createAllMileageReceipts) })}>
               {busy === "all" ? <Spinner /> : <FileCheck2 />} Alle {open.length} als Eigenbeleg
             </Button>
           )}
@@ -177,6 +189,7 @@ export function TripsManager({ trips }: { trips: TripRow[] }) {
         )}
       </Card>
 
+      <ConfirmDialog confirm={confirm} onClose={() => setConfirm(null)} />
       <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
         <DialogContent className="sm:max-w-lg">{editing && <TripForm state={editing} places={places} onClose={() => setEditing(null)} />}</DialogContent>
       </Dialog>

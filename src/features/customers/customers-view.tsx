@@ -114,7 +114,9 @@ export function CustomersView({ customers, focusCustomerId = null }: { customers
   const toggleArchive = (c: CustomerRow) =>
     startTransition(async () => {
       const res = await setCustomerArchived(c.id, !c.archivedAt);
-      toast.success(res.message);
+      // Umkehrbar, deshalb ohne Rückfrage, aber mit Weg zurück
+      if (!res.ok) return void toast.error(res.message);
+      toast.success(res.message, { action: { label: "Rückgängig", onClick: () => void setCustomerArchived(c.id, !!c.archivedAt).then((r) => (r.ok ? toast.success(r.message) : toast.error(r.message))) } });
     });
 
   const filters: { value: TypeFilter; label: string; icon?: React.ElementType }[] = [
@@ -168,10 +170,15 @@ export function CustomersView({ customers, focusCustomerId = null }: { customers
         </ToggleGroup>
 
         <div className="flex items-center gap-2 xl:ml-auto">
-          <Switch id="show-archived" checked={showArchived} onCheckedChange={setShowArchived} />
-          <Label htmlFor="show-archived" className="text-sm font-normal text-muted-foreground">
-            Archivierte <span className="num">({counts.archived})</span>
-          </Label>
+          {/* Der Schalter lohnt erst, wenn es Archivierte gibt */}
+          {(showArchived || customers.some((c) => c.archivedAt)) && (
+            <>
+              <Switch id="show-archived" checked={showArchived} onCheckedChange={setShowArchived} />
+              <Label htmlFor="show-archived" className="text-sm font-normal text-muted-foreground">
+                Archivierte <span className="num">({counts.archived})</span>
+              </Label>
+            </>
+          )}
           <Button onClick={openNew} className="ml-auto h-9 px-3.5 max-md:hidden xl:ml-3">
             <Plus /> Kunde anlegen
           </Button>
@@ -206,7 +213,7 @@ export function CustomersView({ customers, focusCustomerId = null }: { customers
               <ListRow
                 key={c.id}
                 href={`/kunden/${c.id}`}
-                className={cn(c.archivedAt && "opacity-60")}
+                className={cn(c.archivedAt && "bg-muted/40")}
                 leading={
                   <div className="flex size-9 shrink-0 items-center justify-center rounded-lg border bg-background text-muted-foreground">
                     {c.type === "COMPANY" ? <Building2 className="size-4" /> : <User className="size-4" />}
