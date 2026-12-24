@@ -4,6 +4,10 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+## 0.110.0 · 24.12.2026 · Reverse Charge in der Voranmeldung
+
+Einkäufe bei Anbietern im Ausland stehen jetzt in der Umsatzsteuer-Voranmeldung, und die EÜR nennt die Zeilen des Vordrucks 2026.
+
 **Neu**
 - **Einkäufe mit Reverse Charge** (z. B. Adobe, Google oder Figma aus Irland) stehen jetzt in der Umsatzsteuer-Voranmeldung. Am Beleg wählst du bei 0 % Steuer, ob der Anbieter in der EU sitzt. quittiert trägt die Steuer ein (Kz 46/47 oder 84/85) und zieht sie als Vorsteuer wieder ab (Kz 67), auch in der Datei für Mein ELSTER.
 - **Verbuchte Belege mit Reverse-Charge-Vermerk**, bei denen diese Angabe fehlt, nennt der Bericht zur Voranmeldung. Nach dem Ergänzen zeigt quittiert, ob eine abgegebene Voranmeldung berichtigt werden muss.
