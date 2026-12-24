@@ -17,7 +17,7 @@ async function Content() {
 export default function Page() {
   return (
     <>
-      <PageHeader title="Fahrten" sections={{ label: RECEIPT_SECTIONS_LABEL, items: RECEIPT_SECTIONS }} description="Kilometerpauschale für betriebliche Fahrten: erfassen, als Eigenbeleg festschreiben, fertig für die EÜR." />
+      <PageHeader title="Fahrten" sections={{ label: RECEIPT_SECTIONS_LABEL, items: RECEIPT_SECTIONS }} description="Betriebliche Fahrten mit deinem privaten Auto, abgerechnet mit der Kilometerpauschale." />
       <Reveal
         fallback={
           <div className="space-y-4">

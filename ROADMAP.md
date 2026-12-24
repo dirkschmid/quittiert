@@ -26,6 +26,8 @@ Wünsche und Fehler gern als [Issue](https://github.com/dirkschmid/quittiert/iss
 
 - **Installieren ohne Technikwissen.** Seit 0.87 gibt es eine Anleitung nur im Browser bei einem europäischen Anbieter, mit dauerhaftem Speicher und Sicherung. Als Nächstes mit Selbstständigen ohne Technikhintergrund ausprobieren und die Stolperstellen glätten. [Details](./docs/planung.md#installieren-ohne-technikwissen)
 
+- **Bedienung aus einem Guss.** Jeder Bereich kommt nacheinander auf den Prüfstand, am Handy und am großen Bildschirm getrennt: Was braucht man hier wirklich, sieht man jede Möglichkeit, verhält sich Gleiches gleich? Maßstab sind anerkannte UX- und UI-Regeln und die [`DESIGN_PRINCIPLES.md`](./DESIGN_PRINCIPLES.md). [Stand je Bereich](./docs/planung.md#bedienung-aus-einem-guss)
+
 ## Als Nächstes
 
 - **quittiert als Mac-App.** Herunterladen, öffnen, loslegen: die Daten liegen auf dem eigenen Mac, gesichert in einen Ordner wie iCloud Drive. Belege vom Handy kommen über einen Eingangsordner in iCloud Drive mit fertigem Kurzbefehl zum Scannen, im WLAN auch per QR-Code. Zuerst ein Prototyp zum Testen, danach signiert und mit automatischen Updates. Windows später. [Details](./docs/planung.md#quittiert-als-mac-app)

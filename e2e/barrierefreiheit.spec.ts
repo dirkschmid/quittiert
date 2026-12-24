@@ -32,7 +32,7 @@ const PAGES = [
   "/zeiterfassung",
   "/fahrten",
   "/vorlagen",
-  "/einstellungen",
+  "/einstellungen", "/einstellungen/steuern", "/einstellungen/dokumente", "/einstellungen/arbeitsweise",
   "/einstellungen/leistungen",
   "/einstellungen/textbausteine",
   "/einstellungen/kalender",

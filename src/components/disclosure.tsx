@@ -41,8 +41,11 @@ export function Disclosure({
       >
         <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform group-data-[state=open]:rotate-90" aria-hidden />
         {Icon && <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden />}
-        <span className="min-w-0 truncate font-medium">{title}</span>
-        {summary && !isOpen && <span className="ml-auto max-w-[60%] shrink-0 truncate pl-2 text-xs text-muted-foreground">{summary}</span>}
+        {/* Handy: Inhalt unter dem Titel, damit beides lesbar bleibt (nichts Wichtiges abschneiden, §7a) */}
+        <span className="flex min-w-0 flex-1 items-center gap-2 max-sm:flex-col max-sm:items-start max-sm:gap-0.5">
+          <span className="min-w-0 font-medium sm:truncate">{title}</span>
+          {summary && !isOpen && <span className="text-xs text-muted-foreground sm:ml-auto sm:max-w-[60%] sm:shrink-0 sm:truncate sm:pl-2">{summary}</span>}
+        </span>
       </Collapsible.Trigger>
       {/* forceMount: eingeklappte (unkontrollierte) Felder bleiben im Formular und gehen beim Speichern nicht verloren */}
       <Collapsible.Content forceMount className={cn("overflow-hidden data-[state=closed]:hidden data-[state=open]:animate-collapsible-down", variant === "card" ? "px-4 pt-1 pb-4" : "pt-1 pb-4")}>

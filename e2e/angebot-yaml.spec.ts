@@ -10,7 +10,7 @@ import { E2E_PASSWORD } from "../playwright.config";
  */
 /** Erweiterte Funktionen in den Einstellungen ein- oder ausschalten */
 async function setAdvanced(page: import("@playwright/test").Page, on: boolean) {
-  await page.goto("/einstellungen");
+  await page.goto("/einstellungen/arbeitsweise");
   const sw = page.getByRole("switch", { name: "Erweiterte Funktionen einblenden" });
   if ((await sw.getAttribute("aria-checked")) !== String(on)) {
     await sw.click();

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { companySettingsSchema } from "../schema";
+import { companySettingsFields } from "../schema";
 
-const field = companySettingsSchema.shape.taxState;
+const field = companySettingsFields.shape.taxState;
 
 /** Bundesland des Finanzamts: optional, passt dann aber zur Steuernummer (sonst scheitert die Datei für Mein ELSTER). */
 describe("Bundesland des Finanzamts", () => {

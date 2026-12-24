@@ -58,7 +58,7 @@ export const decisionSections: DecisionSection[] = [
         rule: "Rechnung ABC-R-20261112-0001, Angebot ABC-A-…, Storno ABC-S-…. Der Zähler läuft je Art fortlaufend über alle Tage, Jahre und Kunden und wird nie zurückgesetzt (…-0001, …-0002, …). Das Datum in der Nummer ist nur Information. Das Kürzel hat 2 bis 3 Großbuchstaben.",
         why: "Das Format ist ohne Kundenkürzel sofort eindeutig. Bereits vergebene Nummern bleiben unverändert (GoBD).",
         since: "0.21.0",
-        where: { label: "Einstellungen", href: "/einstellungen" },
+        where: { label: "Einstellungen, Dokumente & Nummern", href: "/einstellungen/dokumente" },
       }),
       gilt({
         id: "altbelege",
@@ -82,7 +82,7 @@ export const decisionSections: DecisionSection[] = [
         rule: "Aus dem Netto bezahlter Rechnungen legst du den eingestellten Anteil (Standard 35 %) für Steuern beiseite. Offene Rechnungen zählen erst, wenn das Geld da ist, und stehen bis dahin als „kommt noch“ auf dem Dashboard. Was du schon zurückgelegt hast, trägst du pro Jahr von Hand ein, daraus ergibt sich „noch zurückzulegen“.",
         why: "Du kannst nur beiseitelegen, was du hast. Netto, weil Umsatzsteuer nicht dir gehört. Es ist ein Richtwert aus den Einnahmen, keine Steuerberechnung: Ausgaben und Freibeträge senken die tatsächliche Steuer.",
         since: "0.42.0",
-        where: { label: "Einstellungen", href: "/einstellungen" },
+        where: { label: "Einstellungen, Steuern", href: "/einstellungen/steuern" },
       }),
       gilt({
         id: "pflichtangaben",
@@ -113,7 +113,7 @@ export const decisionSections: DecisionSection[] = [
         rule: "Bei neuer Installation gilt § 19 UStG. Jedes Dokument merkt sich den Steuerstatus zum Zeitpunkt der Ausstellung, alte Rechnungen behalten ihn.",
         why: "Ein späterer Wechsel zur Regelbesteuerung darf bereits ausgestellte Rechnungen nicht verändern.",
         since: "0.13.0",
-        where: { label: "Einstellungen, Besteuerung", href: "/einstellungen" },
+        where: { label: "Einstellungen, Steuern", href: "/einstellungen/steuern" },
       }),
       gilt({
         id: "umsatzgrenzen",
@@ -220,7 +220,7 @@ export const decisionSections: DecisionSection[] = [
         rule: "Die App weist auf das Limit hin. Speichern und Festschreiben bleiben immer möglich.",
         why: "Du entscheidest, ob eine Überschreitung vertretbar ist. Die App sorgt nur dafür, dass du sie siehst.",
         since: "0.38.0",
-        where: { label: "Einstellungen, Standards", href: "/einstellungen" },
+        where: { label: "Einstellungen, Wie du arbeitest", href: "/einstellungen/arbeitsweise" },
       }),
       gilt({
         id: "limit-zaehlt-rechnungen",

@@ -103,10 +103,20 @@ export const companySettingsFields = z.object({
   cancellationNumberTemplate: numberTemplate,
 });
 
-// Steuernummer oder USt-IdNr. sind hier optional (Entscheidung E5): Pflicht sind sie auf jeder Rechnung, das prüft das
-// Festschreiben (requirements.ts) und führt dann in die Einstellungen.
-export const companySettingsSchema = companySettingsFields.superRefine((d, ctx) => {
-  // Alle Dokumentarten teilen sich die Spalte „Nummer“: Vorlagen dürfen nie dieselbe Nummer ergeben
+export const SETTINGS_SECTIONS = ["unternehmen", "steuern", "dokumente", "arbeitsweise"] as const;
+export type SettingsSection = (typeof SETTINGS_SECTIONS)[number];
+
+type Fields = z.infer<typeof companySettingsFields>;
+
+/** Mit Bundesland muss die Steuernummer ins ELSTER-Format passen, sonst scheitert später die Datei für Mein ELSTER */
+const checkTaxNumber = (d: Pick<Fields, "taxNumber" | "taxState">, ctx: z.RefinementCtx) => {
+  if (!d.taxState || !d.taxNumber) return;
+  const r = toElsterTaxNumber(d.taxNumber, d.taxState);
+  if (!r.ok) ctx.addIssue({ code: "custom", path: ["taxNumber"], message: r.message });
+};
+
+/** Alle Dokumentarten teilen sich die Spalte „Nummer“: Vorlagen dürfen nie dieselbe Nummer ergeben */
+const checkNumberTemplates = (d: Pick<Fields, "companyShortCode" | "invoiceNumberTemplate" | "quoteNumberTemplate" | "cancellationNumberTemplate">, ctx: z.RefinementCtx) => {
   const sample = { company: d.companyShortCode ?? "XX", customer: "KD", date: new Date(2026, 0, 1, 12) };
   const stems = new Map<string, string>();
   for (const key of ["invoiceNumberTemplate", "quoteNumberTemplate", "cancellationNumberTemplate"] as const) {
@@ -114,11 +124,38 @@ export const companySettingsSchema = companySettingsFields.superRefine((d, ctx) 
     if (stems.has(stem)) ctx.addIssue({ code: "custom", path: [key], message: "Muss sich von den anderen Vorlagen unterscheiden (z. B. -R-, -A-, -S-)" });
     stems.set(stem, key);
   }
-  // Mit Bundesland muss die Steuernummer ins ELSTER-Format passen, sonst scheitert später die Datei für Mein ELSTER
-  if (d.taxState && d.taxNumber) {
-    const r = toElsterTaxNumber(d.taxNumber, d.taxState);
-    if (!r.ok) ctx.addIssue({ code: "custom", path: ["taxNumber"], message: r.message });
-  }
-});
+};
 
-export type CompanySettingsInput = z.infer<typeof companySettingsSchema>;
+const companyPart = {
+  companyName: true, legalForm: true, ownerName: true,
+  street: true, zip: true, city: true, countryCode: true, email: true, phone: true, website: true,
+  taxNumber: true, vatId: true, taxOffice: true, taxState: true, registerCourt: true, registerNumber: true,
+  accountHolder: true, bankName: true, iban: true, bic: true,
+} as const;
+const taxPart = { isSmallBusiness: true, taxationMethod: true, vatPeriod: true, vatDeadlineExtension: true } as const;
+
+/**
+ * Je Seite der Einstellungen genau ihre Felder. Was eine Seite nicht zeigt, steht nicht in ihrem Schema und bleibt beim
+ * Speichern unberührt (ein fehlender Schalter hieße sonst „aus“).
+ * Steuernummer oder USt-IdNr. sind hier optional (Entscheidung E5): Pflicht sind sie auf jeder Rechnung, das prüft das
+ * Festschreiben (requirements.ts) und führt dann in die Einstellungen.
+ */
+export const settingsSectionSchemas = {
+  unternehmen: companySettingsFields.pick(companyPart).superRefine(checkTaxNumber),
+  steuern: companySettingsFields.pick({ ...taxPart, taxReservePercent: true, datevConsultantNumber: true, datevClientNumber: true }),
+  dokumente: companySettingsFields
+    .pick({
+      paymentTermDays: true, quoteValidityDays: true, quoteStartStructured: true, documentsEnglish: true,
+      companyShortCode: true, invoiceNumberTemplate: true, quoteNumberTemplate: true, cancellationNumberTemplate: true,
+      dunningFeeLevel2: true, dunningFeeLevel3: true, dunningDays: true,
+    })
+    .superRefine(checkNumberTemplates),
+  arbeitsweise: companySettingsFields.pick({
+    usesTime: true, usesProjects: true, usesTrips: true, usesRecurring: true,
+    defaultHourlyRate: true, timeRoundingStep: true, timeRoundingMode: true,
+    advancedFeatures: true, weeklyHourLimit: true, rateEventHourly: true, rateConsultingHourly: true, rateDaily: true,
+  }),
+};
+
+/** Allererstes Speichern: Firmendaten samt Besteuerung, damit niemand unbemerkt mit Umsatzsteuer startet */
+export const firstCompanySchema = companySettingsFields.pick({ ...companyPart, ...taxPart }).superRefine(checkTaxNumber);

@@ -79,3 +79,51 @@ test("Einstellungen auf dem Handy: Auswahl „Bereich“ wechselt die Seite", as
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await context.close();
 });
+
+test("Einstellungen: Wechsel mit offenen Änderungen fragt nach, jede Seite speichert für sich", async ({ page }) => {
+  await login(page);
+  await page.goto("/einstellungen/dokumente");
+  const side = page.getByRole("navigation", { name: "Bereiche der Einstellungen" });
+  const term = page.getByLabel("Zahlungsziel (Tage)");
+  const before = await term.inputValue();
+  await term.fill("19");
+  await side.getByRole("link", { name: "Steuern" }).click();
+  const ask = page.getByRole("alertdialog");
+  await ask.getByRole("button", { name: "Hier bleiben" }).click();
+  await expect(term).toHaveValue("19");
+  await page.getByRole("button", { name: "Speichern", exact: true }).click();
+  await expect(page.getByText("Einstellungen gespeichert")).toBeVisible();
+  await side.getByRole("link", { name: "Steuern" }).click();
+  await expect(page).toHaveURL(/\/einstellungen\/steuern$/);
+  await page.goto("/einstellungen/dokumente");
+  await expect(term).toHaveValue("19");
+  await term.fill(before);
+  await page.getByRole("button", { name: "Speichern", exact: true }).click();
+  await expect(page.getByText("Einstellungen gespeichert")).toBeVisible();
+  await expect(page.locator("form .opacity-0").getByText("Noch nicht gespeichert")).toBeAttached();
+
+  // Verwerfen beim Wechsel verwirft wirklich, auch wenn die Seite im Speicher bleibt
+  await expect(term).toHaveValue(before);
+  await term.fill("77");
+  await side.getByRole("link", { name: "Steuern" }).click();
+  await ask.getByRole("button", { name: "Verwerfen und wechseln" }).click();
+  await expect(page).toHaveURL(/\/einstellungen\/steuern$/);
+  await side.getByRole("link", { name: "Dokumente & Nummern" }).click();
+  await expect(term).toHaveValue(before);
+
+  // „Verwerfen“ führt zum gespeicherten Stand, nicht zu dem beim Öffnen der Seite
+  const sw = page.getByRole("switch", { name: "Neue Angebote gegliedert beginnen" });
+  const saved = page.getByRole("button", { name: "Speichern", exact: true });
+  const start = await sw.getAttribute("aria-checked");
+  const flipped = start === "true" ? "false" : "true";
+  await sw.click();
+  await saved.click();
+  await expect(page.locator("form .opacity-0").getByText("Noch nicht gespeichert")).toBeAttached();
+  await term.fill("88");
+  await page.getByRole("button", { name: "Verwerfen", exact: true }).click();
+  await expect(term).toHaveValue(before);
+  await expect(sw).toHaveAttribute("aria-checked", flipped);
+  await sw.click();
+  await saved.click();
+  await expect(page.locator("form .opacity-0").getByText("Noch nicht gespeichert")).toBeAttached();
+});

@@ -93,7 +93,7 @@ export function DatevExportDialog({ art, datevConfigured, defaultKind = "month" 
               <Info className="mt-px size-3.5 shrink-0" />
               <span>
                 Berater- und Mandantennummer fehlen – es werden Platzhalter (1001 / 1) verwendet.{" "}
-                <Link href="/einstellungen" className="font-medium underline-offset-2 hover:underline">
+                <Link href="/einstellungen/steuern" className="font-medium underline-offset-2 hover:underline">
                   In den Einstellungen ergänzen
                 </Link>
               </span>

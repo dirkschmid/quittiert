@@ -96,6 +96,7 @@ export function ProjectDetailView({
       <PageHeader
         title={p.name}
         crumb={p.name}
+        back={{ href: "/projekte", label: "Zurück zu den Projekten" }}
         description={p.customerName}
         actions={
           <>

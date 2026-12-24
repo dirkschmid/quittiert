@@ -184,7 +184,7 @@ export function YearCloseView({ data, years }: { data: YearCloseData; years: num
               ) : (
                 <p className="text-sm text-muted-foreground">
                   DATEV-Export nach Eintrag von Berater- und Mandantennummer in den{" "}
-                  <Link href="/einstellungen" className="font-medium text-foreground underline-offset-2 hover:underline">
+                  <Link href="/einstellungen/steuern" className="font-medium text-foreground underline-offset-2 hover:underline">
                     Einstellungen
                   </Link>
                   .

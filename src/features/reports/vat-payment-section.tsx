@@ -118,7 +118,7 @@ export function VatPaymentSection({ data }: { data: ReportsData }) {
           <p className="text-xs text-muted-foreground">
             {data.vatDeadlineExtension
               ? "Fälligkeit mit Dauerfristverlängerung, einen Monat später als üblich."
-              : "Ohne Dauerfristverlängerung. Hast du sie beantragt, schalte sie unter Einstellungen bei Besteuerung ein."}
+              : "Ohne Dauerfristverlängerung. Hast du sie beantragt, schalte sie unter Einstellungen, Steuern ein."}
           </p>
           <div className="flex gap-2">
             <Button size="sm" onClick={save} disabled={pending}>

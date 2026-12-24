@@ -5,24 +5,40 @@ import { syncBlockVoice } from "@/features/conditions/voice";
 import { usesFirstPerson } from "@/features/conditions/blocks";
 import { db } from "@/lib/db";
 import { type ActionResult, formDataToObject, validationFailed } from "@/lib/action-result";
-import { companySettingsSchema } from "./schema";
+import { firstCompanySchema, SETTINGS_SECTIONS, settingsSectionSchemas, type SettingsSection } from "./schema";
 
-export async function saveCompanySettings(formData: FormData): Promise<ActionResult> {
-  const parsed = companySettingsSchema.safeParse(formDataToObject(formData));
+/** Speichert genau einen Bereich der Einstellungen; alle übrigen Felder bleiben unberührt. */
+export async function saveCompanySettings(section: SettingsSection, formData: FormData): Promise<ActionResult> {
+  // Server Actions sind von außen aufrufbar: unbekannte Bereiche ablehnen
+  if (!SETTINGS_SECTIONS.includes(section)) return { ok: false, message: "Unbekannter Bereich." };
+  const values = formDataToObject(formData);
+  const exists = await db.companySettings.findUnique({ where: { id: 1 }, select: { id: true } });
+  if (section === "unternehmen") {
+    let legalForm: string | null;
+    if (exists) {
+      const parsed = settingsSectionSchemas.unternehmen.safeParse(values);
+      if (!parsed.success) return validationFailed(parsed.error);
+      await db.companySettings.update({ where: { id: 1 }, data: parsed.data });
+      legalForm = parsed.data.legalForm;
+    } else {
+      const parsed = firstCompanySchema.safeParse(values);
+      if (!parsed.success) return validationFailed(parsed.error);
+      await db.companySettings.create({ data: { id: 1, ...parsed.data } });
+      legalForm = parsed.data.legalForm;
+    }
+    // Textbausteine des Grundbestands in die Ich- oder Wir-Form der Rechtsform bringen (angepasste bleiben)
+    const switched = await syncBlockVoice(legalForm);
+    refresh();
+    return { ok: true, message: switched ? `Firmendaten gespeichert, ${switched} ${switched === 1 ? "Text" : "Texte"} (Textbausteine und Texte im Layout) in die ${usesFirstPerson(legalForm) ? "Ich" : "Wir"}-Form gebracht` : "Firmendaten gespeichert" };
+  }
+
+  if (!exists) return { ok: false, message: "Bitte zuerst die Firmendaten unter „Unternehmen“ speichern." };
+  const parsed = settingsSectionSchemas[section].safeParse(values);
   if (!parsed.success) return validationFailed(parsed.error);
-
-  // Wer die Einstellungen speichert, hat die Arbeitsweise gesehen: Die Frage im Dashboard entfällt
-  const answered = { workProfileAt: new Date() };
-  await db.companySettings.upsert({
-    where: { id: 1 },
-    update: { ...parsed.data, ...answered },
-    create: { id: 1, ...parsed.data, ...answered },
-  });
-  // Textbausteine des Grundbestands in die Ich- oder Wir-Form der Rechtsform bringen (angepasste bleiben)
-  const switched = await syncBlockVoice(parsed.data.legalForm);
-
+  // Wer diese Seite speichert, hat die Arbeitsweise gesehen: Die Frage im Dashboard entfällt
+  await db.companySettings.update({ where: { id: 1 }, data: { ...parsed.data, ...(section === "arbeitsweise" ? { workProfileAt: new Date() } : {}) } });
   refresh();
-  return { ok: true, message: switched ? `Firmeneinstellungen gespeichert, ${switched} ${switched === 1 ? "Text" : "Texte"} (Textbausteine und Texte im Layout) in die ${usesFirstPerson(parsed.data.legalForm) ? "Ich" : "Wir"}-Form gebracht` : "Firmeneinstellungen gespeichert" };
+  return { ok: true, message: "Einstellungen gespeichert" };
 }
 
 /**

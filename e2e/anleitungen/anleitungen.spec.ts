@@ -473,9 +473,7 @@ test("Kunden anlegen", async ({ page }) => {
 
 test("Nur zeigen, was du brauchst", async ({ page }) => {
   const s = "arbeitsweise";
-  await go(page, "/einstellungen");
-  const section = main(page).getByText("Wie du arbeitest", { exact: true });
-  await section.scrollIntoViewIfNeeded();
+  await go(page, "/einstellungen/arbeitsweise");
   const switches = main(page).getByRole("switch", { name: /Ich / });
   await shot(page, s, [switches.first(), switches.last()]);
   await go(page, "/");

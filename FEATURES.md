@@ -126,7 +126,7 @@ Was quittiert heute kann, nach Bereichen. Wann etwas dazukam und was dabei zu be
 - **Offene Posten zum Stichtag** als CSV: offene Forderungen (mit Teilzahlungen und Stornos bis zum Stichtag) und unbezahlte Belege, für Excel und die Steuerberatung.
 
 ## Einstellungen
-- Firmendaten, Steuernummern, Finanzamt, Bankverbindung, Standards (Zahlungsziel, Stundensatz), Nummernkreise, DATEV-Nummern, Leistungskatalog mit Kategorien.
+- **Unternehmen** (alles, was auf der Rechnung steht: Anschrift, Steuernummern, Bankverbindung), **Steuern** (Besteuerung, Rücklage, DATEV-Nummern), **Dokumente & Nummern** (Fristen, Nummernkreise, Mahnwesen), **Wie du arbeitest** (Bereiche, Stundensatz, Rundung, erweiterte Funktionen), Leistungskatalog mit Kategorien.
 
 ## Betrieb
 - **Einrichtung im Browser:** Eine neue Installation braucht keine `.env`. Beim ersten Aufruf Passwort festlegen, abgesichert mit einem Einrichtungs-Code aus dem Server-Protokoll oder selbst gewählt per `SETUP_CODE`; danach „Erste Schritte“ im Dashboard (Firmendaten, Steuern, Bankverbindung, Rechnungsvorlage, Sicherung): nur die offenen Schritte, bis zur ersten festgeschriebenen Rechnung ganz oben.

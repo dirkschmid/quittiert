@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
-import { CalendarDays, ChevronLeft, ChevronRight, CircleDollarSign, Clock, ListFilter, MoreHorizontal, Pencil, Play, Receipt, Timer, Trash2 } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, CircleDollarSign, Clock, ListFilter, MoreHorizontal, Pencil, Play, Plus, Receipt, Timer, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -23,7 +23,7 @@ import { formatCurrency } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { deleteTimeEntry } from "./actions";
 import { BillTimeDialog } from "./bill-time-dialog";
-import { EntryForm, entryToForm } from "./entry-form";
+import { EntryForm, entryToForm, type EntryFormValue } from "./entry-form";
 import type { TimeEntryRow, TrackerContext } from "./queries";
 import { useTimer } from "./top-bar-timer";
 
@@ -52,6 +52,9 @@ export function TimeTrackingView({ entries, ctx, smallBusiness, projects = [] }:
   const [projectId, setProjectId] = useState(ALL);
   const [status, setStatus] = useState<Status>("all");
   const [editing, setEditing] = useState<TimeEntryRow | null>(null);
+  // Handy: neuer Eintrag im Dialog; Kunde, Projekt und Datum bleiben für den nächsten stehen
+  const [creating, setCreating] = useState(false);
+  const [seed, setSeed] = useState<EntryFormValue | undefined>();
   const [, startTransition] = useTransition();
   const [, updateTimer] = useTimer();
 
@@ -136,10 +139,31 @@ export function TimeTrackingView({ entries, ctx, smallBusiness, projects = [] }:
     setStatus("all");
   };
 
+  const billDialog = (
+    <BillTimeDialog
+      ctx={{ customers: ctx.customers.filter((c) => openCustomers.has(c.id)) }}
+      initialCustomerId={customerId !== ALL ? customerId : null}
+      smallBusiness={smallBusiness}
+      quoteProjects={ctx.projects.filter((p) => p.sections.length > 0).map((p) => ({ projectId: p.id, name: p.name, quoteNumber: p.sections[0].quoteNumber }))}
+      trigger={
+        <Button variant="outline" className="h-9 bg-card max-md:h-11" disabled={openCustomers.size === 0}>
+          <Receipt /> Abrechnen
+        </Button>
+      }
+    />
+  );
+
   return (
     <div className="space-y-6">
-      {/* Schnellerfassung – die eine Hauptaktion der Seite */}
-      <Card className="py-0 shadow-none">
+      {/* Schnellerfassung, die eine Hauptaktion der Seite. Handy: ein Knopf öffnet dieselben Felder groß im Dialog,
+          damit die Einträge schon auf dem ersten Bildschirm beginnen */}
+      <div className="flex gap-2 md:hidden">
+        <Button className="h-11 flex-1" onClick={() => setCreating(true)}>
+          <Plus /> Zeit erfassen
+        </Button>
+        {billDialog}
+      </div>
+      <Card className="py-0 shadow-none max-md:hidden">
         <CardContent className="p-4">
           <EntryForm ctx={ctx} />
         </CardContent>
@@ -155,7 +179,7 @@ export function TimeTrackingView({ entries, ctx, smallBusiness, projects = [] }:
           </TabsList>
         </Tabs>
         {range !== "all" && (
-          <div className="flex items-center">
+          <div className="flex items-center max-sm:order-last max-sm:w-full max-sm:justify-between">
             <Button variant="ghost" size="icon" onClick={() => shift(-1)} aria-label="Zurück">
               <ChevronLeft />
             </Button>
@@ -226,17 +250,7 @@ export function TimeTrackingView({ entries, ctx, smallBusiness, projects = [] }:
               )}
             </PopoverContent>
           </Popover>
-          <BillTimeDialog
-            ctx={{ customers: ctx.customers.filter((c) => openCustomers.has(c.id)) }}
-            initialCustomerId={customerId !== ALL ? customerId : null}
-            smallBusiness={smallBusiness}
-            quoteProjects={ctx.projects.filter((p) => p.sections.length > 0).map((p) => ({ projectId: p.id, name: p.name, quoteNumber: p.sections[0].quoteNumber }))}
-            trigger={
-              <Button variant="outline" className="h-9 bg-card" disabled={openCustomers.size === 0}>
-                <Receipt /> Abrechnen
-              </Button>
-            }
-          />
+          <div className="max-md:hidden">{billDialog}</div>
         </div>
       </div>
 
@@ -258,7 +272,7 @@ export function TimeTrackingView({ entries, ctx, smallBusiness, projects = [] }:
 
       {/* Summen: reine Kennzahlen ohne Rahmen, damit sie nicht wie Filterknöpfe wirken */}
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-        <dl className="contents">
+        <dl className="grid w-full grid-cols-2 gap-x-4 gap-y-3 sm:contents">
           <Stat icon={Clock} label="Gesamt" value={formatHours(stats.total)} />
           <Stat icon={CircleDollarSign} label="Abrechenbar" value={`${formatHours(stats.billable)}${stats.total ? ` · ${Math.round((stats.billable / stats.total) * 100)} %` : ""}`} />
           <Stat icon={Receipt} label="Wert der Zeiten" value={formatCurrency(stats.revenue)} />
@@ -273,7 +287,7 @@ export function TimeTrackingView({ entries, ctx, smallBusiness, projects = [] }:
 
       {/* Wochenübersicht */}
       {range === "week" && (
-        <div className="grid grid-cols-7 gap-2 sm:gap-3">
+        <div className="grid grid-cols-7 gap-1 sm:gap-3">
           {weekDays.map((d) => {
             const min = perDay.get(d) ?? 0;
             const isToday = d === todayInput();
@@ -283,15 +297,15 @@ export function TimeTrackingView({ entries, ctx, smallBusiness, projects = [] }:
                 type="button"
                 onClick={() => setDay(day === d ? null : d)}
                 className={cn(
-                  "flex flex-col gap-2 rounded-xl border bg-card p-2.5 text-left transition-colors hover:bg-accent/50 sm:p-3.5",
+                  "flex flex-col gap-2 rounded-xl border bg-card px-1 py-2.5 text-center sm:text-left transition-colors hover:bg-accent/50 sm:p-3.5",
                   day === d && "border-ring ring-1 ring-ring",
                   !min && "text-muted-foreground",
                 )}
               >
                 <span className={cn("text-xs", isToday && "font-semibold text-brand")}>
-                  {WEEKDAYS[weekDays.indexOf(d)]} <span className="num">{d.slice(8, 10)}.</span>
+                  {WEEKDAYS[weekDays.indexOf(d)]} <span className="num max-sm:block">{d.slice(8, 10)}.</span>
                 </span>
-                <span className="num text-sm font-semibold">{min ? formatDuration(min) : "–"}</span>
+                <span className="num text-xs font-semibold sm:text-sm">{min ? formatDuration(min) : "–"}</span>
                 <Meter value={min} max={maxDay} label={`${WEEKDAYS[weekDays.indexOf(d)]}: ${min ? formatDuration(min) : "keine Zeit"}`} />
               </button>
             );
@@ -388,6 +402,16 @@ export function TimeTrackingView({ entries, ctx, smallBusiness, projects = [] }:
         )}
       </Card>
 
+      <Dialog open={creating} onOpenChange={setCreating}>
+        <DialogContent className="sm:max-w-xl">
+          <DialogHeader>
+            <DialogTitle>Zeit erfassen</DialogTitle>
+            <DialogDescription>Dauer eintragen, etwa 2,5h, oder Von und Bis.</DialogDescription>
+          </DialogHeader>
+          <EntryForm ctx={ctx} initial={seed} onCreated={setSeed} onDone={() => setCreating(false)} layout="stack" />
+        </DialogContent>
+      </Dialog>
+
       <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
         <DialogContent className="sm:max-w-xl">
           <DialogHeader>
@@ -412,8 +436,8 @@ function FilterField({ label, children }: { label: string; children: React.React
 
 function Stat({ icon: Icon, label, value, tone }: { icon: React.ElementType; label: string; value: string; tone?: "open" }) {
   return (
-    <div className="flex items-center gap-2 text-sm">
-      <Icon className={cn("size-3.5 text-muted-foreground", tone === "open" && "text-status-open")} aria-hidden />
+    <div className="flex items-center gap-2 text-sm max-sm:flex-col max-sm:items-start max-sm:gap-0.5">
+      <Icon className={cn("size-3.5 max-sm:hidden text-muted-foreground", tone === "open" && "text-status-open")} aria-hidden />
       <dt className="text-muted-foreground">{label}</dt>
       <dd className={cn("num font-semibold", tone === "open" && "text-status-open")}>{value}</dd>
     </div>
