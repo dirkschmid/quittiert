@@ -4,7 +4,7 @@ import type { Requirement } from "../../requirements";
 import { type DraftItem, newItem } from "../../types";
 
 /** Seite im Handy-Editor. `back`: von dort geöffnet, „Fertig“ führt dorthin zurück */
-export type MobileView = ({ page: "buyer" | "dates" | "text" | "closing" | "more" | "outline" | "check" } | { page: "item"; key: string }) & { back?: "check" };
+export type MobileView = ({ page: "buyer" | "dates" | "text" | "closing" | "more" | "check" } | { page: "item"; key: string }) & { back?: "check" };
 
 export const isBlankItem = (it: DraftItem) => !it.title.trim() && !it.unitPrice.trim() && !it.description.trim() && !it.receiptId;
 
@@ -26,12 +26,12 @@ export function itemSummary(item: DraftItem, currency: (n: number) => string): s
 
 /**
  * Neue Position: nutzt eine leere Zeile weiter, statt eine zweite anzulegen. `after`: hinter dieser Position und in
- * ihrem Abschnitt („Nächste“). Der Steuersatz kommt nie von der Vorzeile (sonst stille 7-%-Fehler).
+ * ihrem Abschnitt („Nächste“), `section`: am Ende dieses Abschnitts. Der Steuersatz kommt nie von der Vorzeile (sonst stille 7-%-Fehler).
  */
-export function withNewItem(items: DraftItem[], opts: { smallBusiness: boolean; reverseCharge: boolean; after?: string }): { items: DraftItem[]; key: string } {
+export function withNewItem(items: DraftItem[], opts: { smallBusiness: boolean; reverseCharge: boolean; after?: string; section?: string }): { items: DraftItem[]; key: string } {
   const at = items.findIndex((it) => it.key === opts.after);
   const previous = at >= 0 ? items[at] : undefined;
-  const section = previous?.section ?? "";
+  const section = previous?.section ?? opts.section ?? "";
   const blank = items.find((it) => isBlankItem(it) && it.section === section);
   if (blank) return { items, key: blank.key };
   const item: DraftItem = {
@@ -45,6 +45,16 @@ export function withNewItem(items: DraftItem[], opts: { smallBusiness: boolean; 
   const next = [...items];
   next.splice(at >= 0 ? at + 1 : items.length, 0, item);
   return { items: next, key: item.key };
+}
+
+/** Position ans Ende eines anderen Abschnitts ("" = ohne Abschnitt). Menge, Preis und ob sie zählt, bleiben. */
+export function withSection(items: DraftItem[], key: string, section: string): DraftItem[] {
+  const item = items.find((it) => it.key === key);
+  if (!item || item.section === section) return items;
+  const rest = items.filter((it) => it.key !== key);
+  const last = rest.findLastIndex((it) => it.section === section);
+  rest.splice(last >= 0 ? last + 1 : rest.length, 0, { ...item, section });
+  return rest;
 }
 
 /** Leere Zeilen beim Schließen entfernen; die letzte bleibt, daran hängt die Steuerart eines neuen Entwurfs */

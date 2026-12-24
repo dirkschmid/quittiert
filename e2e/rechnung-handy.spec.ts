@@ -198,9 +198,18 @@ test("Gegliederte Rechnung am Handy", async ({ page }) => {
   await panel.getByLabel(/Einzelpreis/).fill("50");
   await panel.getByRole("button", { name: "Fertig" }).click();
   await look(page, "12-gegliedert");
-  await page.getByRole("button", { name: "Abschnitte bearbeiten" }).click();
-  await look(page, "13-abschnitte");
+
+  // Direkt in einem Abschnitt anlegen, dann in einen anderen verschieben; die Gliederung selbst bleibt dem großen Bildschirm
+  await page.getByRole("button", { name: "Position in A1 Planung" }).click();
+  await panel.getByLabel("Bezeichnung").fill("Raumplan");
+  await panel.getByLabel(/Einzelpreis/).fill("80");
+  await panel.getByRole("button", { name: /A1 Planung/ }).click();
+  await look(page, "13-abschnitt-waehlen");
+  await panel.getByRole("button", { name: "A2 Einsatz vor Ort" }).click();
+  await expect(panel.getByRole("button", { name: /A2 Einsatz vor Ort/ })).toBeFocused();
   await panel.getByRole("button", { name: "Fertig" }).click();
+  await expect(page.getByText("480,00 €", { exact: true })).toBeVisible();
+  await expect(page.getByText("Teile und Abschnitte änderst du am großen Bildschirm.")).toBeVisible();
 
   await page.getByRole("button", { name: "Speichern", exact: true }).click();
   await expect(page.getByText("Entwurf, gespeichert")).toBeVisible();

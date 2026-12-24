@@ -719,7 +719,6 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
             moreFields,
             zeroRateFields,
             conditions: conditionsList,
-            outline: draft.structure && <OutlineEditor structure={draft.structure} items={draft.items} lines={calc.lines} onChange={setOutline} isQuote={false} table={{ smallBusiness, services: catalog, reverseCharge }} />,
             imports: (
               <>
                 {timeImport}

@@ -4,6 +4,9 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+**Verbessert**
+- **Gegliederte Rechnung am Handy:** Jeder Abschnitt zeigt seine Summe und einen Knopf für eine neue Position, und auf der Seite einer Position verschiebst du sie in einen anderen Abschnitt. Teile und Abschnitte selbst änderst du am großen Bildschirm, dafür entfällt „Abschnitte bearbeiten“ am Handy.
+
 ## 0.107.1 · 24.12.2026 · Rechnung am Handy besser bedienbar
 
 Korrekturen nach dem ersten Ausprobieren der neuen Rechnung am Handy.
