@@ -1,5 +1,6 @@
 "use client";
 
+import { clearFieldError } from "@/hooks/use-field-errors";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -48,6 +49,8 @@ export function SetupWizard({ settings, initialStep, sampleOffer }: { settings: 
         return;
       }
       setErrors({});
+      // „Da fehlt noch etwas“ gehört zum Schritt davor
+      toast.dismiss();
       if (step < STEPS.length - 1) {
         setStep(step + 1);
         router.refresh();
@@ -64,14 +67,15 @@ export function SetupWizard({ settings, initialStep, sampleOffer }: { settings: 
       {/* Fortschritt: welcher Schritt, wie viele noch */}
       <ol className="grid grid-cols-4 gap-2" aria-label="Schritte der Einrichtung">
         {STEPS.map((x, i) => (
-          <li key={x.title} aria-current={i === step ? "step" : undefined} className="space-y-1.5">
+          <li key={x.title} aria-current={i === step ? "step" : undefined} className="relative space-y-1.5">
             <span className={cn("block h-1 rounded-full", i <= step ? "bg-primary" : "bg-muted")} aria-hidden />
-            <span className={cn("block text-xs", i === step ? "font-medium text-foreground" : "text-muted-foreground")}>{x.title}</span>
+            {/* Am Handy ist die Spalte zu schmal, der Titel steht direkt darunter in der Karte */}
+            <span className={cn("block text-xs max-sm:sr-only", i === step ? "font-medium text-foreground" : "text-muted-foreground")}>{x.title}</span>
           </li>
         ))}
       </ol>
 
-      <form onSubmit={submit} noValidate className="space-y-6 rounded-xl border bg-card p-6 shadow-sm">
+      <form onSubmit={submit} onChange={clearFieldError(setErrors)} noValidate className="space-y-6 rounded-xl border bg-card p-6 shadow-sm">
         <header className="space-y-1">
           <p className="text-xs text-muted-foreground">
             Schritt {step + 1} von {STEPS.length}

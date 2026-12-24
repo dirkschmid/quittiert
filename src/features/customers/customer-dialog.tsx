@@ -1,5 +1,6 @@
 "use client";
 
+import { clearFieldError } from "@/hooks/use-field-errors";
 import { useState, useTransition } from "react";
 import { Building2, CheckCircle2, Landmark, TriangleAlert, User } from "lucide-react";
 import { toast } from "sonner";
@@ -64,6 +65,9 @@ export function CustomerDialog({ open, onOpenChange, customer }: Props) {
   );
 }
 
+/** Felder, die der Server zusammen prüft (schema.ts): PLZ, USt-IdNr. und Leitweg-ID je nach Land */
+const LINKED = { countryCode: ["zip", "vatId", "reverseCharge", "leitwegId"], reverseCharge: ["vatId"] };
+
 function CustomerForm({ customer, onDone }: { customer: CustomerRow | null; onDone: () => void }) {
   const c = customer;
   const [type, setType] = useState<"COMPANY" | "PERSON">(c?.type ?? "COMPANY");
@@ -89,7 +93,7 @@ function CustomerForm({ customer, onDone }: { customer: CustomerRow | null; onDo
   };
 
   return (
-    <form onSubmit={onSubmit} noValidate className="flex max-h-[calc(100dvh-2rem)] min-h-0 flex-col">
+    <form onSubmit={onSubmit} onChange={clearFieldError(setErrors, LINKED)} noValidate className="flex max-h-[calc(100dvh-2rem)] min-h-0 flex-col">
       <DialogHeader className="border-b px-6 pt-6 pb-4">
         <DialogTitle>{c ? (c.companyName ?? c.contactName) : "Neuer Kunde"}</DialogTitle>
         <DialogDescription>

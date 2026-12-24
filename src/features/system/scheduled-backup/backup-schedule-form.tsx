@@ -1,5 +1,6 @@
 "use client";
 
+import { useFieldErrors } from "@/hooks/use-field-errors";
 import { useState, useTransition } from "react";
 import { GuideLink } from "@/features/guides/guide-link";
 import { toast } from "sonner";
@@ -10,7 +11,6 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import type { FieldErrors } from "@/lib/action-result";
 import { runBackupNow, saveBackupSchedule, testBackupTarget } from "./actions";
 import type { BackupScheduleView, TargetType } from "./config";
 import { FREQUENCIES, MIN_BACKUP_PASSPHRASE, type BackupFrequency } from "./schedule";
@@ -99,7 +99,7 @@ export function BackupScheduleForm({ initial, status }: { initial: BackupSchedul
   const [encrypt, setEncrypt] = useState(initial.encrypted || !initial.configured);
   const [passphrase, setPassphrase] = useState("");
   const [repeat, setRepeat] = useState("");
-  const [errors, setErrors] = useState<FieldErrors>({});
+  const [errors, setErrors] = useFieldErrors({ ...f, frequency, hour, keep, passphrase, passphraseRepeat: repeat }, { passphrase: ["passphraseRepeat"] });
   const [sameDisk, setSameDisk] = useState<boolean | null>(null);
   const [pending, start] = useTransition();
   const [running, startRun] = useTransition();

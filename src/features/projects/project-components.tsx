@@ -1,5 +1,6 @@
 "use client";
 
+import { useFieldErrors } from "@/hooks/use-field-errors";
 import { Meter, meterText, quotaTone } from "@/components/ui/meter";
 import { GuideLink } from "@/features/guides/guide-link";
 import { useState, useTransition } from "react";
@@ -363,9 +364,7 @@ function ProjectForm({
   onClose: () => void;
 }) {
   const [d, setD] = useState<ProjectInput>(state.data);
-  const [errors, setErrors] = useState<Record<string, string[] | undefined>>(
-    {},
-  );
+  const [errors, setErrors] = useFieldErrors(d, { budgetType: ["budget"] });
   const [pending, startTransition] = useTransition();
   const set = <K extends keyof ProjectInput>(k: K, v: ProjectInput[K]) =>
     setD((s) => ({ ...s, [k]: v }));
@@ -383,6 +382,8 @@ function ProjectForm({
       } else {
         setErrors(r.fieldErrors ?? {});
         toast.error(r.message);
+        const first = (["name", "customerId", "budget"] as const).find((k) => r.fieldErrors?.[k]);
+        if (first) document.getElementById({ name: "project-name", customerId: "project-customer", budget: "project-budget" }[first])?.focus();
       }
     });
   };
@@ -418,7 +419,7 @@ function ProjectForm({
             onValueChange={(v) => set("customerId", v)}
           >
             <SelectTrigger id="project-customer" className="w-full">
-              <SelectValue placeholder="Kunde wählen" />
+              <SelectValue placeholder="Kunde auswählen …" />
             </SelectTrigger>
             <SelectContent>
               {customers.map((c) => (
@@ -580,7 +581,9 @@ export function ProjectsBoard({
   const [filter, setFilter] = useState<
     "ACTIVE" | "PAUSED" | "COMPLETED" | "ALL"
   >("ACTIVE");
-  const [dialog, setDialog] = useState<ProjectDialogState>(() => (startNew ? newProjectState(customers[0]?.id ?? "") : null));
+  // Vorausgewählt nur, wenn es keine Wahl gibt: sonst landet ein Projekt unbemerkt beim ersten Kunden der Liste
+  const onlyCustomer = customers.length === 1 ? customers[0].id : "";
+  const [dialog, setDialog] = useState<ProjectDialogState>(() => (startNew ? newProjectState(onlyCustomer) : null));
   const [handledFocus, setHandledFocus] = useState<string | null>(null);
   if (focusProjectId !== handledFocus) {
     setHandledFocus(focusProjectId);
@@ -605,7 +608,7 @@ export function ProjectsBoard({
   return (
     <div className="space-y-6">
       {/* Handy: Hauptaktion zuoberst; am großen Bildschirm steht sie in der Leiste */}
-      <Button className="h-11 w-full md:hidden" onClick={() => setDialog(newProjectState(customers[0]?.id ?? ""))}>
+      <Button className="h-11 w-full md:hidden" onClick={() => setDialog(newProjectState(onlyCustomer))}>
         <Plus /> Neues Projekt
       </Button>
       <div className="flex flex-wrap items-center gap-3">
@@ -631,7 +634,7 @@ export function ProjectsBoard({
         )}
         <Button
           className="ml-auto h-9 px-3.5 max-md:hidden"
-          onClick={() => setDialog(newProjectState(customers[0]?.id ?? ""))}
+          onClick={() => setDialog(newProjectState(onlyCustomer))}
         >
           <Plus /> Neues Projekt
         </Button>
@@ -658,7 +661,7 @@ export function ProjectsBoard({
               <Button
                 size="sm"
                 onClick={() =>
-                  setDialog(newProjectState(customers[0]?.id ?? ""))
+                  setDialog(newProjectState(onlyCustomer))
                 }
               >
                 <Plus /> Projekt anlegen

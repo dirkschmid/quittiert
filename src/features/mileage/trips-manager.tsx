@@ -1,5 +1,6 @@
 "use client";
 
+import { useFieldErrors } from "@/hooks/use-field-errors";
 import { useEffect, useState, useTransition } from "react";
 import { GuideLink } from "@/features/guides/guide-link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -199,13 +200,9 @@ export function TripsManager({ trips }: { trips: TripRow[] }) {
 
 function TripForm({ state, places, onClose }: { state: { id: string | null; data: TripInput }; places: string[]; onClose: () => void }) {
   const [d, setD] = useState<TripInput>(state.data);
-  const [errors, setErrors] = useState<Record<string, string[] | undefined>>({});
+  const [errors, setErrors] = useFieldErrors(d);
   const [pending, startTransition] = useTransition();
-  const set = <K extends keyof TripInput>(k: K, v: TripInput[K]) => {
-    setD((s) => ({ ...s, [k]: v }));
-    // Feld korrigiert: Fehlermeldung verschwindet sofort, die Prüfung beim Speichern bleibt
-    setErrors((e) => (e[k] ? { ...e, [k]: undefined } : e));
-  };
+  const set = <K extends keyof TripInput>(k: K, v: TripInput[K]) => setD((s) => ({ ...s, [k]: v }));
   const kmValue = parseDecimal(d.kilometers);
   const rateValue = parseDecimal(d.ratePerKm);
   const total = kmValue > 0 && rateValue > 0 ? mileageTotal(kmValue, rateValue) : 0;
