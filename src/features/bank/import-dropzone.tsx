@@ -104,7 +104,7 @@ export function ImportDropzone({ compact }: { compact?: boolean }) {
         <div className="min-w-0">
           <p className={cn("font-semibold", compact ? "text-sm" : "text-base")}>{busy ? "Lese Umsätze ein …" : dragging ? "Jetzt loslassen" : <><span className="md:hidden">Kontoauszug auswählen</span><span className="max-md:hidden">Zieh deinen Kontoauszug hierher oder klick zum Auswählen</span></>}</p>
           <p className={cn("text-muted-foreground", compact ? "text-xs" : "mx-auto mt-1 max-w-md text-sm")}>
-            CSV oder CAMT.053 aus deinem Online-Banking{compact ? ". Doppelt hochladen ist kein Problem." : ", von jeder Bank. Kennt quittiert das Format nicht, ordnest du die Spalten einmal zu. Doppelt hochladen ist kein Problem."}
+            CSV oder CAMT.053{compact ? ", gern auch doppelt." : " aus deinem Online-Banking, von jeder Bank. Kennt quittiert das Format nicht, ordnest du die Spalten einmal zu. Doppelt hochladen ist kein Problem."}
           </p>
         </div>
         <input

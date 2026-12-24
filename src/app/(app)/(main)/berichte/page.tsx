@@ -37,7 +37,7 @@ async function Content({ searchParams }: { searchParams: Promise<Search> }) {
 export default function Page({ searchParams }: { searchParams: Promise<Search> }) {
   return (
     <>
-      <PageHeader title="Berichte" description="Umsatzsteuer, Einnahmenüberschussrechnung und Auswertungen aus deinen Rechnungen, Zahlungen und Belegen." />
+      <PageHeader title="Berichte" description="Aus deinen Rechnungen, Zahlungen und Belegen." />
       <Reveal
         fallback={
           <div className="space-y-6">
