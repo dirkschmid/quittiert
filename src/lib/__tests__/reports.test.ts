@@ -5,6 +5,7 @@ import {
   computeIncomeStatement,
   computeSmallBusinessMonitor,
   computeVatReturn,
+  euerVatRows,
   parseReportPeriod,
   previousYearPeriod,
   taxGroups,
@@ -184,7 +185,7 @@ describe("EÜR: Abgang von Anlagen", () => {
   });
 });
 
-describe("EÜR: Zahlungen ans Finanzamt (Zeile 58) und Erstattungen (Zeile 18)", () => {
+describe("EÜR: Zahlungen ans Finanzamt (Zeile 59) und Erstattungen (Zeile 18)", () => {
   const regular = { smallBusiness: false, method: "IST" as const };
   const pay = (p: Partial<ReportVatPayment> & { paidAt: string }): ReportVatPayment => ({
     id: "z1", kind: "PAYMENT", amount: 500, periodKey: null, dueDate: null, assignedYear: null, note: null, ...p,
@@ -193,11 +194,11 @@ describe("EÜR: Zahlungen ans Finanzamt (Zeile 58) und Erstattungen (Zeile 18)",
   const y2027 = yearPeriod(2027);
   const stmt = (v: ReportVatPayment[], period = y2026, profile = regular) => computeIncomeStatement([], [], period, profile, groupOf, [], v);
 
-  it("Zahlung zählt im Zahlungsjahr als Ausgabe (Zeile 58)", () => {
+  it("Zahlung zählt im Zahlungsjahr als Ausgabe (Zeile 59)", () => {
     const e = stmt([pay({ paidAt: "2026-05-10", periodKey: "2026-04", dueDate: "2026-05-10" })]);
     const line = e.expenses.find((l) => l.key === "vat-paid")!;
     assert.equal(line.amount, 500);
-    assert.equal(line.ref, "Zeile 58");
+    assert.equal(line.ref, "Zeile 59");
     assert.equal(e.profit, -500);
   });
 
@@ -262,5 +263,32 @@ describe("EÜR: Zahlungen ans Finanzamt (Zeile 58) und Erstattungen (Zeile 18)",
     const v = pay({ paidAt: "2026-02-05", periodKey: "2025-Q4", dueDate: "2026-02-10" });
     assert.equal(stmt([v], quarterPeriod(2026, 1)).totalExpenses, 500);
     assert.equal(stmt([v], quarterPeriod(2026, 2)).totalExpenses, 0);
+  });
+});
+
+describe("Einkäufe mit Reverse Charge (§ 13b UStG)", () => {
+  const eu = receipt({ id: "eu", net: 100.5, tax: 0, gross: 100.5, reverseCharge: "EU" });
+  const us = receipt({ id: "us", net: 20, tax: 0, gross: 20, reverseCharge: "NON_EU" });
+  const amounts = (rs: ReportReceipt[]) => Object.fromEntries(computeVatReturn([], rs, q1, "IST").lines.map((l) => [l.key, l.amount]));
+
+  it("meldet Grundlage und Steuer und zieht dieselbe Steuer als Vorsteuer ab", () => {
+    const v = computeVatReturn([doc({ net: 1000 })], [receipt({}), eu, us], q1, "SOLL");
+    const kz = Object.fromEntries(v.lines.map((l) => [l.key, l.amount]));
+    assert.deepEqual(kz, { kz81: 1000, kz46: 100, kz47: 19.1, kz84: 20, kz85: 3.8, kz66: 19, kz67: 22.9 });
+    assert.equal(v.payable, 171);
+  });
+  it("rundet erst auf der Summe", () => {
+    const small = (id: string) => ({ ...eu, id, net: 0.13, gross: 0.13 });
+    assert.equal(amounts([small("a"), small("b"), small("c")]).kz47, 0.07);
+  });
+  it("ohne Angabe oder außerhalb des Zeitraums steht nichts davon in der Voranmeldung", () => {
+    assert.deepEqual(amounts([{ ...eu, reverseCharge: null }, { ...us, receiptDate: "2027-01-01" }]), { kz81: 0, kz66: 0 });
+  });
+});
+
+describe("EÜR-Zeilen je Jahr", () => {
+  it("Vordruck 2026 hat bei den Ausgaben eine Zeile mehr als 2025", () => {
+    assert.deepEqual(euerVatRows(2025), { inputTax: 57, paid: 58, refunded: 18 });
+    assert.deepEqual(euerVatRows(2026), { inputTax: 58, paid: 59, refunded: 18 });
   });
 });

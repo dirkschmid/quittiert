@@ -49,12 +49,14 @@ export type ReportReceipt = {
   accountLabel: string | null;
   /** Beleg einer Anlage: zählt nicht sofort als Ausgabe, sondern über die AfA (Vorsteuer bleibt sofort abziehbar) */
   assetId?: string | null;
+  /** Reverse Charge (§ 13b UStG): Sitz des Anbieters; die Umsatzsteuer schuldet dann der Empfänger */
+  reverseCharge?: "EU" | "NON_EU" | null;
 };
 
 /** Anlage für die EÜR: AfA im Zeitraum aus src/lib/depreciation.ts */
 export type ReportAsset = DepreciableAsset & { id: string; name: string; disposalKind?: "SALE" | "WITHDRAWAL" | "SCRAP" | null; disposalProceeds?: number | null };
 
-/** Zahlung ans Finanzamt (PAYMENT, Zeile 58) oder Erstattung (REFUND, Zeile 18); Beträge immer positiv. */
+/** Zahlung ans Finanzamt (PAYMENT) oder Erstattung (REFUND), Zeilen siehe euerVatRows; Beträge immer positiv. */
 export type ReportVatPayment = {
   id: string;
   kind: "PAYMENT" | "REFUND";
@@ -165,6 +167,16 @@ const shareEntry = (s: Share, amount: number): ReportEntry => ({
 // ── Umsatzsteuer-Voranmeldung ─────────────────────────────────
 
 export type VatReturnLine = ReportLine & { tax?: number; copyValue: string };
+/** Kennziffern mit einem Steuerbetrag in Cent; alle anderen sind Bemessungsgrundlagen in vollen Euro. */
+export const VAT_AMOUNT_KEYS: ReadonlySet<string> = new Set(["kz47", "kz66", "kz67", "kz83", "kz85"]);
+
+/** Steuersatz für bezogene Leistungen mit Reverse Charge: Software, Werbung und Lizenzen liegen beim Regelsatz. */
+export const REVERSE_CHARGE_RATE = 19;
+const REVERSE_CHARGE_FIELDS = [
+  { origin: "EU", base: "46", tax: "47", label: "Leistungen von Anbietern in der EU (§ 13b Abs. 1 UStG)" },
+  { origin: "NON_EU", base: "84", tax: "85", label: "Leistungen von Anbietern außerhalb der EU (§ 13b Abs. 2 UStG)" },
+] as const;
+
 export type VatReturn = { period: Period; method: "IST" | "SOLL"; lines: VatReturnLine[]; payable: number; payableLine: VatReturnLine };
 
 /** ELSTER erwartet Bemessungsgrundlagen in vollen Euro, abgerundet (Cent entfallen). */
@@ -223,6 +235,22 @@ export function computeVatReturn(docs: ReportDocument[], receipts: ReportReceipt
     lines.push({ key: g.key, ref: g.ref, label: g.label, amount: base, copyValue: String(base), entries: g.sel.map((s) => shareEntry(s, s.base)) });
   }
 
+  // Einkäufe mit Reverse Charge: Steuer selbst berechnen (Kz 46/47, 84/85) und zugleich als Vorsteuer abziehen (Kz 67).
+  // Zeitraum nach Belegdatum wie die Vorsteuer.
+  const rc = receipts.filter((r) => r.reverseCharge && r.tax === 0 && inRange(r.receiptDate, p) && r.net !== 0);
+  const rcTax = (r: ReportReceipt) => r2((r.net * REVERSE_CHARGE_RATE) / 100);
+  const rcEntry = (r: ReportReceipt, amount: number): ReportEntry => ({ id: r.id, kind: "receipt", href: receiptHref(r), date: r.receiptDate!, title: r.supplierName, detail: [r.receiptNumber, "Reverse Charge"].filter(Boolean).join(" · "), amount });
+  let reverseTax = 0;
+  for (const f of REVERSE_CHARGE_FIELDS) {
+    const sel = rc.filter((r) => r.reverseCharge === f.origin);
+    if (!sel.length) continue;
+    const base = wholeEuros(sum(sel.map((r) => r.net)));
+    const tax = r2((sel.reduce((s, r) => s + r.net, 0) * REVERSE_CHARGE_RATE) / 100);
+    reverseTax = r2(reverseTax + tax);
+    lines.push({ key: `kz${f.base}`, ref: `Kz ${f.base}`, label: f.label, amount: base, copyValue: String(base), hint: "Rechnungsbetrag ohne Umsatzsteuer, in vollen Euro.", entries: sel.map((r) => rcEntry(r, r.net)) });
+    lines.push({ key: `kz${f.tax}`, ref: `Kz ${f.tax}`, label: `Steuer darauf, ${REVERSE_CHARGE_RATE} %`, amount: tax, copyValue: de(tax), hint: "Der Anbieter berechnet keine Umsatzsteuer, du meldest sie selbst an.", entries: sel.map((r) => rcEntry(r, rcTax(r))) });
+  }
+
   // Vorsteuer: verbuchte Eingangsrechnungen nach Belegdatum
   const vat = receipts.filter((r) => inRange(r.receiptDate, p) && r.tax !== 0);
   const inputTax = sum(vat.map((r) => r.tax));
@@ -236,22 +264,41 @@ export function computeVatReturn(docs: ReportDocument[], receipts: ReportReceipt
     entries: vat.map((r) => ({ id: r.id, kind: "receipt", href: receiptHref(r), date: r.receiptDate!, title: r.supplierName, detail: [r.receiptNumber, r.accountLabel].filter(Boolean).join(" · "), amount: r.tax })),
   });
 
-  const outputTax = sum(lines.map((l) => l.tax ?? 0));
-  const payable = r2(outputTax - inputTax);
+  if (rc.length)
+    lines.push({
+      key: "kz67",
+      ref: "Kz 67",
+      label: "Vorsteuerbeträge aus Leistungen im Sinne des § 13b UStG",
+      amount: reverseTax,
+      copyValue: de(reverseTax),
+      hint: "Derselbe Betrag, den du bei Reverse Charge anmeldest. Unterm Strich zahlst du dafür nichts.",
+      entries: rc.map((r) => rcEntry(r, rcTax(r))),
+    });
+
+  const outputTax = r2(sum(lines.map((l) => l.tax ?? 0)) + reverseTax);
+  const totalInputTax = r2(inputTax + reverseTax);
+  const payable = r2(outputTax - totalInputTax);
   const payableLine: VatReturnLine = {
     key: "kz83",
     ref: "Kz 83",
     label: payable >= 0 ? "Verbleibende Umsatzsteuer-Vorauszahlung" : "Verbleibender Überschuss (Erstattung)",
     amount: payable,
     copyValue: de(payable),
-    hint: `Umsatzsteuer ${money(outputTax)} abzüglich Vorsteuer ${money(inputTax)}.`,
+    hint: `Umsatzsteuer ${money(outputTax)} abzüglich Vorsteuer ${money(totalInputTax)}.`,
     entries: [...lines.filter((l) => l.tax).flatMap((l) => l.entries), ...lines.find((l) => l.key === "kz66")!.entries.map((e) => ({ ...e, amount: -e.amount }))],
   };
   return { period: p, method, lines, payable, payableLine };
 }
 
 
-// ── Umsatzsteuer-Zahlungen (EÜR Zeile 58 und 18) ──────────────
+// ── Umsatzsteuer-Zahlungen in der EÜR ─────────────────────────
+
+/**
+ * Zeilen der Anlage EÜR für Vorsteuer und gezahlte Umsatzsteuer. Der Vordruck 2026 hat bei den
+ * Ausgaben eine Zeile mehr als der für 2025, die Einnahmen behalten ihre Nummern (BMF-Schreiben vom 01.09.2026). Jedes neue Jahr mit dem
+ * Vordruck vergleichen.
+ */
+export const euerVatRows = (year: number) => (year >= 2026 ? { inputTax: 58, paid: 59, refunded: 18 } : { inputTax: 57, paid: 58, refunded: 18 });
 
 /** Letzter Tag der „kurzen Zeit“ nach Jahresende (§ 11 Abs. 2 Satz 2 mit Abs. 1 Satz 2 EStG). */
 const TEN_DAY_LAST = "01-10";
@@ -296,8 +343,8 @@ export const ENTERTAINMENT_ACCOUNT = "4650";
 export const ENTERTAINMENT_DEDUCTIBLE = 0.7;
 
 /** Hinweis unter der EÜR (Seite, PDF, Steuer-Paket): was noch fehlt und was eingerechnet ist. */
-export const euerNote = (profile: { smallBusiness: boolean }) =>
-  `Abschreibungen (AfA) aus dem Anlagenverzeichnis${profile.smallBusiness ? " sind" : " und erfasste Umsatzsteuer-Zahlungen und -Erstattungen (Zeilen 58 und 18) sind"} enthalten. Vorläufig: Privatanteile und Geldeinlagen fehlen.`;
+export const euerNote = (profile: { smallBusiness: boolean }, year: number) =>
+  `Abschreibungen (AfA) aus dem Anlagenverzeichnis${profile.smallBusiness ? " sind" : ` und erfasste Umsatzsteuer-Zahlungen und -Erstattungen (Zeilen ${euerVatRows(year).paid} und ${euerVatRows(year).refunded}) sind`} enthalten. Vorläufig: Privatanteile und Geldeinlagen fehlen.`;
 
 export type IncomeStatement = {
   period: Period;
@@ -403,10 +450,11 @@ export function computeIncomeStatement(
     .map(({ a, amount }) => ({ id: `rest-${a.id}`, kind: "asset" as const, href: `/anlagen#${a.id}`, date: a.disposedAt!, title: a.name, detail: "Restbuchwert beim Abgang", amount }));
   if (rest.length) expenses.push({ key: "asset-rest", ref: "Abgang", label: "Restbuchwert ausgeschiedener Anlagen", amount: sum(rest.map((e) => e.amount)), entries: rest });
   if (afa.length) expenses.push({ key: "afa", ref: "AfA", label: "Abschreibungen (AfA)", amount: sum(afa.map((e) => e.amount)), entries: afa });
-  if (inputTax.length) expenses.push({ key: "vst", ref: "Zeile 57", label: "Gezahlte Vorsteuerbeträge", amount: sum(inputTax.map((e) => e.amount)), entries: inputTax });
+  const rows = euerVatRows(Number(p.from.slice(0, 4)));
+  if (inputTax.length) expenses.push({ key: "vst", ref: `Zeile ${rows.inputTax}`, label: "Gezahlte Vorsteuerbeträge", amount: sum(inputTax.map((e) => e.amount)), entries: inputTax });
 
   const vatPaid = vatInRange("PAYMENT");
-  if (vatPaid.length) expenses.push({ key: "vat-paid", ref: "Zeile 58", label: "An das Finanzamt gezahlte Umsatzsteuer", amount: sum(vatPaid.map((e) => e.amount)), entries: vatPaid });
+  if (vatPaid.length) expenses.push({ key: "vat-paid", ref: `Zeile ${rows.paid}`, label: "An das Finanzamt gezahlte Umsatzsteuer", amount: sum(vatPaid.map((e) => e.amount)), entries: vatPaid });
 
   const totalIncome = sum(income.map((l) => l.amount));
   const totalExpenses = sum(expenses.filter((l) => !l.informational).map((l) => l.amount));

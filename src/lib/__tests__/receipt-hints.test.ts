@@ -35,6 +35,11 @@ describe("Hinweise beim Zuordnen", () => {
   it("Reverse Charge wird auf deutsch und englisch erkannt", () => {
     for (const t of ["Reverse Charge", "Steuerschuldnerschaft des Leistungsempfängers", "VAT reverse charged", "Tax to be paid by the recipient", "Autoliquidation", "§ 13b UStG"]) expect(REVERSE_CHARGE.test(t), t).toBe(true);
     expect(ids({ account: "4964", supplier: "Adobe Systems Software Ireland", text: "Reverse charge applies" })).toEqual(["reverse-charge"]);
+    const rc = (i: Partial<ReceiptHintInput>) => receiptHints({ ...base, account: "4964", text: "Reverse charge applies", ...i })[0];
+    expect(rc({ zeroRate: true }).tone).toBe("warn");
+    expect(rc({ zeroRate: true, reverseCharge: "EU" }).tone).toBe("info");
+    expect(rc({ zeroRate: true, reverseCharge: "NONE" })).toBeUndefined();
+    expect(rc({ smallBusiness: true, zeroRate: true }).title).toMatch(/fällt bei dir an/);
     expect(REVERSE_CHARGE.test("inkl. 19 % MwSt")).toBe(false);
   });
 

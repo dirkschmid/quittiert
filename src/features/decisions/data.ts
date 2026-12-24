@@ -126,7 +126,7 @@ export const decisionSections: DecisionSection[] = [
       gilt({
         id: "eur",
         title: "EÜR nach Zufluss und Abfluss",
-        rule: "Einnahmen zählen nach Zahlungseingang, Ausgaben nach Zahlungsdatum (§ 11 EStG). Bewirtung ist zu 70 % abziehbar. Die Vorsteuer (Kz 66) rechnet nach Belegdatum.",
+        rule: "Einnahmen zählen nach Zahlungseingang, Ausgaben nach Zahlungsdatum (§ 11 EStG). Bewirtung ist zu 70 % abziehbar. Die Vorsteuer (Kz 66) rechnet nach Belegdatum, Einkäufe mit Reverse Charge (Kz 46/47, 84/85 und 67) ebenso.",
         why: "So verlangt es das Steuerrecht. Belege ohne Zahlungsdatum zählen erst, wenn sie als bezahlt markiert sind.",
         since: "0.13.0",
         where: { label: "Berichte", href: "/berichte" },
@@ -134,7 +134,7 @@ export const decisionSections: DecisionSection[] = [
       gilt({
         id: "ust-zahlungen",
         title: "Umsatzsteuer-Zahlungen in der EÜR",
-        rule: "Zahlungen ans Finanzamt zählen als Ausgabe (Zeile 58), Erstattungen als Einnahme (Zeile 18), nur für Regelbesteuerte. Eine Zahlung oder Erstattung vom 1. bis 10. Januar für Dezember zählt zum Vorjahr, wenn sie auch bis dahin fällig war; mit Dauerfristverlängerung (Einstellung unter Besteuerung; Dezember fällig am 10. Februar) zählt sie im neuen Jahr. Das Jahr lässt sich von Hand ändern. Nachzahlungen aus der Jahreserklärung und die Sondervorauszahlung zählen im Jahr der Zahlung.",
+        rule: "Zahlungen ans Finanzamt zählen als Ausgabe, Erstattungen als Einnahme, nur für Regelbesteuerte. Eine Zahlung oder Erstattung vom 1. bis 10. Januar für Dezember zählt zum Vorjahr, wenn sie auch bis dahin fällig war; mit Dauerfristverlängerung (Einstellung unter Besteuerung; Dezember fällig am 10. Februar) zählt sie im neuen Jahr. Das Jahr lässt sich von Hand ändern. Nachzahlungen aus der Jahreserklärung und die Sondervorauszahlung zählen im Jahr der Zahlung.",
         why: "So verlangt es die 10-Tage-Regel im Steuerrecht (§ 11 Abs. 2 EStG). Weil sich Auslegung und Wochenenden auswirken, ist die Zuordnung sichtbar und änderbar.",
         since: "0.75.0",
         where: { label: "Berichte", href: "/berichte" },

@@ -103,8 +103,8 @@ export const HELP = {
     short: "Der Anbieter aus dem Ausland berechnet keine deutsche Umsatzsteuer, du meldest sie selbst an.",
     what: "Häufig bei Adobe, Google, Meta, Figma oder Canva mit Sitz in Irland: Auf der Rechnung steht „Reverse Charge“ und keine deutsche Umsatzsteuer. Die Steuer schuldest dann du.",
     when: "Wenn der Anbieter im Ausland sitzt und dich als Unternehmen abrechnet (oft, weil du deine USt-IdNr. angegeben hast).",
-    app: "Die App erkennt den Vermerk und markiert den Beleg. Die Umsatzsteuer dafür trägt sie noch nicht in die Voranmeldung ein: Bei Regelbesteuerung gleicht sie sich mit der Vorsteuer meist aus, muss aber gemeldet werden. Als Kleinunternehmer musst du sie sogar zahlen. Bitte mit deiner Steuerberatung klären.",
-    law: "§ 13b UStG, Voranmeldung Kz 46/47 und 67.",
+    app: "Stell am Beleg den Steuersatz auf 0 % und wähl, ob der Anbieter in der EU sitzt. Die App trägt 19 % Steuer in die Voranmeldung ein und zieht denselben Betrag als Vorsteuer wieder ab, du zahlst dafür also nichts. Das gilt für Dienstleistungen wie Software und Werbung, nicht für Waren aus dem Ausland und nicht für deutsche Rechnungen mit diesem Vermerk (z. B. Bauleistungen); markier solche Belege als Klärungsbedarf. Als Kleinunternehmer musst du die Steuer zahlen und dafür eine Voranmeldung abgeben. Das rechnet die App nicht, bitte mit deinem Finanzamt oder einer Steuerberatung klären.",
+    law: "§ 13b UStG, Voranmeldung Kz 46/47 (EU) oder 84/85 (außerhalb der EU) und 67.",
   },
   xrechnung: {
     title: "XRechnung",
@@ -234,10 +234,10 @@ export const HELP = {
   "ust-zahlung": {
     title: "Umsatzsteuer ans Finanzamt",
     short: "Hält fest, wann du die Umsatzsteuer gezahlt oder erstattet bekommen hast.",
-    what: "Die EÜR zählt nach Geldfluss. Neben den Rechnungen und Belegen gehört deshalb auch das Geld dazu, das du ans Finanzamt überweist (Zeile 58) oder von dort zurückbekommst (Zeile 18).",
+    what: "Die EÜR zählt nach Geldfluss. Neben den Rechnungen und Belegen gehört deshalb auch das Geld dazu, das du ans Finanzamt überweist oder von dort zurückbekommst.",
     when: "Sobald du eine Voranmeldung bezahlt oder eine Erstattung erhalten hast. Kleinunternehmer brauchen das nicht.",
     app: "Du erfasst Betrag und Zahlungsdatum an der abgegebenen Voranmeldung, oder buchst die Überweisung im Bankabgleich. Nachzahlungen und Erstattungen aus der Jahreserklärung und die Sondervorauszahlung erfasst du in den Berichten unter EÜR bei „Zahlungen ans Finanzamt“. Eine Zahlung oder Erstattung bis zum 10. Januar für Dezember (oder das 4. Quartal) zählt noch zum Vorjahr, wenn sie auch bis dahin fällig war. Mit Dauerfristverlängerung (Einstellung unter Besteuerung) ist Dezember erst am 10. Februar fällig, dann zählt sie im neuen Jahr. Das Jahr lässt sich von Hand ändern, etwa wenn der 10. Januar auf ein Wochenende fällt.",
-    law: "§ 11 Abs. 2 EStG (Abfluss, 10-Tage-Regel); Anlage EÜR Zeilen 18 und 58.",
+    law: "§ 11 Abs. 2 EStG (Abfluss, 10-Tage-Regel); Anlage EÜR 2026 Zeilen 18 und 59 (2025: 18 und 58).",
     link: { label: "Berichte", href: "/berichte" },
   },
   aenderungsprotokoll: {

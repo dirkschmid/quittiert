@@ -87,7 +87,7 @@ export async function buildTaxPackage(year: number, periodCode: string) {
   const notes = [
     "Zufluss-/Abflussprinzip (§ 11 EStG): Einnahmen nach Zahlungseingang, Ausgaben nach Zahlungsdatum der Belege.",
     data.profile.smallBusiness ? "Kleinunternehmer (§ 19 UStG): Ausgaben brutto, kein Vorsteuerabzug." : "Regelbesteuerung: Ausgaben netto, Vorsteuer als eigene Zeile.",
-    euerNote(data.profile),
+    euerNote(data.profile, Number(data.period.from.slice(0, 4))),
   ];
   const euerPdf = await renderToBuffer(createElement(ReportPdf, { title: euer.title, company: data.companyName, rows: euer.rows, notes }) as Parameters<typeof renderToBuffer>[0]);
   const key = data.period.key;

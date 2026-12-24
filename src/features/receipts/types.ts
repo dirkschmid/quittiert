@@ -2,6 +2,8 @@ import type { TaxLine } from "@/lib/receipt-parser";
 
 /** INBOX = zu prüfen, CLARIFY = Klärungsbedarf (gesichert, nicht verbucht), BOOKED = verbucht */
 export type ReceiptStatusValue = "INBOX" | "CLARIFY" | "BOOKED" | "ARCHIVED";
+/** Sitz des Anbieters bei Reverse Charge; NONE = geprüft, trifft nicht zu; "" = nicht angegeben */
+export type ReverseChargeOption = "" | "EU" | "NON_EU" | "NONE";
 export type TaxRateOption = "19" | "7" | "0" | "mixed";
 
 /** Bearbeitbarer Zustand im Erfassungsformular (Beträge als deutsche Strings). */
@@ -15,6 +17,8 @@ export type ReceiptDraft = {
   taxAmount: string;
   taxRate: TaxRateOption;
   taxLines: { rate: number; net: string; tax: string }[];
+  /** Nur bei 0 % (§ 13b UStG) */
+  reverseCharge: ReverseChargeOption;
   skr03Account: string;
   /** Nur bei Bewirtung (4650): Pflichtangaben */
   entertainmentOccasion: string;

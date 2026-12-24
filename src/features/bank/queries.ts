@@ -76,7 +76,7 @@ export async function getReconciliationData() {
         : t.receipt
           ? { type: "RECEIPT" as const, id: t.receipt.id, number: t.receipt.receiptNumber, name: t.receipt.supplierName ?? "", gross: t.receipt.grossAmount?.toNumber() ?? 0, status: null }
           : null,
-      /** Als Umsatzsteuer-Zahlung oder Erstattung gebucht (EÜR Zeile 58 bzw. 18) */
+      /** Als Umsatzsteuer-Zahlung oder Erstattung gebucht */
       vat: vatByTx.get(t.id) ? { kind: vatByTx.get(t.id)!.kind as "PAYMENT" | "REFUND", periodKey: vatByTx.get(t.id)!.periodKey } : null,
       /** Name oder Zweck deuten aufs Finanzamt; nur für Regelbesteuerte */
       vatCandidate: vatRelevant && t.status === "UNMATCHED" && looksLikeTaxOffice({ counterpartyName: t.counterpartyName, purpose: t.purpose }),

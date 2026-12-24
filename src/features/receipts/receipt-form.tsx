@@ -36,13 +36,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { parseDecimal } from "@/lib/calc";
 import { formatCurrency, formatDate, formatDateTimeShort } from "@/lib/format";
 import { formatIban } from "@/lib/validation";
-import { receiptHints } from "@/lib/receipt-hints";
+import { receiptHints, REVERSE_CHARGE } from "@/lib/receipt-hints";
 import { foreignTotal } from "@/lib/receipt-parser";
 import { accountLabel, suggestAccountWithReason } from "@/lib/skr03";
 import { historyReason, suggestFromHistory, supplierKey, type SupplierIndex } from "@/lib/supplier-history";
 import { cn } from "@/lib/utils";
 import { deleteReceipt, saveReceipt } from "./actions";
-import { settleAmounts, singleRate, splitGross } from "./amounts";
+import { settleAmounts, singleRate, splitGross, suggestReverseCharge } from "./amounts";
 import { CategoryPicker } from "./category-picker";
 import { fmtAmount, type ReceiptDetail } from "./mappers";
 import { ReceiptHead, type Original } from "./receipt-original";
@@ -108,7 +108,7 @@ export function ReceiptForm({
 }) {
   const router = useRouter();
   // Offene Belege: fehlende oder (bei Kleinunternehmern unsichtbar) unstimmige Beträge ergänzen, sonst scheitert das Verbuchen
-  const [initial] = useState(() => (receipt.status === "INBOX" || receipt.status === "CLARIFY" ? settleAmounts(receipt.draft, smallBusiness) : { draft: receipt.draft, assumedRate: false }));
+  const [initial] = useState(() => (receipt.status === "INBOX" || receipt.status === "CLARIFY" ? settleAmounts(smallBusiness ? receipt.draft : suggestReverseCharge(receipt.draft, `${receipt.draft.supplierName}\n${receipt.ocr.text ?? ""}\n${receipt.supplier.vatId ?? ""}`), smallBusiness) : { draft: receipt.draft, assumedRate: false }));
   const [d, setD] = useState<ReceiptDraft>(initial.draft);
   const [saved, setSaved] = useState<ReceiptDraft>(initial.draft);
   const [assumedRate, setAssumedRate] = useState(initial.assumedRate);
@@ -277,11 +277,14 @@ export function ReceiptForm({
   const ocrText = receipt.ocr.text ?? "";
   const history = useMemo(() => suggestFromHistory(supplierIndex[supplierKey(d.supplierName)] ?? []), [supplierIndex, d.supplierName]);
   const suggestion = useMemo(() => suggestAccountWithReason(ocrText, d.supplierName, cost, history), [ocrText, d.supplierName, cost, history]);
+  // Reverse Charge gibt es nur, wenn wirklich keine Umsatzsteuer ausgewiesen ist
+  const zeroRate = d.taxRate === "0" && parseDecimal(d.taxAmount) === 0;
+  const reverseNote = REVERSE_CHARGE.test(`${d.supplierName}\n${ocrText}\n${d.description}`);
   const foreign = useMemo(() => foreignTotal(ocrText), [ocrText]);
   const gross = parseDecimal(d.grossAmount);
   const allHints = useMemo(
-    () => receiptHints({ account: d.skr03Account, cost, supplier: d.supplierName, text: `${ocrText}\n${d.description}`, hasTrips, receiptId: receipt.id, asset: receipt.asset ?? null, foreign, gross }),
-    [d.skr03Account, cost, d.supplierName, ocrText, d.description, hasTrips, receipt.id, receipt.asset, foreign, gross],
+    () => receiptHints({ account: d.skr03Account, cost, supplier: d.supplierName, text: `${ocrText}\n${d.description}`, hasTrips, receiptId: receipt.id, asset: receipt.asset ?? null, foreign, gross, smallBusiness, zeroRate, reverseCharge: d.reverseCharge }),
+    [d.skr03Account, cost, d.supplierName, ocrText, d.description, hasTrips, receipt.id, receipt.asset, foreign, gross, smallBusiness, zeroRate, d.reverseCharge],
   );
   // Fremde Währung gehört an den Betrag, der Rest zur Kategorie
   const currencyHints = allHints.filter((h) => h.id === "foreign-currency");
@@ -453,6 +456,24 @@ export function ReceiptForm({
             </Field>
             )}
           </div>
+
+          {!smallBusiness && zeroRate && (
+            <Field>
+              <FieldLabelWithHelp htmlFor="receipt-reverse-charge" help="reverse-charge-eingang">
+                Reverse Charge
+              </FieldLabelWithHelp>
+              <Select value={d.reverseCharge || (reverseNote ? "" : "NONE")} onValueChange={(v) => set("reverseCharge", v as ReceiptDraft["reverseCharge"])}>
+                <SelectTrigger id="receipt-reverse-charge" className="h-10 w-full">
+                  <SelectValue placeholder="Wo sitzt der Anbieter?" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="NONE">Nein, ohne Umsatzsteuer</SelectItem>
+                  <SelectItem value="EU">Ja, Anbieter in der EU (z. B. Irland)</SelectItem>
+                  <SelectItem value="NON_EU">Ja, Anbieter außerhalb der EU (z. B. USA)</SelectItem>
+                </SelectContent>
+              </Select>
+            </Field>
+          )}
 
           {smallBusiness ? null : d.taxRate === "mixed" ? (
             <div className="space-y-2">

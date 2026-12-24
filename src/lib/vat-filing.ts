@@ -62,6 +62,11 @@ const LINE_WORDS: Record<string, string> = {
   kz43: "steuerfreie Umsätze",
   kz48: "steuerfreie Umsätze",
   kz87: "Umsätze zum Nullsatz",
+  kz46: "Einkäufe mit Reverse Charge aus der EU",
+  kz47: "Steuer auf Einkäufe mit Reverse Charge",
+  kz84: "Einkäufe mit Reverse Charge von außerhalb der EU",
+  kz85: "Steuer auf Einkäufe mit Reverse Charge",
+  kz67: "Vorsteuer aus Reverse Charge",
   kz45: "Leistungen mit Leistungsort im Ausland",
 };
 

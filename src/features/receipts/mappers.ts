@@ -1,5 +1,5 @@
 import { toDateInput } from "@/lib/dates";
-import type { OcrDetected, ReceiptDraft, ReceiptStatusValue, TaxRateOption } from "./types";
+import type { OcrDetected, ReceiptDraft, ReceiptStatusValue, ReverseChargeOption, TaxRateOption } from "./types";
 
 const dec = (v: { toString(): string } | null | undefined) => (v == null ? null : Number(v.toString()));
 export const fmtAmount = (v: number | null | undefined) =>
@@ -17,6 +17,7 @@ export type ReceiptRowDb = {
   taxAmount: { toString(): string } | null;
   grossAmount: { toString(): string } | null;
   taxLines: string | null;
+  reverseCharge?: string | null;
   skr03Account: string | null;
   clarifyNote?: string | null;
   entertainmentOccasion?: string | null;
@@ -53,6 +54,7 @@ export function rowToDraft(r: ReceiptRowDb): ReceiptDraft {
     taxAmount: fmtAmount(dec(r.taxAmount)),
     taxRate: lines.length > 1 ? "mixed" : ((rate == null ? "19" : String(rate)) as TaxRateOption),
     taxLines: lines.map((l) => ({ rate: l.rate, net: fmtAmount(l.net), tax: fmtAmount(l.tax) })),
+    reverseCharge: (r.reverseCharge ?? "") as ReverseChargeOption,
     skr03Account: r.skr03Account ?? "",
     entertainmentOccasion: r.entertainmentOccasion ?? "",
     entertainmentGuests: r.entertainmentGuests ?? "",

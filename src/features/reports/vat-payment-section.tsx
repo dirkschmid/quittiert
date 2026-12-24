@@ -36,7 +36,7 @@ export const deleteVatPaymentConfirm = (v: { amount: number; paidAt: string }, r
   run,
 });
 
-/** Zahlung ans Finanzamt bzw. Erstattung zu einer abgegebenen Voranmeldung (EÜR Zeile 58 und 18). */
+/** Zahlung ans Finanzamt bzw. Erstattung zu einer abgegebenen Voranmeldung. */
 export function VatPaymentStep({ data, n }: { data: ReportsData; n: number }) {
   const payable = data.filing?.latest.payable ?? data.vat.payable;
   const list = data.vatPayments;

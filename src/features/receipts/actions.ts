@@ -32,6 +32,7 @@ const RECEIPT_FIELDS: [keyof ReceiptSnapshot & string, string][] = [
   ["taxAmount", "Vorsteuer"],
   ["taxRate", "Steuersatz"],
   ["taxLines", "Steuersätze"],
+  ["reverseCharge", "Reverse Charge"],
   ["skr03Account", "Kategorie"],
   ["paidAt", "Bezahlt am"],
   ["description", "Notiz"],
@@ -39,14 +40,16 @@ const RECEIPT_FIELDS: [keyof ReceiptSnapshot & string, string][] = [
   ["entertainmentGuests", "Gäste"],
   ["status", "Status"],
 ];
-const VAT_FIELDS = new Set(["receiptDate", "grossAmount", "netAmount", "taxAmount", "taxRate", "taxLines", "status"]);
+const VAT_FIELDS = new Set(["receiptDate", "grossAmount", "netAmount", "taxAmount", "taxRate", "taxLines", "reverseCharge", "status"]);
 type ReceiptSnapshot = {
   supplierName: string | null; receiptDate: Date | null; receiptNumber: string | null; grossAmount: unknown; netAmount: unknown; taxAmount: unknown;
-  taxRate: unknown; taxLines: string | null; skr03Account: string | null; paidAt: Date | null; description: string | null;
+  taxRate: unknown; taxLines: string | null; reverseCharge: string | null; skr03Account: string | null; paidAt: Date | null; description: string | null;
   entertainmentOccasion: string | null; entertainmentGuests: string | null; status: string;
 };
+/** „Nein“ und „nicht angegeben“ verändern die Voranmeldung nicht */
+const isReverse = (v: string | null) => v === "EU" || v === "NON_EU";
 const num = (v: unknown) => (v == null ? null : Number(String(v)).toFixed(2));
-const FORMAT: Record<string, (v: unknown) => string | null> = { grossAmount: num, netAmount: num, taxAmount: num, taxRate: (v) => (v == null ? null : String(Number(String(v)))) };
+const FORMAT: Record<string, (v: unknown) => string | null> = { grossAmount: num, netAmount: num, taxAmount: num, reverseCharge: (v) => (v === "EU" ? "Anbieter in der EU" : v === "NON_EU" ? "Anbieter außerhalb der EU" : v === "NONE" ? "Nein" : null), taxRate: (v) => (v == null ? null : String(Number(String(v)))) };
 
 export async function saveReceipt(id: string, input: ReceiptDraft, opts: { book: boolean; clarify?: string; confirmed?: boolean }): Promise<ActionResult> {
   if (await isMileageReceipt(id)) return { ok: false, message: MILEAGE_LOCKED };
@@ -77,6 +80,8 @@ export async function saveReceipt(id: string, input: ReceiptDraft, opts: { book:
       taxAmount: d.taxAmount ? parseDecimal(d.taxAmount) : null,
       taxRate: mixed ? Math.max(...d.taxLines.map((l) => l.rate)) : d.taxRate === "mixed" ? 19 : Number(d.taxRate),
       taxLines: mixed ? JSON.stringify(d.taxLines.map((l) => ({ rate: l.rate, net: parseDecimal(l.net), tax: parseDecimal(l.tax) }))) : null,
+      // Nur ohne ausgewiesene Umsatzsteuer möglich, sonst zählte die Steuer doppelt
+      reverseCharge: d.taxRate === "0" && parseDecimal(d.taxAmount) === 0 ? d.reverseCharge || null : null,
       skr03Account: nn(d.skr03Account),
       // Bewirtungsangaben nur bei Bewirtung speichern, sonst leeren (sie gehören zu diesem Konto)
       entertainmentOccasion: entertainment ? nn(d.entertainmentOccasion) : null,
@@ -94,7 +99,7 @@ export async function saveReceipt(id: string, input: ReceiptDraft, opts: { book:
     ? diffFields(existing as unknown as Record<string, never>, data as unknown as Record<string, never>, RECEIPT_FIELDS.map(([f, l]) => [f, l, format(f)] as [string, string, (v: unknown) => string | null]))
     : [];
   // Gemeldeter Zeitraum: Rückfrage, wenn sich etwas ändert, das die Voranmeldung verschiebt (alter oder neuer Belegdatum)
-  const vatRelevant = booking || changes.some((c) => VAT_FIELDS.has(c.field));
+  const vatRelevant = booking || changes.some((c) => VAT_FIELDS.has(c.field) && !(c.field === "reverseCharge" && !isReverse(existing.reverseCharge) && !isReverse(data.reverseCharge)));
   const filed = logged && vatRelevant ? await filedPeriodForDates([existing.receiptDate, data.receiptDate]) : null;
   if (filed && !opts.confirmed)
     return {
