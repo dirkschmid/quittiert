@@ -39,3 +39,11 @@ export function bookingProblems(d: z.infer<typeof receiptDraftSchema>): Record<s
   if (!d.skr03Account) p.skr03Account = ["Kategorie erforderlich. Unsicher? Markier den Beleg als Klärungsbedarf."];
   return { ...p, ...entertainmentProblems(d.skr03Account, d.entertainmentOccasion, d.entertainmentGuests) };
 }
+
+const FIELD_NAMES: Record<string, string> = { supplierName: "Lieferant", receiptDate: "Belegdatum", grossAmount: "Betrag", skr03Account: "Kategorie", entertainmentOccasion: "Anlass", entertainmentGuests: "Gäste" };
+
+/** Meldung mit den Namen der offenen Felder: „Zum Verbuchen fehlt noch: Anlass und Gäste.“ */
+export function bookingMessage(problems: Record<string, string[]>): string {
+  const names = Object.keys(problems).map((k) => FIELD_NAMES[k] ?? k);
+  return `Zum Verbuchen fehlt noch: ${new Intl.ListFormat("de-DE").format(names)}.`;
+}

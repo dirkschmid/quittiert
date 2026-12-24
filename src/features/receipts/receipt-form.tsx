@@ -55,8 +55,9 @@ function OcrBadge({ show, exact }: { show: boolean; exact?: boolean }) {
   // Aus einer E-Rechnung übernommene Werte sind nicht „erkannt“, sondern exakt gelesen
   if (exact)
     return (
-      <Badge variant="success">
-        <BadgeCheck aria-hidden /> aus E-Rechnung
+      // Kurz, damit es neben die Beschriftung passt; woher die Werte kommen, steht im Kasten darüber
+      <Badge variant="success" title="Aus der E-Rechnung übernommen">
+        <BadgeCheck aria-hidden /> exakt
       </Badge>
     );
   return (
@@ -66,6 +67,16 @@ function OcrBadge({ show, exact }: { show: boolean; exact?: boolean }) {
     </Badge>
   );
 }
+
+/** Felder, an denen das Verbuchen scheitern kann, in der Reihenfolge des Formulars */
+const FIELD_IDS = [
+  ["supplierName", "receipt-supplier"],
+  ["receiptDate", "receipt-date"],
+  ["grossAmount", "receipt-gross"],
+  ["skr03Account", "receipt-category"],
+  ["entertainmentOccasion", "ent-occasion"],
+  ["entertainmentGuests", "ent-guests"],
+] as const;
 
 export function ReceiptForm({
   receipt,
@@ -180,6 +191,11 @@ export function ReceiptForm({
       if (!res.ok) {
         setErrors(res.fieldErrors ?? {});
         toast.error(res.message);
+        // Am Handy liegt das offene Feld oft außerhalb des Bildes: hinspringen statt suchen lassen
+        const first = FIELD_IDS.find(([k]) => res.fieldErrors?.[k]);
+        const el = first && document.getElementById(first[1]);
+        el?.focus({ preventScroll: true });
+        el?.scrollIntoView({ block: "center" });
         return;
       }
       setErrors({});
@@ -353,7 +369,7 @@ export function ReceiptForm({
                   · {receipt.ocr.source === "pdf-text" ? "aus der PDF-Textebene" : `per OCR (${Math.round(receipt.ocr.confidence ?? 0)} % Konfidenz)`}
                 </span>
               </p>
-              <p className="text-xs text-muted-foreground">Kurz mit dem Beleg links vergleichen, dann verbuchen.</p>
+              <p className="text-xs text-muted-foreground">Kurz mit dem Beleg vergleichen, dann verbuchen.</p>
             </div>
           </div>
         )}
@@ -640,7 +656,7 @@ export function ReceiptForm({
             </DropdownMenuContent>
           </DropdownMenu>
         )}
-        <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2 max-md:flex-nowrap">
+        <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2 max-md:flex-1 max-md:flex-nowrap">
           {isOpen && (
             <Popover open={clarifyOpen} onOpenChange={setClarifyOpen}>
               <PopoverTrigger asChild>
@@ -675,11 +691,11 @@ export function ReceiptForm({
             </Popover>
           )}
           {isOpen ? (
-            <Button onClick={() => submit(true)} className="max-md:h-11" disabled={pending}>
+            <Button onClick={() => submit(true)} className="max-md:h-11 max-md:flex-1" disabled={pending}>
               {pending ? <Spinner /> : <Check />} Verbuchen{nextInboxId ? " & weiter" : ""}
             </Button>
           ) : (
-            <Button onClick={() => submit(false, { close: true })} className="max-md:h-11" disabled={pending || !dirty}>
+            <Button onClick={() => submit(false, { close: true })} className="max-md:h-11 max-md:flex-1" disabled={pending || !dirty}>
               {pending && <Spinner />} Speichern
             </Button>
           )}

@@ -7,7 +7,7 @@ import { parseDecimal } from "@/lib/calc";
 import { fromDateInput, toDateInput, todayInput } from "@/lib/dates";
 import { diffFields, filedPeriodForDates, logChange } from "@/lib/server/change-log";
 import { deleteReceiptFile } from "@/lib/server/receipt-storage";
-import { bookingProblems, receiptDraftSchema } from "./schema";
+import { bookingMessage, bookingProblems, receiptDraftSchema } from "./schema";
 import type { ReceiptDraft } from "./types";
 
 const nn = (v: string) => (v.trim() ? v.trim() : null);
@@ -55,7 +55,7 @@ export async function saveReceipt(id: string, input: ReceiptDraft, opts: { book:
   const d = parsed.data;
   if (opts.book) {
     const problems = bookingProblems(d);
-    if (Object.keys(problems).length) return { ok: false, message: "Zum Verbuchen fehlen Angaben.", fieldErrors: problems };
+    if (Object.keys(problems).length) return { ok: false, message: bookingMessage(problems), fieldErrors: problems };
   }
   const note = opts.clarify?.trim() ?? "";
   if (opts.clarify !== undefined && (note.length < 3 || note.length > 300))
