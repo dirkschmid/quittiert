@@ -429,7 +429,10 @@ model Document {
   /// Archivierte PDF ist eine ZUGFeRD-Rechnung (PDF/A-3 mit eingebetteter factur-x.xml)
   archivedPdfZugferd Boolean @default(false)
   archivedAt        DateTime?
+  /// Zeitpunkt des Festschreibens (historischer Name), kein Nachweis für den Versand
   sentAt            DateTime?
+  /// Von Hand als versendet markiert (die App verschickt nicht selbst). null = noch nicht markiert
+  dispatchedAt      DateTime?
   acceptedAt        DateTime? // Angebot angenommen / abgelehnt (Statuswechsel)
   /// Angebote nachfassen: zuletzt nachgefasst und wie oft (zählt nicht zum Inhalt, daher nicht im GoBD-Trigger)
   followedUpAt      DateTime?

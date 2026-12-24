@@ -14,7 +14,7 @@ import { listTemplates } from "@/features/templates/queries";
 import { listConditionBlocks } from "@/features/conditions/queries";
 import { rowToDraft, type DocumentRow } from "./mappers";
 import { paymentMethodLabel } from "@/lib/payments";
-import { effectiveStatus, isOverdue } from "./status";
+import { effectiveStatus, isOverdue, isUndispatched } from "./status";
 import { nextDunningLevel } from "@/lib/dunning";
 import { quoteRevisionInfo } from "./revision-queries";
 import type { DocumentKind, DocumentStatusValue, DocumentType } from "./types";
@@ -27,8 +27,8 @@ export async function listDocuments(kind: DocumentKind) {
     select: {
       id: true, type: true, number: true, status: true, issueDate: true, dueDate: true, validUntil: true,
       sourceDocument: { select: { number: true } },
-      buyerName: true, grossTotal: true, netTotal: true, paidAmount: true, leitwegId: true, createdAt: true, legacy: true,
-      sentAt: true, followedUpAt: true, rejectionReason: true, structure: true, acceptedOptions: true,
+      buyerName: true, grossTotal: true, netTotal: true, paidAmount: true, leitwegId: true, createdAt: true, legacy: true, finalizedAt: true,
+      sentAt: true, dispatchedAt: true, followedUpAt: true, rejectionReason: true, structure: true, acceptedOptions: true,
       derivedDocuments: { select: { id: true, number: true, type: true } },
       supersededBy: { select: { id: true, number: true, status: true } },
       dunningNotices: { select: { level: true } },
@@ -43,6 +43,8 @@ export async function listDocuments(kind: DocumentKind) {
     type,
     number: r.number,
     legacy: r.legacy,
+    /** Festgeschrieben, aber noch nicht als versendet markiert */
+    undispatched: isUndispatched(r.status, r.finalizedAt, r.dispatchedAt),
     status: r.status as DocumentStatusValue,
     effectiveStatus: effectiveStatus(kind, r.status as DocumentStatusValue, r.dueDate, now),
     issueDate: r.issueDate.toISOString(),
@@ -58,7 +60,7 @@ export async function listDocuments(kind: DocumentKind) {
     cancelledBy: r.derivedDocuments.find((d) => d.type === "CANCELLATION") ?? null,
     cancels: type === "CANCELLATION" ? (r.sourceDocument?.number ?? null) : null,
     /** Angebote: braucht es eine Erinnerung? (gleiche Regel wie im Dashboard) */
-    followUp: kind === "QUOTE" ? followUpState({ status: r.status, validUntil: r.validUntil, sentAt: r.sentAt, issueDate: r.issueDate, followedUpAt: r.followedUpAt }, now) : ({ due: false } as const),
+    followUp: kind === "QUOTE" ? followUpState({ status: r.status, validUntil: r.validUntil, sentAt: r.dispatchedAt ?? r.sentAt, issueDate: r.issueDate, followedUpAt: r.followedUpAt }, now) : ({ due: false } as const),
     followedUpAt: r.followedUpAt?.toISOString() ?? null,
     rejectionReason: r.rejectionReason,
     /** Angebote: Optionen, nach denen „Angenommen“ fragt, und die schon beauftragten */
@@ -108,11 +110,13 @@ export async function getDocument(id: string) {
     smallBusiness: d.smallBusiness,
     paidAt: d.paidAt?.toISOString() ?? null,
     acceptedAt: d.acceptedAt?.toISOString() ?? null,
-    sentAt: d.sentAt?.toISOString() ?? null,
+    /** Von Hand als versendet markiert */
+    dispatchedAt: d.dispatchedAt?.toISOString() ?? null,
+    undispatched: isUndispatched(d.status, d.finalizedAt, d.dispatchedAt),
     followUp: {
       at: d.followedUpAt?.toISOString() ?? null,
       count: d.followUpCount,
-      state: d.type === "QUOTE" ? followUpState({ status: d.status, validUntil: d.validUntil, sentAt: d.sentAt, issueDate: d.issueDate, followedUpAt: d.followedUpAt }) : ({ due: false } as const),
+      state: d.type === "QUOTE" ? followUpState({ status: d.status, validUntil: d.validUntil, sentAt: d.dispatchedAt ?? d.sentAt, issueDate: d.issueDate, followedUpAt: d.followedUpAt }) : ({ due: false } as const),
     },
     /** Beauftragte Optionen (Kennungen) */
     acceptedOptions: [...parseAcceptedOptions(d.acceptedOptions)],

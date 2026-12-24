@@ -126,6 +126,7 @@ export async function seedDemo(db: PrismaClient) {
         paidAmount: opts.paidAt ? calc.gross : 0,
         paidAt: opts.paidAt ?? null,
         sentAt: opts.number ? opts.issue : null,
+        dispatchedAt: opts.number ? opts.issue : null,
         acceptedAt: opts.status === "ACCEPTED" || opts.status === "REJECTED" ? addDays(opts.issue, 5) : null,
         sellerIban: opts.number ? company?.iban : null,
         sellerBic: opts.number ? company?.bic : null,
@@ -279,6 +280,7 @@ export async function seedDemo(db: PrismaClient) {
         taxTotal: calc.tax,
         grossTotal: calc.gross,
         sentAt: issue,
+        dispatchedAt: issue,
         acceptedAt: addDays(issue, 6),
         items: {
           create: lines.map((it, i) => ({

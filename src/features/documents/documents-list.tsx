@@ -231,6 +231,7 @@ function DocumentRow({ row: r, group, kind, base, icon, onRemoved }: { row: Docu
           <ArrowRight className="size-3" /> storniert durch {r.cancelledBy.number}
         </span>
       )}
+      {r.undispatched && <span className="shrink-0 text-xs text-status-open">nicht versendet</span>}
       {r.cancels && <span className="num shrink-0 text-xs">Storno zu {r.cancels}</span>}
       {r.supersededBy && (
         <span className="num inline-flex shrink-0 items-center gap-1 text-xs">
@@ -429,7 +430,7 @@ function RowStatus({ row, kind }: { row: DocumentListRow; kind: DocumentKind }) 
         : [];
   // Ersetzte Angebote ändern ihren Status nur über „Verknüpfung lösen“ auf der Detailseite
   const editable = row.status !== "DRAFT" && row.status !== "CANCELLED" && row.status !== "SUPERSEDED" && options.length > 0;
-  if (!editable) return <StatusBadge status={status} kind={badgeKind} />;
+  if (!editable) return <StatusBadge status={status} kind={badgeKind} undispatched={row.undispatched} />;
 
   const change = (next: DocumentStatusValue) => {
     // Absagen fragen nach dem Grund (Annahmequote)
@@ -452,7 +453,7 @@ function RowStatus({ row, kind }: { row: DocumentListRow; kind: DocumentKind }) 
       )}
       <DropdownMenu>
         <DropdownMenuTrigger className="group/status -m-1 inline-flex items-center gap-0.5 rounded-lg p-1 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring" aria-label={`${statusLabel(status, badgeKind)}: Status ändern (${row.number ?? "Entwurf"})`}>
-          <StatusBadge status={status} kind={badgeKind} />
+          <StatusBadge status={status} kind={badgeKind} undispatched={row.undispatched} />
           <ChevronDown className="size-3 text-muted-foreground opacity-0 transition-opacity group-hover/status:opacity-100 group-focus-visible/status:opacity-100 group-aria-expanded/status:opacity-100" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="w-60">

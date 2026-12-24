@@ -51,7 +51,7 @@ export function ListRow({
   className?: string;
 }) {
   return (
-    <li className={cn("relative flex flex-wrap items-center gap-x-4 gap-y-2 border-t px-4 py-3.5 transition-colors first:border-t-0 hover:bg-accent/40 has-aria-expanded:bg-accent/40 sm:px-6", className)}>
+    <li className={cn("relative flex flex-wrap items-center gap-x-4 gap-y-2 sm:max-xl:gap-x-3 border-t px-4 py-3.5 transition-colors first:border-t-0 hover:bg-accent/40 has-aria-expanded:bg-accent/40 sm:px-6", className)}>
       {leading && <div className="order-0 shrink-0">{leading}</div>}
       <div className="order-1 min-w-0 flex-1 basis-28">
         {href ? (
@@ -66,18 +66,18 @@ export function ListRow({
         {subtitle && <div className="mt-0.5 truncate text-sm text-muted-foreground">{subtitle}</div>}
       </div>
       {amount !== undefined && (
-        <div className="order-2 ml-auto text-right sm:order-4 sm:ml-0 sm:min-w-28">
+        <div className="order-2 ml-auto text-right sm:order-4 sm:ml-0 sm:min-w-24 xl:min-w-28">
           <p className={cn("amount text-sm font-bold", amountClassName)}>{amount}</p>
           {amountNote && <p className="num text-xs text-muted-foreground">{amountNote}</p>}
         </div>
       )}
       {/* Handy: Datum/Frist und Aktion teilen sich die zweite Zeile, statt je eine eigene zu belegen */}
       {meta && <div aria-hidden className="order-3 h-0 basis-full sm:hidden" />}
-      {meta && <p className={cn("num order-3 min-w-0 flex-1 text-sm sm:order-2 sm:w-44 sm:flex-none xl:w-52", META_TONES[metaTone])}>{meta}</p>}
-      {status && <div className="relative z-10 order-5 hidden sm:block sm:w-32">{status}</div>}
+      {meta && <p className={cn("num order-3 min-w-0 flex-1 text-sm sm:order-2 sm:w-36 sm:flex-none xl:w-52", META_TONES[metaTone])}>{meta}</p>}
+      {status && <div className="relative z-10 order-5 hidden sm:block sm:w-28 xl:w-32">{status}</div>}
       <div className={cn("relative z-10 ml-auto flex items-center gap-1 sm:order-6 sm:ml-0", amount === undefined && action === undefined ? "order-2" : "order-6")}>
         {/* Feste Breite, damit die Beträge in allen Gruppen untereinander stehen */}
-        {action !== undefined && <div className="flex justify-end sm:w-36">{action}</div>}
+        {action !== undefined && <div className={cn("flex justify-end sm:w-36", status && "sm:max-xl:w-auto sm:max-xl:empty:hidden")}>{action}</div>}
         {menu}
       </div>
     </li>
