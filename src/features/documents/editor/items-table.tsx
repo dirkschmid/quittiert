@@ -84,13 +84,14 @@ function QuantityInput({ item, allowRange, onChange }: { item: DraftItem; allowR
   );
 }
 
-function formatOnBlur(raw: string, fraction: number) {
+export function formatOnBlur(raw: string, fraction: number) {
   if (!raw.trim()) return raw;
   let s = raw.replace(/\s|€|%/g, "");
   if (s.includes(",")) s = s.replace(/\./g, "").replace(",", ".");
   const n = Number(s);
   if (!Number.isFinite(n)) return raw;
-  return n.toLocaleString("de-DE", { minimumFractionDigits: fraction, maximumFractionDigits: Math.max(fraction, 4) });
+  // Tausenderpunkt nur mit Nachkommastellen: „1.500“ ohne Komma liest parseDecimal als 1,5
+  return n.toLocaleString("de-DE", { minimumFractionDigits: fraction, maximumFractionDigits: Math.max(fraction, 4), useGrouping: fraction > 0 });
 }
 
 export function ItemsTable({

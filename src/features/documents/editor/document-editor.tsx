@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useId, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRightLeft, CheckCircle2, Eye, EyeOff, FileCode2, FileDown, FileUp, ListTree, Lock, Maximize2, Minimize2, MoreHorizontal, Pencil, Repeat, Settings2, Timer, Trash2, Sparkles, Info } from "lucide-react";
+import { ArrowLeft, ArrowRightLeft, CheckCircle2, Eye, EyeOff, FileCode2, FileDown, FileUp, ListTree, Lock, Maximize2, Minimize2, MoreHorizontal, Pencil, Repeat, Settings2, Timer, Trash2, Smartphone, Sparkles, Info } from "lucide-react";
 import { useStoredPreference } from "@/lib/client/use-stored-preference";
 import { draftToYaml } from "@/lib/document-yaml";
 import { toast } from "sonner";
@@ -40,6 +40,7 @@ import { renderNumber } from "@/lib/number-format";
 import type { BillingLine } from "@/lib/time-billing";
 import { BillTimeDialog } from "@/features/time/bill-time-dialog";
 import { checkXRechnung } from "@/lib/xrechnung-check";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 import { HelpHint } from "@/components/help/help-hint";
 import { FieldLabelWithHelp } from "@/components/help/field-label-with-help";
@@ -47,6 +48,7 @@ import { convertQuoteToInvoice, deleteDraft, finalizeDocument, saveDocument } fr
 import { draftItemsToCalc, draftToRenderInput, draftToXRechnungInput } from "../mappers";
 import type { EditorContext, EditorCustomer } from "../queries";
 import { type DocumentDraft, newItem, ZERO_RATE_CATEGORIES } from "../types";
+import { finalizeRequirements } from "../requirements";
 import { addReceiptItem, type BillableReceipt, receiptToItem, swapReceiptLanguage } from "../receipt-lines";
 import { XRechnungCheckList } from "../xrechnung-check-list";
 import { CustomerCombobox } from "./customer-combobox";
@@ -64,6 +66,7 @@ import { OutlineEditor } from "./outline-editor";
 import { YamlImportDialog } from "./yaml-import-dialog";
 import { allSections, EMPTY_STRUCTURE, isEmptyStructure, newPart, newSection, normalizeOutline, type DocumentStructure } from "../structure";
 import { TotalsCard } from "./totals-card";
+import { InvoiceMobile } from "./mobile/invoice-mobile";
 import { PaymentPlanField } from "./payment-plan-field";
 import { SmallBusinessNotice } from "./small-business-notice";
 import { forecastSmallBusiness } from "@/lib/small-business-guard";
@@ -281,6 +284,16 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
     });
   }, [draft, persist, id, router, base]);
 
+  /** Handy-Ansicht: zurück zur Liste, auf Wunsch vorher speichern */
+  const leave = (keep: boolean) => {
+    if (!keep) return router.push(base);
+    startTransition(async () => {
+      if (!(await persist(draft))) return;
+      toast.success("Entwurf gespeichert");
+      router.push(base);
+    });
+  };
+
   const finalize = () =>
     startTransition(async () => {
       const docId = dirty || !id ? await persist(draft) : id;
@@ -400,6 +413,338 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
     .join(" · ");
   const title = isInvoice ? (id ? "Rechnungsentwurf" : "Neue Rechnung") : id ? "Angebotsentwurf" : "Neues Angebot";
 
+  const originLine = (source || revisionOf) && (
+    <>
+      {source && (
+        <>
+          {source.type === "INVOICE" ? "Korrektur zu " : "aus "}
+          <Link href={source.type === "INVOICE" ? `/rechnungen/${source.id}` : `/angebote/${source.id}`} className="num underline-offset-2 hover:underline">
+            {source.number ?? "Angebotsentwurf"}
+          </Link>
+        </>
+      )}
+      {revisionOf && (
+        <>
+          {source && " · "}
+          {"neue Fassung von "}
+          <Link href={`/angebote/${revisionOf.id}`} className="num underline-offset-2 hover:underline">
+            {revisionOf.number}
+          </Link>
+        </>
+      )}
+    </>
+  );
+  const itemNotices = (
+    <>
+      {limitExceedance && <WeeklyLimitNotice exceedance={limitExceedance} />}
+      {errors.items?.[0] && <FieldError>{errors.items[0]}</FieldError>}
+      {pendingEntries.length > 0 && (
+        <p className="text-xs text-muted-foreground">
+          <span className="num">{pendingEntries.length}</span> Zeiteinträge gelten nach dem Speichern als abgerechnet.
+        </p>
+      )}
+    </>
+  );
+  /** Frische Installation: ohne Firmendaten kein Absender und keine gewählte Besteuerung */
+  const companyNotice = !company && (
+    <div role="status" className="flex flex-wrap items-start gap-3 rounded-lg border border-status-open/30 bg-status-open-bg p-3 text-sm">
+      <Info className="mt-0.5 size-4 shrink-0 text-status-open" aria-hidden />
+      <p className="min-w-0 flex-1">
+        <span className="font-medium">Erst noch deine Firmendaten.</span> Ohne sie fehlt der Absender, und die App weiß nicht, ob du Kleinunternehmer bist (Rechnungen ohne Umsatzsteuer) oder 19 % ausweist. Den Entwurf kannst du schon anlegen und speichern.
+      </p>
+      <Button asChild size="sm" variant="outline">
+        <Link href="/einstellungen">Firmendaten eintragen</Link>
+      </Button>
+    </div>
+  );
+  const buyerFields = (
+    <div className="grid grid-cols-6 gap-2">
+      <Input className="col-span-6" value={draft.buyer.name} onChange={(e) => setBuyer({ name: e.target.value })} placeholder="Firma / Name" aria-label="Empfänger" aria-invalid={!!errors.buyer || undefined} />
+      <Input className="col-span-6" value={draft.buyer.contact} onChange={(e) => setBuyer({ contact: e.target.value })} placeholder="z. Hd. Ansprechpartner" aria-label="Ansprechpartner" />
+      <Input className="col-span-6" value={draft.buyer.street} onChange={(e) => setBuyer({ street: e.target.value })} placeholder="Straße & Hausnummer" aria-label="Straße" />
+      <Input className="num col-span-2" value={draft.buyer.zip} onChange={(e) => setBuyer({ zip: e.target.value })} placeholder="PLZ" aria-label="PLZ" />
+      <Input className="col-span-3" value={draft.buyer.city} onChange={(e) => setBuyer({ city: e.target.value })} placeholder="Ort" aria-label="Ort" />
+      <Input className="col-span-1 uppercase" value={draft.buyer.countryCode} maxLength={2} onChange={(e) => setBuyer({ countryCode: e.target.value.toUpperCase() })} aria-label="Land" />
+      <Input className="col-span-3" type="email" value={draft.buyer.email} onChange={(e) => setBuyer({ email: e.target.value })} placeholder="E-Mail" aria-label="E-Mail" />
+      <Input className="num col-span-3 uppercase" value={draft.buyer.vatId} onChange={(e) => setBuyer({ vatId: e.target.value.toUpperCase() })} placeholder="USt-IdNr." aria-label="USt-IdNr. Käufer" />
+    </div>
+  );
+  const timeImport = isInvoice && openMinutes > 0 && (
+    <BillTimeDialog
+      ctx={{
+        customers: context.customers
+          .filter((c) => c.openMinutes > 0 && (!draft.customerId || c.id === draft.customerId))
+          .map((c) => ({ id: c.id, name: c.companyName ?? c.contactName ?? c.customerNumber, shortCode: c.shortCode })),
+      }}
+      initialCustomerId={draft.customerId}
+      smallBusiness={smallBusiness}
+      language={draft.language}
+      onInsert={insertTime}
+      trigger={
+        <Button type="button" variant="ghost" size="sm">
+          <Timer /> Zeiten übernehmen <span className="num text-muted-foreground">{formatHours(openMinutes, 1)}</span>
+        </Button>
+      }
+    />
+  );
+  const receiptImport = isInvoice && openReceipts.length > 0 && (
+    <ReceiptPicker receipts={openReceipts} smallBusiness={smallBusiness} onPick={insertReceipt} />
+  );
+  /** Grund für 0 % USt., wenn eine Position ohne Steuer steht */
+  const zeroRateFields = hasZeroRate && (
+    <div className="grid grid-cols-1 gap-4 rounded-lg border bg-muted/40 p-4 sm:grid-cols-2">
+      <Field>
+        <FieldLabel htmlFor="zero-rate-reason">Grund für 0 % USt.</FieldLabel>
+        <Select
+          value={zeroCategory}
+          onValueChange={(v) => set("items", draft.items.map((it) => (it.taxRate === "0" ? { ...it, taxCategory: v as typeof it.taxCategory } : it)))}
+        >
+          <SelectTrigger id="zero-rate-reason" className="w-full">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {ZERO_RATE_CATEGORIES.map((z) => (
+              <SelectItem key={z.value} value={z.value}>
+                {z.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </Field>
+      {zeroCategory === "E" && (
+        <Field>
+          <FieldLabel htmlFor="tax-exemption-reason">Befreiungsgrund (erscheint auf dem Dokument)</FieldLabel>
+          <Input id="tax-exemption-reason" value={draft.taxExemptionReason} onChange={(e) => set("taxExemptionReason", e.target.value)} placeholder="Steuerfrei nach § 4 Nr. … UStG" aria-invalid={!!errors.taxExemptionReason || undefined} />
+          {errors.taxExemptionReason && <FieldError>{errors.taxExemptionReason[0]}</FieldError>}
+        </Field>
+      )}
+    </div>
+  );
+  /** Selten geändert: Sprache, Design, Steuerart, E-Rechnung */
+  const moreFields = (
+    <div className="space-y-6">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <Field>
+          <FieldTitle>Sprache</FieldTitle>
+          <ToggleGroup type="single" variant="outline" aria-label="Sprache" value={draft.language} onValueChange={(v) => v && setDraft((d) => withLanguage(d, v as DocumentDraft["language"]))} className="w-full">
+            {DOC_LANGUAGES.map((l) => (
+              <ToggleGroupItem key={l.value} value={l.value} className="flex-1">
+                {l.label}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+        </Field>
+        <Field>
+          <FieldLabel htmlFor="doc-template">Design</FieldLabel>
+          <Select value={draft.templateId ?? ""} onValueChange={(v) => set("templateId", v)}>
+            <SelectTrigger id="doc-template" className="w-full">
+              <SelectValue placeholder="Standardvorlage" />
+            </SelectTrigger>
+            <SelectContent>
+              {context.templates.map((t) => (
+                <SelectItem key={t.id} value={t.id}>
+                  {/* Mini-Vorschau der Design-Variante in der Farbe der Vorlage */}
+                  <TemplateThumb preset={presetOf(t.config)} color={t.config.primaryColor} className="w-3.5 shrink-0" />
+                  {t.name}
+                  <span className="text-xs text-muted-foreground">
+                    {TEMPLATE_PRESETS[presetOf(t.config)].label}
+                    {t.isDefault && " · Standard"}
+                  </span>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
+        {/* Kleinunternehmer: Reverse Charge nur zeigen, wenn es der Kunde schon mitbringt */}
+        {(!smallBusiness || reverseCharge) && (
+          <Field>
+            <FieldLabelWithHelp htmlFor="tax-mode" help="reverse-charge">
+              Steuerart
+            </FieldLabelWithHelp>
+            <Select value={reverseCharge ? "RC" : "STD"} onValueChange={(v) => setReverseCharge(v === "RC")}>
+              <SelectTrigger id="tax-mode" className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="STD">{smallBusiness ? "Kleinunternehmer" : "Umsatzsteuer"}</SelectItem>
+                <SelectItem value="RC">Reverse Charge (Firma im EU-Ausland)</SelectItem>
+              </SelectContent>
+            </Select>
+          </Field>
+        )}
+      </div>
+      {isInvoice && (
+        <div className="space-y-4 border-t pt-6">
+          <p className="text-sm text-muted-foreground">
+            Für E-Rechnung und Zuordnung beim Kunden. Nur nötig, wenn dein Kunde danach fragt.
+          </p>
+          <EInvoiceFields draft={draft} set={set} customerHasLeitweg={!!context.customers.find((c) => c.id === draft.customerId)?.leitwegId} />
+        </div>
+      )}
+    </div>
+  );
+  const conditionsList = (
+    <ConditionsList id="doc-conditions" lines={structure.conditions} onChange={(v) => setStructure({ conditions: v })} blocks={context.conditionBlocks} lang={draft.language} placeholders={placeholders} />
+  );
+  const menuItems = (
+    <>
+      {id && (
+        <DropdownMenuItem asChild>
+          <a href={`/api/dokumente/${id}/pdf?inline`} target="_blank" rel="noreferrer">
+            <FileDown /> PDF-Vorschau öffnen
+          </a>
+        </DropdownMenuItem>
+      )}
+      {context.advanced && (
+        <DropdownMenuItem onSelect={copyYaml}>
+          <FileCode2 /> Als YAML kopieren
+        </DropdownMenuItem>
+      )}
+      {!isInvoice && (
+        <DropdownMenuItem onSelect={convert} disabled={pending}>
+          <ArrowRightLeft /> Abrechnen
+        </DropdownMenuItem>
+      )}
+      {/* Abos nur, wenn sie zur Arbeitsweise gehören (Entscheidung E5) */}
+      {isInvoice && company?.usesRecurring !== false && (
+        <DropdownMenuItem onSelect={() => setRecurringOpen(true)}>
+          <Repeat /> Als Abo speichern
+        </DropdownMenuItem>
+      )}
+      <DropdownMenuSeparator />
+      <DropdownMenuItem variant="destructive" onSelect={() => setConfirmDelete(true)}>
+        <Trash2 /> {id ? "Entwurf löschen" : "Verwerfen"}
+      </DropdownMenuItem>
+    </>
+  );
+  /** Rückfragen, für beide Ansichten dieselben */
+  const dialogs = (
+    <>
+      {isInvoice && recurringOpen && (
+        <SaveAsRecurringDialog open={recurringOpen} onOpenChange={setRecurringOpen} draft={draft} customerName={context.customers.find((c) => c.id === draft.customerId)?.companyName ?? draft.buyer.name} />
+      )}
+      <AlertDialog open={confirmFinalize} onOpenChange={setConfirmFinalize}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-1">
+              {isInvoice ? "Rechnung festschreiben?" : "Angebot festschreiben?"}
+              {isInvoice && <HelpHint id="festschreiben" />}
+            </AlertDialogTitle>
+            <AlertDialogDescription asChild>
+              <div className="space-y-2">
+                <p>
+                  {isInvoice ? "Die Rechnung" : "Das Angebot"} bekommt die Nummer <span className="num font-medium text-foreground">{expectedNumber}</span>
+                  {isInvoice ? ". Danach ist die Rechnung amtlich. Vertippt? Kein Problem: Storno und neue Rechnung, so ist es vorgesehen." : " und gilt als gesendet."}
+                </p>
+                {revisionOf && (
+                  <p>
+                    <span className="num font-medium text-foreground">{revisionOf.number}</span> gilt danach als ersetzt und zählt nicht mehr in deine Annahmequote.
+                  </p>
+                )}
+                {sbForecast && <SmallBusinessNotice forecast={sbForecast} onSwitch={switchToRegular} switching={switching} />}
+                {limitExceedance && (
+                  <p className="rounded-md bg-status-open-bg p-2 text-status-open">
+                    Wochenlimit: In KW {limitExceedance.over.map((w) => isoWeek(w.week)).join(", ")} liegst du mit dieser Rechnung über {formatLimitHours(limitExceedance.limit)} h. Du kannst trotzdem festschreiben.
+                  </p>
+                )}
+                {isInvoice && xrechnungRequired && checks.some((c) => !c.ok && c.level === "error") && (
+                  <p className={cn("rounded-md bg-status-open-bg p-2 text-status-open")}>
+                    Der E-Rechnung-Check hat noch offene Punkte. Das PDF ist trotzdem gültig, als E-Rechnung (ZUGFeRD und XRechnung) gibt es die Rechnung erst, wenn alles passt.
+                  </p>
+                )}
+              </div>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={pending}>Abbrechen</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(e) => {
+                e.preventDefault();
+                finalize();
+              }}
+              disabled={pending}
+            >
+              {pending && <Spinner />} Festschreiben
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{id ? "Entwurf löschen?" : "Änderungen verwerfen?"}</AlertDialogTitle>
+            <AlertDialogDescription>Der Entwurf hat noch keine Nummer. Du kannst ihn bedenkenlos löschen, im Nummernkreis entsteht keine Lücke.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Abbrechen</AlertDialogCancel>
+            <AlertDialogAction variant="destructive" onClick={remove}>
+              {id ? "Löschen" : "Verwerfen"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
+  );
+
+  // Neuer Editor fürs Handy: vorerst nur Rechnungen und nur, wer ihn einschaltet (Merker pro Browser)
+  const [mobileEditor, setMobileEditor] = useStoredPreference<boolean>("editor-handy", false);
+  const isMobile = useIsMobile();
+  const [panelOpen, setPanelOpen] = useState(false);
+  if (isInvoice && mobileEditor && (isMobile || panelOpen))
+    return (
+      <>
+        <InvoiceMobile
+          draft={draft}
+          setDraft={setDraft}
+          errors={errors}
+          calc={calc}
+          requirements={finalizeRequirements(draft, company)}
+          smallBusiness={smallBusiness}
+          reverseCharge={reverseCharge}
+          customers={context.customers}
+          onCustomer={selectCustomer}
+          projects={customerProjects}
+          catalog={catalog}
+          defaults={{
+            salutation: salutationFor(draft.buyer.contact, draft.language),
+            intro: templateText(template, "intro", true, draft.language, company?.legalForm),
+            closing: templateText(template, "closing", true, draft.language, company?.legalForm),
+          }}
+          onSalutation={(salutation) => setStructure({ salutation })}
+          slots={{
+            origin: originLine,
+            menu: menuItems,
+            companyNotice,
+            moreFields,
+            zeroRateFields,
+            conditions: conditionsList,
+            outline: draft.structure && <OutlineEditor structure={draft.structure} items={draft.items} lines={calc.lines} onChange={setOutline} isQuote={false} table={{ smallBusiness, services: catalog, reverseCharge }} />,
+            imports: (
+              <>
+                {timeImport}
+                {receiptImport}
+              </>
+            ),
+            notices: itemNotices,
+            eInvoice: <XRechnungCheckList results={checks} optional={!xrechnungRequired} />,
+            preview: <FitPreview mobileButton="Vorschau ansehen" inlineHidden template={template} model={model} label="Rechnung, Vorschau" />,
+          }}
+          moreSummary={moreSummary}
+          status={pending ? "Speichert …" : dirty ? "Noch nicht gespeichert" : id ? "Entwurf, gespeichert" : "Neuer Entwurf"}
+          canSave={!pending && (dirty || !id)}
+          pending={pending}
+          dirty={dirty}
+          onSave={save}
+          onLeave={leave}
+          onFinalize={() => setConfirmFinalize(true)}
+          onClassic={() => setMobileEditor(false)}
+          onPanel={setPanelOpen}
+        />
+        {dialogs}
+      </>
+    );
+
   return (
     <div className="space-y-6 max-md:pb-16" onFocusCapture={(e) => setActiveAnchor(fieldOf(e.target))} onBlurCapture={() => setActiveAnchor(null)}>
       {/* Kopfzeile */}
@@ -430,22 +775,7 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
             ) : (
               "Die Nummer gibt es beim Festschreiben."
             )}
-            {source && (
-              <>
-                {source.type === "INVOICE" ? " · Korrektur zu " : " · aus "}
-                <Link href={source.type === "INVOICE" ? `/rechnungen/${source.id}` : `/angebote/${source.id}`} className="num underline-offset-2 hover:underline">
-                  {source.number ?? "Angebotsentwurf"}
-                </Link>
-              </>
-            )}
-            {revisionOf && (
-              <>
-                {" · neue Fassung von "}
-                <Link href={`/angebote/${revisionOf.id}`} className="num underline-offset-2 hover:underline">
-                  {revisionOf.number}
-                </Link>
-              </>
-            )}
+            {originLine && <> · {originLine}</>}
           </p>
         </div>
         {/* Handy: feste Leiste über der Tab-Leiste, damit Speichern und Festschreiben beim Scrollen erreichbar bleiben */}
@@ -477,33 +807,7 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-56">
-              {id && (
-                <DropdownMenuItem asChild>
-                  <a href={`/api/dokumente/${id}/pdf?inline`} target="_blank" rel="noreferrer">
-                    <FileDown /> PDF-Vorschau öffnen
-                  </a>
-                </DropdownMenuItem>
-              )}
-              {context.advanced && (
-                <DropdownMenuItem onSelect={copyYaml}>
-                  <FileCode2 /> Als YAML kopieren
-                </DropdownMenuItem>
-              )}
-              {!isInvoice && (
-                <DropdownMenuItem onSelect={convert} disabled={pending}>
-                  <ArrowRightLeft /> Abrechnen
-                </DropdownMenuItem>
-              )}
-              {/* Abos nur, wenn sie zur Arbeitsweise gehören (Entscheidung E5) */}
-              {isInvoice && company?.usesRecurring !== false && (
-                <DropdownMenuItem onSelect={() => setRecurringOpen(true)}>
-                  <Repeat /> Als Abo speichern
-                </DropdownMenuItem>
-              )}
-              <DropdownMenuSeparator />
-              <DropdownMenuItem variant="destructive" onSelect={() => setConfirmDelete(true)}>
-                <Trash2 /> {id ? "Entwurf löschen" : "Verwerfen"}
-              </DropdownMenuItem>
+              {menuItems}
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
@@ -512,14 +816,13 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
       <div className={cn("grid grid-cols-[minmax(0,1fr)] gap-6", previewMode === "wide" ? "xl:grid-cols-[minmax(0,1fr)_480px] 2xl:grid-cols-[minmax(0,1fr)_600px]" : "xl:grid-cols-[minmax(0,1fr)_380px]")}>
         <div className="min-w-0 space-y-6">
           {/* Frische Installation: ohne Firmendaten kein Absender und keine gewählte Besteuerung */}
-          {!company && (
-            <div role="status" className="flex flex-wrap items-start gap-3 rounded-lg border border-status-open/30 bg-status-open-bg p-3 text-sm">
-              <Info className="mt-0.5 size-4 shrink-0 text-status-open" aria-hidden />
-              <p className="min-w-0 flex-1">
-                <span className="font-medium">Erst noch deine Firmendaten.</span> Ohne sie fehlt der Absender, und die App weiß nicht, ob du Kleinunternehmer bist (Rechnungen ohne Umsatzsteuer) oder 19 % ausweist. Den Entwurf kannst du schon anlegen und speichern.
-              </p>
-              <Button asChild size="sm" variant="outline">
-                <Link href="/einstellungen">Firmendaten eintragen</Link>
+          {companyNotice}
+          {isInvoice && (
+            <div className="flex items-center gap-3 rounded-lg border bg-card p-3 text-sm md:hidden">
+              <Smartphone className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+              <p className="min-w-0 flex-1">Neu: Rechnungen Schritt für Schritt, fürs Handy gemacht.</p>
+              <Button type="button" variant="outline" onClick={() => setMobileEditor(true)}>
+                Ausprobieren
               </Button>
             </div>
           )}
@@ -558,16 +861,7 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
                   forceOpen={!!errors.buyer}
                   className="border-t-0"
                 >
-                  <div className="grid grid-cols-6 gap-2">
-                    <Input className="col-span-6" value={draft.buyer.name} onChange={(e) => setBuyer({ name: e.target.value })} placeholder="Firma / Name" aria-label="Empfänger" aria-invalid={!!errors.buyer || undefined} />
-                    <Input className="col-span-6" value={draft.buyer.contact} onChange={(e) => setBuyer({ contact: e.target.value })} placeholder="z. Hd. Ansprechpartner" aria-label="Ansprechpartner" />
-                    <Input className="col-span-6" value={draft.buyer.street} onChange={(e) => setBuyer({ street: e.target.value })} placeholder="Straße & Hausnummer" aria-label="Straße" />
-                    <Input className="num col-span-2" value={draft.buyer.zip} onChange={(e) => setBuyer({ zip: e.target.value })} placeholder="PLZ" aria-label="PLZ" />
-                    <Input className="col-span-3" value={draft.buyer.city} onChange={(e) => setBuyer({ city: e.target.value })} placeholder="Ort" aria-label="Ort" />
-                    <Input className="col-span-1 uppercase" value={draft.buyer.countryCode} maxLength={2} onChange={(e) => setBuyer({ countryCode: e.target.value.toUpperCase() })} aria-label="Land" />
-                    <Input className="col-span-3" type="email" value={draft.buyer.email} onChange={(e) => setBuyer({ email: e.target.value })} placeholder="E-Mail" aria-label="E-Mail" />
-                    <Input className="num col-span-3 uppercase" value={draft.buyer.vatId} onChange={(e) => setBuyer({ vatId: e.target.value.toUpperCase() })} placeholder="USt-IdNr." aria-label="USt-IdNr. Käufer" />
-                  </div>
+                  {buyerFields}
                 </Disclosure>
                 {/* Projekt nur, wenn der Kunde welche hat (DESIGN_PRINCIPLES §2); nach der Anschrift, die zum Kunden gehört (§5) */}
                 {customerProjects.length > 0 && (
@@ -694,27 +988,8 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
                 reverseCharge={reverseCharge}
                 extraActions={
                   <>
-                    {isInvoice && openMinutes > 0 && (
-                      <BillTimeDialog
-                        ctx={{
-                          customers: context.customers
-                            .filter((c) => c.openMinutes > 0 && (!draft.customerId || c.id === draft.customerId))
-                            .map((c) => ({ id: c.id, name: c.companyName ?? c.contactName ?? c.customerNumber, shortCode: c.shortCode })),
-                        }}
-                        initialCustomerId={draft.customerId}
-                        smallBusiness={smallBusiness}
-                        language={draft.language}
-                        onInsert={insertTime}
-                        trigger={
-                          <Button type="button" variant="ghost" size="sm">
-                            <Timer /> Zeiten übernehmen <span className="num text-muted-foreground">{formatHours(openMinutes, 1)}</span>
-                          </Button>
-                        }
-                      />
-                    )}
-                    {isInvoice && openReceipts.length > 0 && (
-                      <ReceiptPicker receipts={openReceipts} smallBusiness={smallBusiness} onPick={insertReceipt} />
-                    )}
+                    {timeImport}
+                    {receiptImport}
                     {!isInvoice && !hasParts && (
                       <Button type="button" variant="ghost" size="sm" onClick={splitIntoParts}>
                         <ListTree /> In Teile gliedern
@@ -724,60 +999,10 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
                 }
               />
               )}
-              {hasParts && isInvoice && openReceipts.length > 0 && <ReceiptPicker receipts={openReceipts} smallBusiness={smallBusiness} onPick={insertReceipt} />}
-              {hasParts && isInvoice && openMinutes > 0 && (
-                <BillTimeDialog
-                  ctx={{
-                    customers: context.customers
-                      .filter((c) => c.openMinutes > 0 && (!draft.customerId || c.id === draft.customerId))
-                      .map((c) => ({ id: c.id, name: c.companyName ?? c.contactName ?? c.customerNumber, shortCode: c.shortCode })),
-                  }}
-                  initialCustomerId={draft.customerId}
-                  smallBusiness={smallBusiness}
-                  onInsert={insertTime}
-                  trigger={
-                    <Button type="button" variant="ghost" size="sm">
-                      <Timer /> Zeiten übernehmen <span className="num text-muted-foreground">{formatHours(openMinutes, 1)}</span>
-                    </Button>
-                  }
-                />
-              )}
-              {limitExceedance && <WeeklyLimitNotice exceedance={limitExceedance} />}
-              {errors.items?.[0] && <FieldError>{errors.items[0]}</FieldError>}
-              {pendingEntries.length > 0 && (
-                <p className="text-xs text-muted-foreground">
-                  <span className="num">{pendingEntries.length}</span> Zeiteinträge gelten nach dem Speichern als abgerechnet.
-                </p>
-              )}
-              {hasZeroRate && (
-                <div className="grid grid-cols-1 gap-4 rounded-lg border bg-muted/40 p-4 sm:grid-cols-2">
-                  <Field>
-                    <FieldLabel htmlFor="zero-rate-reason">Grund für 0 % USt.</FieldLabel>
-                    <Select
-                      value={zeroCategory}
-                      onValueChange={(v) => set("items", draft.items.map((it) => (it.taxRate === "0" ? { ...it, taxCategory: v as typeof it.taxCategory } : it)))}
-                    >
-                      <SelectTrigger id="zero-rate-reason" className="w-full">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {ZERO_RATE_CATEGORIES.map((z) => (
-                          <SelectItem key={z.value} value={z.value}>
-                            {z.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </Field>
-                  {zeroCategory === "E" && (
-                    <Field>
-                      <FieldLabel htmlFor="tax-exemption-reason">Befreiungsgrund (erscheint auf dem Dokument)</FieldLabel>
-                      <Input id="tax-exemption-reason" value={draft.taxExemptionReason} onChange={(e) => set("taxExemptionReason", e.target.value)} placeholder="Steuerfrei nach § 4 Nr. … UStG" aria-invalid={!!errors.taxExemptionReason || undefined} />
-                      {errors.taxExemptionReason && <FieldError>{errors.taxExemptionReason[0]}</FieldError>}
-                    </Field>
-                  )}
-                </div>
-              )}
+              {hasParts && receiptImport}
+              {hasParts && timeImport}
+              {itemNotices}
+              {zeroRateFields}
             </CardContent>
           </Card>
 
@@ -837,7 +1062,7 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
               {isInvoice && (
                 <div className="lg:col-span-2" data-field="extra-conditions">
                   <Disclosure variant="plain" title="Hinweise und Bedingungen ergänzen" defaultOpen={structure.conditions.length > 0} className="border-t-0">
-                    <ConditionsList id="doc-conditions" lines={structure.conditions} onChange={(v) => setStructure({ conditions: v })} blocks={context.conditionBlocks} lang={draft.language} placeholders={placeholders} />
+                    {conditionsList}
                   </Disclosure>
                 </div>
               )}
@@ -856,66 +1081,7 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
             forceOpen={leitwegState(draft.leitwegId) === "invalid" || EINVOICE_FIELDS.some((k) => errors[k])}
             className="[&>button]:px-6 [&>button]:py-4 [&>div]:px-6 [&>div]:pb-6"
           >
-            <div className="space-y-6">
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <Field>
-                  <FieldTitle>Sprache</FieldTitle>
-                  <ToggleGroup type="single" variant="outline" aria-label="Sprache" value={draft.language} onValueChange={(v) => v && setDraft((d) => withLanguage(d, v as DocumentDraft["language"]))} className="w-full">
-                    {DOC_LANGUAGES.map((l) => (
-                      <ToggleGroupItem key={l.value} value={l.value} className="flex-1">
-                        {l.label}
-                      </ToggleGroupItem>
-                    ))}
-                  </ToggleGroup>
-                </Field>
-                <Field>
-                  <FieldLabel htmlFor="doc-template">Design</FieldLabel>
-                  <Select value={draft.templateId ?? ""} onValueChange={(v) => set("templateId", v)}>
-                    <SelectTrigger id="doc-template" className="w-full">
-                      <SelectValue placeholder="Standardvorlage" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {context.templates.map((t) => (
-                        <SelectItem key={t.id} value={t.id}>
-                          {/* Mini-Vorschau der Design-Variante in der Farbe der Vorlage */}
-                          <TemplateThumb preset={presetOf(t.config)} color={t.config.primaryColor} className="w-3.5 shrink-0" />
-                          {t.name}
-                          <span className="text-xs text-muted-foreground">
-                            {TEMPLATE_PRESETS[presetOf(t.config)].label}
-                            {t.isDefault && " · Standard"}
-                          </span>
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </Field>
-                {/* Kleinunternehmer: Reverse Charge nur zeigen, wenn es der Kunde schon mitbringt */}
-                {(!smallBusiness || reverseCharge) && (
-                  <Field>
-                    <FieldLabelWithHelp htmlFor="tax-mode" help="reverse-charge">
-                      Steuerart
-                    </FieldLabelWithHelp>
-                    <Select value={reverseCharge ? "RC" : "STD"} onValueChange={(v) => setReverseCharge(v === "RC")}>
-                      <SelectTrigger id="tax-mode" className="w-full">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="STD">{smallBusiness ? "Kleinunternehmer" : "Umsatzsteuer"}</SelectItem>
-                        <SelectItem value="RC">Reverse Charge (Firma im EU-Ausland)</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </Field>
-                )}
-              </div>
-              {isInvoice && (
-                <div className="space-y-4 border-t pt-6">
-                  <p className="text-sm text-muted-foreground">
-                    Für E-Rechnung und Zuordnung beim Kunden. Nur nötig, wenn dein Kunde danach fragt.
-                  </p>
-                  <EInvoiceFields draft={draft} set={set} customerHasLeitweg={!!context.customers.find((c) => c.id === draft.customerId)?.leitwegId} />
-                </div>
-              )}
-            </div>
+            {moreFields}
           </Disclosure>
         </div>
 
@@ -999,70 +1165,7 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
         </aside>
       </div>
 
-      {isInvoice && recurringOpen && (
-        <SaveAsRecurringDialog open={recurringOpen} onOpenChange={setRecurringOpen} draft={draft} customerName={context.customers.find((c) => c.id === draft.customerId)?.companyName ?? draft.buyer.name} />
-      )}
-      <AlertDialog open={confirmFinalize} onOpenChange={setConfirmFinalize}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle className="flex items-center gap-1">
-              {isInvoice ? "Rechnung festschreiben?" : "Angebot festschreiben?"}
-              {isInvoice && <HelpHint id="festschreiben" />}
-            </AlertDialogTitle>
-            <AlertDialogDescription asChild>
-              <div className="space-y-2">
-                <p>
-                  {isInvoice ? "Die Rechnung" : "Das Angebot"} bekommt die Nummer <span className="num font-medium text-foreground">{expectedNumber}</span>
-                  {isInvoice ? ". Danach ist die Rechnung amtlich. Vertippt? Kein Problem: Storno und neue Rechnung, so ist es vorgesehen." : " und gilt als gesendet."}
-                </p>
-                {revisionOf && (
-                  <p>
-                    <span className="num font-medium text-foreground">{revisionOf.number}</span> gilt danach als ersetzt und zählt nicht mehr in deine Annahmequote.
-                  </p>
-                )}
-                {sbForecast && <SmallBusinessNotice forecast={sbForecast} onSwitch={switchToRegular} switching={switching} />}
-                {limitExceedance && (
-                  <p className="rounded-md bg-status-open-bg p-2 text-status-open">
-                    Wochenlimit: In KW {limitExceedance.over.map((w) => isoWeek(w.week)).join(", ")} liegst du mit dieser Rechnung über {formatLimitHours(limitExceedance.limit)} h. Du kannst trotzdem festschreiben.
-                  </p>
-                )}
-                {isInvoice && xrechnungRequired && checks.some((c) => !c.ok && c.level === "error") && (
-                  <p className={cn("rounded-md bg-status-open-bg p-2 text-status-open")}>
-                    Der E-Rechnung-Check hat noch offene Punkte. Das PDF ist trotzdem gültig, als E-Rechnung (ZUGFeRD und XRechnung) gibt es die Rechnung erst, wenn alles passt.
-                  </p>
-                )}
-              </div>
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={pending}>Abbrechen</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={(e) => {
-                e.preventDefault();
-                finalize();
-              }}
-              disabled={pending}
-            >
-              {pending && <Spinner />} Festschreiben
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-
-      <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{id ? "Entwurf löschen?" : "Änderungen verwerfen?"}</AlertDialogTitle>
-            <AlertDialogDescription>Der Entwurf hat noch keine Nummer. Du kannst ihn bedenkenlos löschen, im Nummernkreis entsteht keine Lücke.</AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Abbrechen</AlertDialogCancel>
-            <AlertDialogAction variant="destructive" onClick={remove}>
-              {id ? "Löschen" : "Verwerfen"}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      {dialogs}
     </div>
   );
 }

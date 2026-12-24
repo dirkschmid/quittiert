@@ -37,14 +37,14 @@ export function XRechnungCheckList({ results, compact, optional }: { results: Ch
         {errors ? <CircleAlert className="size-4" /> : warnings ? <TriangleAlert className="size-4" /> : <CheckCircle2 className="size-4" />}
         <span className="flex-1">
           {optional && errors
-            ? `Für die E-Rechnung fehlen noch ${errors} ${errors === 1 ? "Punkt" : "Punkte"}, sonst bekommt dein Kunde eine normale PDF`
+            ? `Für die E-Rechnung ${errors === 1 ? "fehlt" : "fehlen"} noch ${errors} ${errors === 1 ? "Punkt" : "Punkte"}, sonst bekommt dein Kunde eine normale PDF`
             : errors
               ? `Noch ${errors} ${errors === 1 ? "Punkt" : "Punkte"} bis zur E-Rechnung`
               : warnings
                 ? "Bereit, mit Hinweisen"
                 : "Bereit für die E-Rechnung"}
         </span>
-        <span className="num text-xs opacity-80">
+        <span className="num text-xs">
           {passed}/{results.length}
         </span>
       </div>
