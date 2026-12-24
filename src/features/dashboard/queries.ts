@@ -15,7 +15,7 @@ import { readBackupStatus } from "@/features/system/backup-status";
 import { DEFAULT_RESERVE_PERCENT, taxReserveSummary } from "@/lib/tax-reserve";
 import { computeIncomeStatement, computeSmallBusinessMonitor, periodCode } from "@/lib/reports";
 import { yearPeriod } from "@/lib/periods";
-import { groupOf, loadAssets, loadDocuments, loadReceipts, loadVatPayments } from "@/features/reports/queries";
+import { groupOf, loadAssets, loadDocuments, loadHomeOffice, loadReceipts, loadVatPayments } from "@/features/reports/queries";
 import { countDueRecurring } from "@/features/recurring/queries";
 import { availableNet, prevMonthNetToDate } from "./figures";
 import { filingDeviations } from "@/features/reports/filings";
@@ -184,7 +184,7 @@ export async function getDashboardData(now = new Date()): Promise<DashboardData>
   // Verfügbares Netto im laufenden Jahr: Überschuss − Rücklage − darin enthaltene USt (Herleitung in figures.ts)
   const profile = { smallBusiness, method };
   const year = yearPeriod(now.getFullYear());
-  const statement = computeIncomeStatement(reportDocs, reportReceipts, year, profile, groupOf, await loadAssets(), await loadVatPayments());
+  const statement = computeIncomeStatement(reportDocs, reportReceipts, year, profile, groupOf, await loadAssets(), await loadVatPayments(), await loadHomeOffice());
   const available = availableNet({ statement, reserve, reservePercent, smallBusiness, year: now.getFullYear() });
 
   const deviations = smallBusiness ? [] : await filingDeviations(reportDocs, reportReceipts);

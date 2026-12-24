@@ -5,7 +5,7 @@
  */
 import type { MissingReceipt } from "./expected-receipts";
 
-export type YearCloseCheckId = "complete" | "receipts" | "clarify" | "bank" | "drafts" | "time" | "vat" | "contribution" | "private" | "open-items";
+export type YearCloseCheckId = "complete" | "receipts" | "clarify" | "bank" | "drafts" | "time" | "homeoffice" | "vat" | "contribution" | "private" | "open-items";
 export type YearCloseCheck = {
   id: YearCloseCheckId;
   label: string;
@@ -34,6 +34,8 @@ export type YearCloseInput = {
   drafts: number;
   /** Abrechenbare, nicht abgerechnete Minuten im Jahr; null = keine Zeiten erfasst */
   openMinutes: number | null;
+  /** Tage mit erfasster Zeit, bei denen offen ist, ob du zu Hause warst; null = nichts dazu da, Punkt entfällt */
+  homeOffice?: number | null;
   /** null = keine Voranmeldung (Kleinunternehmer); sonst erwartete Zeiträume, abgegebene und abweichende */
   vat: { expected: string[]; filed: string[]; deviating: string[] } | null;
   /** abgehakte Punkte */
@@ -90,6 +92,8 @@ export function buildYearClose(i: YearCloseInput): YearClose {
     const h = (i.openMinutes / 60).toLocaleString("de-DE", { maximumFractionDigits: 1 });
     checks.push({ id: "time", label: "Zeiten abgerechnet", done: i.openMinutes === 0, detail: i.openMinutes ? `${h} h aus ${y} noch nicht abgerechnet` : null, href: i.openMinutes ? "/zeiterfassung" : null });
   }
+  if (i.homeOffice != null)
+    checks.push({ id: "homeoffice", label: "Homeoffice-Tage eingetragen", done: i.homeOffice === 0, detail: i.homeOffice ? `${n(i.homeOffice, "Tag", "Tage")} mit erfasster Zeit: Warst du da zu Hause?` : null, href: i.homeOffice ? `/homeoffice?jahr=${y}` : null });
   if (i.vat) {
     const filed = new Set(i.vat.filed);
     const missing = i.vat.expected.filter((k) => !filed.has(k));

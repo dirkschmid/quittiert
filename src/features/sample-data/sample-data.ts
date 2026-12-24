@@ -32,6 +32,7 @@ export async function isEmptyInstallation(): Promise<boolean> {
     db.project.count(),
     db.mileageTrip.count(),
     db.asset.count(),
+    db.homeOfficeDay.count(),
   ]);
   return counts.every((n) => n === 0);
 }

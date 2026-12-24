@@ -835,6 +835,21 @@ model TaxReserveYear {
   updatedAt   DateTime @updatedAt
 }
 
+/// Arbeitstag in der eigenen Wohnung für die Tagespauschale (6 € je Tag). atHome = false: vorgeschlagen, aber abgelehnt.
+model HomeOfficeDay {
+  /// "2026-12-24"
+  date      String   @id
+  atHome    Boolean
+  createdAt DateTime @default(now())
+}
+
+/// Angaben je Jahr zur Tagespauschale: Tage, die schon im Hauptjob (Anlage N) angesetzt werden
+model HomeOfficeYear {
+  year         Int      @id
+  otherJobDays Int      @default(0)
+  updatedAt    DateTime @updatedAt
+}
+
 /// Betriebliche Fahrt mit dem privaten Fahrzeug, abgerechnet mit der Kilometerpauschale.
 /// Mit dem Eigenbeleg (receiptId) ist die Fahrt festgeschrieben: Trigger verhindern Änderung und Löschung.
 model MileageTrip {

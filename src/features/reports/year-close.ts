@@ -7,8 +7,9 @@ import { computeIncomeStatement } from "@/lib/reports";
 import { missingReceipts, STREAK } from "@/lib/expected-receipts";
 import { buildYearClose, MANUAL_CHECKS, vatPeriodKeys, type ManualCheckId, type YearClose } from "@/lib/year-close";
 import { getCompanySettings } from "@/features/settings/queries";
+import { suggestedDays } from "@/features/home-office/queries";
 import { filingDeviations } from "./filings";
-import { groupOf, loadAssets, loadDocuments, loadReceipts, loadVatPayments } from "./queries";
+import { groupOf, loadAssets, loadDocuments, loadHomeOffice, loadReceipts, loadVatPayments } from "./queries";
 
 /** Offene Posten zu einem Stichtag aus Rechnungen, Stornos, Zahlungen und verbuchten Belegen. */
 export async function loadOpenItems(cutoff: string): Promise<OpenItems> {
@@ -92,9 +93,9 @@ export async function loadYearClose(year: number): Promise<YearCloseData> {
   const months = Array.from({ length: lastMonth }, (_, m) => `${year}-${String(m + 1).padStart(2, "0")}`);
   const missing = missingReceipts(yearReceipts.map((r) => ({ supplier: r.supplierName, date: toDateInput(r.receiptDate!), account: r.skr03Account })), months);
   const smallBusiness = company ? company.isSmallBusiness : true;
-  const [docs, receipts, assets, vatPayments] = await Promise.all([loadDocuments(), loadReceipts(), loadAssets(), loadVatPayments()]);
+  const [docs, receipts, assets, vatPayments, homeOffice, homeOfficeOpen] = await Promise.all([loadDocuments(), loadReceipts(), loadAssets(), loadVatPayments(), loadHomeOffice(), suggestedDays(year)]);
   const deviations = smallBusiness ? [] : await filingDeviations(docs, receipts);
-  const statement = computeIncomeStatement(docs, receipts, yearPeriod(year), { smallBusiness, method: company?.taxationMethod ?? "IST" }, groupOf, assets, vatPayments);
+  const statement = computeIncomeStatement(docs, receipts, yearPeriod(year), { smallBusiness, method: company?.taxationMethod ?? "IST" }, groupOf, assets, vatPayments, homeOffice);
   const open = await loadOpenItems(`${year}-12-31`);
 
   const close = buildYearClose({
@@ -107,6 +108,7 @@ export async function loadYearClose(year: number): Promise<YearCloseData> {
     vat: smallBusiness
       ? null
       : { expected: vatPeriodKeys(year, company?.vatPeriod === "QUARTERLY" ? "QUARTERLY" : "MONTHLY"), filed: filings.map((f) => f.periodKey), deviating: deviations.map((d) => d.period.key) },
+    homeOffice: homeOfficeOpen.length || homeOffice.days.some((d) => d.startsWith(`${year}-`)) ? homeOfficeOpen.length : null,
     manual: parseManual(stored?.manual),
     missing,
     firstYear: earlierDoc || earlierReceipt ? null : { contributions },

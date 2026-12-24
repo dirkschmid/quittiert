@@ -80,7 +80,7 @@ test("Erste zehn Minuten: Einrichtung bis zur ersten Rechnung", async ({ page })
   expect(await top("3 von 5 erledigt")).toBeLessThan(await top("Handlungsbedarf"));
   await shot(page, "dashboard-eingerichtet");
   await page.goto("/belege");
-  await expect(page.getByRole("navigation", { name: "Belege, Fahrten und Anlagen" }).getByRole("link", { name: "Fahrten" })).toHaveCount(0);
+  await expect(page.getByRole("navigation", { name: "Belege, Fahrten, Homeoffice und Anlagen" }).getByRole("link", { name: "Fahrten" })).toHaveCount(0);
   await page.goto("/rechnungen");
   // Nur noch ein Reiter übrig: die Reiterzeile entfällt
   await expect(page.getByRole("navigation", { name: "Rechnungen und Abos" })).toHaveCount(0);

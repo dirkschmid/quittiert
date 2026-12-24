@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { E2E_PASSWORD } from "../playwright.config";
 
 /**
- * Navigation sieht anders aus als Filter: Belege, Fahrten und Anlagen, Rechnungen und Abos sowie die Berichte wechselt man über unterstrichene
+ * Navigation sieht anders aus als Filter: Belege, Fahrten, Homeoffice und Anlagen, Rechnungen und Abos sowie die Berichte wechselt man über unterstrichene
  * Bereichsreiter, die Einstellungen haben ein Seitenmenü (Handy: Auswahl „Bereich“). Der Menüpunkt darüber bleibt markiert.
  */
 async function login(page: Page) {
@@ -14,10 +14,10 @@ async function login(page: Page) {
 
 const activeMenu = (page: Page) => page.locator("[data-sidebar=menu-button][data-active=true]");
 
-test("Belege, Fahrten und Anlagen: Bereichsreiter, Belege bleibt im Menü und in den Brotkrumen", async ({ page }) => {
+test("Belege, Fahrten, Homeoffice und Anlagen: Bereichsreiter, Belege bleibt im Menü und in den Brotkrumen", async ({ page }) => {
   await login(page);
   await page.goto("/belege");
-  const tabs = page.getByRole("navigation", { name: "Belege, Fahrten und Anlagen" });
+  const tabs = page.getByRole("navigation", { name: "Belege, Fahrten, Homeoffice und Anlagen" });
   await expect(tabs.locator("a[aria-current=page]")).toHaveText("Belege");
   await tabs.getByRole("link", { name: "Fahrten" }).click();
   await expect(page).toHaveURL(/\/fahrten$/);

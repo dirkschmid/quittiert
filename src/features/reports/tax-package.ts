@@ -11,7 +11,8 @@ import { EXPENSE_ACCOUNTS } from "@/lib/skr03";
 import { createZip } from "@/lib/zip";
 import { checksumEntry } from "@/lib/checksums";
 import { exportRows, toCsv } from "./export";
-import { loadAssets, loadReports } from "./queries";
+import { loadAssets, loadHomeOffice, loadReports } from "./queries";
+import { countedDays, DAY_RATE } from "@/lib/home-office";
 import { registerRow } from "@/lib/depreciation";
 import { ReportPdf } from "./report-pdf";
 import { createFiling, fileExpenses, fileIncome, FOLDERS, money, safeName, toCsvRows } from "./ablage";
@@ -113,6 +114,13 @@ export async function buildTaxPackage(year: number, periodCode: string) {
     entries.push({ name: `${FOLDERS.reports}/Anlagenverzeichnis_${key}.csv`, data: enc.encode(csv) });
   }
 
+  // Aufzeichnung der Homeoffice-Tage: Nachweis für die Tagespauschale
+  const homeDays = countedDays(await loadHomeOffice()).filter((d) => d >= from && d <= to);
+  if (homeDays.length) {
+    const csv = toCsvRows([["Datum", "Tagespauschale"], ...homeDays.map((d) => [formatDate(d), money(DAY_RATE)]), ["Summe", money(homeDays.length * DAY_RATE)]]);
+    entries.push({ name: `${FOLDERS.reports}/Homeoffice-Tage_${key}.csv`, data: enc.encode(csv) });
+  }
+
   const readme = [
     `Steuer-Paket ${data.period.label} – ${data.companyName}`,
     `Erstellt am ${formatDate(new Date())} mit ${APP_NAME}.`,
@@ -123,7 +131,7 @@ export async function buildTaxPackage(year: number, periodCode: string) {
     `01_Einnahmen  ${docs.length} Rechnungen/Stornos mit Rechnungsdatum ${formatDate(from)} – ${formatDate(to)} als PDF aus dem GoBD-Archiv, E-Rechnungen (XRechnung) im Unterordner XRechnung.`,
     `02_Ausgaben   ${receipts.length} verbuchte Belege mit Belegdatum im Zeitraum, je Monat ein Ordner. Originaldateien unverändert.`,
     "              Dateinamen: Datum_Nummer_Geschäftspartner_Brutto. Die Nummer ist dieselbe wie im Buchungsjournal und im DATEV-Belegfeld.",
-    "03_Auswertung EÜR (PDF/CSV, Zufluss/Abfluss), Buchungsjournal (CSV, Semikolon, Dezimalkomma)" + (data.profile.smallBusiness ? "" : ", Umsatzsteuer-Voranmeldung (CSV)") + (register.length ? ", Anlagenverzeichnis mit AfA (CSV, wie Anlage AVEÜR)." : "."),
+    "03_Auswertung EÜR (PDF/CSV, Zufluss/Abfluss), Buchungsjournal (CSV, Semikolon, Dezimalkomma)" + (data.profile.smallBusiness ? "" : ", Umsatzsteuer-Voranmeldung (CSV)") + (register.length ? ", Anlagenverzeichnis mit AfA (CSV, wie Anlage AVEÜR)" : "") + (homeDays.length ? ", Homeoffice-Tage (CSV)." : "."),
     "",
     "Hinweis: Ordner 01/02 folgen dem Rechnungs- bzw. Belegdatum, die EÜR dem Zahlungsdatum. Eine Rechnung vom Dezember,",
     "die im Januar bezahlt wurde, liegt deshalb im Dezember-Paket, zählt aber in der EÜR des Januars.",
