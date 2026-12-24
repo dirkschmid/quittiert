@@ -33,6 +33,7 @@ Das Ziel: Buchhaltung, die sich ruhig anfühlt. Wenig auf dem Bildschirm, eine k
 - **Eine Handlung, ein Ablauf.** Derselbe Knopf tut überall dasselbe. „Zahlung erfassen“ öffnet in der Liste und in der Rechnung denselben Dialog und bucht nie sofort.
 - **Jede Angabe einmal.** Detailseiten beginnen mit dem, was noch zu tun ist (offener Betrag, Frist). Was im Dokument daneben steht, wiederholt die Spalte nicht.
 - **Aktionen erscheinen nicht erst mit der Maus.** Was nur bei Hover sichtbar ist, gibt es am Handy nicht.
+- **Ein Vorgang, eine Karte.** Was zusammen entschieden wird (Bankumsatz und Vorschlag), steht in einer Karte. Die Bestätigung steht beim Vorschlag, alle anderen Wege im abgesetzten Fuß, in fester Reihenfolge.
 - **Eine Handlung, ein Name.** Der Knopf in der Liste heißt wie die Handlung auf der Seite dahinter (überfällig → „Zahlungserinnerung“, „1. Mahnung“ wie im Mahnwesen).
 
 ## 2. Komplexität erst zeigen, wenn sie gebraucht wird (Progressive Disclosure)

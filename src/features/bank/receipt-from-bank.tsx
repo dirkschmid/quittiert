@@ -2,10 +2,9 @@
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { FileText, MoreHorizontal, Upload } from "lucide-react";
+import { FileText, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Spinner } from "@/components/ui/spinner";
 import { attachReceiptToTransaction, createStatementReceipt } from "./actions";
 
@@ -15,7 +14,7 @@ const ACCEPT = "application/pdf,image/png,image/jpeg,image/webp,.xml";
  * Beleg direkt an einer offenen Abbuchung: hochladen (wie unter Belege, mit Vorschaubild und Analyse), dann mit Betrag
  * und „bezahlt am“ aus dem Umsatz zuordnen. Man bleibt im Bankabgleich; der Beleg wartet unter „Zu prüfen“.
  */
-export function ReceiptFromBank({ txId, onIgnore, compact = false }: { txId: string; onIgnore?: () => void; compact?: boolean }) {
+export function ReceiptFromBank({ txId, disabled }: { txId: string; disabled: boolean }) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState<"upload" | "statement" | null>(null);
@@ -63,30 +62,12 @@ export function ReceiptFromBank({ txId, onIgnore, compact = false }: { txId: str
   return (
     <>
       <input ref={input} type="file" accept={ACCEPT} className="hidden" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} aria-hidden tabIndex={-1} />
-      {/* Kompakt (es gibt schon einen Treffervorschlag): Hochladen nur im Menü, damit die Zeile ruhig bleibt */}
-      {!compact && (
-        <Button variant="outline" size="sm" onClick={() => input.current?.click()} disabled={busy !== null}>
-          {busy === "upload" ? <Spinner /> : <Upload />} Beleg hochladen
-        </Button>
-      )}
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon" className="size-8" aria-label="Weitere Aktionen" disabled={busy !== null}>
-            {busy ? <Spinner /> : <MoreHorizontal />}
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          {compact && (
-            <DropdownMenuItem onSelect={() => input.current?.click()}>
-              <Upload /> Anderen Beleg hochladen
-            </DropdownMenuItem>
-          )}
-          <DropdownMenuItem onSelect={statement}>
-            <FileText /> Kontoauszug genügt
-          </DropdownMenuItem>
-          {onIgnore && <DropdownMenuItem onSelect={onIgnore}>Ignorieren (privat, Umbuchung)</DropdownMenuItem>}
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <Button variant="outline" size="sm" onClick={() => input.current?.click()} disabled={disabled || busy !== null}>
+        {busy === "upload" ? <Spinner /> : <Upload />} Beleg hochladen
+      </Button>
+      <Button variant="outline" size="sm" onClick={statement} disabled={disabled || busy !== null} title="Für Abbuchungen ohne eigenen Beleg, etwa Kontogebühren">
+        {busy === "statement" ? <Spinner /> : <FileText />} Kontoauszug genügt
+      </Button>
     </>
   );
 }

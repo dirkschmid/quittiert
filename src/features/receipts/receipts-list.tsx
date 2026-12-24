@@ -4,7 +4,7 @@
 import { useScrollFade } from "@/hooks/use-scroll-fade";
 import { useDeferredValue, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { BadgeCheck, CheckCircle2, Clock, FileCode2, FileText, Inbox, MessageCircleQuestion, MoreHorizontal, Receipt, Search, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -22,6 +22,7 @@ import { formatCurrency, formatDate } from "@/lib/format";
 import { inPeriod, recentPeriods, type Period } from "@/lib/periods";
 import { accountLabel } from "@/lib/skr03";
 import { setReceiptPaid } from "./actions";
+import { PayReceiptDialog } from "./pay-receipt-dialog";
 import type { ReceiptListRow } from "./queries";
 
 type StatusFilter = "ALL" | "INBOX" | "CLARIFY" | "OPEN" | "PAID";
@@ -31,7 +32,6 @@ const FILTER_PARAM: Record<string, StatusFilter> = { inbox: "INBOX", klaerung: "
 
 export function ReceiptsList({ rows, datevConfigured, smallBusiness }: { rows: ReceiptListRow[]; datevConfigured: boolean; smallBusiness: boolean }) {
   const fadeRef = useScrollFade<HTMLDivElement>();
-  const router = useRouter();
   const [, startTransition] = useTransition();
   const months = useMemo(() => recentPeriods("month", 12), []);
   const quarters = useMemo(() => recentPeriods("quarter", 4), []);
@@ -71,9 +71,9 @@ export function ReceiptsList({ rows, datevConfigured, smallBusiness }: { rows: R
     { id: "paid", title: "Bezahlt", tone: "paid" as const, icon: CheckCircle2, rows: filtered.filter((r) => !unbooked(r) && r.paid), collapsed: true },
   ].filter((g) => g.rows.length > 0);
 
-  const togglePaid = (r: ReceiptListRow) =>
+  const undoPaid = (r: ReceiptListRow) =>
     startTransition(async () => {
-      const res = await setReceiptPaid(r.id, !r.paid);
+      const res = await setReceiptPaid(r.id, false);
       if (res.ok) toast.success(res.message);
       else toast.error(res.message);
     });
@@ -107,8 +107,14 @@ export function ReceiptsList({ rows, datevConfigured, smallBusiness }: { rows: R
             ))}
           </TabsList>
         </Tabs>
+        <InputGroup className="h-9 min-w-52 bg-card max-sm:basis-full sm:max-w-xs sm:flex-1">
+          <InputGroupAddon>
+            <Search />
+          </InputGroupAddon>
+          <InputGroupInput value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Lieferant, Nummer, Kategorie …" aria-label="Belege durchsuchen" />
+        </InputGroup>
         <Select value={periodKey} onValueChange={setPeriodKey}>
-          <SelectTrigger className="h-9 w-full bg-card sm:w-52" aria-label="Zeitraum">
+          <SelectTrigger className="h-9 min-w-0 flex-1 bg-card sm:w-52 sm:flex-none" aria-label="Zeitraum">
             <SelectValue />
           </SelectTrigger>
           <SelectContent className="max-h-80">
@@ -133,18 +139,12 @@ export function ReceiptsList({ rows, datevConfigured, smallBusiness }: { rows: R
             </SelectGroup>
           </SelectContent>
         </Select>
-        <InputGroup className="h-9 min-w-52 flex-1 bg-card sm:max-w-xs">
-          <InputGroupAddon>
-            <Search />
-          </InputGroupAddon>
-          <InputGroupInput value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Lieferant, Nummer, Kategorie …" aria-label="Belege durchsuchen" />
-        </InputGroup>
-        <div className="ml-auto">
+        <div className="sm:ml-auto">
           <DatevExportDialog art="belege" datevConfigured={datevConfigured} defaultKind={period?.kind ?? "month"} />
         </div>
       </div>
 
-      <Card className="py-0 shadow-none">
+      <Card className="gap-0 py-0 shadow-none">
         {filtered.length === 0 ? (
           <Empty className="py-16">
             <EmptyHeader>
@@ -204,25 +204,25 @@ export function ReceiptsList({ rows, datevConfigured, smallBusiness }: { rows: R
                   amount={formatCurrency(r.gross)}
                   amountNote={smallBusiness ? undefined : `Vorsteuer ${formatCurrency(r.tax)}`}
                   amountClassName={g.id === "paid" ? "font-semibold text-muted-foreground" : undefined}
-                  action={<ReceiptAction row={r} onPay={() => togglePaid(r)} />}
+                  action={<ReceiptAction row={r} />}
                   menu={
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon" className="size-8" aria-label="Aktionen">
-                          <MoreHorizontal />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem onSelect={() => router.push(`/belege/${r.id}`)}>
-                          <FileText /> Öffnen
-                        </DropdownMenuItem>
-                        {!unbooked(r) && (
-                          <DropdownMenuItem onSelect={() => togglePaid(r)}>
-                            {r.paid ? <Clock /> : <CheckCircle2 />} {r.paid ? "Zahlung zurücknehmen" : "Zahlung erfassen"}
+                    // Nur, wo es neben dem Öffnen (ganze Zeile) und der Aktion noch etwas gibt
+                    !unbooked(r) && r.paid ? (
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon" className="size-8" aria-label={`Aktionen zu ${r.supplierName ?? "Beleg"}`}>
+                            <MoreHorizontal />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem onSelect={() => undoPaid(r)}>
+                            <Clock /> Zahlung zurücknehmen
                           </DropdownMenuItem>
-                        )}
-                      </DropdownMenuContent>
-                    </DropdownMenu>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    ) : (
+                      <span aria-hidden className="hidden size-8 sm:block" /> // Platz halten, damit die Beträge aller Gruppen untereinander stehen
+                    )
                   }
                 />
               ))}
@@ -235,7 +235,7 @@ export function ReceiptsList({ rows, datevConfigured, smallBusiness }: { rows: R
 }
 
 /** Die eine passende Aktion je Beleg: Outline, nie gefüllt (DESIGN_PRINCIPLES §1). */
-function ReceiptAction({ row, onPay }: { row: ReceiptListRow; onPay: () => void }) {
+function ReceiptAction({ row }: { row: ReceiptListRow }) {
   if (row.status === "INBOX" || row.status === "CLARIFY")
     return (
       <Button variant="outline" size="sm" asChild>
@@ -244,9 +244,17 @@ function ReceiptAction({ row, onPay }: { row: ReceiptListRow; onPay: () => void 
     );
   if (!row.paid)
     return (
-      <Button variant="outline" size="sm" onClick={onPay}>
-        Zahlung erfassen
-      </Button>
+      <PayReceiptDialog
+        id={row.id}
+        supplier={row.supplierName}
+        gross={row.gross}
+        receiptDate={row.receiptDate}
+        trigger={
+          <Button variant="outline" size="sm">
+            Zahlung erfassen
+          </Button>
+        }
+      />
     );
   return null;
 }

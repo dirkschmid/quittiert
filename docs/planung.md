@@ -86,11 +86,13 @@ Jeder Bereich wird einmal ganz hinterfragt, am Handy und am großen Bildschirm g
 |---|---|
 | Gemeinsame Bausteine (Felder, Knöpfe, Dialoge) | umgestellt |
 | Rechnungen und Angebote schreiben | umgestellt, zuschaltbar; wird Standard, wenn es sich mit echten Daten bewährt |
-| Belege, Kunden, Projekte | Fehler behoben und vereinheitlicht, Abläufe noch nicht hinterfragt |
+| Belege (Liste, Formular, Hochladen) | umgestellt |
+| Kunden, Projekte | Fehler behoben und vereinheitlicht, Abläufe noch nicht hinterfragt |
 | Zeiterfassung, Dashboard, Berichte (Kopf und Filter), Einstellungen (Firmendaten) | umgestellt |
 | Fahrten, Anlagen | doppelte Texte entfernt, Abläufe noch nicht hinterfragt |
 | Berichte (Inhalte), Jahresabschluss | offen |
-| Bankabgleich, Regeln, Bankprofile | offen |
+| Bankabgleich | umgestellt |
+| Regeln, Bankprofile | offen |
 | Abos, Mahnwesen | umgestellt |
 | Übrige Einstellungen (Leistungen, Textbausteine, Kalender, KI, System), Layouts | offen |
 | Ansicht festgeschriebener Rechnungen und Angebote | umgestellt, mit „Als versendet markieren“ |
