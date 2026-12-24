@@ -2,57 +2,27 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Check, CheckCircle2, Lock, MoreHorizontal, Plus, Smartphone } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUp, ArrowUpDown, Check, CheckCircle2, Lock, MoreHorizontal, Plus, Smartphone } from "lucide-react";
 import { toast } from "sonner";
 import { pickerHistory } from "@/components/picker";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Dialog } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Field, FieldError, FieldLabel, FieldTitle } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
-import type { CalcResult } from "@/lib/calc";
-import { addDays, previousMonthRange } from "@/lib/dates";
 import { formatCount, formatCurrency, formatDate } from "@/lib/format";
 import type { EditorCustomer } from "../../queries";
 import type { Requirement } from "../../requirements";
 import { allSections } from "../../structure";
 import type { DocumentDraft, DraftItem } from "../../types";
-import type { CatalogService } from "../catalog-picker";
+import { BuyerFields, DateFields, type InvoiceViewProps, LeaveDialog, TextFields } from "../invoice-fields";
 import { TotalsCard } from "../totals-card";
-import { isBlankItem, itemSummary, type MobileView, requirementView, withNewItem, withoutBlankItems, withRestoredItem, withSection } from "./draft-steps";
+import { isBlankItem, itemSummary, type MobileView, requirementView, withItemStep, withNewItem, withoutBlankItems, withoutItem, withRestoredItem, withSection } from "./draft-steps";
 import { ItemPanel } from "./item-panel";
-import { Chips, Panel, Row, RowGroup } from "./panel";
+import { Panel, Row, RowGroup } from "./panel";
 
-type Props = {
-  draft: DocumentDraft;
-  setDraft: React.Dispatch<React.SetStateAction<DocumentDraft>>;
-  errors: Record<string, string[] | undefined>;
-  calc: CalcResult;
-  requirements: Requirement[];
-  smallBusiness: boolean;
-  reverseCharge: boolean;
-  customers: EditorCustomer[];
-  onCustomer: (c: EditorCustomer) => void;
-  projects: { id: string; name: string }[];
-  catalog: CatalogService[];
-  /** Vorgabetexte aus dem Layout, solange die Felder leer sind */
-  defaults: { salutation: string; intro: string; closing: string };
-  onSalutation: (v: string) => void;
-  /** Bausteine, die beide Ansichten teilen (siehe document-editor.tsx) */
-  slots: Record<"origin" | "menu" | "companyNotice" | "moreFields" | "zeroRateFields" | "conditions" | "imports" | "notices" | "eInvoice" | "preview", React.ReactNode>;
-  moreSummary: string;
-  status: string;
-  canSave: boolean;
-  pending: boolean;
-  dirty: boolean;
-  onSave: () => void;
-  /** Zurück zur Liste, auf Wunsch vorher speichern */
-  onLeave: (save: boolean) => void;
-  onFinalize: () => void;
-  onClassic: () => void;
+type Props = InvoiceViewProps & {
   /** Seite offen? Dann bleibt diese Ansicht auch im Querformat stehen */
   onPanel: (open: boolean) => void;
 };
@@ -74,14 +44,21 @@ export function InvoiceMobile(p: Props) {
   const free = rows.filter((r) => !known.has(r.item.section));
   // Auch leere Abschnitte zeigen: Dort lässt sich direkt eine Position anlegen
   const groups = [
+    // Wie im PDF: Positionen ohne Abschnitt stehen vor den Teilen
+    ...(free.length ? [{ key: "", part: "", title: sections.length ? "Ohne Abschnitt" : "", rows: free }] : []),
     ...sections.map(({ part, section }, i) => ({
       key: section.key,
       part: part !== sections[i - 1]?.part ? `${part.key} ${part.title}`.trim() : "",
       title: `${section.key} ${section.title}`,
       rows: rows.filter((r) => r.item.section === section.key),
     })),
-    ...(free.length ? [{ key: "", part: "", title: sections.length ? "Ohne Abschnitt" : "", rows: free }] : []),
   ];
+
+  const printed = groups.flatMap((g) => g.rows);
+  /** Abschnitte in Druckreihenfolge, damit eine Position beim Sortieren in den nächsten wandern kann */
+  const order = sections.length ? ["", ...sections.map((x) => x.section.key)] : [];
+  const [wantsSort, setSorting] = useState(false);
+  const sorting = wantsSort && rows.length > 1;
 
   const addItem = (at: { after?: string; section?: string } = {}) => {
     // Beim Weiterblättern leere Zeilen aufräumen, damit keine halbe Position stehen bleibt
@@ -137,7 +114,7 @@ export function InvoiceMobile(p: Props) {
       {slots.companyNotice}
 
       <RowGroup>
-        <Row title={draft.buyer.name.trim() || "Kunde wählen"} sub={place || (draft.buyer.name ? null : "Anschrift und Zahlungsziel kommen von selbst")} open={draft.buyer.name.trim() && missing("buyer") ? "Angaben zum Kunden fehlen noch" : null} onClick={() => open({ page: "buyer" })} />
+        <Row empty={!draft.buyer.name.trim()} title={draft.buyer.name.trim() || "Kunde wählen"} sub={place || (draft.buyer.name ? null : "Anschrift und Zahlungsziel kommen von selbst")} open={draft.buyer.name.trim() && missing("buyer") ? "Angaben zum Kunden fehlen noch" : null} onClick={() => open({ page: "buyer" })} />
         <Row
           title={draft.issueDate ? `Rechnung vom ${formatDate(draft.issueDate)}` : "Rechnungsdatum"}
           sub={[draft.dueDate && `Fällig am ${formatDate(draft.dueDate)}`, service && `Leistung ${service}`].filter(Boolean).join(" · ")}
@@ -148,9 +125,16 @@ export function InvoiceMobile(p: Props) {
       </RowGroup>
 
       <section aria-labelledby="m-items" className="space-y-3">
-        <h2 id="m-items" className="text-lg font-medium">
-          Positionen
-        </h2>
+        <div className="flex min-h-11 items-center justify-between gap-3">
+          <h2 id="m-items" className="text-lg font-medium">
+            Positionen
+          </h2>
+          {rows.length > 1 && (
+            <Button variant="outline" className="h-11" aria-pressed={sorting} onClick={() => setSorting(!sorting)}>
+              {sorting ? <Check /> : <ArrowUpDown />} {sorting ? "Sortieren beenden" : "Sortieren"}
+            </Button>
+          )}
+        </div>
         {groups.map((g) => (
           <div key={g.key} className="space-y-1.5">
             {g.part && <p className="px-1 pt-2 text-base font-medium">{g.part}</p>}
@@ -160,25 +144,29 @@ export function InvoiceMobile(p: Props) {
                 {g.rows.length > 1 && <p className="num shrink-0">{formatCurrency(g.rows.reduce((sum, r) => sum + (calc.lines[r.index]?.net ?? 0), 0))}</p>}
               </div>
             )}
+            {g.rows.length > 0 && (
             <RowGroup>
-              {g.rows.map(({ item, index }) => (
+              {g.rows.map(({ item, index }) =>
+                sorting ? (
+                  <SortRow key={item.key} title={item.title.trim() || "Ohne Bezeichnung"} onMove={(d) => patch({ items: withItemStep(draft.items, item.key, d, order) })} first={index === printed[0]?.index} last={index === printed.at(-1)?.index} />
+                ) : (
                 <Row key={item.key} title={item.title.trim() || "Ohne Bezeichnung"} sub={itemSummary(item, formatCurrency)} amount={formatCurrency(calc.lines[index]?.net ?? 0)} onClick={() => open({ page: "item", key: item.key })} />
-              ))}
-              {g.key && (
-                <button
-                  type="button"
-                  onClick={() => addItem({ section: g.key })}
-                  className="flex min-h-12 w-full items-center gap-2 px-4 text-left text-base outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset active:bg-accent"
-                >
-                  <Plus className="size-4" aria-hidden /> Position<span className="sr-only"> in {g.title}</span>
-                </button>
+                ),
               )}
             </RowGroup>
+            )}
+            {g.key && !sorting && (
+              <Button variant="outline" className="h-11" onClick={() => addItem({ section: g.key })}>
+                <Plus /> Position<span className="sr-only"> in {g.title}</span>
+              </Button>
+            )}
           </div>
         ))}
-        <Button variant="outline" className="h-12 w-full text-base" onClick={() => addItem()}>
-          <Plus /> {sections.length ? "Position ohne Abschnitt" : "Position hinzufügen"}
-        </Button>
+        {!sorting && (
+          <Button variant="outline" className="h-12 w-full text-base" onClick={() => addItem()}>
+            <Plus /> {sections.length ? "Position ohne Abschnitt" : "Position hinzufügen"}
+          </Button>
+        )}
         {sections.length > 0 && <p className="px-1 text-sm text-muted-foreground">Teile und Abschnitte änderst du am großen Bildschirm.</p>}
         <div className="flex flex-wrap gap-2 empty:hidden">
           {slots.imports}
@@ -209,23 +197,22 @@ export function InvoiceMobile(p: Props) {
         {view && <Page key={view.page === "item" ? view.key : view.page} {...p} view={view} open={open} close={close} patch={patch} addItem={addItem} />}
       </Dialog>
 
-      <AlertDialog open={leaving} onOpenChange={setLeaving}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Entwurf speichern?</AlertDialogTitle>
-            <AlertDialogDescription>Deine letzten Änderungen sind noch nicht gespeichert.</AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Weiter bearbeiten</AlertDialogCancel>
-            <Button variant="outline" disabled={p.pending} onClick={() => p.onLeave(false)}>
-              Nicht speichern
-            </Button>
-            <AlertDialogAction disabled={p.pending} onClick={() => p.onLeave(true)}>
-              Speichern
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <LeaveDialog open={leaving} onOpenChange={setLeaving} pending={p.pending} onLeave={p.onLeave} />
+    </div>
+  );
+}
+
+/** Zeile beim Sortieren: große Pfeile statt Ziehen, das am Handy dem Scrollen in die Quere kommt */
+function SortRow({ title, onMove, first, last }: { title: string; onMove: (direction: 1 | -1) => void; first: boolean; last: boolean }) {
+  return (
+    <div className="flex min-h-16 items-center gap-2 py-2 pr-3 pl-4">
+      <p className="line-clamp-2 min-w-0 flex-1 text-base leading-snug font-medium break-words">{title}</p>
+      <Button variant="outline" size="icon" className="size-11" disabled={first} onClick={() => onMove(-1)} aria-label={`${title} nach oben`}>
+        <ArrowUp />
+      </Button>
+      <Button variant="outline" size="icon" className="size-11" disabled={last} onClick={() => onMove(1)} aria-label={`${title} nach unten`}>
+        <ArrowDown />
+      </Button>
     </div>
   );
 }
@@ -259,9 +246,7 @@ function Page({ view, open, close, patch, addItem, ...p }: PageProps) {
       };
       const remove = () => {
         const before = draft.items;
-        const rest = before.filter((it) => it.key !== item.key);
-        // Die letzte Zeile bleibt leer stehen, daran hängt die Steuerart
-        patch({ items: rest.length ? rest : [{ ...item, title: "", description: "", unitPrice: "", quantity: "1", quantityMax: "", discountPercent: "", articleNumber: "", receiptId: undefined }] });
+        patch({ items: withoutItem(before, item) });
         close();
         if (!isBlankItem(item)) toast("Position entfernt", { action: { label: "Rückgängig", onClick: () => p.setDraft((d) => ({ ...d, items: withRestoredItem(d.items, item, index) })) } });
       };
@@ -289,58 +274,17 @@ function Page({ view, open, close, patch, addItem, ...p }: PageProps) {
     case "buyer":
       return <BuyerPage {...p} patch={patch} close={close} done={done} />;
 
-    case "dates": {
-      const days = draft.issueDate && draft.dueDate ? Math.round((Date.parse(draft.dueDate) - Date.parse(draft.issueDate)) / 86_400_000) : null;
-      const month = draft.issueDate ? previousMonthRange(draft.issueDate) : null;
-      const servicePick = !draft.serviceDateStart ? null : draft.serviceDateStart === draft.issueDate && !draft.serviceDateEnd ? "day" : month && draft.serviceDateStart === month.serviceDateStart && draft.serviceDateEnd === month.serviceDateEnd ? "month" : null;
+    case "dates":
       return (
         <Panel title="Datum und Frist" description="Rechnungsdatum, Leistungszeitraum und Fälligkeit" footer={done}>
-          <DateInput id="m-issue" label="Rechnungsdatum" value={draft.issueDate} onChange={(issueDate) => patch({ issueDate })} />
-          <Field>
-            <FieldTitle>Wann hast du geleistet?</FieldTitle>
-            {draft.issueDate && (
-              <Chips
-                label="Leistungszeitraum"
-                options={[
-                  { value: "day", label: "Am Rechnungsdatum" },
-                  { value: "month", label: "Im Vormonat" },
-                ]}
-                value={servicePick}
-                onChange={(v) => patch(v === "day" ? { serviceDateStart: draft.issueDate, serviceDateEnd: "" } : previousMonthRange(draft.issueDate))}
-              />
-            )}
-            <div className="space-y-3">
-              <DateInput id="m-service-start" label="Von" value={draft.serviceDateStart} onChange={(serviceDateStart) => patch({ serviceDateStart })} error={errors.serviceDateStart?.[0]} />
-              <DateInput id="m-service-end" label="Bis (optional)" value={draft.serviceDateEnd} min={draft.serviceDateStart} onChange={(serviceDateEnd) => patch({ serviceDateEnd })} error={errors.serviceDateEnd?.[0]} />
-            </div>
-          </Field>
-          <Field>
-            <FieldTitle>Zahlungsziel</FieldTitle>
-            {draft.issueDate && (
-              <Chips label="Zahlungsziel" options={["7", "14", "30"].map((value) => ({ value, label: `${value} Tage` }))} value={days === null ? null : String(days)} onChange={(v) => patch({ dueDate: addDays(draft.issueDate, Number(v)) })} />
-            )}
-            <DateInput id="m-due" label="Fällig am" value={draft.dueDate} onChange={(dueDate) => patch({ dueDate })} error={errors.dueDate?.[0]} />
-          </Field>
+          <DateFields draft={draft} patch={patch} errors={errors} id="m" touch />
         </Panel>
       );
-    }
 
     case "text":
       return (
         <Panel title="Betreff und Einleitung" description="Steht in der Rechnung über den Positionen" footer={done}>
-          <Field>
-            <FieldLabel htmlFor="m-subject">Betreff</FieldLabel>
-            <Textarea id="m-subject" rows={1} maxLength={200} value={draft.subject} onChange={(e) => patch({ subject: e.target.value.replace(/\n/g, " ") })} placeholder="z. B. Betreuung der Website, November 2026" className="min-h-12 py-3 text-base" />
-          </Field>
-          <Field>
-            <FieldLabel htmlFor="m-salutation">Anrede</FieldLabel>
-            <Input id="m-salutation" maxLength={200} value={draft.structure?.salutation ?? ""} onChange={(e) => p.onSalutation(e.target.value)} placeholder={p.defaults.salutation} className="h-12 text-base" />
-          </Field>
-          <Field>
-            <FieldLabel htmlFor="m-intro">Einleitung</FieldLabel>
-            <Textarea id="m-intro" rows={5} value={draft.introText} onChange={(e) => patch({ introText: e.target.value })} placeholder={p.defaults.intro} className="text-base" />
-          </Field>
-          <p className="text-sm text-muted-foreground">Leere Felder nehmen den grauen Text aus deinem Layout.</p>
+          <TextFields draft={draft} patch={patch} defaults={p.defaults} onSalutation={p.onSalutation} id="m" touch />
         </Panel>
       );
 
@@ -419,42 +363,10 @@ function BuyerPage({ draft, customers, onCustomer, projects, errors, reverseChar
       {errors.buyer?.map((m) => <FieldError key={m}>{m}</FieldError>)}
       {draft.customerId && <p className="text-sm text-muted-foreground">Änderungen gelten nur für diese Rechnung, nicht für den Kunden.</p>}
       {reverseCharge && <p className="text-sm text-muted-foreground">Reverse Charge: 0 % Umsatzsteuer, der Hinweis steht auf der Rechnung.</p>}
-      <div className="grid grid-cols-6 gap-x-3 gap-y-4">
-        {BUYER_FIELDS.map((f) => (
-          <Field key={f.key} className={f.span}>
-            <FieldLabel htmlFor={`m-buyer-${f.key}`}>{f.label}</FieldLabel>
-            <Input
-              id={`m-buyer-${f.key}`}
-              type={f.key === "email" ? "email" : "text"}
-              inputMode={f.key === "zip" ? "numeric" : undefined}
-              maxLength={f.key === "countryCode" ? 2 : undefined}
-              value={draft.buyer[f.key]}
-              onChange={(e) => patch({ buyer: { ...draft.buyer, [f.key]: f.upper ? e.target.value.toUpperCase() : e.target.value } })}
-              className="h-12 text-base"
-            />
-          </Field>
-        ))}
-      </div>
-      {projects.length > 0 && (
-        <Field>
-          <FieldTitle>Projekt</FieldTitle>
-          <Chips label="Projekt" options={[{ value: "", label: "Ohne Projekt" }, ...projects.map((x) => ({ value: x.id, label: x.name }))]} value={draft.projectId ?? ""} onChange={(v) => patch({ projectId: v || null })} />
-        </Field>
-      )}
+      <BuyerFields draft={draft} patch={patch} projects={projects} id="m" touch />
     </Panel>
   );
 }
-
-const BUYER_FIELDS: { key: keyof DocumentDraft["buyer"]; label: string; span: string; upper?: boolean }[] = [
-  { key: "name", label: "Firma oder Name", span: "col-span-6" },
-  { key: "contact", label: "Ansprechpartner (optional)", span: "col-span-6" },
-  { key: "street", label: "Straße und Hausnummer", span: "col-span-6" },
-  { key: "zip", label: "PLZ", span: "col-span-2" },
-  { key: "city", label: "Ort", span: "col-span-4" },
-  { key: "email", label: "E-Mail (optional)", span: "col-span-6" },
-  { key: "vatId", label: "USt-IdNr. (optional)", span: "col-span-4", upper: true },
-  { key: "countryCode", label: "Land", span: "col-span-2", upper: true },
-];
 
 function CheckPage({ draft, calc, smallBusiness, requirements, slots, onFinalize, pending, open, close }: Props & Pick<PageProps, "open" | "close">) {
   const points = requirements.map((r) => ({ r, target: requirementView(r, draft.items) }));
@@ -508,28 +420,12 @@ function CheckPage({ draft, calc, smallBusiness, requirements, slots, onFinalize
         </div>
       )}
       <RowGroup>
-        <Row title={draft.buyer.name.trim() || "Kunde wählen"} sub={[draft.issueDate && `vom ${formatDate(draft.issueDate)}`, draft.dueDate && `fällig am ${formatDate(draft.dueDate)}`].filter(Boolean).join(", ")} onClick={() => open({ page: "buyer", back: "check" })} />
+        <Row empty={!draft.buyer.name.trim()} title={draft.buyer.name.trim() || "Kunde wählen"} sub={[draft.issueDate && `vom ${formatDate(draft.issueDate)}`, draft.dueDate && `fällig am ${formatDate(draft.dueDate)}`].filter(Boolean).join(", ")} onClick={() => open({ page: "buyer", back: "check" })} />
       </RowGroup>
       <TotalsCard calc={calc} smallBusiness={smallBusiness} />
       {slots.preview}
       {slots.eInvoice}
     </Panel>
-  );
-}
-
-function DateInput({ id, label, value, min, error, onChange }: { id: string; label: string; value: string; min?: string; error?: string; onChange: (v: string) => void }) {
-  return (
-    <Field data-invalid={!!error || undefined}>
-      {/* Name links, Datum rechts, je eine Zeile. Safari gibt Datumsfeldern eine eigene Mindestbreite, zwei nebeneinander
-          überlappen dort; appearance-none und die feste Breite halten sie im Rahmen. */}
-      <div className="flex items-center justify-between gap-3">
-        <FieldLabel htmlFor={id} className="min-w-0 flex-1 font-normal">
-          {label}
-        </FieldLabel>
-        <Input id={id} type="date" value={value} min={min || undefined} onChange={(e) => onChange(e.target.value)} className="num w-44 shrink-0 appearance-none [&::-webkit-date-and-time-value]:text-left" aria-invalid={!!error || undefined} />
-      </div>
-      {error && <FieldError>{error}</FieldError>}
-    </Field>
   );
 }
 

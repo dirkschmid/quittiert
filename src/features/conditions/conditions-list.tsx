@@ -160,7 +160,7 @@ export function ConditionsList({
         </ol>
       )}
 
-      <Button type="button" variant="ghost" size="sm" className="max-md:h-11 max-md:text-base" onClick={addOwn}>
+      <Button type="button" variant="outline" size="sm" className="max-md:h-11 max-md:text-base" onClick={addOwn}>
         <Plus /> Eigener Punkt
       </Button>
     </div>

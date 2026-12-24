@@ -12,11 +12,11 @@ import { UNIT_CODES, unitLabel, type UnitCode } from "@/lib/units";
 import type { DraftItem } from "../../types";
 import type { CatalogService } from "../catalog-picker";
 import { formatOnBlur } from "../items-table";
-import { stepQuantity } from "./draft-steps";
+import { stepQuantity, withTaxRate } from "./draft-steps";
 import { Chips, Panel } from "./panel";
 
 const COMMON_UNITS: UnitCode[] = ["HUR", "DAY", "C62", "LS"];
-const MORE_UNITS: UnitCode[] = ["MON", "KMT", "KGM", "LTR", "MTR", "MTK"];
+const MORE_UNITS: UnitCode[] = ["MON", "ANN", "KMT", "KGM", "LTR", "MTR", "MTK"];
 const units = (codes: UnitCode[]) => codes.map((value) => ({ value: value as string, label: UNIT_CODES[value].long }));
 const TAX = [
   { value: "19", label: "19 %" },
@@ -174,7 +174,7 @@ export function ItemPanel({
       {!smallBusiness && !reverseCharge && (
         <Field>
           <FieldTitle>Umsatzsteuer</FieldTitle>
-          <Chips label="Umsatzsteuer" options={TAX} value={item.taxRate} onChange={(taxRate) => onChange({ taxRate })} />
+          <Chips label="Umsatzsteuer" options={TAX} value={item.taxRate} onChange={(rate) => onChange(withTaxRate(rate))} />
           {item.taxRate === "0" && zeroRateFields}
         </Field>
       )}
@@ -192,7 +192,7 @@ export function ItemPanel({
         </Field>
       )}
       {!(more.description && more.discount && more.article) && (
-        <div className="flex flex-wrap gap-x-5">
+        <div className="flex flex-wrap gap-2">
           {!more.description && <More onClick={() => setMore((m) => ({ ...m, description: true }))}>Beschreibung</More>}
           {!more.discount && <More onClick={() => setMore((m) => ({ ...m, discount: true }))}>Rabatt</More>}
           {!more.article && <More onClick={() => setMore((m) => ({ ...m, article: true }))}>Artikelnummer</More>}
@@ -249,8 +249,8 @@ export function ItemPanel({
 
 function More({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
   return (
-    <button type="button" onClick={onClick} className="inline-flex min-h-11 w-fit items-center gap-1 rounded text-base underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring">
-      <Plus className="size-4" aria-hidden /> {children}
-    </button>
+    <Button type="button" variant="outline" className="h-11 w-fit! self-start bg-card text-base" onClick={onClick}>
+      <Plus /> {children}
+    </Button>
   );
 }

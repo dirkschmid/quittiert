@@ -17,6 +17,7 @@ import { UNIT_CODES } from "@/lib/units";
 import { cn } from "@/lib/utils";
 import { newItem, type DraftItem } from "../types";
 import { type CatalogService, CatalogPicker } from "./catalog-picker";
+import { withTaxRate } from "./mobile/draft-steps";
 
 /** Die in der Aufgabe geforderten ISO-Codes zuerst, danach weitere gebräuchliche. */
 const UNIT_ORDER = ["C62", "HUR", "DAY", "KGM", "LTR", "MON", "LS", "MTR", "MTK", "KMT"] as const;
@@ -330,7 +331,7 @@ export function ItemsTable({
                     )}
                     <div className="space-y-1">
                       <span className={MINI_LABEL}>USt.</span>
-                    <Select value={smallBusiness ? "0" : it.taxRate} onValueChange={(v) => update(i, { taxRate: v as DraftItem["taxRate"] })} disabled={smallBusiness}>
+                    <Select value={smallBusiness ? "0" : it.taxRate} onValueChange={(v) => update(i, withTaxRate(v))} disabled={smallBusiness}>
                       <SelectTrigger className="num h-9 w-full" aria-label="Steuersatz">
                         <SelectValue />
                       </SelectTrigger>

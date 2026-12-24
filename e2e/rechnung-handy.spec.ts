@@ -211,6 +211,16 @@ test("Gegliederte Rechnung am Handy", async ({ page }) => {
   await expect(page.getByText("480,00 €", { exact: true })).toBeVisible();
   await expect(page.getByText("Teile und Abschnitte änderst du am großen Bildschirm.")).toBeVisible();
 
+  // Sortieren mit großen Pfeilen, am Rand geht es in den nächsten Abschnitt
+  await page.getByRole("button", { name: "Sortieren", exact: true }).click();
+  await look(page, "17-sortieren");
+  await page.getByRole("button", { name: "Raumplan nach oben" }).click();
+  await page.getByRole("button", { name: "Raumplan nach oben" }).click();
+  await expect(page.getByText("380,00 €", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Raumplan nach unten" }).click();
+  await expect(page.getByText("480,00 €", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Sortieren beenden" }).click();
+
   await page.getByRole("button", { name: "Speichern", exact: true }).click();
   await expect(page.getByText("Entwurf, gespeichert")).toBeVisible();
   await page.reload();

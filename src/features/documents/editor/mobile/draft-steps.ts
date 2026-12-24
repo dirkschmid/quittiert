@@ -34,6 +34,8 @@ export function withNewItem(items: DraftItem[], opts: { smallBusiness: boolean; 
   const section = previous?.section ?? opts.section ?? "";
   const blank = items.find((it) => isBlankItem(it) && it.section === section);
   if (blank) return { items, key: blank.key };
+  // Einzige, noch leere Zeile: zieht in den Abschnitt um, statt daneben als „Ohne Bezeichnung“ aufzutauchen
+  if (items.length === 1 && isBlankItem(items[0])) return { items: [{ ...items[0], section }], key: items[0].key };
   const item: DraftItem = {
     ...newItem(opts.smallBusiness ? "0" : "19"),
     // Einheit nur aus demselben Abschnitt: Nach Einsatztagen ist eine Bahnfahrt kein Tag
@@ -46,6 +48,9 @@ export function withNewItem(items: DraftItem[], opts: { smallBusiness: boolean; 
   next.splice(at >= 0 ? at + 1 : items.length, 0, item);
   return { items: next, key: item.key };
 }
+
+/** USt.-Satz einer Position samt passender Steuerart; ein Satz über 0 % mit Befreiungsgrund ließe sich nicht speichern */
+export const withTaxRate = (taxRate: DraftItem["taxRate"]): Pick<DraftItem, "taxRate" | "taxCategory"> => ({ taxRate, taxCategory: Number(taxRate) > 0 ? "S" : "E" });
 
 /** Position ans Ende eines anderen Abschnitts ("" = ohne Abschnitt). Menge, Preis und ob sie zählt, bleiben. */
 export function withSection(items: DraftItem[], key: string, section: string): DraftItem[] {
@@ -61,14 +66,15 @@ export function withSection(items: DraftItem[], key: string, section: string): D
 export function withoutBlankItems(items: DraftItem[]): DraftItem[] {
   const filled = items.filter((it) => !isBlankItem(it));
   if (filled.length === items.length) return items;
-  return filled.length ? filled : items.slice(0, 1);
+  // Ohne Abschnitt, sonst hielte die unsichtbare Zeile ihn besetzt
+  return filled.length ? filled : items.slice(0, 1).map((it) => ({ ...it, section: "" }));
 }
 
-/** Entfernte Position zurückholen, ohne anzufassen, was seitdem dazukam */
-export function withRestoredItem(items: DraftItem[], item: DraftItem, index: number): DraftItem[] {
+/** Entfernte Position zurückholen, ohne anzufassen, was seitdem dazukam. `sections`: Gibt es ihren Abschnitt nicht mehr, steht sie ohne. */
+export function withRestoredItem(items: DraftItem[], item: DraftItem, index: number, sections?: string[]): DraftItem[] {
   if (items.some((it) => it.key === item.key && !isBlankItem(it))) return items;
   const next = items.filter((it) => it.key !== item.key);
-  next.splice(Math.min(index, next.length), 0, item);
+  next.splice(Math.min(index, next.length), 0, sections && !sections.includes(item.section) ? { ...item, section: "" } : item);
   return next;
 }
 
@@ -94,4 +100,36 @@ export function requirementView(r: Requirement, items: DraftItem[]): MobileView 
       return item ? { page: "item", key: item.key, back: "check" } : null;
     }
   }
+}
+
+/** Position entfernen. Die letzte Zeile bleibt leer stehen, daran hängt die Steuerart eines neuen Entwurfs */
+export function withoutItem(items: DraftItem[], item: DraftItem): DraftItem[] {
+  const rest = items.filter((it) => it.key !== item.key);
+  return rest.length ? rest : [{ ...item, title: "", description: "", unitPrice: "", quantity: "1", quantityMax: "", discountPercent: "", articleNumber: "", receiptId: undefined, section: "" }];
+}
+
+/** Position an die Stelle einer anderen, auch in deren Abschnitt. Nach unten landet sie dahinter, sonst davor. */
+export function withItemAt(items: DraftItem[], key: string, target: string): DraftItem[] {
+  const from = items.findIndex((it) => it.key === key);
+  const to = items.findIndex((it) => it.key === target);
+  if (from < 0 || to < 0 || from === to) return items;
+  const down = items[from].section === items[to].section && from < to;
+  const rest = items.filter((it) => it.key !== key);
+  rest.splice(rest.findIndex((it) => it.key === target) + (down ? 1 : 0), 0, { ...items[from], section: items[to].section });
+  return rest;
+}
+
+/** Eine Stelle hoch oder runter; am Rand in den Nachbarabschnitt. `order`: Abschnitte in Druckreihenfolge */
+export function withItemStep(items: DraftItem[], key: string, direction: 1 | -1, order: string[] = []): DraftItem[] {
+  const item = items.find((it) => it.key === key);
+  if (!item) return items;
+  const own = items.filter((it) => it.section === item.section);
+  const next = own[own.findIndex((it) => it.key === key) + direction];
+  if (next) return withItemAt(items, key, next.key);
+  const at = order.indexOf(item.section);
+  const section = at < 0 ? undefined : order[at + direction];
+  if (section === undefined) return items;
+  if (direction < 0) return withSection(items, key, section);
+  const first = items.find((it) => it.section === section);
+  return first ? withItemAt(items, key, first.key) : withSection(items, key, section);
 }

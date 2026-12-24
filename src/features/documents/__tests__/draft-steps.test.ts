@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { itemSummary, requirementView, stepQuantity, withNewItem, withoutBlankItems, withRestoredItem, withSection } from "../editor/mobile/draft-steps";
+import { itemSummary, requirementView, stepQuantity, withItemAt, withItemStep, withNewItem, withoutBlankItems, withoutItem, withRestoredItem, withSection, withTaxRate } from "../editor/mobile/draft-steps";
 import { parseDecimal } from "@/lib/calc";
 import { formatOnBlur } from "../editor/items-table";
 import { newItem } from "../types";
@@ -53,6 +53,50 @@ describe("Handy-Editor: Schritte am Entwurf", () => {
     expect(withSection([a, b, c], a.key, "A2")).toEqual([b, { ...a, section: "A2" }, c]);
     expect(withSection([a, b, c], a.key, "A3")).toEqual([b, c, { ...a, section: "A3" }]);
     expect(withSection([a, b, c], a.key, "A1")).toEqual([a, b, c]);
+  });
+
+  it("Ziehen: nach unten hinter das Ziel, nach oben davor, in einen anderen Abschnitt davor", () => {
+    const [a, b, c, d] = [item({ section: "A1" }), item({ section: "A1" }), item({ section: "A1" }), item({ section: "A2" })];
+    const keys = (items: { key: string }[]) => items.map((i) => i.key);
+    expect(keys(withItemAt([a, b, c, d], a.key, c.key))).toEqual(keys([b, c, a, d]));
+    expect(keys(withItemAt([a, b, c, d], c.key, a.key))).toEqual(keys([c, a, b, d]));
+    const moved = withItemAt([a, b, c, d], a.key, d.key);
+    expect(keys(moved)).toEqual(keys([b, c, a, d]));
+    expect(moved[2].section).toBe("A2");
+  });
+
+  it("Pfeile: am Rand geht es in den Nachbarabschnitt, auch in einen leeren", () => {
+    const [frei, a, b] = [item(), item({ section: "A1" }), item({ section: "A3" })];
+    const order = ["", "A1", "A2", "A3"];
+    expect(withItemStep([frei, a, b], a.key, 1, order).find((i) => i.key === a.key)?.section).toBe("A2");
+    expect(withItemStep([frei, a, b], a.key, -1, order).map((i) => [i.key, i.section])).toEqual([[frei.key, ""], [a.key, ""], [b.key, "A3"]]);
+    expect(withItemStep([frei, a, b], frei.key, -1, order)).toEqual([frei, a, b]);
+    expect(withItemStep([a, { ...b, section: "A1" }], a.key, 1).map((i) => i.key)).toEqual([b.key, a.key]);
+  });
+
+  it("die leere letzte Zeile hält keinen Abschnitt besetzt und zieht beim Anlegen um", () => {
+    const blank = { ...newItem("19"), section: "A1" };
+    expect(withoutBlankItems([blank])[0].section).toBe("");
+    expect(withoutItem([item({ section: "A1" })], item())).toHaveLength(1);
+    const next = withNewItem(withoutBlankItems([blank]), { ...opts, section: "A2" });
+    expect(next.items).toEqual([{ ...blank, section: "A2" }]);
+  });
+
+  it("Rückgängig nach dem Entfernen des Abschnitts: Position steht ohne Abschnitt", () => {
+    const [a, b] = [item({ section: "A2" }), item()];
+    expect(withRestoredItem([b], a, 1, ["", "A1"])[1].section).toBe("");
+    expect(withRestoredItem([b], a, 1, ["", "A2"])[1].section).toBe("A2");
+  });
+
+  it("USt.-Satz und Steuerart passen zusammen", () => {
+    expect(withTaxRate("0")).toEqual({ taxRate: "0", taxCategory: "E" });
+    expect(withTaxRate("19")).toEqual({ taxRate: "19", taxCategory: "S" });
+  });
+
+  it("die letzte Position wird beim Entfernen geleert und behält ihre Steuerart", () => {
+    const a = item({ taxRate: "0", taxCategory: "AE" as const, receiptId: "r1" });
+    expect(withoutItem([a], a)).toMatchObject([{ key: a.key, title: "", unitPrice: "", receiptId: undefined, taxCategory: "AE" }]);
+    expect(withoutItem([a, item()], a)).toHaveLength(1);
   });
 
   it("leere Zeilen verschwinden, die letzte bleibt", () => {
