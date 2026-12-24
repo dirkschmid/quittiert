@@ -128,6 +128,13 @@ test("Smartphone: Beleg fotografieren, Aktionen erreichbar, gleich wieder lösch
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   await reachable("Verbuchen");
 
+  // Fehlende Angaben: Die Meldung nennt sie, und das erste offene Feld ist im Bild und angewählt
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.getByRole("button", { name: "Verbuchen" }).click();
+  await expect(page.getByText("Zum Verbuchen fehlt noch: Anlass und Gäste.")).toBeVisible();
+  await expect(page.getByLabel("Anlass")).toBeFocused();
+  await expect(page.getByLabel("Anlass")).toBeInViewport({ ratio: 1 });
+
   await page.getByRole("button", { name: "Weitere Aktionen" }).click();
   await page.getByRole("menuitem", { name: "Löschen" }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Löschen" }).click();

@@ -151,8 +151,8 @@ export function ProjectDetailView({
           </CardContent>
         </Card>
 
-        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
-          <Card className="gap-0 overflow-hidden py-0 shadow-none lg:col-span-2">
+        <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-3">
+          <Card className="gap-0 overflow-hidden py-0 shadow-none xl:col-span-2">
             <CardHeader className="border-b pt-(--card-spacing)">
               <CardTitle>Zeiten</CardTitle>
               <CardAction>
@@ -254,8 +254,8 @@ export function ProjectDetailView({
             )}
           </Card>
 
-          {/* Auf dem Handy die Übersicht (Angebot, Tätigkeiten, Rechnungen) vor der langen Zeitenliste */}
-          <div className="space-y-6 max-lg:order-first">
+          {/* Auf Handy und Tablet die Übersicht (Angebot, Tätigkeiten, Rechnungen) vor der langen Zeitenliste */}
+          <div className="space-y-6 max-xl:order-first">
           <ProjectQuotesCard projectId={p.id} projectName={p.name} customerName={p.customerName} quotes={data.quotes} linkable={data.linkable} />
           {activities.length > 1 && (
             <Card className="shadow-none">

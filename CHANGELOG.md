@@ -9,6 +9,9 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 **Behoben**
 - **Umsatzsteuersatz zurückstellen:** Wer eine Position erst auf 0 % mit Befreiungsgrund und dann wieder auf 19 oder 7 % stellte, konnte den Entwurf nicht mehr speichern.
+- **Beleg verbuchen:** Fehlt noch etwas, nennt die Meldung die offenen Angaben und springt zum ersten Feld. Am Handy ist „Verbuchen“ bzw. „Speichern“ so breit wie in den Dialogen, und bei E-Rechnungen überdecken die Hinweise keine Beschriftungen mehr.
+- **Kundenliste:** Der Hinweis auf die XRechnung liegt nicht mehr über dem Menü.
+- **Projektseite auf mittleren Bildschirmen:** Zeiten und Angebot stehen untereinander statt gequetscht nebeneinander.
 
 **Verbessert**
 - **Bedienung in allen Bereichen vereinheitlicht:** Eingabefelder und Auswahlen sind am Handy überall groß genug zum Tippen. Aktionen wie „Anpassen“, „DATEV-Export“ oder „Alle anzeigen“ sind als Knöpfe erkennbar, die Auswahl von Kunde, Projekt und Kategorie als Felder. „Anlegen“ steht am Handy auf jeder Liste oben, und Dialoge haben überall denselben Fuß.

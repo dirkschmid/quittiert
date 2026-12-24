@@ -232,10 +232,10 @@ export function CustomersView({ customers, focusCustomerId = null }: { customers
                 status={
                   c.leitwegId ? (
                     <span className="inline-flex h-5.5 items-center gap-1 rounded-full bg-status-paid-bg pr-2 pl-1.5 text-xs font-medium whitespace-nowrap text-status-paid">
-                      <Landmark className="size-3" aria-hidden /> Rechnung als XRechnung
+                      <Landmark className="size-3" aria-hidden /> per XRechnung
                     </span>
                   ) : (
-                    <span className="text-xs whitespace-nowrap text-muted-foreground">Rechnung als PDF</span>
+                    <span className="text-xs whitespace-nowrap text-muted-foreground">per PDF</span>
                   )
                 }
                 menu={
