@@ -53,10 +53,10 @@ test("Beleg mit Datei am Handy: zurück, Original, Änderungen", async ({ page }
   // Offene Änderungen gehen nicht still verloren
   await page.getByLabel("Lieferant").fill("Probe");
   await back.click();
-  await page.getByRole("button", { name: "Abbrechen" }).click();
+  await page.getByRole("button", { name: "Weiter bearbeiten" }).click();
   await expect(page.getByLabel("Lieferant")).toHaveValue("Probe");
   await back.click();
-  await page.getByRole("button", { name: "Verwerfen und verlassen" }).click();
+  await page.getByRole("button", { name: "Nicht speichern" }).click();
   await expect(page).toHaveURL(/\/belege$/);
 
   // Tablet ohne, großer Bildschirm mit Original daneben

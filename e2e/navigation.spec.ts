@@ -90,7 +90,7 @@ test("Einstellungen: Wechsel mit offenen Änderungen fragt nach, jede Seite spei
   await term.fill("19");
   await side.getByRole("link", { name: "Steuern" }).click();
   const ask = page.getByRole("alertdialog");
-  await ask.getByRole("button", { name: "Hier bleiben" }).click();
+  await ask.getByRole("button", { name: "Weiter bearbeiten" }).click();
   await expect(term).toHaveValue("19");
   await page.getByRole("button", { name: "Speichern", exact: true }).click();
   await expect(page.getByText("Einstellungen gespeichert")).toBeVisible();
@@ -107,7 +107,7 @@ test("Einstellungen: Wechsel mit offenen Änderungen fragt nach, jede Seite spei
   await expect(term).toHaveValue(before);
   await term.fill("77");
   await side.getByRole("link", { name: "Steuern" }).click();
-  await ask.getByRole("button", { name: "Verwerfen und wechseln" }).click();
+  await ask.getByRole("button", { name: "Nicht speichern" }).click();
   await expect(page).toHaveURL(/\/einstellungen\/steuern$/);
   await side.getByRole("link", { name: "Dokumente & Nummern" }).click();
   await expect(term).toHaveValue(before);

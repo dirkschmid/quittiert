@@ -82,10 +82,10 @@ export function ReceiptOriginalButton({ original }: { original: Original }) {
  * Kopf der Belegseite: zurück, Lieferant, Stand und am Handy das Original. Haftet dort unter der App-Leiste, damit
  * Zurück und Original auch weiter unten im Formular erreichbar bleiben.
  */
-export function ReceiptHead({ original, title, onLeave, children }: { original: Original; title: string; onLeave?: () => void; children: React.ReactNode }) {
+export function ReceiptHead({ original, title, children }: { original: Original; title: string; children: React.ReactNode }) {
   return (
     <div className="flex shrink-0 items-center gap-2 border-b bg-card px-4 max-lg:gap-3 max-lg:py-2.5 max-md:sticky max-md:top-14 max-md:z-10 lg:h-12">
-      <BackButton href="/belege" label="Zurück zu den Belegen" onLeave={onLeave} />
+      <BackButton href="/belege" label="Zurück zu den Belegen" />
       <div className="flex min-w-0 flex-1 gap-x-2 max-lg:flex-col max-lg:gap-1 lg:items-center">
         <h1 className="text-sm font-semibold max-lg:font-heading max-lg:line-clamp-2 max-lg:text-lg max-lg:leading-tight max-lg:font-medium max-lg:break-words lg:truncate">{title}</h1>
         <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 lg:flex-1 lg:shrink-0 lg:flex-nowrap">{children}</div>

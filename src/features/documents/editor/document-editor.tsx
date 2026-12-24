@@ -19,7 +19,6 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { BackButton } from "@/components/back-button";
-import { ConfirmDialog, type Confirm } from "@/components/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -51,7 +50,8 @@ import { draftItemsToCalc, draftToRenderInput, draftToXRechnungInput } from "../
 import type { EditorContext, EditorCustomer } from "../queries";
 import { applyCustomer, applyLanguage, applyTaxMode, customerNotes } from "../draft-customer";
 import { type DocumentDraft, newItem, ZERO_RATE_CATEGORIES } from "../types";
-import { finalizeRequirements } from "../requirements";
+import { finalizeRequirements, type Requirement, requirementsToFieldErrors } from "../requirements";
+import { useUnsavedChanges } from "@/components/unsaved-changes";
 import { addReceiptItem, type BillableReceipt, receiptToItem } from "../receipt-lines";
 import { XRechnungCheckList } from "../xrechnung-check-list";
 import { CustomerCombobox } from "./customer-combobox";
@@ -68,7 +68,7 @@ import { OutlineEditor } from "./outline-editor";
 import { YamlImportDialog } from "./yaml-import-dialog";
 import { allSections, EMPTY_STRUCTURE, isEmptyStructure, newPart, newSection, normalizeOutline, type DocumentStructure } from "../structure";
 import { TotalsCard } from "./totals-card";
-import { withoutBlankItems } from "./mobile/draft-steps";
+import { isBlankItem, withoutBlankItems } from "./mobile/draft-steps";
 import { DocumentMobile } from "./mobile/document-mobile";
 import { DocumentDesktop } from "./desktop/document-desktop";
 import type { DocumentViewProps } from "./view-fields";
@@ -96,14 +96,16 @@ type Props = {
   revisionOf?: { id: string; number: string | null } | null;
 };
 
-export function DocumentEditor({ id, initial, context, source, createdVia, revisionOf }: Props) {
+export function DocumentEditor({ id: savedId, initial, context, source, createdVia, revisionOf }: Props) {
   const router = useRouter();
+  // Beim Verlassen von „Neu“ gespeichert: Über Zurück kommt dieselbe Seite wieder und darf keinen zweiten Entwurf anlegen
+  const [createdId, setCreatedId] = useState<string | null>(null);
+  const id = savedId ?? createdId;
   const [draft, setDraft] = useState(initial);
   const [saved, setSaved] = useState(initial);
   const [pending, startTransition] = useTransition();
   const [confirmFinalize, setConfirmFinalize] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [leaving, setLeaving] = useState<Confirm | null>(null);
   const [recurringOpen, setRecurringOpen] = useState(false);
   const [errors, setErrors] = useState<Record<string, string[] | undefined>>({});
   /** Aus der Zeiterfassung übernommene Einträge – werden beim Speichern verknüpft und als abgerechnet markiert */
@@ -116,6 +118,9 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
   const company = useMemo(() => (regularOverride && context.company ? { ...context.company, isSmallBusiness: false } : context.company), [context.company, regularOverride]);
   const smallBusiness = !!company?.isSmallBusiness;
   const dirty = useMemo(() => JSON.stringify(draft) !== JSON.stringify(saved) || pendingEntries.length > 0, [draft, saved, pendingEntries]);
+
+  // Neuer Entwurf: Speichern erst, wenn etwas drinsteht (eingegeben oder vom Kunden, Projekt, Angebot mitgebracht)
+  const canSave = dirty || (!id && (!!draft.customerId || !!draft.buyer.name.trim() || draft.items.some((it) => !isBlankItem(it))));
 
   // Nummernvorschau: für heute die exakte nächste Nummer, für ein anderes Rechnungsdatum der Aufbau mit diesem Datum
   const customerCode = context.customers.find((c) => c.id === draft.customerId)?.shortCode;
@@ -204,6 +209,7 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
       setErrors({});
       setSaved(snapshot);
       setPendingEntries([]);
+      setCreatedId(res.data!.id);
       return res.data!.id;
     },
     [id, pendingEntries],
@@ -247,19 +253,9 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
       const newId = await persist(snapshot);
       if (!newId) return;
       toast.success(id ? "Entwurf gespeichert" : "Entwurf angelegt");
-      if (!id) router.replace(`${base}/${newId}`);
+      if (!savedId) router.replace(`${base}/${newId}`);
     });
-  }, [draft, persist, id, router, base]);
-
-  /** Handy-Ansicht: zurück zur Liste, auf Wunsch vorher speichern */
-  const leave = (keep: boolean) => {
-    if (!keep) return router.push(base);
-    startTransition(async () => {
-      if (!(await persist(draft))) return;
-      toast.success("Entwurf gespeichert");
-      router.push(base);
-    });
-  };
+  }, [draft, persist, id, savedId, router, base]);
 
   const finalize = () =>
     startTransition(async () => {
@@ -272,13 +268,13 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
         const items = Object.values(res.fieldErrors ?? {}).flatMap((v) => v ?? []);
         toast.error("Festschreiben nicht möglich", { description: items.length ? <ErrorList items={items} /> : res.message, duration: 12000 });
         setConfirmFinalize(false);
-        if (!id) router.replace(`${base}/${docId}`);
+        if (!savedId) router.replace(`${base}/${docId}`);
         return;
       }
       trackDemo(isInvoice ? "rechnung-festgeschrieben" : "angebot-festgeschrieben");
       toast.success(res.message);
       setConfirmFinalize(false);
-      if (!id) router.replace(`${base}/${docId}`);
+      if (!savedId) router.replace(`${base}/${docId}`);
       else router.refresh();
     });
 
@@ -330,12 +326,17 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
     return () => window.removeEventListener("keydown", onKey);
   }, [dirty, pending, save]);
 
-  useEffect(() => {
-    if (!dirty) return;
-    const h = (e: BeforeUnloadEvent) => e.preventDefault();
-    window.addEventListener("beforeunload", h);
-    return () => window.removeEventListener("beforeunload", h);
-  }, [dirty]);
+  useUnsavedChanges(dirty, {
+    save: async () => {
+      if (!(await persist(draft))) return false;
+      toast.success("Entwurf gespeichert");
+      return true;
+    },
+    discard: () => {
+      setDraft(saved);
+      setPendingEntries([]);
+    },
+  });
 
   // Platzhalter der Konditionen wie im Dokument (render-model.ts): fertig ausgefüllt anzeigen
   const termDays = isInvoice && draft.issueDate && draft.dueDate ? Math.round((Date.parse(draft.dueDate) - Date.parse(draft.issueDate)) / 86_400_000) : (context.company?.paymentTermDays ?? 14);
@@ -367,6 +368,20 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
       setActiveAnchor(anchor);
       window.setTimeout(() => setActiveAnchor((a) => (a === anchor ? null : a)), 1200);
     }
+  };
+
+  const requirements = finalizeRequirements(draft, company);
+  /** Fehlt etwas, erst gar nicht nachfragen: alles nennen und zum ersten offenen Feld springen */
+  const requestFinalize = () => {
+    if (!requirements.length) {
+      setErrors({});
+      return setConfirmFinalize(true);
+    }
+    setErrors(requirementsToFieldErrors(requirements));
+    toast.error("Das fehlt noch zum Festschreiben", { description: <ErrorList items={requirements.map((r) => r.message)} />, duration: 12000 });
+    const first = requirements.find((r) => r.field !== "seller");
+    // Erst wenn die Meldung am Feld steht und ein eingeklappter Bereich offen ist
+    if (first) requestAnimationFrame(() => jumpTo(requirementAnchor(first)));
   };
 
   const moreSummary = [
@@ -616,7 +631,6 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
       {isInvoice && recurringOpen && (
         <SaveAsRecurringDialog open={recurringOpen} onOpenChange={setRecurringOpen} draft={draft} customerName={context.customers.find((c) => c.id === draft.customerId)?.companyName ?? draft.buyer.name} />
       )}
-      <ConfirmDialog confirm={leaving} onClose={() => setLeaving(null)} />
       <AlertDialog open={confirmFinalize} onOpenChange={setConfirmFinalize}>
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -628,7 +642,7 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
               <div className="space-y-2">
                 <p>
                   {isInvoice ? "Die Rechnung" : "Das Angebot"} bekommt die Nummer <span className="num font-medium text-foreground">{expectedNumber}</span>
-                  {isInvoice ? ". Danach ist die Rechnung amtlich. Vertippt? Kein Problem: Storno und neue Rechnung, so ist es vorgesehen." : " und gilt als gesendet."}
+                  {isInvoice ? ". Danach ist die Rechnung amtlich. Vertippt? Kein Problem: Storno und neue Rechnung, so ist es vorgesehen." : ". Danach steht der Inhalt fest und du kannst es versenden."}
                 </p>
                 {revisionOf && (
                   <p>
@@ -701,7 +715,7 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
             }),
       errors,
       calc,
-      requirements: finalizeRequirements(draft, company),
+      requirements,
       smallBusiness,
       reverseCharge,
       customers: context.customers,
@@ -741,11 +755,9 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
       planLines: structure.paymentPlan ? planLines(structure.paymentPlan, calc.net, formatCurrency) : [],
       moreSummary,
       status: pending ? "Speichert …" : dirty ? "Noch nicht gespeichert" : id ? "Entwurf, gespeichert" : "Neuer Entwurf",
-      canSave: !pending && (dirty || !id),
+      canSave: !pending && canSave,
       pending,
-      dirty,
       onSave: save,
-      onLeave: leave,
       onFinalize: () => setConfirmFinalize(true),
       onClassic: () => (showMobile ? setMobileEditor(false) : setDesktopEditor(false)),
     };
@@ -768,7 +780,6 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
         <BackButton
           href={base}
           label="Zurück zur Übersicht"
-          onLeave={dirty ? () => setLeaving({ title: "Änderungen verwerfen?", text: "An diesem Entwurf ist etwas noch nicht gespeichert. Beim Verlassen geht es verloren.", action: "Verwerfen und verlassen", destructive: true, run: () => { setDraft(saved); router.push(base); } }) : undefined}
         />
         <div className="mr-auto min-w-0 flex-1 basis-72">
           <div className="flex items-center gap-2">
@@ -798,14 +809,14 @@ export function DocumentEditor({ id, initial, context, source, createdVia, revis
         <div className="flex items-center gap-2 md:shrink-0 max-md:fixed max-md:inset-x-0 max-md:bottom-[calc(4.75rem+env(safe-area-inset-bottom))] max-md:z-20 max-md:border-t max-md:bg-background/95 max-md:px-3 max-md:py-2 max-md:backdrop-blur">
           {yamlImport}
           <span className="hidden text-xs text-muted-foreground lg:inline" aria-live="polite">
-            {pending ? "Speichert …" : dirty ? "Noch nicht gespeichert" : id ? "Alles gespeichert" : ""}
+            {pending ? "Speichert …" : dirty ? "Noch nicht gespeichert" : id ? "Alles gespeichert" : canSave ? "" : "Noch nichts eingetragen"}
           </span>
           {/* Eine Hauptaktion (Festschreiben), Speichern leise daneben, Seltenes im Menü */}
-          <Button variant="outline" onClick={save} disabled={pending || (!dirty && !!id)} className="max-md:shrink-0">
+          <Button variant="outline" onClick={save} disabled={pending || !canSave} className="max-md:shrink-0">
             {pending && <Spinner />} Speichern <Kbd className="ml-1 hidden lg:inline-flex">⌘S</Kbd>
           </Button>
-          <Button onClick={() => setConfirmFinalize(true)} disabled={pending} className="max-md:min-w-0 max-md:flex-1">
-            <Lock /> <span className="truncate">{isInvoice ? "Festschreiben" : "Festschreiben & senden"}</span>
+          <Button onClick={requestFinalize} disabled={pending} className="max-md:min-w-0 max-md:flex-1">
+            <Lock /> <span className="truncate">Festschreiben</span>
           </Button>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -1182,10 +1193,20 @@ const JUMP_TARGETS: Record<string, string> = {
   intro: "#doc-intro",
   closing: "#doc-closing",
   totals: "[data-section=items]",
+  serviceDateStart: "#service-start",
+  dueDate: "#due-date",
+  validUntil: "[data-field=info]",
   structure: "[data-section=structure]",
   "extra-conditions": "#doc-conditions",
   "extra-notIncluded": "#doc-not-included",
   "extra-costNotes": "#doc-cost-notes",
+};
+/** Fehlende Pflichtangabe → Feld */
+const requirementAnchor = (r: Requirement) => {
+  const position = r.message.match(/^Position (\d+)/);
+  if (position) return `item-${Number(position[1]) - 1}`;
+  if (r.message.startsWith("Zahlungsplan")) return "extra-paymentPlan";
+  return r.field === "items" || r.field === "taxExemptionReason" || r.field === "total" ? "totals" : r.field;
 };
 /** Falls das Feld gerade eingeklappt ist: zum umgebenden Bereich */
 const JUMP_FALLBACK: Record<string, string> = { extra: "[data-field=extra-conditions]", item: "[data-section=items]" };

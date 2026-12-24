@@ -139,11 +139,11 @@ test("Rechnung am Handy Schritt für Schritt", async ({ page }) => {
   await expect(panel).toBeHidden();
 
   // Ungespeichertes geht beim Verlassen nicht still verloren
-  await page.getByRole("button", { name: "Zurück zur Übersicht" }).click();
+  await page.getByRole("link", { name: "Zurück zur Übersicht" }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Weiter bearbeiten" }).click();
   await page.getByRole("button", { name: "Speichern", exact: true }).click();
   await expect(page).toHaveURL(/rechnungen\/(?!neu)/);
-  await expect(page.getByText("Entwurf, gespeichert")).toBeVisible();
+  await expect(page.getByText("Entwurf, gespeichert").filter({ visible: true })).toBeVisible();
   await page.reload();
   const row = page.getByRole("button", { name: /Prüfung und Anpassung/ });
   await expect(row).toContainText("600,00 €");
@@ -222,7 +222,7 @@ test("Gegliederte Rechnung am Handy", async ({ page }) => {
   await page.getByRole("button", { name: "Sortieren beenden" }).click();
 
   await page.getByRole("button", { name: "Speichern", exact: true }).click();
-  await expect(page.getByText("Entwurf, gespeichert")).toBeVisible();
+  await expect(page.getByText("Entwurf, gespeichert").filter({ visible: true })).toBeVisible();
   await page.reload();
   for (const heading of ["A1 Planung", "A2 Einsatz vor Ort", "Ohne Abschnitt"]) await expect(page.getByRole("heading", { name: heading })).toBeVisible();
   await expect(page.getByRole("button", { name: /Einsatztag im Team/ })).toContainText("0,5 Tag × 800,00 €");

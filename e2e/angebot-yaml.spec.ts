@@ -56,7 +56,7 @@ test("YAML-Angebot: Import → Abschluss → PDF → Teilrechnung B1 + C1", asyn
   await shot("yaml-editor");
 
   // ── Festschreiben ──
-  await page.getByRole("button", { name: /Festschreiben & senden/ }).click();
+  await page.getByRole("button", { name: "Festschreiben" }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Festschreiben" }).click();
   await expect(page.getByRole("heading", { name: /Angebot ETG-A-\d{8}-\d{4}/ })).toBeVisible();
   await shot("yaml-angebot");

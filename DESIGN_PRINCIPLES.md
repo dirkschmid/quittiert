@@ -34,6 +34,7 @@ Das Ziel: Buchhaltung, die sich ruhig anfühlt. Wenig auf dem Bildschirm, eine k
 - **Jede Angabe einmal.** Detailseiten beginnen mit dem, was noch zu tun ist (offener Betrag, Frist). Was im Dokument daneben steht, wiederholt die Spalte nicht.
 - **Aktionen erscheinen nicht erst mit der Maus.** Was nur bei Hover sichtbar ist, gibt es am Handy nicht.
 - **Rückfrage nur vor Unwiderruflichem** (Löschen, Festschreiben), über `<ConfirmDialog>`: Titel und Knopf nennen die Handlung, der Text die Folge. Umkehrbares (Archivieren) geschieht sofort und bietet in der Meldung „Rückgängig“ an.
+- **Nichts geht still verloren.** Formulare mit eigenem Speichern melden offene Änderungen mit `useUnsavedChanges` an. Beim Verlassen, egal auf welchem Weg, fragt eine gemeinsame Rückfrage: Speichern, Nicht speichern, Weiter bearbeiten. Wechsel per Code laufen über `leavePage`.
 - **Kein gesperrter Hauptknopf ohne Erklärung.** Fehlt noch etwas, bleibt der Knopf bedienbar, nennt das Fehlende und führt zum ersten offenen Punkt.
 - **Fester Ablauf, nummerierte Schritte.** Gehören Handlungen in eine Reihenfolge (abgeben, festhalten, zahlen), stehen sie als `<Step>` in einer Karte, Erledigtes mit Häkchen.
 - **Vom Gegenstand aus weiterarbeiten.** Wer auf einem Kunden oder Projekt steht, legt von dort Neues an, und die Angaben sind schon eingetragen.
@@ -65,6 +66,7 @@ Das Ziel: Buchhaltung, die sich ruhig anfühlt. Wenig auf dem Bildschirm, eine k
 - Kein Spinner über dem ganzen Bildschirm. Beim ersten Laden stehen Skeletons in der Form des späteren Inhalts (`<Suspense fallback>`).
 - Jede Aktion antwortet in unter 400 ms sichtbar: Der Button zeigt seinen Zustand, die Zeile ändert sich sofort (`useOptimistic`), ein Toast bestätigt das Ergebnis.
 - Schlägt etwas fehl, springt die Anzeige zurück und der Toast sagt, was zu tun ist.
+- Meldungen verdecken keine Knöpfe: Am Handy stehen sie über Aktionsleiste und Tab-Leiste (`--toast-bottom`).
 - Spinner nur **im** auslösenden Button, nie daneben oder darüber.
 
 ## 5. Nähe, Ähnlichkeit, Weißraum (Gestaltgesetze)

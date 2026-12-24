@@ -124,13 +124,13 @@ test("Rechnung direkt im Dokument schreiben", async ({ page }) => {
   await page.getByRole("button", { name: "Weiter bearbeiten" }).click();
 
   // Ungespeichertes geht beim Verlassen nicht still verloren
-  await page.getByRole("button", { name: "Zurück zur Übersicht" }).click();
+  await page.getByRole("link", { name: "Zurück zur Übersicht" }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Weiter bearbeiten" }).click();
   // Mit offener, noch leerer Zeile: Die wird nicht mitgespeichert
   await page.getByRole("button", { name: "Position hinzufügen" }).click();
   await page.keyboard.press("ControlOrMeta+s");
   await expect(page).toHaveURL(/rechnungen\/(?!neu)/);
-  await expect(page.getByText("Entwurf, gespeichert")).toBeVisible();
+  await expect(page.getByText("Entwurf, gespeichert").filter({ visible: true })).toBeVisible();
   await page.reload();
   await expect(rows.first()).toContainText("270,00 €");
   await expect(rows).toHaveCount(2);
@@ -187,7 +187,7 @@ test("Gegliederte Rechnung am großen Bildschirm", async ({ page }) => {
   await expect(nav.getByRole("button", { name: /A2 Einsatz/ })).toContainText("1.100,00 €");
 
   await page.getByRole("button", { name: /^Speichern/ }).click();
-  await expect(page.getByText("Entwurf, gespeichert")).toBeVisible();
+  await expect(page.getByText("Entwurf, gespeichert").filter({ visible: true })).toBeVisible();
   await page.reload();
   await expect(nav.getByRole("button", { name: /A2 Einsatz/ })).toContainText("1.100,00 €");
   await expect(nav.getByRole("button", { name: /A3 Nachbereitung/ })).toContainText("50,00 €");

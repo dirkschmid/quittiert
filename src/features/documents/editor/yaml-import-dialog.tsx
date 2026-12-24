@@ -1,5 +1,6 @@
 "use client";
 
+import { leavePage } from "@/components/unsaved-changes";
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Check, ClipboardCopy, FileUp, TriangleAlert, UserPlus, UserRound } from "lucide-react";
@@ -134,7 +135,7 @@ export function YamlImportDialog({ trigger, blocks = [] }: { trigger: React.Reac
         {preview && <PreviewSummary p={preview} />}
 
         <DialogFooter>
-          <Button onClick={run} disabled={!preview || importing}>
+          <Button onClick={() => leavePage(run)} disabled={!preview || importing}>
             {importing && <Spinner />} {preview?.kind === "INVOICE" ? "Rechnungsentwurf anlegen" : "Angebotsentwurf anlegen"}
           </Button>
         </DialogFooter>

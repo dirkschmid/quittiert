@@ -24,7 +24,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuShortc
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { HelpHint } from "@/components/help/help-hint";
 import { FieldLabelWithHelp } from "@/components/help/field-label-with-help";
-import { ConfirmDialog, type Confirm } from "@/components/confirm-dialog";
+import { useUnsavedChanges } from "@/components/unsaved-changes";
 import { ConfirmRequestDialog } from "@/components/confirm-request-dialog";
 import { ChangeLogList } from "@/components/change-log-list";
 import type { ChangeLogView } from "@/lib/server/change-log-query";
@@ -114,7 +114,6 @@ export function ReceiptForm({
   const [errors, setErrors] = useState<Record<string, string[] | undefined>>({});
   const [pending, startTransition] = useTransition();
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [leaving, setLeaving] = useState<Confirm | null>(null);
   const [showText, setShowText] = useState(false);
   // Netto/Vorsteuer ergeben sich aus Brutto + Satz – Felder nur auf Wunsch oder bei Abweichung
   const [showSplit, setShowSplit] = useState(false);
@@ -184,29 +183,35 @@ export function ReceiptForm({
   // Rückfrage bei gemeldetem Zeitraum: dieselbe Aktion noch einmal mit `confirmed`
   const [confirmReq, setConfirmReq] = useState<{ request: ConfirmRequest; book: boolean; clarify?: string; close?: boolean } | null>(null);
   // `close`: Knopf „Speichern“ bei verbuchten Belegen, danach zurück zur Übersicht (⌘S speichert nur zwischen)
-  const submit = (book: boolean, { clarify, confirmed = false, close = false }: { clarify?: string; confirmed?: boolean; close?: boolean } = {}) =>
+  type SubmitOptions = { clarify?: string; confirmed?: boolean; close?: boolean };
+  const store = async (book: boolean, { clarify, confirmed = false, close = false }: SubmitOptions = {}) => {
+    const snapshot = d;
+    const res = await saveReceipt(receipt.id, snapshot, { book, clarify, confirmed });
+    if (!res.ok && res.confirm) {
+      setConfirmReq({ request: res.confirm, book, clarify, close });
+      return false;
+    }
+    setConfirmReq(null);
+    if (!res.ok) {
+      setErrors(res.fieldErrors ?? {});
+      toast.error(res.message);
+      // Am Handy liegt das offene Feld oft außerhalb des Bildes: hinspringen statt suchen lassen
+      const first = FIELD_IDS.find(([k]) => res.fieldErrors?.[k]);
+      const el = first && document.getElementById(first[1]);
+      el?.focus({ preventScroll: true });
+      el?.scrollIntoView({ block: "center" });
+      return false;
+    }
+    setErrors({});
+    setSaved(snapshot);
+    setClarifyOpen(false);
+    toast.success(res.message);
+    return true;
+  };
+  const submit = (book: boolean, options: SubmitOptions = {}) =>
     startTransition(async () => {
-      const snapshot = d;
-      const res = await saveReceipt(receipt.id, snapshot, { book, clarify, confirmed });
-      if (!res.ok && res.confirm) {
-        setConfirmReq({ request: res.confirm, book, clarify, close });
-        return;
-      }
-      setConfirmReq(null);
-      if (!res.ok) {
-        setErrors(res.fieldErrors ?? {});
-        toast.error(res.message);
-        // Am Handy liegt das offene Feld oft außerhalb des Bildes: hinspringen statt suchen lassen
-        const first = FIELD_IDS.find(([k]) => res.fieldErrors?.[k]);
-        const el = first && document.getElementById(first[1]);
-        el?.focus({ preventScroll: true });
-        el?.scrollIntoView({ block: "center" });
-        return;
-      }
-      setErrors({});
-      setSaved(snapshot);
-      setClarifyOpen(false);
-      toast.success(res.message);
+      const { clarify, close } = options;
+      if (!(await store(book, options))) return;
       if ((book || clarify !== undefined) && isOpen) router.push(nextInboxId ? `/belege/${nextInboxId}` : "/belege");
       else if (close) router.push("/belege");
     });
@@ -263,13 +268,7 @@ export function ReceiptForm({
     return () => window.removeEventListener("keydown", onKey);
   });
 
-  // Neu laden oder schließen mit offenen Änderungen: Der Browser fragt nach
-  useEffect(() => {
-    if (!dirty) return;
-    const h = (e: BeforeUnloadEvent) => e.preventDefault();
-    window.addEventListener("beforeunload", h);
-    return () => window.removeEventListener("beforeunload", h);
-  }, [dirty]);
+  useUnsavedChanges(dirty, { save: () => store(false), discard: () => setD(saved) });
 
   const err = (k: string) => errors[k]?.[0];
   // Was als Ausgabe zählt: netto, bei Kleinunternehmern brutto (für GWG-Grenze und Vorschlag)
@@ -292,7 +291,7 @@ export function ReceiptForm({
   return (
     <div className="flex h-full min-h-0 flex-col bg-card max-md:h-auto">
       {/* Kopf */}
-      <ReceiptHead original={original} title={d.supplierName || receipt.file.name} onLeave={dirty ? () => setLeaving({ title: "Änderungen verwerfen?", text: "An diesem Beleg ist etwas noch nicht gespeichert. Beim Verlassen geht es verloren.", action: "Verwerfen und verlassen", destructive: true, run: () => { setD(saved); router.push("/belege"); } }) : undefined}>
+      <ReceiptHead original={original} title={d.supplierName || receipt.file.name}>
         {isInbox ? (
           <Badge variant="warning">Zu prüfen</Badge>
         ) : isClarify ? (
@@ -711,7 +710,6 @@ export function ReceiptForm({
         </div>
       </div>
 
-      <ConfirmDialog confirm={leaving} onClose={() => setLeaving(null)} />
       <ConfirmRequestDialog
         request={confirmReq?.request ?? null}
         pending={pending}

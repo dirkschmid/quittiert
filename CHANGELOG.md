@@ -4,7 +4,13 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+**Verbessert**
+- **Nichts geht mehr still verloren:** Wer eine Rechnung, ein Angebot, einen Beleg, ein Layout oder Einstellungen mit ungespeicherten Änderungen verlässt, wird jetzt immer gefragt, auch über Menü, Suche und (je nach Browser) die Zurück-Taste. Speichern geht direkt in der Rückfrage.
+- **Festschreiben:** Fehlt noch etwas, springt die Seite zum ersten offenen Feld, statt erst nachzufragen. Der Knopf im Angebot heißt „Festschreiben“, denn versendet wird danach.
+- **Leere Entwürfe:** „Speichern“ ist erst möglich, wenn etwas eingetragen ist.
+
 **Behoben**
+- **Meldungen am Handy** verdecken keine Knöpfe mehr, sie stehen über den Leisten am unteren Rand.
 - **Seitenwechsel:** Wer ein Stück gescrollt hatte und dann den Bereich wechselte, sah den Titel der neuen Seite teils unter der Kopfzeile. Jetzt beginnt jede Seite oben, „Zurück“ behält die Position.
 
 ## 0.108.1 · 24.12.2026 · Belege am Handy
