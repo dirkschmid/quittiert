@@ -2,10 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import type { CalcLine } from "@/lib/calc";
 import { formatCurrency } from "@/lib/format";
@@ -14,6 +16,7 @@ import type { DraftItem } from "../../types";
 import type { CatalogService } from "../catalog-picker";
 import { formatOnBlur } from "../items-table";
 import { withTaxRate } from "../mobile/draft-steps";
+import { quantityCommit, quantityOnBlur, quantityPatch, rangeProblem } from "../quote-steps";
 import { IconButton } from "./parts";
 
 export type ItemField = "title" | "quantity";
@@ -32,6 +35,9 @@ export function ItemEditor({
   smallBusiness,
   reverseCharge,
   zeroRateFields,
+  invoice,
+  estimate,
+  amount,
   sections,
   first,
   last,
@@ -50,7 +56,12 @@ export function ItemEditor({
   smallBusiness: boolean;
   reverseCharge: boolean;
   zeroRateFields: React.ReactNode;
-  /** Abschnitte der Rechnung; leer = nicht gegliedert */
+  invoice: boolean;
+  /** Angebot: eigener Schalter „Richtwert“, Feld „bis“ für eine Spanne */
+  estimate: { toggle: boolean; range: boolean };
+  /** Betrag der Position, bei Richtwerten als Spanne */
+  amount: string;
+  /** Abschnitte des Dokuments; leer = nicht gegliedert */
   sections: { value: string; label: string }[];
   first: boolean;
   last: boolean;
@@ -120,7 +131,7 @@ export function ItemEditor({
       <div className="space-y-4 p-4 [&_[data-slot=input]]:bg-card [&_[data-slot=select-trigger]]:bg-card [&_[data-slot=textarea]]:bg-card">
         <Field>
           <FieldLabel htmlFor={id("title")}>Bezeichnung</FieldLabel>
-          <Textarea id={id("title")} data-item-field="title" rows={1} value={item.title} onChange={(e) => onChange({ title: e.target.value.replace(/\n/g, " ") })} placeholder="Was hast du geleistet?" className="min-h-9 md:text-base" />
+          <Textarea id={id("title")} data-item-field="title" rows={1} value={item.title} onChange={(e) => onChange({ title: e.target.value.replace(/\n/g, " ") })} placeholder={invoice ? "Was hast du geleistet?" : "Was bietest du an?"} className="min-h-9 md:text-base" />
         </Field>
         {matches.length > 0 && (
           <div role="group" aria-label="Aus dem Leistungskatalog" className="flex flex-wrap items-center gap-2">
@@ -143,11 +154,32 @@ export function ItemEditor({
               data-item-field="quantity"
               inputMode="decimal"
               value={item.quantity}
-              onChange={(e) => onChange({ quantity: e.target.value, quantityMax: "" })}
-              onBlur={(e) => e.target.value !== formatOnBlur(e.target.value, 0) && onChange({ quantity: formatOnBlur(e.target.value, 0) })}
+              onChange={(e) => onChange(quantityPatch(e.target.value, item, estimate.range))}
+              onBlur={(e) => {
+                const { patch, dropped } = quantityCommit(e.target.value, item, estimate.range);
+                if (patch) onChange(patch);
+                if (dropped) toast.info("Spannen gibt es nur bei Richtwerten", { description: "Übernommen ist die untere Menge." });
+              }}
               className="num text-right"
             />
           </Field>
+          {estimate.range && (
+            <Field className="w-20">
+              <FieldLabel htmlFor={id("max")}>bis</FieldLabel>
+              <Input
+                id={id("max")}
+                data-item-field="max"
+                inputMode="decimal"
+                value={item.quantityMax}
+                placeholder="optional"
+                aria-invalid={!!rangeProblem(item) || undefined}
+                aria-describedby={rangeProblem(item) ? id("max-problem") : undefined}
+                onChange={(e) => onChange({ quantityMax: e.target.value })}
+                onBlur={(e) => e.target.value !== quantityOnBlur(e.target.value) && onChange({ quantityMax: quantityOnBlur(e.target.value) })}
+                className="num text-right"
+              />
+            </Field>
+          )}
           <Field className="w-32">
             <FieldLabel htmlFor={id("unit")}>Einheit</FieldLabel>
             <Select value={item.unitCode} onValueChange={(unitCode) => onChange({ unitCode })}>
@@ -186,10 +218,23 @@ export function ItemEditor({
           )}
           <p className="num ml-auto pb-1 text-right text-lg font-semibold" aria-live="polite">
             {discounted && <span className="block text-sm font-normal text-muted-foreground">statt {formatCurrency(line.gross)}</span>}
-            {formatCurrency(line?.net ?? 0)}
+            {amount}
           </p>
         </div>
-        {item.quantityMax && <p className="text-sm text-muted-foreground">In der Rechnung steht {item.quantity}–{item.quantityMax}. Änderst du die Menge, entfällt die Spanne.</p>}
+        {estimate.range && rangeProblem(item) && (
+          <p id={id("max-problem")} className="text-sm text-destructive">
+            „bis“: {rangeProblem(item)}
+          </p>
+        )}
+        {estimate.toggle && (
+          <div className="flex items-center gap-2.5">
+            <Switch id={id("estimate")} checked={item.estimate} onCheckedChange={(on) => onChange({ estimate: on, quantityMax: on ? item.quantityMax : "" })} />
+            <label htmlFor={id("estimate")} className="text-sm">
+              Richtwert <span className="text-muted-foreground">(unverbindlich, zählt nicht zur Summe)</span>
+            </label>
+          </div>
+        )}
+        {invoice && item.quantityMax && <p className="text-sm text-muted-foreground">In der Rechnung steht {item.quantity}–{item.quantityMax}. Änderst du die Menge, entfällt die Spanne.</p>}
         {!smallBusiness && !reverseCharge && item.taxRate === "0" && zeroRateFields}
         {more.description && (
           <Field>

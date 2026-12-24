@@ -4,7 +4,7 @@ import type { Requirement } from "../../requirements";
 import { type DraftItem, newItem } from "../../types";
 
 /** Seite im Handy-Editor. `back`: von dort geöffnet, „Fertig“ führt dorthin zurück */
-export type MobileView = ({ page: "buyer" | "dates" | "text" | "closing" | "more" | "check" } | { page: "item"; key: string }) & { back?: "check" };
+export type MobileView = ({ page: "buyer" | "dates" | "text" | "closing" | "plan" | "scope" | "more" | "check" } | { page: "item"; key: string }) & { back?: "check" };
 
 export const isBlankItem = (it: DraftItem) => !it.title.trim() && !it.unitPrice.trim() && !it.description.trim() && !it.receiptId;
 
@@ -67,7 +67,7 @@ export function withoutBlankItems(items: DraftItem[]): DraftItem[] {
   const filled = items.filter((it) => !isBlankItem(it));
   if (filled.length === items.length) return items;
   // Ohne Abschnitt, sonst hielte die unsichtbare Zeile ihn besetzt
-  return filled.length ? filled : items.slice(0, 1).map((it) => ({ ...it, section: "" }));
+  return filled.length ? filled : items.slice(0, 1).map((it) => ({ ...it, section: "", estimate: false, quantityMax: "" }));
 }
 
 /** Entfernte Position zurückholen, ohne anzufassen, was seitdem dazukam. `sections`: Gibt es ihren Abschnitt nicht mehr, steht sie ohne. */
@@ -78,7 +78,7 @@ export function withRestoredItem(items: DraftItem[], item: DraftItem, index: num
   return next;
 }
 
-/** Wohin ein fehlender Punkt führt; null = nicht in der Rechnung zu lösen (Einstellungen) */
+/** Wohin ein fehlender Punkt führt; null = nicht im Dokument zu lösen (Einstellungen) */
 export function requirementView(r: Requirement, items: DraftItem[]): MobileView | null {
   switch (r.field) {
     case "seller":
@@ -95,6 +95,7 @@ export function requirementView(r: Requirement, items: DraftItem[]): MobileView 
       return exempt ? { page: "item", key: exempt.key, back: "check" } : null;
     }
     default: {
+      if (r.message.startsWith("Zahlungsplan")) return { page: "plan", back: "check" };
       const index = Number(r.message.match(/^Position (\d+)/)?.[1] ?? 0) - 1;
       const item = items[index] ?? items[0];
       return item ? { page: "item", key: item.key, back: "check" } : null;
@@ -105,7 +106,7 @@ export function requirementView(r: Requirement, items: DraftItem[]): MobileView 
 /** Position entfernen. Die letzte Zeile bleibt leer stehen, daran hängt die Steuerart eines neuen Entwurfs */
 export function withoutItem(items: DraftItem[], item: DraftItem): DraftItem[] {
   const rest = items.filter((it) => it.key !== item.key);
-  return rest.length ? rest : [{ ...item, title: "", description: "", unitPrice: "", quantity: "1", quantityMax: "", discountPercent: "", articleNumber: "", receiptId: undefined, section: "" }];
+  return rest.length ? rest : [{ ...item, title: "", description: "", unitPrice: "", quantity: "1", quantityMax: "", discountPercent: "", articleNumber: "", receiptId: undefined, section: "", estimate: false }];
 }
 
 /** Position an die Stelle einer anderen, auch in deren Abschnitt. Nach unten landet sie dahinter, sonst davor. */

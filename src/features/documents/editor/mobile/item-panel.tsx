@@ -2,16 +2,18 @@
 
 import { useRef, useState } from "react";
 import { ArrowDown, ArrowUp, Minus, Plus, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel, FieldTitle } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import type { CalcLine } from "@/lib/calc";
 import { formatCurrency } from "@/lib/format";
 import { UNIT_CODES, unitLabel, type UnitCode } from "@/lib/units";
 import type { DraftItem } from "../../types";
 import type { CatalogService } from "../catalog-picker";
 import { formatOnBlur } from "../items-table";
+import { quantityCommit, quantityOnBlur, quantityPatch, rangeProblem } from "../quote-steps";
 import { stepQuantity, withTaxRate } from "./draft-steps";
 import { Chips, Panel } from "./panel";
 
@@ -28,13 +30,15 @@ const BIG = "h-12 text-base";
 /** Eine Position auf einer eigenen Seite: Bezeichnung, Menge, Preis; alles Seltene erscheint erst auf Wunsch */
 export function ItemPanel({
   item,
-  line,
   position,
   count,
   services,
   smallBusiness,
   reverseCharge,
   zeroRateFields,
+  invoice,
+  estimate,
+  amount,
   sections,
   onChange,
   onSection,
@@ -44,14 +48,18 @@ export function ItemPanel({
   onDone,
 }: {
   item: DraftItem;
-  line?: CalcLine;
   position: number;
   count: number;
   services: CatalogService[];
   smallBusiness: boolean;
   reverseCharge: boolean;
   zeroRateFields: React.ReactNode;
-  /** Abschnitte der Rechnung; leer = nicht gegliedert */
+  invoice: boolean;
+  /** Angebot: eigener Schalter „Richtwert“, Feld „bis“ für eine Spanne */
+  estimate: { toggle: boolean; range: boolean };
+  /** Betrag der Position, bei Richtwerten als Spanne */
+  amount: string;
+  /** Abschnitte des Dokuments; leer = nicht gegliedert */
   sections: { value: string; label: string }[];
   onChange: (patch: Partial<DraftItem>) => void;
   onSection: (section: string) => void;
@@ -103,7 +111,7 @@ export function ItemPanel({
       <div className="space-y-3">
         <Field>
           <FieldLabel htmlFor="m-item-title">Bezeichnung</FieldLabel>
-          <Textarea id="m-item-title" data-autofocus={fresh || undefined} rows={1} value={item.title} onChange={(e) => onChange({ title: e.target.value.replace(/\n/g, " ") })} placeholder="Was hast du geleistet?" className="min-h-12 py-3 text-base" />
+          <Textarea id="m-item-title" data-autofocus={fresh || undefined} rows={1} value={item.title} onChange={(e) => onChange({ title: e.target.value.replace(/\n/g, " ") })} placeholder={invoice ? "Was hast du geleistet?" : "Was bietest du an?"} className="min-h-12 py-3 text-base" />
         </Field>
         {matches.length > 0 && (
           <div className="space-y-1.5">
@@ -142,23 +150,49 @@ export function ItemPanel({
       <Field>
         <FieldLabel htmlFor="m-item-quantity">Menge</FieldLabel>
         <div className="flex gap-2">
-          <Button type="button" variant="outline" className="size-12" onClick={() => onChange({ quantity: stepQuantity(item, -1), quantityMax: "" })} aria-label="Weniger">
+          <Button type="button" variant="outline" className="size-12" onClick={() => onChange(quantityPatch(stepQuantity(item, -1), item, estimate.range))} aria-label="Weniger">
             <Minus />
           </Button>
           <Input
             id="m-item-quantity"
             inputMode="decimal"
             value={item.quantity}
-            onChange={(e) => onChange({ quantity: e.target.value, quantityMax: "" })}
-            onBlur={(e) => e.target.value !== formatOnBlur(e.target.value, 0) && onChange({ quantity: formatOnBlur(e.target.value, 0) })}
+            onChange={(e) => onChange(quantityPatch(e.target.value, item, estimate.range))}
+            onBlur={(e) => {
+              const { patch, dropped } = quantityCommit(e.target.value, item, estimate.range);
+              if (patch) onChange(patch);
+              if (dropped) toast.info("Spannen gibt es nur bei Richtwerten", { description: "Übernommen ist die untere Menge." });
+            }}
             className={`num min-w-0 flex-1 text-center ${BIG}`}
           />
-          <Button type="button" variant="outline" className="size-12" onClick={() => onChange({ quantity: stepQuantity(item, 1), quantityMax: "" })} aria-label="Mehr">
+          <Button type="button" variant="outline" className="size-12" onClick={() => onChange(quantityPatch(stepQuantity(item, 1), item, estimate.range))} aria-label="Mehr">
             <Plus />
           </Button>
         </div>
-        {item.quantityMax && <p className="text-sm text-muted-foreground">In der Rechnung steht {item.quantity}–{item.quantityMax}. Änderst du die Menge, entfällt die Spanne.</p>}
+        {invoice && item.quantityMax && <p className="text-sm text-muted-foreground">In der Rechnung steht {item.quantity}–{item.quantityMax}. Änderst du die Menge, entfällt die Spanne.</p>}
       </Field>
+
+      {estimate.range && (
+        <Field>
+          <FieldLabel htmlFor="m-item-max">Menge bis (optional)</FieldLabel>
+          <Input
+            id="m-item-max"
+            inputMode="decimal"
+            value={item.quantityMax}
+            placeholder="z. B. 7, wenn es 5 bis 7 werden"
+            aria-invalid={!!rangeProblem(item) || undefined}
+            aria-describedby={rangeProblem(item) ? "m-item-max-problem" : undefined}
+            onChange={(e) => onChange({ quantityMax: e.target.value })}
+            onBlur={(e) => e.target.value !== quantityOnBlur(e.target.value) && onChange({ quantityMax: quantityOnBlur(e.target.value) })}
+            className={`num ${BIG}`}
+          />
+          {rangeProblem(item) && (
+            <p id="m-item-max-problem" className="text-sm text-destructive">
+              {rangeProblem(item)}
+            </p>
+          )}
+        </Field>
+      )}
 
       <Field>
         <FieldTitle>Einheit</FieldTitle>
@@ -177,6 +211,15 @@ export function ItemPanel({
           <Chips label="Umsatzsteuer" options={TAX} value={item.taxRate} onChange={(rate) => onChange(withTaxRate(rate))} />
           {item.taxRate === "0" && zeroRateFields}
         </Field>
+      )}
+
+      {estimate.toggle && (
+        <label className="flex min-h-14 items-center gap-3 rounded-xl border bg-card px-4 py-2.5">
+          <span className="min-w-0 flex-1 text-base">
+            Richtwert <span className="block text-sm text-muted-foreground">Unverbindlich, zählt nicht zur Summe</span>
+          </span>
+          <Switch checked={item.estimate} onCheckedChange={(on) => onChange({ estimate: on, quantityMax: on ? item.quantityMax : "" })} aria-label="Richtwert, unverbindlich, zählt nicht zur Summe" />
+        </label>
       )}
 
       {more.discount && (
@@ -202,7 +245,7 @@ export function ItemPanel({
       <div className="flex items-baseline justify-between border-t pt-4">
         <span className="text-base">Summe{!smallBusiness && " netto"}</span>
         <span className="num text-2xl font-semibold" aria-live="polite">
-          {formatCurrency(line?.net ?? 0)}
+          {amount}
         </span>
       </div>
 

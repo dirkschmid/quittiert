@@ -14,8 +14,14 @@ import type { DocumentDraft } from "../types";
 import type { CatalogService } from "./catalog-picker";
 import { Chips } from "./mobile/panel";
 
-/** Was der DocumentEditor den beiden neuen Rechnungsansichten (Handy und Desktop) gibt */
-export type InvoiceViewProps = {
+/** Rechnung oder Angebot: Wörter, die beide neuen Ansichten in Sätze einsetzen */
+export const docWords = (type: DocumentDraft["type"]) =>
+  type === "INVOICE"
+    ? { noun: "Rechnung", base: "/rechnungen", inside: "in der Rechnung", only: "diese Rechnung", recipient: "Empfänger der Rechnung", finalize: "Festschreiben" }
+    : { noun: "Angebot", base: "/angebote", inside: "im Angebot", only: "dieses Angebot", recipient: "Empfänger des Angebots", finalize: "Festschreiben & senden" };
+
+/** Was der DocumentEditor den beiden neuen Ansichten (Handy und Desktop) gibt */
+export type DocumentViewProps = {
   draft: DocumentDraft;
   setDraft: React.Dispatch<React.SetStateAction<DocumentDraft>>;
   errors: Record<string, string[] | undefined>;
@@ -31,7 +37,9 @@ export type InvoiceViewProps = {
   defaults: { salutation: string; intro: string; closing: string };
   onSalutation: (v: string) => void;
   /** Bausteine, die beide Ansichten teilen (siehe document-editor.tsx) */
-  slots: Record<"origin" | "menu" | "companyNotice" | "moreFields" | "zeroRateFields" | "conditions" | "imports" | "notices" | "eInvoice" | "preview", React.ReactNode>;
+  slots: Record<"origin" | "menu" | "companyNotice" | "moreFields" | "zeroRateFields" | "conditions" | "imports" | "notices" | "eInvoice" | "preview" | "plan" | "scope", React.ReactNode>;
+  /** Zeilen des Zahlungsplans, wie sie im Angebot stehen; leer = ohne */
+  planLines: string[];
   moreSummary: string;
   status: string;
   canSave: boolean;
@@ -64,7 +72,7 @@ const BUYER_FIELDS: { key: keyof DocumentDraft["buyer"]; label: string; span: st
   { key: "countryCode", label: "Land", span: "col-span-2", upper: true },
 ];
 
-/** Anschrift auf dieser Rechnung, dazu das Projekt des Kunden */
+/** Anschrift auf diesem Dokument, dazu das Projekt des Kunden */
 export function BuyerFields({ draft, patch, id, touch, projects }: FieldsProps & { projects: { id: string; name: string }[] }) {
   return (
     <>
@@ -94,9 +102,38 @@ export function BuyerFields({ draft, patch, id, touch, projects }: FieldsProps &
   );
 }
 
+type DateProps = FieldsProps & { errors: Record<string, string[] | undefined> };
+const daysBetween = (from: string, to: string) => (from && to ? Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000) : null);
+
+export const DateFields = (p: DateProps) => (p.draft.type === "INVOICE" ? <InvoiceDates {...p} /> : <QuoteDates {...p} />);
+
+/** Angebotsdatum und Gültigkeit; der Zeitraum der Leistung ist freiwillig */
+function QuoteDates({ draft, patch, id, touch, errors }: DateProps) {
+  const days = daysBetween(draft.issueDate, draft.validUntil);
+  return (
+    <>
+      <DateInput id={`${id}-issue`} label="Angebotsdatum" value={draft.issueDate} onChange={(issueDate) => patch({ issueDate })} />
+      <Field>
+        <FieldTitle>Wie lange gilt das Angebot?</FieldTitle>
+        {draft.issueDate && (
+          <Chips touch={touch} label="Gültigkeit" options={["14", "30", "60"].map((value) => ({ value, label: `${value} Tage` }))} value={days === null ? null : String(days)} onChange={(v) => patch({ validUntil: addDays(draft.issueDate, Number(v)) })} />
+        )}
+        <DateInput id={`${id}-valid`} label="Gültig bis" value={draft.validUntil} min={draft.issueDate} onChange={(validUntil) => patch({ validUntil })} error={errors.validUntil?.[0]} />
+      </Field>
+      <Field>
+        <FieldTitle>Zeitraum der Leistung (optional)</FieldTitle>
+        <div className="space-y-3">
+          <DateInput id={`${id}-service-start`} label="Von" value={draft.serviceDateStart} onChange={(serviceDateStart) => patch({ serviceDateStart })} error={errors.serviceDateStart?.[0]} />
+          <DateInput id={`${id}-service-end`} label="Bis" value={draft.serviceDateEnd} min={draft.serviceDateStart} onChange={(serviceDateEnd) => patch({ serviceDateEnd })} error={errors.serviceDateEnd?.[0]} />
+        </div>
+      </Field>
+    </>
+  );
+}
+
 /** Rechnungsdatum, Leistungszeitraum, Fälligkeit: das Übliche per Knopf, alles andere von Hand */
-export function DateFields({ draft, patch, id, touch, errors }: FieldsProps & { errors: Record<string, string[] | undefined> }) {
-  const days = draft.issueDate && draft.dueDate ? Math.round((Date.parse(draft.dueDate) - Date.parse(draft.issueDate)) / 86_400_000) : null;
+function InvoiceDates({ draft, patch, id, touch, errors }: DateProps) {
+  const days = daysBetween(draft.issueDate, draft.dueDate);
   const month = draft.issueDate ? previousMonthRange(draft.issueDate) : null;
   const servicePick = !draft.serviceDateStart ? null : draft.serviceDateStart === draft.issueDate && !draft.serviceDateEnd ? "day" : month && draft.serviceDateStart === month.serviceDateStart && draft.serviceDateEnd === month.serviceDateEnd ? "month" : null;
   return (
@@ -133,12 +170,12 @@ export function DateFields({ draft, patch, id, touch, errors }: FieldsProps & { 
 }
 
 /** Betreff, Anrede und Einleitung über den Positionen */
-export function TextFields({ draft, patch, id, touch, defaults, onSalutation }: FieldsProps & Pick<InvoiceViewProps, "defaults" | "onSalutation">) {
+export function TextFields({ draft, patch, id, touch, defaults, onSalutation }: FieldsProps & Pick<DocumentViewProps, "defaults" | "onSalutation">) {
   return (
     <>
       <Field>
         <FieldLabel htmlFor={`${id}-subject`}>Betreff</FieldLabel>
-        <Textarea id={`${id}-subject`} rows={1} maxLength={200} value={draft.subject} onChange={(e) => patch({ subject: e.target.value.replace(/\n/g, " ") })} placeholder="z. B. Betreuung der Website, November 2026" className={cn("min-h-10", touch && "min-h-12 py-3 text-base")} />
+        <Textarea id={`${id}-subject`} rows={1} maxLength={200} value={draft.subject} onChange={(e) => patch({ subject: e.target.value.replace(/\n/g, " ") })} placeholder={draft.type === "INVOICE" ? "z. B. Betreuung der Website, November 2026" : "z. B. Relaunch der Vereinswebsite"} className={cn("min-h-10", touch && "min-h-12 py-3 text-base")} />
       </Field>
       <Field>
         <FieldLabel htmlFor={`${id}-salutation`}>Anrede</FieldLabel>
@@ -170,7 +207,7 @@ function DateInput({ id, label, value, min, error, onChange }: { id: string; lab
 }
 
 /** Zurück mit ungespeicherten Änderungen: erst fragen */
-export function LeaveDialog({ open, onOpenChange, pending, onLeave }: { open: boolean; onOpenChange: (open: boolean) => void } & Pick<InvoiceViewProps, "pending" | "onLeave">) {
+export function LeaveDialog({ open, onOpenChange, pending, onLeave }: { open: boolean; onOpenChange: (open: boolean) => void } & Pick<DocumentViewProps, "pending" | "onLeave">) {
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>

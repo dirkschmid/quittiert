@@ -18,7 +18,7 @@ export function PaymentPlanField({ plan, quoteNet, onChange }: { plan: PaymentPl
     return (
       <div className="space-y-2">
         <p className="text-sm text-muted-foreground">Abschläge vor Projektende, etwa 30 % bei Auftrag. Die Schlussrechnung zieht sie später ab.</p>
-        <Button type="button" variant="outline" size="sm" onClick={() => onChange(DEFAULT_PLAN)}>
+        <Button type="button" variant="outline" size="sm" className="max-md:h-11" onClick={() => onChange(DEFAULT_PLAN)}>
           <Plus /> Zahlungsplan anlegen
         </Button>
       </div>
@@ -29,15 +29,15 @@ export function PaymentPlanField({ plan, quoteNet, onChange }: { plan: PaymentPl
   const problem = planProblem(plan, quoteNet);
 
   return (
-    <div className="space-y-4">
+    <div className="@container space-y-4">
       <ol className="space-y-3">
         {plan.rates.map((r, i) => (
-          <li key={i} className="grid grid-cols-2 gap-x-3 gap-y-3 rounded-lg border p-3 sm:grid-cols-3">
+          <li key={i} className="grid grid-cols-2 gap-x-3 gap-y-3 rounded-lg border p-3 @md:grid-cols-3">
             <Field className="col-span-full">
               <FieldLabel htmlFor={`plan-label-${i}`}>Abschlag {i + 1}: Anlass</FieldLabel>
               <div className="flex gap-2">
                 <Input id={`plan-label-${i}`} value={r.label} maxLength={120} onChange={(e) => set(i, { label: e.target.value })} placeholder="z. B. bei Auftrag" />
-                <Button type="button" variant="ghost" size="icon" className="shrink-0" aria-label={`Abschlag ${i + 1} entfernen`} disabled={plan.rates.length === 1} onClick={() => onChange({ ...plan, rates: plan.rates.filter((_, j) => j !== i) })}>
+                <Button type="button" variant="outline" size="icon" className="shrink-0" aria-label={`Abschlag ${i + 1} entfernen`} disabled={plan.rates.length === 1} onClick={() => onChange({ ...plan, rates: plan.rates.filter((_, j) => j !== i) })}>
                   <Trash2 />
                 </Button>
               </div>
@@ -71,7 +71,7 @@ export function PaymentPlanField({ plan, quoteNet, onChange }: { plan: PaymentPl
                 </FieldDescription>
               )}
             </Field>
-            <Field className="col-span-2 sm:col-span-1">
+            <Field className="col-span-2 @md:col-span-1">
               <FieldLabel htmlFor={`plan-due-${i}`}>Erinnern am</FieldLabel>
               <Input id={`plan-due-${i}`} type="date" className="num" value={r.due} onChange={(e) => set(i, { due: e.target.value })} />
             </Field>
@@ -79,10 +79,10 @@ export function PaymentPlanField({ plan, quoteNet, onChange }: { plan: PaymentPl
         ))}
       </ol>
       <div className="flex flex-wrap items-center gap-2">
-        <Button type="button" variant="outline" size="sm" disabled={plan.rates.length >= 12} onClick={() => onChange({ ...plan, rates: [...plan.rates, newPlanRate()] })}>
+        <Button type="button" variant="outline" size="sm" className="max-md:h-11" disabled={plan.rates.length >= 12} onClick={() => onChange({ ...plan, rates: [...plan.rates, newPlanRate()] })}>
           <Plus /> Abschlag hinzufügen
         </Button>
-        <Button type="button" variant="outline" size="sm" onClick={() => onChange(null)}>
+        <Button type="button" variant="outline" size="sm" className="max-md:h-11" onClick={() => onChange(null)}>
           <Trash2 /> Zahlungsplan entfernen
         </Button>
       </div>

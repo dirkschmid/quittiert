@@ -82,7 +82,7 @@ export function Picker({
 /** Einträge im Verlauf, die einer offenen Auswahl gehören. Seiten darunter überspringen solange ihr eigenes popstate. */
 export const pickerHistory = { entries: 0 };
 
-/** Zurück-Taste schließt nur die Auswahl, nicht die Seite darunter (die fragt pickerHistory, siehe invoice-mobile.tsx) */
+/** Zurück-Taste schließt nur die Auswahl, nicht die Seite darunter (die fragt pickerHistory, siehe document-mobile.tsx) */
 function useBackCloses(active: boolean, onClose: () => void) {
   const close = useRef(onClose);
   useEffect(() => {

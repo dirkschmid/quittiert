@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { ArrowDown, ArrowUp, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { formatCurrency } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { DocumentStructure } from "../../structure";
+import { DissolveOutline } from "../dissolve-outline";
 import { movePart, moveSection, sectionToPart, stepSection } from "./outline-steps";
 import { Grip, IconButton } from "./parts";
 
@@ -13,7 +13,7 @@ type Id = { kind: "part"; index: number } | { kind: "section"; key: string };
 const idOf = (x: Id) => (x.kind === "part" ? `part-${x.index}` : `section-${x.key}`);
 
 /**
- * Übersicht gegliederter Rechnungen: springt zum Abschnitt und ist der einzige Ort, an dem Teile und Abschnitte
+ * Übersicht gegliederter Dokumente: springt zum Abschnitt und ist der einzige Ort, an dem Teile und Abschnitte
  * ihre Reihenfolge ändern. Im Dokument lägen sie zum Ziehen zu weit auseinander.
  */
 export function OutlineNav({
@@ -26,9 +26,11 @@ export function OutlineNav({
   onAddSection,
   onAddPart,
   onDropItem,
+  onDissolve,
 }: {
   structure: DocumentStructure;
-  sums: Map<string, number>;
+  /** Betrag je Abschnitt, `label`: „Option“ usw., wenn er nicht zur Summe zählt */
+  sums: Map<string, { label: string; amount: string }>;
   active: string | null;
   /** Wird gerade eine Position gezogen? Dann ist jeder Abschnitt ein Ziel */
   dragging: boolean;
@@ -37,6 +39,8 @@ export function OutlineNav({
   onAddSection: (part: number) => void;
   onAddPart: () => void;
   onDropItem: (section: string) => void;
+  /** Zurück zur einfachen Liste, nur im Angebot */
+  onDissolve?: () => void;
 }) {
   const [drag, setDrag] = useState<Id | null>(null);
   const [over, setOver] = useState<string | null>(null);
@@ -118,12 +122,15 @@ export function OutlineNav({
                         type="button"
                         aria-current={active === section.key || undefined}
                         onClick={() => onJump(section.key)}
-                        className="flex min-h-8 min-w-0 flex-1 justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-sm outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring aria-[current]:bg-lime aria-[current]:font-medium aria-[current]:text-lime-foreground"
+                        className="flex min-h-8 min-w-0 flex-1 flex-col rounded-lg px-2 py-1.5 text-left text-sm outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring aria-[current]:bg-lime aria-[current]:font-medium aria-[current]:text-lime-foreground"
                       >
                         <span className="min-w-0 break-words">
                           {section.key} {section.title.trim() || "Ohne Titel"}
                         </span>
-                        <span className="num shrink-0">{formatCurrency(sums.get(section.key) ?? 0)}</span>
+                        <span className="text-xs">
+                          {sums.get(section.key)?.label && <span>{sums.get(section.key)?.label} </span>}
+                          <span className="num">{sums.get(section.key)?.amount}</span>
+                        </span>
                       </button>
                     </div>
                     {mover(own, label)}
@@ -140,6 +147,11 @@ export function OutlineNav({
       <Button type="button" variant="outline" size="sm" onClick={onAddPart}>
         <Plus /> Teil
       </Button>
+      {onDissolve && (
+        <div className="border-t pt-4">
+          <DissolveOutline hasExtras={structure.parts.some((x) => x.sections.some((s) => s.option || s.cycle))} onDissolve={onDissolve} />
+        </div>
+      )}
     </nav>
   );
 }

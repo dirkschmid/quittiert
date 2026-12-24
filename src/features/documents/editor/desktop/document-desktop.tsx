@@ -2,49 +2,49 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, CheckCircle2, Lock, Monitor, MoreHorizontal, Plus } from "lucide-react";
+import { ArrowLeft, CheckCircle2, ListTree, Lock, Monitor, MoreHorizontal, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
 import { Kbd } from "@/components/ui/kbd";
 import { Spinner } from "@/components/ui/spinner";
-import { Textarea } from "@/components/ui/textarea";
 import { parseConditionLine } from "@/features/conditions/blocks";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { allSections, type DocumentStructure, newPart, newSection, type QuotePart, type QuoteSection, tempKey } from "../../structure";
+import { allSections, type DocumentStructure, newPart, newSection, type QuotePart, type QuoteSection, sectionKind, tempKey, withSectionKind } from "../../structure";
 import type { DocumentDraft, DraftItem } from "../../types";
 import { CatalogPicker, type CatalogService } from "../catalog-picker";
-import { CustomerCombobox } from "../customer-combobox";
-import { BuyerFields, DateFields, type InvoiceViewProps, LeaveDialog, TextFields } from "../invoice-fields";
-import { LinesField } from "../lines-field";
+import { docWords, type DocumentViewProps, LeaveDialog } from "../view-fields";
+import { dissolved } from "../dissolve-outline";
+import { estimateOptions, itemAmount, quoteExtras, sectionAmount, sectionLabel } from "../quote-steps";
 import { isBlankItem, itemSummary, type MobileView, requirementView, withItemAt, withItemStep, withNewItem, withoutBlankItems, withoutItem, withRestoredItem, withSection } from "../mobile/draft-steps";
 import { TotalsRows } from "../totals-card";
 import { ItemEditor, type ItemField } from "./item-editor";
 import { OutlineNav } from "./outline-nav";
+import { type Side, SideFields, sideTitle } from "./side-fields";
 import { EditArea, EmptyArea, Grip, PencilMark, SidePanel } from "./parts";
 
-type Props = InvoiceViewProps & {
+type Props = DocumentViewProps & {
   /** Gliederung und Positionen zusammen ändern; Kennungen vergibt der DocumentEditor */
   onOutline: (structure: DocumentStructure, items: DraftItem[]) => void;
   /** Konditionen mit ausgefüllten Platzhaltern, wie sie im Dokument stehen */
   conditionLines: string[];
-  /** „Aus YAML importieren“ bei neuen Rechnungen */
+  /** Angebot ohne Gliederung: ersten Abschnitt anlegen (Teile erst auf Wunsch), vorhandene Positionen wandern hinein */
+  onSplit: () => void;
+  /** „Aus YAML importieren“ bei neuen Dokumenten */
   yamlImport: React.ReactNode;
 };
 
-/** Rechts geöffnet: eine Stelle des Dokuments, ein Teil oder ein Abschnitt (über die Position, die Kennung kann sich ändern) */
-type Side = { page: "buyer" | "dates" | "text" | "closing" | "more" } | { page: "part"; part: number } | { page: "section"; part: number; index: number };
 
 /**
- * Rechnung am großen Bildschirm: In der Mitte steht das Dokument. Ein Klick auf eine Position macht genau diese Zeile zu
+ * Rechnung und Angebot am großen Bildschirm: In der Mitte steht das Dokument. Ein Klick auf eine Position macht genau diese Zeile zu
  * Feldern, alles andere öffnet rechts. Links ordnet eine Übersicht Teile und Abschnitte. Der Entwurf, das Rechnen und das
  * Speichern gehören dem DocumentEditor, die Schritte am Entwurf teilt sie mit der Handy-Ansicht.
  */
-export function InvoiceDesktop(p: Props) {
+export function DocumentDesktop(p: Props) {
   const { draft, setDraft, calc, requirements, slots } = p;
+  const isInvoice = draft.type === "INVOICE";
+  const words = docWords(draft.type);
   const [row, setRow] = useState<{ key: string; focus: ItemField } | null>(null);
   const [side, setSide] = useState<Side | null>(null);
   const [checking, setChecking] = useState(false);
@@ -68,7 +68,7 @@ export function InvoiceDesktop(p: Props) {
   const free = rows.filter((r) => !known.has(r.item.section));
   const printed = [...free, ...sections.flatMap(({ section }) => inSection(section.key))];
   const order = sections.length ? ["", ...known] : [];
-  const sums = new Map(sections.map(({ section }) => [section.key, inSection(section.key).reduce((sum, r) => sum + (calc.lines[r.index]?.net ?? 0), 0)]));
+  const sums = new Map(sections.map(({ section }) => [section.key, { label: sectionLabel(section, draft.items), amount: sectionAmount(section, draft.items, calc.lines, formatCurrency) }]));
 
   /** Für „Rückgängig“, das später geklickt wird als gezeichnet */
   const currentSections = useRef<string[]>([]);
@@ -158,6 +158,15 @@ export function InvoiceDesktop(p: Props) {
   };
   const setPart = (part: number, v: Partial<QuotePart>) => structure && p.onOutline({ ...structure, parts: parts.map((x, i) => (i === part ? { ...x, ...v } : x)) }, draft.items);
   const setSection = (part: number, index: number, v: Partial<QuoteSection>) => setPart(part, { sections: parts[part].sections.map((x, i) => (i === index ? { ...x, ...v } : x)) });
+  const setKind = (part: number, index: number, kind: Parameters<typeof withSectionKind>[2]) => {
+    if (!structure) return;
+    const next = withSectionKind(parts[part].sections[index], draft.items, kind);
+    p.onOutline({ ...structure, parts: parts.map((x, i) => (i === part ? { ...x, sections: x.sections.map((s, j) => (j === index ? next.section : s)) } : x)) }, next.items);
+  };
+  const split = () => {
+    p.onSplit();
+    openSide({ page: "section", part: 0, index: 0 });
+  };
   const addSection = (part: number) => {
     setPart(part, { sections: [...parts[part].sections, newSection(tempKey())] });
     openSide({ page: "section", part, index: parts[part].sections.length });
@@ -175,6 +184,9 @@ export function InvoiceDesktop(p: Props) {
 
   const itemRow = ({ item, index }: { item: DraftItem; index: number }) => {
     const line = calc.lines[index];
+    const own = sections.find((x) => x.section.key === item.section)?.section;
+    const kind = own && sectionKind(own);
+    const amount = itemAmount(item, line, formatCurrency, own, draft.items);
     const number = printed.findIndex((r) => r.index === index) + 1;
     if (row?.key === item.key)
       return (
@@ -188,6 +200,9 @@ export function InvoiceDesktop(p: Props) {
             smallBusiness={p.smallBusiness}
             reverseCharge={p.reverseCharge}
             zeroRateFields={slots.zeroRateFields}
+            invoice={isInvoice}
+            estimate={estimateOptions(!isInvoice, own, item, draft.items)}
+            amount={amount}
             sections={sections.map(({ section }) => ({ value: section.key, label: `${section.key} ${section.title}`.trim() }))}
             first={number === 1}
             last={number === printed.length}
@@ -237,16 +252,17 @@ export function InvoiceDesktop(p: Props) {
           type="button"
           data-item={item.key}
           onClick={(e) => openRow(item.key, (e.target as HTMLElement).closest("[data-quantity]") ? "quantity" : "title")}
-          className="relative -mx-3 grid w-[calc(100%+1.5rem)] grid-cols-[minmax(0,1fr)_auto_7rem] items-baseline gap-x-4 rounded-lg px-3 py-2.5 pr-10 text-left outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+          className="relative -mx-3 grid w-[calc(100%+1.5rem)] grid-cols-[minmax(0,1fr)_auto_minmax(7rem,auto)] items-baseline gap-x-4 rounded-lg px-3 py-2.5 pr-10 text-left outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
         >
           <span className="min-w-0">
             <span className="font-medium break-words">{title}</span>
             {item.description.trim() && <span className="mt-0.5 block text-sm break-words whitespace-pre-line text-muted-foreground">{item.description}</span>}
           </span>
           <span data-quantity className="num text-right text-sm text-muted-foreground">
+            {item.estimate && (!kind || kind === "fest") && "Richtwert · "}
             {itemSummary(item, formatCurrency)}
           </span>
-          <span className="num text-right font-medium">{formatCurrency(line?.net ?? 0)}</span>
+          <span className="num text-right font-medium">{amount}</span>
           <PencilMark />
         </button>
       </li>
@@ -262,6 +278,10 @@ export function InvoiceDesktop(p: Props) {
   };
 
   const place = [draft.buyer.contact, draft.buyer.street, [draft.buyer.zip, draft.buyer.city].filter(Boolean).join(" ")].filter(Boolean);
+  const filled = (lines?: string[]) => (lines ?? []).filter((x) => x.trim());
+  const notIncluded = filled(structure?.notIncluded);
+  const costNotes = filled(structure?.costNotes);
+  const planOpen = requirements.some((r) => r.message.startsWith("Zahlungsplan"));
   const outlined = !checking && parts.length > 0 && !!structure;
   const third = !!side || checking;
 
@@ -282,13 +302,13 @@ export function InvoiceDesktop(p: Props) {
           </Button>
         ) : (
           <Button variant="ghost" size="icon" asChild>
-            <Link href="/rechnungen" aria-label="Zurück zur Übersicht">
+            <Link href={words.base} aria-label="Zurück zur Übersicht">
               <ArrowLeft />
             </Link>
           </Button>
         )}
         <div className="mr-auto min-w-0">
-          <h1 className="font-heading text-2xl font-medium tracking-[-0.035em]">{checking ? "Rechnung prüfen" : "Rechnung"}</h1>
+          <h1 className="font-heading text-2xl font-medium tracking-[-0.035em]">{checking ? `${words.noun} prüfen` : words.noun}</h1>
           <p className="text-sm text-muted-foreground">
             <span aria-live="polite">{p.status}</span>
             {slots.origin && <> · {slots.origin}</>}
@@ -311,7 +331,7 @@ export function InvoiceDesktop(p: Props) {
               <Button onClick={() => openView(firstPoint)}>Fehlendes ergänzen</Button>
             ) : (
               <Button disabled={p.pending || points.length > 0} onClick={p.onFinalize}>
-                <Lock /> Festschreiben
+                <Lock /> {words.finalize}
               </Button>
             )}
           </>
@@ -366,6 +386,7 @@ export function InvoiceDesktop(p: Props) {
               onAddSection={addSection}
               onAddPart={addPart}
               onDropItem={dropInto}
+              onDissolve={isInvoice ? undefined : () => p.onOutline(...dissolved(structure, draft.items))}
             />
           </div>
         )}
@@ -373,7 +394,7 @@ export function InvoiceDesktop(p: Props) {
         {checking ? (
           <div className="mx-auto w-full max-w-[210mm]">{slots.preview}</div>
         ) : (
-          <article aria-label="Rechnung" className="mx-auto @container w-full max-w-4xl space-y-5 rounded-xl bg-card px-10 py-8 text-card-foreground ring-1 ring-foreground/[0.05] dark:ring-foreground/10">
+          <article aria-label={words.noun} className="mx-auto @container w-full max-w-4xl space-y-5 rounded-xl bg-card px-10 py-8 text-card-foreground ring-1 ring-foreground/[0.05] dark:ring-foreground/10">
             <div className="grid grid-cols-1 gap-x-10 gap-y-4 @lg:grid-cols-[minmax(0,1fr)_minmax(0,17rem)]">
               {draft.buyer.name.trim() ? (
                 <EditArea active={side?.page === "buyer"} onClick={() => openSide({ page: "buyer" })}>
@@ -386,12 +407,21 @@ export function InvoiceDesktop(p: Props) {
                   {missing("buyer") && <span className="mt-0.5 block text-sm text-status-open">Angaben zum Kunden fehlen noch</span>}
                 </EditArea>
               ) : (
-                <EmptyArea title="Kunde wählen" hint="Anschrift und Zahlungsziel kommen von selbst" onClick={() => openSide({ page: "buyer" })} />
+                <EmptyArea title="Kunde wählen" hint={isInvoice ? "Anschrift und Zahlungsziel kommen von selbst" : "Anschrift und Steuerart kommen von selbst"} onClick={() => openSide({ page: "buyer" })} />
               )}
               <EditArea active={side?.page === "dates"} onClick={() => openSide({ page: "dates" })}>
-                <span className="block font-medium">{draft.issueDate ? `Vom ${formatDate(draft.issueDate)}` : "Rechnungsdatum"}</span>
-                {draft.dueDate ? <span className="block text-sm">Fällig am {formatDate(draft.dueDate)}</span> : <span className="block text-sm text-status-open">Fälligkeit fehlt noch</span>}
-                {service ? <span className="block text-sm">Leistung {service}</span> : <span className={cn("block text-sm", missing("serviceDateStart") ? "text-status-open" : "text-muted-foreground")}>Leistungszeitraum fehlt noch</span>}
+                <span className="block font-medium">{draft.issueDate ? `Vom ${formatDate(draft.issueDate)}` : `${words.noun}sdatum`}</span>
+                {isInvoice ? (
+                  <>
+                    {draft.dueDate ? <span className="block text-sm">Fällig am {formatDate(draft.dueDate)}</span> : <span className="block text-sm text-status-open">Fälligkeit fehlt noch</span>}
+                    {service ? <span className="block text-sm">Leistung {service}</span> : <span className={cn("block text-sm", missing("serviceDateStart") ? "text-status-open" : "text-muted-foreground")}>Leistungszeitraum fehlt noch</span>}
+                  </>
+                ) : (
+                  <>
+                    <span className="block text-sm">{draft.validUntil ? `Gültig bis ${formatDate(draft.validUntil)}` : "Ohne Frist gültig"}</span>
+                    {service && <span className="block text-sm">Leistung {service}</span>}
+                  </>
+                )}
               </EditArea>
             </div>
 
@@ -430,8 +460,14 @@ export function InvoiceDesktop(p: Props) {
                 )}
                 {p.catalog.length > 0 && <CatalogPicker services={p.catalog} onPick={addFromCatalog} />}
                 {slots.imports}
+                {!isInvoice && !parts.length && (
+                  <Button type="button" variant="outline" size="sm" onClick={split}>
+                    <ListTree /> In Abschnitte gliedern
+                  </Button>
+                )}
               </div>
-              {sections.length > 0 && <p className="text-sm text-muted-foreground">Ohne Abschnitt steht Zusätzliches, das nicht im Angebot war, z. B. Fahrtkosten.</p>}
+              {!isInvoice && !parts.length && <p className="text-sm text-muted-foreground">Abschnitte brauchst du für größere Angebote: mit Zwischensummen, Richtwerten, Optionen und laufenden Kosten.</p>}
+              {isInvoice && sections.length > 0 && <p className="text-sm text-muted-foreground">Ohne Abschnitt steht Zusätzliches, das nicht im Angebot war, z. B. Fahrtkosten.</p>}
 
               {parts.map((part, partIndex) => (
                 <div key={partIndex} className="space-y-4">
@@ -468,7 +504,10 @@ export function InvoiceDesktop(p: Props) {
                             <span className="min-w-0 break-words">
                               {section.key} {section.title.trim() || "Abschnitt ohne Titel"}
                             </span>
-                            <span className="num shrink-0">{formatCurrency(sums.get(section.key) ?? 0)}</span>
+                            <span className="shrink-0 text-right">
+                              {sums.get(section.key)?.label && <span className="font-normal text-muted-foreground">{sums.get(section.key)?.label} </span>}
+                              <span className="num">{sums.get(section.key)?.amount}</span>
+                            </span>
                           </span>
                           {sectionTexts(section).map((x) => (
                             <span key={x} className="mt-0.5 block text-sm break-words whitespace-pre-line text-muted-foreground">
@@ -489,9 +528,42 @@ export function InvoiceDesktop(p: Props) {
             </section>
 
             <div className="ml-auto w-full max-w-sm space-y-2">
-              <TotalsRows calc={calc} smallBusiness={p.smallBusiness} />
+              <TotalsRows calc={calc} smallBusiness={p.smallBusiness} extras={isInvoice ? [] : quoteExtras(structure, draft.items, calc.lines, formatCurrency)} />
             </div>
 
+            {!isInvoice && (
+              <>
+                {p.planLines.length > 0 && (
+                  <EditArea active={side?.page === "plan"} onClick={() => openSide({ page: "plan" })}>
+                    <span className="block text-sm font-medium">Zahlungsplan</span>
+                    {p.planLines.map((x) => (
+                      <span key={x} className="num mt-0.5 block text-sm break-words">
+                        {x}
+                      </span>
+                    ))}
+                    {planOpen && <span className="mt-0.5 block text-sm text-status-open">Anteile fehlen noch oder sind zu hoch</span>}
+                  </EditArea>
+                )}
+                {(notIncluded.length > 0 || costNotes.length > 0) && (
+                  <EditArea active={side?.page === "scope"} onClick={() => openSide({ page: "scope" })}>
+                    <ScopeList title="Nicht enthalten" intro={structure?.notIncludedIntro} items={notIncluded} />
+                    <ScopeList title="Hinweise zu den Kosten" items={costNotes} />
+                  </EditArea>
+                )}
+                <div className="flex flex-wrap gap-2 empty:hidden">
+                  {!p.planLines.length && (
+                    <Button type="button" variant="outline" size="sm" onClick={() => openSide({ page: "plan" })}>
+                      <Plus /> Zahlungsplan
+                    </Button>
+                  )}
+                  {!notIncluded.length && !costNotes.length && (
+                    <Button type="button" variant="outline" size="sm" onClick={() => openSide({ page: "scope" })}>
+                      <Plus /> Nicht enthalten und Kostenhinweise
+                    </Button>
+                  )}
+                </div>
+              </>
+            )}
             <EditArea active={side?.page === "closing"} onClick={() => openSide({ page: "closing" })}>
               <span className="block text-sm break-words whitespace-pre-line">{draft.closingText.trim() || p.defaults.closing || "Schlusstext ergänzen"}</span>
               {p.conditionLines.map((x) => {
@@ -514,14 +586,14 @@ export function InvoiceDesktop(p: Props) {
 
         {side && !checking && (
           <SidePanel title={sideTitle(side, parts)} onClose={closeSide}>
-            <SideFields {...p} side={side} patch={patch} setPart={setPart} setSection={setSection} onRemoved={closeSide} />
+            <SideFields {...p} side={side} patch={patch} setPart={setPart} setSection={setSection} setKind={setKind} onRemoved={closeSide} />
           </SidePanel>
         )}
         {checking && (
           <aside aria-label="Prüfung" className="space-y-5 xl:sticky xl:top-34">
             {points.length === 0 ? (
               <p className="flex items-center gap-2 font-medium">
-                <CheckCircle2 className="size-5 text-status-paid" aria-hidden /> Alle Pflichtangaben sind da.
+                <CheckCircle2 className="size-5 text-status-paid" aria-hidden /> {isInvoice ? "Alle Pflichtangaben sind da." : "Alles Nötige ist da."}
               </p>
             ) : (
               <div className="space-y-2">
@@ -549,10 +621,12 @@ export function InvoiceDesktop(p: Props) {
                 </ul>
               </div>
             )}
-            <div>
-              <h2 className="mb-2 font-medium">E-Rechnung</h2>
-              {slots.eInvoice}
-            </div>
+            {isInvoice && (
+              <div>
+                <h2 className="mb-2 font-medium">E-Rechnung</h2>
+                {slots.eInvoice}
+              </div>
+            )}
           </aside>
         )}
       </div>
@@ -563,122 +637,19 @@ export function InvoiceDesktop(p: Props) {
 }
 
 /** Zusatztexte eines Abschnitts, wie sie im Dokument bei ihm stehen */
-const sectionTexts = (s: QuoteSection) => [s.period, s.description, s.result && `Ergebnis: ${s.result}`, s.billing && `Abrechnung: ${s.billing}`, ...s.notes.map((n) => n.replace(/\*\*/g, ""))].map((x) => x.trim()).filter(Boolean);
+const sectionTexts = (s: QuoteSection) => [s.period, s.condition, s.description, s.result && `Ergebnis: ${s.result}`, s.billing && `Abrechnung: ${s.billing}`, ...s.notes.map((n) => n.replace(/\*\*/g, ""))].map((x) => x.trim()).filter(Boolean);
 
-function sideTitle(side: Side, parts: QuotePart[]) {
-  if (side.page === "part") return `Teil ${parts[side.part]?.key ?? ""}`.trim();
-  if (side.page === "section") return `Abschnitt ${parts[side.part]?.sections[side.index]?.key ?? ""}`.trim();
-  return { buyer: "Kunde", dates: "Datum und Frist", text: "Betreff und Einleitung", closing: "Schlusstext und Bedingungen", more: "Weitere Angaben" }[side.page];
-}
-
-/** Felder der rechten Spalte */
-function SideFields({
-  side,
-  patch,
-  setPart,
-  setSection,
-  onRemoved,
-  ...p
-}: Props & {
-  side: Side;
-  patch: (v: Partial<DocumentDraft>) => void;
-  setPart: (part: number, v: Partial<QuotePart>) => void;
-  setSection: (part: number, index: number, v: Partial<QuoteSection>) => void;
-  onRemoved: () => void;
-}) {
-  const { draft } = p;
-  const parts = draft.structure?.parts ?? [];
-  switch (side.page) {
-    case "buyer":
-      return (
-        <>
-          {p.customers.length > 0 && <CustomerCombobox customers={p.customers} value={draft.customerId} onSelect={p.onCustomer} />}
-          {p.errors.buyer?.map((m) => <FieldError key={m}>{m}</FieldError>)}
-          {draft.customerId && <p className="text-sm text-muted-foreground">Änderungen gelten nur für diese Rechnung, nicht für den Kunden.</p>}
-          {p.reverseCharge && <p className="text-sm text-muted-foreground">Reverse Charge: 0 % Umsatzsteuer, der Hinweis steht auf der Rechnung.</p>}
-          <BuyerFields draft={draft} patch={patch} projects={p.projects} id="d" />
-        </>
-      );
-    case "dates":
-      return <DateFields draft={draft} patch={patch} errors={p.errors} id="d" />;
-    case "text":
-      return <TextFields draft={draft} patch={patch} defaults={p.defaults} onSalutation={p.onSalutation} id="d" />;
-    case "closing":
-      return (
-        <>
-          <Field>
-            <FieldLabel htmlFor="d-closing">Schlusstext</FieldLabel>
-            <Textarea id="d-closing" rows={5} value={draft.closingText} onChange={(e) => patch({ closingText: e.target.value })} placeholder={p.defaults.closing} />
-          </Field>
-          {p.slots.conditions}
-        </>
-      );
-    case "more":
-      return p.slots.moreFields;
-    case "part": {
-      const part = parts[side.part];
-      if (!part) return null;
-      const blocked = part.sections.some((s) => draft.items.some((it) => it.section === s.key));
-      return (
-        <>
-          <TextField id="d-section-title" label="Titel" value={part.title} onChange={(title) => setPart(side.part, { title })} placeholder="z. B. Jahrestagung 2027" />
-          <p className="text-sm text-muted-foreground">Alles Weitere ist freiwillig und steht klein unter dem Titel.</p>
-          <TextField id="d-part-summary" label="Kurzbeschreibung" value={part.summary} onChange={(summary) => setPart(side.part, { summary })} />
-          <TextField id="d-part-period" label="Zeitraum" value={part.period} onChange={(period) => setPart(side.part, { period })} placeholder="z. B. Okt. 2026 bis Jan. 2027" />
-          <TextField id="d-part-description" label="Beschreibung" lines value={part.description} onChange={(description) => setPart(side.part, { description })} />
-          <RemoveButton
-            label="Teil entfernen"
-            blocked={blocked ? "Entfernen geht, sobald keine Positionen mehr in seinen Abschnitten stehen." : null}
-            onClick={() => {
-              if (draft.structure) p.onOutline({ ...draft.structure, parts: parts.filter((_, i) => i !== side.part) }, draft.items);
-              onRemoved();
-            }}
-          />
-        </>
-      );
-    }
-    case "section": {
-      const section = parts[side.part]?.sections[side.index];
-      if (!section) return null;
-      const set = (v: Partial<QuoteSection>) => setSection(side.part, side.index, v);
-      return (
-        <>
-          <TextField id="d-section-title" label="Titel" value={section.title} onChange={(title) => set({ title })} placeholder="z. B. Konzeption" />
-          <p className="text-sm text-muted-foreground">Alles Weitere ist freiwillig und steht klein beim Abschnitt.</p>
-          <TextField id="d-section-period" label="Zeitraum" value={section.period} onChange={(period) => set({ period })} placeholder="z. B. Dezember 2026" />
-          <TextField id="d-section-description" label="Beschreibung" lines value={section.description} onChange={(description) => set({ description })} />
-          <TextField id="d-section-result" label="Ergebnis" lines value={section.result} onChange={(result) => set({ result })} placeholder="Was der Kunde am Ende bekommt" />
-          <TextField id="d-section-billing" label="Abrechnung" value={section.billing} onChange={(billing) => set({ billing })} placeholder="z. B. nach der Veranstaltung" />
-          <LinesField id="d-section-notes" label="Hinweise" value={section.notes} onChange={(notes) => set({ notes })} rows={2} hint="Ein Hinweis pro Zeile, **fett** erlaubt" />
-          <RemoveButton
-            label="Abschnitt entfernen"
-            blocked={draft.items.some((it) => it.section === section.key) ? "Entfernen geht, sobald keine Positionen mehr darin stehen." : null}
-            onClick={() => {
-              setPart(side.part, { sections: parts[side.part].sections.filter((_, i) => i !== side.index) });
-              onRemoved();
-            }}
-          />
-        </>
-      );
-    }
-  }
-}
-
-function TextField({ id, label, value, onChange, placeholder, lines }: { id: string; label: string; value: string; onChange: (v: string) => void; placeholder?: string; lines?: boolean }) {
-  const props = { id, value, placeholder, onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => onChange(e.target.value) };
+function ScopeList({ title, intro, items }: { title: string; intro?: string; items: string[] }) {
+  if (!items.length) return null;
   return (
-    <Field>
-      <FieldLabel htmlFor={id}>{label}</FieldLabel>
-      {lines ? <Textarea rows={2} {...props} /> : <Input {...props} />}
-    </Field>
-  );
-}
-
-function RemoveButton({ label, blocked, onClick }: { label: string; blocked: string | null; onClick: () => void }) {
-  if (blocked) return <p className="text-sm text-muted-foreground">{blocked}</p>;
-  return (
-    <Button type="button" variant="outline" className="text-destructive" onClick={onClick}>
-      {label}
-    </Button>
+    <span className="mb-2 block text-sm last:mb-0">
+      <span className="block font-medium">{title}</span>
+      {intro?.trim() && <span className="block">{intro}</span>}
+      {items.map((x, i) => (
+        <span key={i} className="block break-words">
+          – {x}
+        </span>
+      ))}
+    </span>
   );
 }
