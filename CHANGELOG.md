@@ -4,6 +4,10 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+## 0.109.0 · 24.12.2026 · Direkt im Dokument schreiben
+
+Rechnungen und Angebote öffnen jetzt immer in der neuen Ansicht, die bisherige bleibt über das Menü erreichbar.
+
 **Verbessert**
 - **Rechnungen und Angebote schreibst du jetzt direkt im Dokument**, am Handy Schritt für Schritt. Die neue Ansicht ist ab sofort Standard. Die bisherige erreichst du im Entwurf über „⋯“ › „Zur bisherigen Ansicht“, quittiert merkt sich das je Browser.
 - **Leistungskatalog in der neuen Ansicht:** am Handy mit Suche, am großen Bildschirm auch direkt je Abschnitt. Auch Angebote mit nur einem Teil können eine Überschrift bekommen.

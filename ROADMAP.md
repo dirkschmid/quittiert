@@ -60,6 +60,7 @@ Wünsche und Fehler gern als [Issue](https://github.com/dirkschmid/quittiert/iss
 
 | Version | Meilenstein |
 |---|---|
+| 0.109 | Rechnungen und Angebote direkt im Dokument schreiben, am Handy Schritt für Schritt: neue Ansicht ist Standard |
 | 0.108.2 | Rückfrage bei ungespeicherten Änderungen überall, Fehlerhinweise verschwinden mit der Korrektur, jede Seite beginnt oben |
 | 0.108.1 | Beleg am Handy: Zurück und Status oben, Original im Vollbild, größerer Zurück-Knopf auf allen Seiten |
 | 0.108 | Bedienung aus einem Guss in allen Bereichen, Rechnungen und Angebote am großen Bildschirm direkt im Dokument schreiben (zum Ausprobieren), „Als versendet markieren“ |
