@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertCircle, ArrowRight, BadgeCheck, Camera, CheckCircle2, Copy, FileCode2, FileText, ImageIcon, Sparkles, UploadCloud } from "lucide-react";
+import { AlertCircle, ArrowRight, BadgeCheck, Camera, CheckCircle2, Copy, FileCode2, FileText, ImageIcon, UploadCloud } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
@@ -142,17 +142,9 @@ export function ReceiptUploader() {
             <span className="hidden md:inline">oder klick, um Dateien auszuwählen. Gern mehrere auf einmal.</span>
           </p>
         </div>
-        <div className="flex flex-wrap justify-center gap-2 text-xs text-muted-foreground">
-          <span className="inline-flex items-center gap-1 rounded-md border bg-background px-2 py-1">
-            <FileText className="size-3" /> PDF, JPG, PNG, WebP bis 15 MB
-          </span>
-          <span className="inline-flex items-center gap-1 rounded-md border bg-background px-2 py-1">
-            <FileCode2 className="size-3" /> E-Rechnungen: XRechnung (XML), ZUGFeRD
-          </span>
-          <span className="inline-flex items-center gap-1 rounded-md border bg-background px-2 py-1">
-            <Sparkles className="size-3" /> Lieferant, Datum und Beträge werden erkannt
-          </span>
-        </div>
+        <p className="max-w-md text-xs text-muted-foreground">
+          PDF, JPG, PNG oder WebP bis 15 MB, dazu E-Rechnungen (XRechnung als XML, ZUGFeRD). Lieferant, Datum und Beträge werden erkannt.
+        </p>
         <input
           ref={inputRef}
           type="file"

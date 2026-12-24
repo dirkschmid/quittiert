@@ -11,6 +11,7 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 **Behoben**
 - **Zahlung aus der Rechnungsliste:** „Zahlung erfassen“ buchte dort sofort den ganzen Betrag mit dem heutigen Datum. Jetzt öffnet sich derselbe Dialog wie in der Rechnung, mit Betrag und Datum zum Prüfen.
+- **Zahlung am Beleg:** „Zahlung erfassen“ in der Belegliste buchte sofort und nahm still das Belegdatum. Jetzt fragt die App nach dem Tag; er entscheidet, in welchem Jahr die Ausgabe zählt.
 - **Zahlung entfernen am Handy:** Der Papierkorb war nur mit der Maus zu sehen.
 - **Verlauf:** Dort stand „versendet“, obwohl die Rechnung nur festgeschrieben war. Bei Angeboten verwies der Hinweis auf eine Stornorechnung statt auf eine neue Fassung.
 - **Listen auf mittleren Bildschirmen:** Das Menü „⋯“ rutschte bei Angeboten in eine eigene Zeile.
@@ -25,6 +26,8 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 **Verbessert**
 - **Einstellungen aufgeteilt:** Aus der langen Seite „Unternehmen“ sind vier kurze geworden: Unternehmen (alles, was auf der Rechnung steht), Steuern, Dokumente & Nummern und Wie du arbeitest. Wer mit offenen Änderungen den Bereich wechselt, wird vorher gefragt.
 - **Fertige Rechnungen und Angebote ansehen:** Bei Rechnungen stehen der offene Betrag und die Fälligkeit zuerst, danach Mahnwesen und Zahlungen. Doppelte Angaben sind weg. „Versenden“ trägt am Handy seinen Namen, und das Statusmenü entfällt bei Rechnungen, weil der Status den Zahlungen und der Fälligkeit folgt.
+- **Bankabgleich:** Umsatz und Vorschlag stehen zusammen in einer Karte, mit einer deutlichen Bestätigung. Die übrigen Wege liegen darunter, „Ignorieren“ immer an derselben Stelle. „Manuell zuordnen“ zeigt weitere passende Vorschläge zuerst, die Umsatzsteuer-Zahlung fragt in einem eigenen Dialog nach dem Zeitraum.
+- **Belege am Handy:** Die Liste beginnt weiter oben, „Bezahlt“ steht direkt bei den Beträgen, und „Speichern“ erscheint erst, wenn du etwas geändert hast.
 - **Mahnwesen:** PDF und E-Mail-Text stehen als Knöpfe an jeder Stufe, erstellte Mahnungen erscheinen im Verlauf.
 - **Neues Abo aus einer vorhandenen Rechnung:** „Neues Abo“ unter Abos zeigt deine letzten Rechnungen zur Auswahl, und jede festgeschriebene Rechnung hat „Als Abo speichern“ im Menü. Vor dem Löschen eines Abos fragt die App nach.
 - **Zeiterfassung am Handy:** „Zeit erfassen“ öffnet große Felder und merkt sich Kunde und Projekt für den nächsten Eintrag, solange die Seite offen ist. Deine Einträge beginnen schon auf dem ersten Bildschirm.

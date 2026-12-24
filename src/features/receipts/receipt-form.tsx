@@ -519,6 +519,18 @@ export function ReceiptForm({
           )}
         </div>
 
+        <div className="flex min-h-14 items-center justify-between gap-4 rounded-lg border px-4 py-3">
+          <div className="flex items-center gap-3">
+            <Switch id="paid" checked={d.paid} onCheckedChange={(v) => setD((s) => ({ ...s, paid: v, paidAt: v ? s.paidAt || s.receiptDate : "" }))} />
+            {/* Feste Beschriftung: Ein Schalter, dessen Text mit dem Zustand wechselt, liest sich aus als doppelte Verneinung */}
+            <label htmlFor="paid" className="text-sm">
+              <span className="font-medium">Bezahlt</span>
+              {!d.paid && <span className="block text-xs text-status-open">Noch offen, steht unter „Offen“ und im Bankabgleich</span>}
+            </label>
+          </div>
+          {d.paid && <Input type="date" value={d.paidAt} onChange={(e) => set("paidAt", e.target.value)} className="num h-8 w-40" aria-label="Bezahlt am" />}
+        </div>
+
         <div className="space-y-3">
           <Field data-invalid={!!err("skr03Account") || undefined}>
             <FieldLabelWithHelp htmlFor="receipt-category" help="kategorie" aside={<OcrBadge exact={exactSource} show={ocr("skr03Account")} />}>
@@ -569,18 +581,6 @@ export function ReceiptForm({
           <FieldLabel htmlFor="receipt-note">Notiz (optional)</FieldLabel>
           <Textarea id="receipt-note" rows={2} value={d.description} onChange={(e) => set("description", e.target.value)} placeholder="z. B. 50 % betrieblich genutzt" />
         </Field>
-
-        <div className="flex min-h-14 items-center justify-between gap-4 rounded-lg border px-4 py-3">
-          <div className="flex items-center gap-3">
-            <Switch id="paid" checked={d.paid} onCheckedChange={(v) => setD((s) => ({ ...s, paid: v, paidAt: v ? s.paidAt || s.receiptDate : "" }))} />
-            {/* Feste Beschriftung: Ein Schalter, dessen Text mit dem Zustand wechselt, liest sich aus als doppelte Verneinung */}
-            <label htmlFor="paid" className="text-sm">
-              <span className="font-medium">Bezahlt</span>
-              {!d.paid && <span className="block text-xs text-status-open">Noch offen, steht unter „Offen“ und im Bankabgleich</span>}
-            </label>
-          </div>
-          {d.paid && <Input type="date" value={d.paidAt} onChange={(e) => set("paidAt", e.target.value)} className="num h-8 w-40" aria-label="Bezahlt am" />}
-        </div>
 
         {/* Erkannter Text & Datei */}
         <div className="rounded-lg border">
@@ -637,7 +637,7 @@ export function ReceiptForm({
 
       {/* Aktionen: eine Hauptaktion (Verbuchen bzw. Speichern), Klärungsbedarf leiser daneben.
           Handy: fest über der Tab-Leiste, eine Zeile, Knöpfe mindestens 44 px hoch */}
-      <div className="flex shrink-0 flex-wrap items-center gap-2 border-t bg-card px-6 py-3.5 max-md:fixed max-md:inset-x-0 max-md:bottom-[calc(4.75rem+env(safe-area-inset-bottom))] max-md:z-20 max-md:flex-nowrap max-md:px-4 max-md:py-2.5">
+      <div className={cn("flex shrink-0 flex-wrap items-center gap-2 border-t bg-card px-6 py-3.5 max-md:fixed max-md:inset-x-0 max-md:bottom-[calc(4.75rem+env(safe-area-inset-bottom))] max-md:z-20 max-md:flex-nowrap max-md:px-4 max-md:py-2.5", !isOpen && !dirty && "max-md:hidden")}>
         {isOpen && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>

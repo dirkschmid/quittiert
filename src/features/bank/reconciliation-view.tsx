@@ -3,18 +3,21 @@
 import { useScrollFade } from "@/hooks/use-scroll-fade";
 import { useDeferredValue, useState, useTransition } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, CheckCheck, CircleSlash, FileText, Landmark, Link2Off, Receipt, RotateCcw, Search, Sparkles, ListFilter, Link2 } from "lucide-react";
+import { Check, CheckCheck, CircleSlash, FileText, Landmark, Link2, Link2Off, Receipt, RotateCcw, Search, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Stat } from "@/components/stat";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { formatCurrency, formatDate } from "@/lib/format";
+import { formatCount, formatCurrency, formatDate } from "@/lib/format";
 import type { MatchSuggestion, MatchTarget } from "@/lib/payment-matching";
 import { cn } from "@/lib/utils";
 import { bookVatPaymentFromBank } from "@/features/reports/vat-payment-actions";
@@ -67,11 +70,10 @@ export function ReconciliationView({ data }: { data: ReconciliationData }) {
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-2 gap-2 sm:gap-6 xl:grid-cols-4">
-        <Stat label="Noch offen" value={String(counts.UNMATCHED)} sub={counts.UNMATCHED ? `+${formatCurrency(sumIn)} · ${formatCurrency(sumOut)}` : "alles zugeordnet"} />
-        <Stat label="Sichere Treffer" value={String(exact.length)} sub="Nummer und Betrag stimmen" tone={exact.length ? "paid" : undefined} />
-        <Stat label="Zugeordnet" value={String(counts.MATCHED)} sub="Rechnungen & Belege" />
-        <Stat label="Ignoriert" value={String(counts.IGNORED)} sub="z. B. Privates, Umbuchungen" />
+      {/* Wie viele Umsätze offen, zugeordnet oder ignoriert sind, steht an den Filtern; hier nur das Geld dahinter */}
+      <div className="grid grid-cols-2 gap-2 sm:gap-6">
+        <Stat label="Offene Eingänge" value={formatCurrency(sumIn)} sub={formatCount(open.filter((t) => t.amount > 0).length, "Umsatz", "Umsätze")} />
+        <Stat label="Offene Abbuchungen" value={formatCurrency(sumOut)} sub={formatCount(open.filter((t) => t.amount < 0).length, "Umsatz", "Umsätze")} />
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
@@ -99,8 +101,8 @@ export function ReconciliationView({ data }: { data: ReconciliationData }) {
         </InputGroup>
         {/* Die eine Hauptaktion der Seite – nur sichtbar, wenn es sichere Treffer gibt */}
         {exact.length > 0 && (
-          <Button className="ml-auto h-9 px-3.5" onClick={bulk} disabled={bulkPending}>
-            {bulkPending ? <Spinner /> : <CheckCheck />} Alle 100-%-Treffer bestätigen <span className="num opacity-70">({exact.length})</span>
+          <Button className="h-9 px-3.5 max-sm:h-11 max-sm:w-full sm:ml-auto" onClick={bulk} disabled={bulkPending}>
+            {bulkPending ? <Spinner /> : <CheckCheck />} {exact.length === 1 ? "Sicheren Treffer zuordnen" : `${exact.length} sichere Treffer zuordnen`}
           </Button>
         )}
       </div>
@@ -128,10 +130,12 @@ export function ReconciliationView({ data }: { data: ReconciliationData }) {
   );
 }
 
+/**
+ * Ein Umsatz, eine Karte: links (am Handy oben) die Bank, rechts (unten) was dazu passt. Die eine Bestätigung steht beim
+ * Vorschlag, alle anderen Wege liegen im abgesetzten Fuß, immer in derselben Reihenfolge und „Ignorieren“ immer rechts.
+ */
 function MatchRow({ t, targets, vatPeriods }: { t: BankTransactionRow; targets: MatchTarget[]; vatPeriods: ReconciliationData["vatPeriods"] }) {
   const [pending, startTransition] = useTransition();
-  const [choice, setChoice] = useState(0);
-  const suggestion = t.suggestions[choice] ?? t.suggestions[0];
 
   const run = (fn: () => Promise<{ ok: boolean; message: string }>) =>
     startTransition(async () => {
@@ -141,161 +145,164 @@ function MatchRow({ t, targets, vatPeriods }: { t: BankTransactionRow; targets: 
     });
 
   const incoming = t.amount > 0;
+  const suggestion = t.suggestions[0];
+  const sure = !!suggestion && suggestion.confidence >= 100 && !suggestion.ambiguous;
   const compatible = targets.filter((x) => (incoming ? x.type === "INVOICE" : x.type === "RECEIPT"));
+  const confirm = (x: { type: "INVOICE" | "RECEIPT"; id: string }) => run(() => confirmMatch(t.id, { type: x.type, id: x.id }));
+
+  const release = (
+    <Button variant="outline" size="sm" className="ml-auto" onClick={() => run(() => unmatch(t.id))} disabled={pending}>
+      <Link2Off /> Zuordnung aufheben
+    </Button>
+  );
 
   return (
-    <div className={cn("grid items-stretch gap-3 lg:grid-cols-[minmax(0,1fr)_2.5rem_minmax(0,1fr)]", t.status === "IGNORED" && "opacity-60")}>
-      {/* Bankumsatz */}
-      <Card className="gap-0 py-0 shadow-none">
-        <CardContent className="flex h-full flex-col gap-2.5 p-5">
+    <Card role="group" aria-label={`${t.counterpartyName ?? "Ohne Namen"}, ${formatCurrency(t.amount)}`} className={cn("gap-0 overflow-hidden py-0 shadow-none", (t.status === "MATCHED" || (t.status === "UNMATCHED" && sure)) && "ring-status-paid/40")}>
+      <div className="grid lg:grid-cols-2">
+        {/* Bankumsatz */}
+        <div className={cn("space-y-2 p-4 sm:p-5", t.status === "IGNORED" && "text-muted-foreground")}>
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <p className="truncate text-sm font-medium">{t.counterpartyName ?? "Ohne Namen"}</p>
               <p className="num text-xs text-muted-foreground">
                 {formatDate(t.date)}
-                {t.counterpartyIban && <span className="font-mono"> · {t.counterpartyIban.replace(/(.{4})/g, "$1 ").trim()}</span>}
+                {t.counterpartyIban && <span className="font-mono max-sm:hidden"> · {t.counterpartyIban.replace(/(.{4})/g, "$1 ").trim()}</span>}
               </p>
             </div>
-            <span className={cn("amount shrink-0 text-base font-bold", incoming ? "text-status-paid" : "text-foreground")}>
+            <span className={cn("amount shrink-0 text-base font-bold", t.status !== "IGNORED" && (incoming ? "text-status-paid" : "text-foreground"))}>
               {incoming ? "+" : ""}
               {formatCurrency(t.amount)}
             </span>
           </div>
           <p className="line-clamp-2 text-xs break-words text-muted-foreground">{t.purpose || "Ohne Verwendungszweck"}</p>
-        </CardContent>
-      </Card>
-
-      <div className="hidden items-center justify-center lg:flex">
-        <div className={cn("flex size-8 items-center justify-center rounded-full border bg-card", t.status === "MATCHED" && "border-status-paid/40 bg-status-paid-bg text-status-paid")}>
-          {t.status === "MATCHED" ? <Check className="size-4" /> : <ArrowRight className="size-4 text-muted-foreground" />}
         </div>
-      </div>
 
-      {/* Vorschlag / Zuordnung */}
-      {t.status === "MATCHED" && t.linked ? (
-        <Card className="gap-0 border-status-paid/40 py-0 shadow-none">
-          <CardContent className="flex h-full flex-col gap-2.5 p-5">
-            <TargetHeader type={t.linked.type} number={t.linked.number} href={targetHref(t.linked)} badge={<span className="rounded-md bg-status-paid-bg px-1.5 py-0.5 text-xs font-medium text-status-paid">Zugeordnet</span>} />
-            <p className="truncate text-sm">{t.linked.name}</p>
-            <div className="mt-auto flex items-center justify-between">
-              <span className="num text-xs text-muted-foreground">Betrag {formatCurrency(t.linked.gross)} · {t.matchedAt && formatDate(t.matchedAt)}</span>
-              <Button variant="outline" size="sm" onClick={() => run(() => unmatch(t.id))} disabled={pending}>
-                <Link2Off /> Zuordnung aufheben
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-      ) : t.status === "MATCHED" && t.vat ? (
-        <Card className="gap-0 border-status-paid/40 py-0 shadow-none">
-          <CardContent className="flex h-full flex-col gap-2.5 p-5">
-            <div className="flex items-center gap-2">
-              <Landmark className="size-4 text-muted-foreground" />
-              <span className="text-sm font-semibold">{t.vat.kind === "PAYMENT" ? "Umsatzsteuer-Zahlung" : "Umsatzsteuer-Erstattung"}</span>
-              <span className="ml-auto rounded-md bg-status-paid-bg px-1.5 py-0.5 text-xs font-medium text-status-paid">Gebucht</span>
-            </div>
-            <p className="text-xs text-muted-foreground">EÜR Zeile {t.vat.kind === "PAYMENT" ? "58" : "18"}{t.vat.periodKey ? ` · Zeitraum ${t.vat.periodKey}` : ""}</p>
-            <div className="mt-auto flex justify-end">
-              <Button variant="outline" size="sm" onClick={() => run(() => unmatch(t.id))} disabled={pending}>
-                <Link2Off /> Zuordnung aufheben
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-      ) : t.status === "IGNORED" ? (
-        <Card className="gap-0 border-dashed py-0 shadow-none">
-          <CardContent className="flex h-full items-center justify-between gap-3 p-5">
-            <span className="flex items-center gap-2 text-sm text-muted-foreground">
-              <CircleSlash className="size-4" /> Ignoriert
-            </span>
-            <Button variant="outline" size="sm" onClick={() => run(() => setIgnored(t.id, false))} disabled={pending}>
-              <RotateCcw /> Wiederherstellen
-            </Button>
-          </CardContent>
-        </Card>
-      ) : suggestion ? (
-        <SuggestionCard
-          s={suggestion}
-          alternatives={t.suggestions}
-          choice={choice}
-          onChoose={setChoice}
-          pending={pending}
-          onConfirm={() => run(() => confirmMatch(t.id, { type: suggestion.target.type, id: suggestion.target.id }))}
-          onIgnore={() => run(() => setIgnored(t.id, true))}
-          manual={
+        {/* Was dazu passt */}
+        <div className="space-y-2 border-t p-4 sm:p-5 lg:border-t-0 lg:border-l">
+          {t.status === "MATCHED" && t.linked ? (
             <>
-              <ManualPicker targets={compatible} onPick={(x) => run(() => confirmMatch(t.id, { type: x.type, id: x.id }))} />
-              {!incoming && <ReceiptFromBank txId={t.id} compact />}
-              {t.vatCandidate && <VatBook txId={t.id} periods={vatPeriods} incoming={incoming} />}
+              <TargetHeader type={t.linked.type} number={t.linked.number} href={targetHref(t.linked)} badge={<DoneBadge>Zugeordnet</DoneBadge>} />
+              <p className="truncate text-sm">{t.linked.name}</p>
+              <p className="num text-xs text-muted-foreground">
+                Betrag {formatCurrency(t.linked.gross)}
+                {t.matchedAt && ` · zugeordnet am ${formatDate(t.matchedAt)}`}
+              </p>
             </>
-          }
-        />
-      ) : (
-        <Card className="gap-0 border-dashed py-0 shadow-none">
-          <CardContent className="flex h-full flex-col justify-between gap-3 p-5">
-            <div>
+          ) : t.status === "MATCHED" && t.vat ? (
+            <>
+              <div className="flex items-center gap-2">
+                <Landmark className="size-4 text-muted-foreground" />
+                <span className="text-sm font-semibold">{t.vat.kind === "PAYMENT" ? "Umsatzsteuer-Zahlung" : "Umsatzsteuer-Erstattung"}</span>
+                <span className="ml-auto">
+                  <DoneBadge>Gebucht</DoneBadge>
+                </span>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                EÜR Zeile {t.vat.kind === "PAYMENT" ? "58" : "18"}
+                {t.vat.periodKey ? ` · Zeitraum ${t.vat.periodKey}` : ""}
+              </p>
+            </>
+          ) : t.status === "IGNORED" ? (
+            <p className="flex items-center gap-2 text-sm text-muted-foreground">
+              <CircleSlash className="size-4" /> Ignoriert, zählt nirgends mit
+            </p>
+          ) : suggestion ? (
+            <Suggestion s={suggestion} pending={pending} onConfirm={() => confirm(suggestion.target)} />
+          ) : (
+            <>
               <p className="text-sm font-medium">Dazu passt nichts Offenes</p>
               <p className="text-xs text-muted-foreground">
                 {incoming
                   ? "Keine offene Rechnung mit diesem Betrag, dieser Nummer oder diesem Namen. Privat oder eine Umbuchung? Dann einfach ignorieren."
                   : "Keine offene Ausgabe dazu. Beleg noch nicht erfasst? Lade ihn hier hoch, Betrag und Zahldatum kommen aus dem Umsatz."}
               </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              {t.vatCandidate && <VatBook txId={t.id} periods={vatPeriods} incoming={incoming} />}
-              {incoming ? (
-                <>
-                  <ManualPicker targets={compatible} onPick={(x) => run(() => confirmMatch(t.id, { type: x.type, id: x.id }))} />
-                  <Button variant="outline" size="sm" onClick={() => run(() => setIgnored(t.id, true))} disabled={pending}>
-                    <CircleSlash /> Ignorieren
-                  </Button>
-                </>
-              ) : (
-                <>
-                  <ReceiptFromBank txId={t.id} onIgnore={() => run(() => setIgnored(t.id, true))} />
-                  <ManualPicker targets={compatible} onPick={(x) => run(() => confirmMatch(t.id, { type: x.type, id: x.id }))} />
-                </>
-              )}
-            </div>
-          </CardContent>
-        </Card>
-      )}
-    </div>
+            </>
+          )}
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2 border-t bg-muted/30 px-4 py-2.5 sm:px-5">
+        {t.status === "MATCHED" ? (
+          release
+        ) : t.status === "IGNORED" ? (
+          <Button variant="outline" size="sm" className="ml-auto" onClick={() => run(() => setIgnored(t.id, false))} disabled={pending}>
+            <RotateCcw /> Wiederherstellen
+          </Button>
+        ) : (
+          <>
+            {t.vatCandidate && <VatBook txId={t.id} periods={vatPeriods} incoming={incoming} disabled={pending} />}
+            {/* Bei einem sicheren Treffer gibt es den Beleg schon */}
+            {!incoming && !sure && <ReceiptFromBank txId={t.id} disabled={pending} />}
+            {compatible.length > 0 && <ManualPicker targets={compatible} suggestions={t.suggestions} onPick={confirm} disabled={pending} />}
+            <Button variant="outline" size="sm" className="sm:ml-auto" onClick={() => run(() => setIgnored(t.id, true))} disabled={pending}>
+              <CircleSlash /> Ignorieren
+            </Button>
+          </>
+        )}
+      </div>
+    </Card>
   );
 }
 
+const DoneBadge = ({ children }: { children: React.ReactNode }) => <span className="rounded-md bg-status-paid-bg px-1.5 py-0.5 text-xs font-medium text-status-paid">{children}</span>;
+
 /** Überweisung ans (oder vom) Finanzamt als Umsatzsteuer-Zahlung bzw. Erstattung buchen (EÜR Zeile 58 bzw. 18). */
-function VatBook({ txId, periods, incoming }: { txId: string; periods: ReconciliationData["vatPeriods"]; incoming: boolean }) {
+function VatBook({ txId, periods, incoming, disabled }: { disabled: boolean; txId: string; periods: ReconciliationData["vatPeriods"]; incoming: boolean }) {
+  const [open, setOpen] = useState(false);
   const [pending, start] = useTransition();
-  const [period, setPeriod] = useState("");
+  const [period, setPeriod] = useState("NONE");
+  const title = incoming ? "Umsatzsteuer-Erstattung buchen" : "Umsatzsteuer-Zahlung buchen";
   const book = () =>
     start(async () => {
-      const r = await bookVatPaymentFromBank(txId, period || null);
-      if (r.ok) toast.success(r.message);
-      else toast.error(r.message);
+      const r = await bookVatPaymentFromBank(txId, period === "NONE" ? null : period);
+      if (!r.ok) return void toast.error(r.message);
+      toast.success(r.message);
+      setOpen(false);
     });
   return (
-    <span className="flex flex-wrap items-center gap-2">
-      <label className="sr-only" htmlFor={`vat-period-${txId}`}>
-        Zeitraum der Voranmeldung
-      </label>
-      <select
-        id={`vat-period-${txId}`}
-        value={period}
-        onChange={(e) => setPeriod(e.target.value)}
-        className="h-8 rounded-lg border border-input bg-transparent px-2 text-sm"
-      >
-        <option value="">Ohne Zeitraum (Jahreserklärung)</option>
-        {periods.map((p) => (
-          <option key={p.key} value={p.key}>
-            {p.label}
-          </option>
-        ))}
-      </select>
-      <Button variant="outline" size="sm" onClick={book} disabled={pending}>
-        {pending ? <Spinner /> : <Landmark />} {incoming ? "Als USt-Erstattung buchen" : "Als USt-Zahlung buchen"}
-      </Button>
-      <span className="w-full text-xs text-muted-foreground">Nur für Umsatzsteuer. Einkommensteuer und andere private Steuern gehören nicht in die EÜR: Den Umsatz dann ignorieren.</span>
-    </span>
+    <Dialog
+      open={open}
+      onOpenChange={(o) => {
+        setOpen(o);
+        if (o) setPeriod("NONE");
+      }}
+    >
+      <DialogTrigger asChild>
+        <Button variant="outline" size="sm" disabled={disabled}>
+          <Landmark /> {incoming ? "Als USt-Erstattung buchen" : "Als USt-Zahlung buchen"}
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>Nur für Umsatzsteuer. Einkommensteuer und andere private Steuern gehören nicht in die EÜR: Den Umsatz dann ignorieren.</DialogDescription>
+        </DialogHeader>
+        <Field>
+          <FieldLabel htmlFor={`vat-period-${txId}`}>Zeitraum der Voranmeldung</FieldLabel>
+          <Select value={period} onValueChange={setPeriod}>
+            <SelectTrigger id={`vat-period-${txId}`} className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="NONE">Ohne Zeitraum (Jahreserklärung)</SelectItem>
+              {periods.map((p) => (
+                <SelectItem key={p.key} value={p.key}>
+                  {p.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
+        <DialogFooter>
+          <Button variant="ghost" onClick={() => setOpen(false)}>
+            Abbrechen
+          </Button>
+          <Button onClick={book} disabled={pending}>
+            {pending && <Spinner />} {incoming ? "Erstattung buchen" : "Zahlung buchen"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -312,129 +319,88 @@ function TargetHeader({ type, number, href, badge }: { type: "INVOICE" | "RECEIP
   );
 }
 
-function SuggestionCard({
-  s,
-  alternatives,
-  choice,
-  onChoose,
-  pending,
-  onConfirm,
-  onIgnore,
-  manual,
-}: {
-  s: MatchSuggestion;
-  alternatives: MatchSuggestion[];
-  choice: number;
-  onChoose: (i: number) => void;
-  pending: boolean;
-  onConfirm: () => void;
-  onIgnore: () => void;
-  manual: React.ReactNode;
-}) {
+function Suggestion({ s, pending, onConfirm }: { s: MatchSuggestion; pending: boolean; onConfirm: () => void }) {
   const style = confidenceStyle(s.confidence);
   return (
-    <Card className={cn("gap-0 py-0 shadow-none", s.confidence >= 100 && "border-status-paid/40")}>
-      <CardContent className="flex h-full flex-col gap-2.5 p-5">
-        <TargetHeader
-          type={s.target.type}
-          number={s.target.number}
-          href={targetHref(s.target)}
-          badge={
-            <span className={cn("inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs font-medium", style.tone)}>
-              <Sparkles className="size-3" />
-              <span className="num">{s.confidence} %</span> · {style.label}
-            </span>
-          }
-        />
-        <div className="flex items-baseline justify-between gap-3">
-          <p className="truncate text-sm">{s.target.name}</p>
-          <p className="num shrink-0 text-sm">
-            {s.target.open !== s.target.gross ? (
-              <>
-                offen {formatCurrency(s.target.open)} <span className="text-xs text-muted-foreground">von {formatCurrency(s.target.gross)}</span>
-              </>
-            ) : (
-              formatCurrency(s.target.gross)
-            )}
-          </p>
-        </div>
-        <ul className="space-y-0.5">
+    <>
+      <TargetHeader
+        type={s.target.type}
+        number={s.target.number}
+        href={targetHref(s.target)}
+        badge={
+          <span className={cn("inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-medium whitespace-nowrap", style.tone)}>
+            <Sparkles className="size-3" aria-hidden /> {style.label}
+          </span>
+        }
+      />
+      <div className="flex items-baseline justify-between gap-3">
+        <p className="truncate text-sm">{s.target.name}</p>
+        <p className="num shrink-0 text-sm">
+          {s.target.open !== s.target.gross ? (
+            <>
+              offen {formatCurrency(s.target.open)} <span className="text-xs text-muted-foreground">von {formatCurrency(s.target.gross)}</span>
+            </>
+          ) : (
+            formatCurrency(s.target.gross)
+          )}
+        </p>
+      </div>
+      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
+        <ul className="min-w-0 flex-1 basis-40 space-y-0.5">
           {s.reasons.map((r) => (
             <li key={r} className="flex items-start gap-1.5 text-xs text-muted-foreground">
-              <Check className="mt-0.5 size-3 shrink-0 text-status-paid" /> {r}
+              <Check className="mt-0.5 size-3 shrink-0 text-status-paid" aria-hidden /> {r}
             </li>
           ))}
-          {s.ambiguous && <li className="text-xs text-status-open">Es gibt mehrere gleich gute Kandidaten. Schau kurz, welcher passt.</li>}
+          {s.ambiguous && <li className="text-xs text-status-open">Es gibt mehrere gleich gute Kandidaten. Alle stehen unter „Manuell zuordnen“.</li>}
         </ul>
-        <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">
-          {/* Zeilenaktion bewusst als Outline, gefüllt ist nur die Sammelbestätigung oben */}
-          <Button variant="outline" size="sm" className={cn(s.confidence >= 100 && "border-status-paid/50 text-status-paid hover:bg-status-paid-bg hover:text-status-paid")} onClick={onConfirm} disabled={pending}>
-            {pending ? <Spinner /> : <Check />} {s.kind === "PARTIAL" ? "Als Teilzahlung zuordnen" : "Zuordnen"}
-          </Button>
-          {alternatives.length > 1 && (
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button variant="outline" size="sm">
-                  <ListFilter /> {alternatives.length - 1} weitere
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-80 p-1" align="start">
-                {alternatives.map((a, i) => (
-                  <button
-                    key={a.target.id}
-                    type="button"
-                    onClick={() => onChoose(i)}
-                    className={cn("flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent", i === choice && "bg-accent")}
-                  >
-                    <span className="num font-medium">{a.target.number ?? "—"}</span>
-                    <span className="truncate text-muted-foreground">{a.target.name}</span>
-                    <span className="num ml-auto text-xs">{a.confidence} %</span>
-                  </button>
-                ))}
-              </PopoverContent>
-            </Popover>
-          )}
-          {manual}
-          <Button variant="outline" size="sm" className="sm:ml-auto" onClick={onIgnore} disabled={pending}>
-            <CircleSlash /> Ignorieren
-          </Button>
-        </div>
-      </CardContent>
-    </Card>
+        {/* Bewusst Outline: gefüllt ist nur die Sammelbestätigung oben */}
+        <Button variant="outline" className="border-status-paid/50 text-status-paid hover:bg-status-paid-bg hover:text-status-paid max-sm:h-11 max-sm:w-full" onClick={onConfirm} disabled={pending}>
+          {pending ? <Spinner /> : <Check />} {s.kind === "PARTIAL" ? "Als Teilzahlung zuordnen" : "Zuordnen"}
+        </Button>
+      </div>
+    </>
   );
 }
 
-/** Manuelle Zuordnung zu einer beliebigen offenen Rechnung bzw. einem offenen Beleg. */
-function ManualPicker({ targets, onPick }: { targets: MatchTarget[]; onPick: (t: MatchTarget) => void }) {
+/** Zuordnung zu einer beliebigen offenen Rechnung bzw. einem offenen Beleg; die weiteren Vorschläge stehen zuoberst. */
+function ManualPicker({ targets, suggestions, onPick, disabled }: { targets: MatchTarget[]; suggestions: MatchSuggestion[]; onPick: (t: MatchTarget) => void; disabled: boolean }) {
   const [open, setOpen] = useState(false);
+  const alternatives = suggestions.slice(1);
+  const shown = new Set(alternatives.map((s) => s.target.id));
+  const item = (t: MatchTarget, s?: MatchSuggestion) => (
+    <CommandItem
+      key={t.id}
+      value={t.id}
+      keywords={[t.number ?? "", t.name, formatCurrency(t.open)]}
+      onSelect={() => {
+        setOpen(false);
+        onPick(t);
+      }}
+    >
+      <span className="num font-medium">{t.number ?? "ohne Nr."}</span>
+      <span className="truncate text-muted-foreground">{t.name}</span>
+      <span className="ml-auto shrink-0 text-right text-xs">
+        <span className="num block">{formatCurrency(t.open)}</span>
+        {s && <span className="block text-muted-foreground">{s.kind === "PARTIAL" ? "Teilzahlung" : confidenceStyle(s.confidence).label}</span>}
+      </span>
+    </CommandItem>
+  );
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button variant="outline" size="sm" disabled={!targets.length}>
+        <Button variant="outline" size="sm" disabled={disabled}>
           <Link2 /> Manuell zuordnen
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-96 p-0" align="start">
-        <Command>
+      <PopoverContent className="w-96 max-w-[calc(100vw-2rem)] p-0" align="start">
+        {/* Nur nach dem suchen, was in der Zeile steht: die unscharfe Suche träfe sonst Beliebiges */}
+        <Command filter={(_, search, keywords) => (keywords?.join(" ").replace(/\s/g, " ").toLowerCase().includes(search.trim().toLowerCase()) ? 1 : 0)}>
           <CommandInput placeholder="Nummer, Name oder Betrag …" />
           <CommandList>
             <CommandEmpty>Nichts Offenes gefunden.</CommandEmpty>
-            <CommandGroup heading={targets[0]?.type === "RECEIPT" ? "Offene Belege" : "Offene Rechnungen"}>
-              {targets.map((t) => (
-                <CommandItem
-                  key={t.id}
-                  value={`${t.number ?? ""} ${t.name} ${formatCurrency(t.open)}`}
-                  onSelect={() => {
-                    setOpen(false);
-                    onPick(t);
-                  }}
-                >
-                  <span className="num font-medium">{t.number ?? "—"}</span>
-                  <span className="truncate text-muted-foreground">{t.name}</span>
-                  <span className="num ml-auto text-xs">{formatCurrency(t.open)}</span>
-                </CommandItem>
-              ))}
-            </CommandGroup>
+            {alternatives.length > 0 && <CommandGroup heading="Könnte auch passen">{alternatives.map((s) => item(s.target, s))}</CommandGroup>}
+            <CommandGroup heading={targets[0]?.type === "RECEIPT" ? "Offene Belege" : "Offene Rechnungen"}>{targets.filter((t) => !shown.has(t.id)).map((t) => item(t))}</CommandGroup>
           </CommandList>
         </Command>
       </PopoverContent>

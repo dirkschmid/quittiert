@@ -111,11 +111,14 @@ export async function saveReceipt(id: string, input: ReceiptDraft, opts: { book:
   return { ok: true, message: opts.book ? "Beleg verbucht" : opts.clarify !== undefined ? "Als Klärungsbedarf markiert" : "Beleg gespeichert" };
 }
 
-export async function setReceiptPaid(id: string, paid: boolean): Promise<ActionResult> {
-  const r = await db.receipt.findUnique({ where: { id }, select: { receiptDate: true, paidAt: true, status: true } });
+export async function setReceiptPaid(id: string, paid: boolean, date?: string): Promise<ActionResult> {
+  // Der Zahlungstag entscheidet, in welches Jahr der EÜR die Ausgabe fällt: nie stillschweigend annehmen
+  const paidOn = paid ? fromDateInput(date) : null;
+  if (paid && (!paidOn || Number.isNaN(paidOn.getTime()) || toDateInput(paidOn) !== date)) return { ok: false, message: "Zahlungsdatum fehlt" };
+  const r = await db.receipt.findUnique({ where: { id }, select: { paidAt: true, status: true } });
   if (!r) return { ok: false, message: "Beleg nicht gefunden" };
   if (await isMileageReceipt(id)) return { ok: false, message: MILEAGE_LOCKED };
-  const paidAt = paid ? (r.receiptDate ?? new Date()) : null;
+  const paidAt = paidOn;
   // Zahldatum betrifft die EÜR, nicht die Voranmeldung (Vorsteuer nach Belegdatum): protokollieren, nicht nachfragen
   await db.$transaction(async (tx) => {
     await tx.receipt.update({ where: { id }, data: { paidAt } });

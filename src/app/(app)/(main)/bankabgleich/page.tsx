@@ -57,8 +57,8 @@ export default function Page() {
         fallback={
           <div className="space-y-6">
             <Skeleton className="h-[4.5rem] rounded-xl" />
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
-              {[0, 1, 2, 3].map((i) => (
+            <div className="grid grid-cols-2 gap-2 sm:gap-6">
+              {[0, 1].map((i) => (
                 <Skeleton key={i} className="h-[7.25rem] rounded-xl" />
               ))}
             </div>
