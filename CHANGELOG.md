@@ -4,6 +4,10 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+## 0.108.1 · 24.12.2026 · Belege am Handy
+
+Am Beleg findest du am Handy sofort zurück, und das Original öffnet groß auf Tipp.
+
 **Verbessert**
 - **Beleg am Handy:** Zurück, Lieferant und Status stehen jetzt ganz oben und bleiben beim Scrollen sichtbar. Das Original öffnet mit „Ansehen“ über den ganzen Bildschirm, statt klein über dem Formular zu stehen. Auch Fahrtbelege haben einen Weg zurück.
 - **Zurück-Pfeil am Handy** ist auf allen Seiten größer und als Knopf erkennbar.
