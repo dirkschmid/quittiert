@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { AlertTriangle, ChevronDown, ChevronUp } from "lucide-react";
+import Link from "next/link";
+import { AlertTriangle, ChevronDown, ChevronRight, ChevronUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -53,14 +54,24 @@ function Bar({ value, className }: { value: number; className?: string }) {
   );
 }
 
-function RowButton({ onClick, children }: { onClick?: () => void; children: React.ReactNode }) {
+/** Zeile, die etwas öffnet (Einträge) oder irgendwohin führt (`href`): Der Pfeil zeigt es, auch ohne Maus */
+function RowButton({ onClick, href, children }: { onClick?: () => void; href?: string; children: React.ReactNode }) {
+  const className = "-mx-2 flex w-[calc(100%+1rem)] items-center gap-2 rounded-md px-2 py-2 text-left outline-none hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring";
+  const inner = (
+    <>
+      <span className="min-w-0 flex-1">{children}</span>
+      <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+    </>
+  );
+  if (href)
+    return (
+      <Link href={href} className={className}>
+        {inner}
+      </Link>
+    );
   return onClick ? (
-    <button
-      type="button"
-      onClick={onClick}
-      className="-mx-2 block w-[calc(100%+1rem)] rounded-md px-2 py-2 text-left outline-none hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring"
-    >
-      {children}
+    <button type="button" onClick={onClick} className={className}>
+      {inner}
     </button>
   ) : (
     <div className="py-2">{children}</div>
@@ -235,7 +246,8 @@ function ProjectsCard({ data }: { data: AnalyticsData }) {
         ) : (
           <ul className="divide-y">
             {(all ? p : p.slice(0, LIMIT)).map((r) => (
-              <li key={r.id} className="py-2">
+              <li key={r.id}>
+                <RowButton href={`/projekte/${r.id}`}>
                 <span className="flex items-baseline justify-between gap-3">
                   <span className="min-w-0">
                     <span className="block truncate text-sm font-medium">{r.name}</span>
@@ -262,6 +274,7 @@ function ProjectsCard({ data }: { data: AnalyticsData }) {
                     .filter(Boolean)
                     .join(" · ")}
                 </span>
+                </RowButton>
               </li>
             ))}
           </ul>

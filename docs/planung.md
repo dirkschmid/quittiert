@@ -90,7 +90,7 @@ Jeder Bereich wird einmal ganz hinterfragt, am Handy und am großen Bildschirm g
 | Kunden, Projekte | umgestellt |
 | Zeiterfassung, Dashboard, Berichte (Kopf und Filter), Einstellungen (Firmendaten) | umgestellt |
 | Fahrten, Anlagen | umgestellt |
-| Berichte (Inhalte), Jahresabschluss | offen |
+| Berichte (Inhalte), Jahresabschluss | umgestellt |
 | Bankabgleich | umgestellt |
 | Regeln, Bankprofile | offen |
 | Abos, Mahnwesen | umgestellt |

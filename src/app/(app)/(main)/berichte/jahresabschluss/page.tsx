@@ -29,7 +29,7 @@ async function Content({ searchParams }: { searchParams: Promise<Search> }) {
         description="Einmal im Jahr: alles verbucht, alles abgegeben, alles für die Steuerberatung beisammen."
         sections={{ label: "Berichte", items: reportSections("jahresabschluss", { year, smallBusiness: !!company?.isSmallBusiness }) }}
       />
-      <YearCloseView data={await loadYearClose(year)} years={years} />
+      <YearCloseView key={year} data={await loadYearClose(year)} years={years} />
     </>
   );
 }

@@ -2,23 +2,25 @@
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
-import { CheckCircle2, FileWarning } from "lucide-react";
+import { CircleCheck, FileWarning } from "lucide-react";
 import { toast } from "sonner";
 import { HelpHint } from "@/components/help/help-hint";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Spinner } from "@/components/ui/spinner";
 import { formatCurrency, formatDate, formatDateTimeShort } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { markVatReturnFiled } from "./actions";
-import { VatPaymentSection } from "./vat-payment-section";
+import { Step } from "./step";
 import type { ReportsData } from "./queries";
 
 const versionName = (v: number) => (v === 1 ? "Erstmeldung" : `Berichtigung ${v - 1}`);
 
+/** Weichen die heutigen Zahlen von der Abgabe ab? Dann steht eine Berichtigung aus */
+export const filingDiffers = (f: ReportsData["filing"]) => !!f && (f.comparison.payableDiff !== 0 || f.comparison.lines.some((l) => l.diff !== 0));
+
 /** Abgabe festhalten und spätere Abweichungen zeigen. Ruhig, solange alles stimmt. */
-export function FilingCard({ data, year, code }: { data: ReportsData; year: number; code: string }) {
+export function FilingStep({ data, year, code, n }: { data: ReportsData; year: number; code: string; n: number }) {
   const [pending, start] = useTransition();
   const [diffOpen, setDiffOpen] = useState(false);
   const f = data.filing;
@@ -28,27 +30,33 @@ export function FilingCard({ data, year, code }: { data: ReportsData; year: numb
       if (r.ok) toast.success(r.message);
       else toast.error(r.message);
     });
-  const needs = !!f && (f.comparison.payableDiff !== 0 || f.comparison.lines.some((l) => l.diff !== 0));
+  const needs = filingDiffers(f);
 
   return (
-    <Card size="sm" className={cn("shadow-none", needs && "border-status-overdue/30 bg-status-overdue-bg")}>
-      <CardContent className="space-y-3 text-sm">
+    <Step
+      n={n}
+      done={!!f && !needs}
+      title={
+        <>
+          {f ? "Abgabe festgehalten" : "Schon an ELSTER übertragen?"} <HelpHint id="voranmeldung-abgegeben" />
+        </>
+      }
+    >
+      <div className={cn("space-y-3", needs && "rounded-lg bg-status-overdue-bg p-3")}>
         {!f ? (
           <>
-            <p className="flex items-center gap-1 font-medium">
-              Schon an ELSTER übertragen? <HelpHint id="voranmeldung-abgegeben" />
-            </p>
             <p className="text-muted-foreground">Halte die gemeldeten Werte fest. Ändert sich später etwas, fällt es auf.</p>
             <Button variant="outline" size="sm" onClick={mark} disabled={pending}>
-              {pending && <Spinner />} Als abgegeben markieren
+              {pending ? <Spinner /> : <CircleCheck />} Als abgegeben markieren
             </Button>
           </>
         ) : (
           <>
-            <p className={cn("flex items-center gap-1.5 font-medium", needs ? "text-status-overdue" : "text-status-paid")}>
-              {needs ? <FileWarning className="size-4 shrink-0" aria-hidden /> : <CheckCircle2 className="size-4 shrink-0" aria-hidden />}
-              {needs ? "Weicht von der Abgabe ab" : "Abgegeben"} <HelpHint id="voranmeldung-abgegeben" />
-            </p>
+            {needs && (
+              <p className="flex items-center gap-1.5 font-medium text-status-overdue">
+                <FileWarning className="size-4 shrink-0" aria-hidden /> Weicht von der Abgabe ab
+              </p>
+            )}
             <p className="text-muted-foreground">
               {versionName(f.latest.version)} am <span className="num">{formatDateTimeShort(f.latest.filedAt)}</span>, Kz 83 <span className="num">{formatCurrency(f.latest.payable)}</span>
             </p>
@@ -60,7 +68,7 @@ export function FilingCard({ data, year, code }: { data: ReportsData; year: numb
                 </Button>
                 {needs && (
                   <Button variant="outline" size="sm" className="bg-background" onClick={mark} disabled={pending}>
-                    {pending && <Spinner />} Berichtigung als abgegeben markieren
+                    {pending ? <Spinner /> : <CircleCheck />} Berichtigung als abgegeben markieren
                   </Button>
                 )}
               </div>
@@ -70,12 +78,11 @@ export function FilingCard({ data, year, code }: { data: ReportsData; year: numb
                 Frühere Abgaben: {f.versions.slice(0, -1).map((v) => `${versionName(v.version)} ${formatDate(v.filedAt)}`).join(" · ")}
               </p>
             )}
-            {f.latest.payable !== 0 && <VatPaymentSection data={data} />}
           </>
         )}
-      </CardContent>
+      </div>
       {f && <DiffSheet open={diffOpen} onClose={() => setDiffOpen(false)} data={data} />}
-    </Card>
+    </Step>
   );
 }
 

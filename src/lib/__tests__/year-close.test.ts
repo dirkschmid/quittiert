@@ -20,6 +20,7 @@ describe("Jahresabschluss", () => {
     expect(monthly).toHaveLength(12);
     const missing = buildYearClose({ ...base, vat: { expected: monthly, filed: monthly.slice(0, 10), deviating: [] } }).checks.find((x) => x.id === "vat")!;
     expect(missing).toMatchObject({ done: false, detail: "Noch nicht als abgegeben markiert: Nov., Dez.", href: "/berichte?bericht=ustva&jahr=2026&zeitraum=M11" });
+    expect(missing.links?.map((l) => l.href.slice(-3))).toEqual(["M11", "M12"]);
     const dev = buildYearClose({ ...base, vat: { ...base.vat!, deviating: ["2026-Q3", "2025-Q4"] } }).checks.find((x) => x.id === "vat")!;
     expect(dev).toMatchObject({ done: false, detail: "Weicht von der Abgabe ab: 3. Quartal", href: "/berichte?bericht=ustva&jahr=2026&zeitraum=Q3" });
   });

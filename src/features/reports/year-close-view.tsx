@@ -35,12 +35,23 @@ export function YearCloseView({ data, years }: { data: YearCloseData; years: num
       const r = await setYearCheck(y, id, done);
       if (!r.ok) toast.error(r.message);
     });
-  const close = () =>
+  // Kein gesperrter Knopf ohne Erklärung: Fehlt noch etwas, führt er zum ersten offenen Punkt
+  const missing = data.checks.length - data.done;
+  const close = () => {
+    if (!data.allDone) {
+      const first = data.checks.find((c) => !c.done);
+      const row = document.getElementById(`check-${first?.id}`);
+      row?.scrollIntoView({ block: "center" });
+      row?.querySelector<HTMLElement>("a, button")?.focus();
+      toast.info(`Noch ${missing} ${missing === 1 ? "Punkt" : "Punkte"} offen`, { description: `Als Nächstes: ${first?.label}` });
+      return;
+    }
     start(async () => {
       const r = await closeYear(y);
       if (r.ok) toast.success(r.message, { description: "Gut gemacht. Das Steuer-Paket liegt bereit für die Steuerberatung." });
       else toast.error(r.message);
     });
+  };
   const reopen = () =>
     start(async () => {
       const r = await reopenYear(y);
@@ -52,7 +63,7 @@ export function YearCloseView({ data, years }: { data: YearCloseData; years: num
     <div className="space-y-6">
       <div className="flex flex-wrap items-center gap-3">
         <Select value={String(y)} onValueChange={(v) => router.push(`/berichte/jahresabschluss?jahr=${v}`)}>
-          <SelectTrigger className="w-28" aria-label="Jahr">
+          <SelectTrigger size="sm" className="num w-24 bg-card" aria-label="Jahr">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -78,7 +89,7 @@ export function YearCloseView({ data, years }: { data: YearCloseData; years: num
         </div>
       )}
 
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
         <Card className="shadow-none">
           <CardHeader>
             <div className="flex items-center gap-3">
@@ -99,16 +110,16 @@ export function YearCloseView({ data, years }: { data: YearCloseData; years: num
             </ul>
             {!data.closedAt && (
               <div className="flex flex-wrap items-center gap-3 border-t pt-4">
-                <Button onClick={close} disabled={pending || !data.allDone}>
+                <Button variant={data.allDone ? "default" : "outline"} onClick={close} disabled={pending}>
                   <Lock /> {y} abschließen
                 </Button>
-                <p className="text-sm text-muted-foreground">{data.allDone ? "Alles erledigt. Abschließen hält das fest, Buchungen bleiben änderbar." : "Erst wenn alle Punkte erledigt sind."}</p>
+                <p className="text-sm text-muted-foreground">{data.allDone ? "Alles erledigt. Abschließen hält das fest, Buchungen bleiben änderbar." : `Noch ${missing} ${missing === 1 ? "Punkt" : "Punkte"} offen.`}</p>
               </div>
             )}
           </CardContent>
         </Card>
 
-        <div className="space-y-6">
+        <div className="grid grid-cols-1 items-start gap-6 lg:max-xl:grid-cols-2">
           <Card className="shadow-none">
             <CardHeader>
               <CardTitle>Das Jahr in Zahlen</CardTitle>
@@ -139,15 +150,19 @@ export function YearCloseView({ data, years }: { data: YearCloseData; years: num
               <div className="flex flex-wrap items-end gap-2">
                 <div className="space-y-1.5">
                   <Label htmlFor="op-stichtag" className="text-xs text-muted-foreground">
-                    Stichtag
+                    Liste mit Stichtag
                   </Label>
                   <Input id="op-stichtag" type="date" value={cutoff} onChange={(e) => setCutoff(e.target.value)} className="num w-40" />
                 </div>
-                <Button variant="outline" asChild>
-                  <a href={`/api/berichte/offene-posten?stichtag=${cutoff}`}>
-                    <FileSpreadsheet /> Als CSV
-                  </a>
-                </Button>
+                {cutoff ? (
+                  <Button variant="outline" asChild>
+                    <a href={`/api/berichte/offene-posten?stichtag=${cutoff}`}>
+                      <FileSpreadsheet /> Als CSV
+                    </a>
+                  </Button>
+                ) : (
+                  <p className="py-2 text-sm text-muted-foreground">Bitte ein Datum wählen.</p>
+                )}
               </div>
             </CardContent>
           </Card>
@@ -216,21 +231,42 @@ function CheckRow({ c, onToggle, disabled }: { c: YearCloseCheck; onToggle: (id:
   );
   if (c.manual)
     return (
-      <li className="flex items-start gap-2">
-        <Label className="-mx-2 flex min-w-0 flex-1 cursor-pointer items-start gap-2.5 rounded-md px-2 py-1.5 font-normal hover:bg-accent/60">
+      <li id={`check-${c.id}`} className="flex flex-col items-start">
+        <Label className="-mx-2 flex w-[calc(100%+1rem)] min-w-0 flex-1 cursor-pointer items-start gap-2.5 rounded-md px-2 py-1.5 font-normal hover:bg-accent/60">
           <Checkbox checked={c.done} onCheckedChange={(v) => onToggle(c.id as ManualCheckId, v === true)} disabled={disabled} className="mt-0.5" />
           {text}
         </Label>
         {c.action && !c.done && (
-          <Button asChild variant="outline" size="sm" className="mt-1 shrink-0">
+          <Button asChild variant="outline" size="sm" className="mt-1 mb-2 ml-6.5 shrink-0">
             <Link href={c.action.href}>{c.action.label}</Link>
           </Button>
         )}
       </li>
     );
+  if (!c.done && c.links && c.links.length > 1)
+    return (
+      <li id={`check-${c.id}`} className="-mx-2 flex items-start gap-2.5 px-2 py-1.5">
+        <Circle className="mt-0.5 size-4 shrink-0 text-muted-foreground/60" aria-hidden />
+        <div className="min-w-0 flex-1">
+          <p className="text-sm">{c.label}</p>
+          <p className="text-xs text-muted-foreground">{c.detail?.split(":")[0]}:</p>
+          <ul className="mt-2 flex flex-wrap gap-2">
+            {c.links.map((l) => (
+              <li key={l.href}>
+                <Button asChild variant="outline" size="sm">
+                  <Link href={l.href} aria-label={`Voranmeldung ${l.label} ansehen`}>
+                    {l.label}
+                  </Link>
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </li>
+    );
   const icon = c.done ? <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-status-paid" aria-hidden /> : <Circle className="mt-0.5 size-4 shrink-0 text-muted-foreground/60" aria-hidden />;
   return (
-    <li>
+    <li id={`check-${c.id}`}>
       {!c.done && c.href ? (
         <Link href={c.href} className="-mx-2 flex items-start gap-2.5 rounded-md px-2 py-1.5 outline-none hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring">
           {icon}

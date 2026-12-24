@@ -1,9 +1,10 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { Trash2 } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { HelpHint } from "@/components/help/help-hint";
+import { ConfirmDialog, type Confirm } from "@/components/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -12,6 +13,7 @@ import { parseDecimal } from "@/lib/calc";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { vatPaymentYear } from "@/lib/reports";
 import type { ReportsData } from "./queries";
+import { Step } from "./step";
 import { deleteVatPayment, recordVatPayment } from "./vat-payment-actions";
 
 export const todayIso = () => {
@@ -25,12 +27,25 @@ export const RULE_TEXT = {
   manual: (y: number) => `Zählt für ${y} (von Hand festgelegt).`,
 } as const;
 
+/** Eine erfasste Zahlung löschen ändert die EÜR und ist nicht umkehrbar: vorher fragen */
+export const deleteVatPaymentConfirm = (v: { amount: number; paidAt: string }, run: () => void): Confirm => ({
+  title: "Zahlung löschen?",
+  text: `${formatCurrency(v.amount)} vom ${formatDate(v.paidAt)} zählt danach nicht mehr in der EÜR. Kam die Zahlung aus dem Bankabgleich, ist der Umsatz dort wieder offen.`,
+  action: "Zahlung löschen",
+  destructive: true,
+  run,
+});
+
 /** Zahlung ans Finanzamt bzw. Erstattung zu einer abgegebenen Voranmeldung (EÜR Zeile 58 und 18). */
-export function VatPaymentSection({ data }: { data: ReportsData }) {
-  const payable = data.filing?.latest.payable ?? 0;
-  const kind = payable < 0 ? ("REFUND" as const) : ("PAYMENT" as const);
+export function VatPaymentStep({ data, n }: { data: ReportsData; n: number }) {
+  const payable = data.filing?.latest.payable ?? data.vat.payable;
+  const list = data.vatPayments;
+  // Nach einer Berichtigung kann ein Rest offen sein: Der Schritt ist erst erledigt, wenn alles erfasst ist
+  const rest = Math.round((payable - list.reduce((s, v) => s + (v.kind === "PAYMENT" ? v.amount : -v.amount), 0)) * 100) / 100;
+  const kind = (rest || payable) < 0 ? ("REFUND" as const) : ("PAYMENT" as const);
   const [open, setOpen] = useState(false);
-  const [amount, setAmount] = useState(payable ? Math.abs(payable).toFixed(2).replace(".", ",") : "");
+  const [confirm, setConfirm] = useState<Confirm | null>(null);
+  const [amount, setAmount] = useState("");
   const [paidAt, setPaidAt] = useState(todayIso());
   const [dueDate, setDueDate] = useState(data.vatDue);
   const [yearOverride, setYearOverride] = useState("");
@@ -62,18 +77,24 @@ export function VatPaymentSection({ data }: { data: ReportsData }) {
   const remove = (id: string) =>
     start(async () => {
       const r = await deleteVatPayment(id);
-      if (r.ok) toast.success(r.message);
-      else toast.error(r.message);
+      if (r.ok) {
+        toast.success(r.message);
+        document.getElementById("vp-add")?.focus();
+      } else toast.error(r.message);
     });
 
-  const list = data.vatPayments;
   const label = kind === "PAYMENT" ? "Zahlung ans Finanzamt" : "Erstattung vom Finanzamt";
 
   return (
-    <div className="space-y-2 border-t pt-3">
-      <p className="flex items-center gap-1 font-medium">
-        {label} <HelpHint id="ust-zahlung" />
-      </p>
+    <Step
+      n={n}
+      done={list.length > 0 && rest === 0}
+      title={
+        <>
+          {label} <HelpHint id="ust-zahlung" />
+        </>
+      }
+    >
       {list.length === 0 && !open && <p className="text-muted-foreground">Noch nicht erfasst. In der EÜR fehlt sie bis dahin (Zeile {kind === "PAYMENT" ? "58" : "18"}).</p>}
       {list.length > 0 && (
         <ul className="divide-y rounded-lg border bg-background">
@@ -87,7 +108,7 @@ export function VatPaymentSection({ data }: { data: ReportsData }) {
                   {formatDate(v.paidAt)} · {RULE_TEXT[vatPaymentYear(v).rule](vatPaymentYear(v).year)}
                 </span>
               </span>
-              <Button variant="ghost" size="icon-sm" onClick={() => remove(v.id)} disabled={pending} aria-label="Eintrag löschen">
+              <Button variant="ghost" size="icon-sm" onClick={() => setConfirm(deleteVatPaymentConfirm(v, () => remove(v.id)))} disabled={pending} aria-label={`Eintrag vom ${formatDate(v.paidAt)} löschen`}>
                 <Trash2 />
               </Button>
             </li>
@@ -96,7 +117,7 @@ export function VatPaymentSection({ data }: { data: ReportsData }) {
       )}
       {open ? (
         <div className="space-y-3 rounded-lg border bg-background p-3">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-1">
             <div className="space-y-1.5">
               <Label htmlFor="vp-amount">Betrag</Label>
               <Input id="vp-amount" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} className="num" />
@@ -122,7 +143,7 @@ export function VatPaymentSection({ data }: { data: ReportsData }) {
           </p>
           <div className="flex gap-2">
             <Button size="sm" onClick={save} disabled={pending}>
-              {pending && <Spinner />} Speichern
+              {pending && <Spinner />} {kind === "PAYMENT" ? "Zahlung" : "Erstattung"} erfassen
             </Button>
             <Button size="sm" variant="ghost" onClick={() => setOpen(false)} disabled={pending}>
               Abbrechen
@@ -130,10 +151,14 @@ export function VatPaymentSection({ data }: { data: ReportsData }) {
           </div>
         </div>
       ) : (
-        <Button variant="outline" size="sm" className="bg-background" onClick={() => setOpen(true)}>
-          {label} erfassen
+        <Button id="vp-add" variant="outline" size="sm" className="bg-background" onClick={() => {
+            setAmount(rest ? Math.abs(rest).toFixed(2).replace(".", ",") : "");
+            setOpen(true);
+          }}>
+          <Plus /> {label} erfassen
         </Button>
       )}
-    </div>
+      <ConfirmDialog confirm={confirm} onClose={() => setConfirm(null)} />
+    </Step>
   );
 }
