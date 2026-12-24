@@ -34,6 +34,18 @@ test("Festgeschriebene Rechnung: erinnern, Teilzahlung aus der Liste, Abo daraus
   await expect(main.getByRole("link", { name: "PDF Erinnerung herunterladen" })).toBeVisible();
   await expect(main.getByText("Zahlungserinnerung erstellt")).toBeVisible();
 
+  // ── Als versendet markieren, im Dialog zurücknehmen ──
+  await main.getByRole("button", { name: "Als versendet markieren" }).click();
+  await expect(main.getByText("Noch nicht als versendet markiert.")).toHaveCount(0);
+  await expect(main.getByText("Versendet", { exact: true })).toBeVisible();
+  await main.getByRole("button", { name: "Versenden", exact: true }).click();
+  const send = page.getByRole("dialog", { name: "Per E-Mail versenden" });
+  await send.getByRole("button", { name: "Zurücknehmen" }).click();
+  await send.getByLabel("Versendet am").fill("2026-11-02");
+  await send.getByRole("button", { name: "Als versendet markieren" }).click();
+  await expect(send).toBeHidden();
+  await expect(main.getByText("Noch nicht als versendet markiert.")).toHaveCount(0);
+
   // ── Liste: „Zahlung erfassen“ fragt erst nach Betrag und Datum ──
   await page.goto("/rechnungen?suche=E2E-ANSICHT-NEU");
   await main.getByRole("button", { name: "Zahlung erfassen" }).click();

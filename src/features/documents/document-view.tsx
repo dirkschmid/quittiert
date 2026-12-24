@@ -29,7 +29,7 @@ import { DEFAULT_RESERVE_PERCENT, invoiceReserve } from "@/lib/tax-reserve";
 import { cn } from "@/lib/utils";
 import { checkXRechnung, hasBlockingErrors } from "@/lib/xrechnung-check";
 import type { ValidationReport } from "@/lib/xrechnung-validator";
-import { convertQuoteToInvoice, createCancellation, createCorrectedInvoice, setDocumentStatus } from "./actions";
+import { convertQuoteToInvoice, createCancellation, createCorrectedInvoice, setDispatched, setDocumentStatus } from "./actions";
 import { HelpHint } from "@/components/help/help-hint";
 import { ChangeLogList } from "@/components/change-log-list";
 import type { ChangeLogView } from "@/lib/server/change-log-query";
@@ -178,6 +178,13 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
     });
   };
 
+  const markSent = () =>
+    startTransition(async () => {
+      const res = await setDispatched(doc.id, todayInput());
+      if (res.ok) toast.success(res.message);
+      else toast.error(res.message);
+    });
+
   const cancel = () =>
     startTransition(async () => {
       const res = await createCancellation(doc.id);
@@ -245,6 +252,7 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
   const timeline = [
     doc.finalizedAt && { at: doc.finalizedAt, label: "Festgeschrieben", icon: Lock },
     doc.archive.at && { at: doc.archive.at, label: `Archiviert (${doc.archive.zugferd ? "PDF mit E-Rechnung" : "PDF"}${doc.archive.xmlSha256 ? " + XRechnung" : ""})`, icon: ShieldCheck },
+    doc.dispatchedAt && !doc.legacy && { at: doc.dispatchedAt, label: "Versendet", icon: Send },
     doc.followUp.at && { at: doc.followUp.at, label: `Nachgefasst${doc.followUp.count > 1 ? ` (${doc.followUp.count}×)` : ""}`, icon: MessageSquareReply },
     doc.acceptedAt && {
       at: doc.acceptedAt,
@@ -279,7 +287,7 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
               <span className="max-md:block max-md:text-sm max-md:font-medium max-md:tracking-normal max-md:text-muted-foreground">{isCancellation ? "Stornorechnung" : isInvoice ? "Rechnung" : "Angebot"}</span>{" "}
               <span className="num max-md:break-all md:inline-block">{doc.number}</span>
             </h1>
-            <StatusBadge status={doc.effectiveStatus} kind={doc.type} />
+            <StatusBadge status={doc.effectiveStatus} kind={doc.type} undispatched={doc.undispatched} />
             {/* Teilbezahlt bleibt der Status, überfällig kann sie trotzdem sein: beides zeigen, nicht erst in der Mahnkarte */}
             {doc.overdue && doc.effectiveStatus === "PARTIALLY_PAID" && <StatusBadge status="OVERDUE" kind={doc.type} />}
             {doc.legacy && (
@@ -358,9 +366,10 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
           number={doc.number ?? "Dokument"}
           recipient={d.buyer.email}
           email={email}
+          dispatchedAt={doc.dispatchedAt}
           xml={invoiceLike ? { ready: !xmlBlocked, errors: report?.errors ?? 0, zugferd: doc.archive.zugferd, inPackage: !doc.archive.zugferd || xrechnungRequired } : null}
           trigger={
-            <Button variant="outline" className="max-md:px-3">
+            <Button variant={doc.undispatched ? "default" : "outline"} className="max-md:px-3">
               <Mail /> Versenden
             </Button>
           }
@@ -374,14 +383,14 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
             open={doc.open}
             issueDate={d.issueDate}
             trigger={
-              <Button data-primary className="max-md:min-w-0 max-md:flex-1">
+              <Button data-primary variant={doc.undispatched ? "outline" : "default"} className="max-md:min-w-0 max-md:flex-1">
                 <Banknote /> <span className="truncate">Zahlung erfassen</span>
               </Button>
             }
           />
         )}
         {plan && canIssue && (
-          <Button asChild data-primary variant={installments.length ? "outline" : "default"} className="max-md:min-w-0 max-md:flex-1">
+          <Button asChild data-primary variant={installments.length || doc.undispatched ? "outline" : "default"} className="max-md:min-w-0 max-md:flex-1">
             <a href="#zahlungsplan">
               <ArrowRightLeft /> <span className="truncate">Abrechnen</span>
             </a>
@@ -395,7 +404,7 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
             invoices={partialInvoices}
             acceptedOptions={doc.acceptedOptions}
             trigger={
-              <Button data-primary variant={partialInvoices.length ? "outline" : "default"} className="max-md:min-w-0 max-md:flex-1">
+              <Button data-primary variant={partialInvoices.length || doc.undispatched ? "outline" : "default"} className="max-md:min-w-0 max-md:flex-1">
                 <ArrowRightLeft /> <span className="truncate">Abrechnen</span>
               </Button>
             }
@@ -420,7 +429,7 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
               </Link>
             </Button>
           ) : (
-            <Button onClick={convert} disabled={pending} data-primary className="max-md:min-w-0 max-md:flex-1">
+            <Button onClick={convert} disabled={pending} data-primary variant={doc.undispatched ? "outline" : "default"} className="max-md:min-w-0 max-md:flex-1">
               {pending ? <Spinner /> : <ArrowRightLeft />} <span className="truncate">Abrechnen</span>
             </Button>
           ))}
@@ -549,6 +558,16 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
             <ReplaceDialog open={replaceOpen} onOpenChange={setReplaceOpen} documentId={doc.id} number={doc.number ?? ""} candidates={revision.candidates} onCreateRevision={createRevision} />
           )}
         </>
+      )}
+
+      {doc.undispatched && (
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-info/20 bg-info-bg px-4 py-3 text-sm sm:px-6">
+          <Send className="size-4 shrink-0 text-info" aria-hidden />
+          <p className="min-w-0 flex-1 basis-56">Noch nicht als versendet markiert. {isInvoice ? "Die Rechnung" : "Das Angebot"} verschickst du über dein Mailprogramm.</p>
+          <Button size="sm" variant="outline" className="bg-background" onClick={markSent} disabled={pending}>
+            {pending ? <Spinner /> : <Check />} Als versendet markieren
+          </Button>
+        </div>
       )}
 
       {superseded && revision?.supersededBy && (

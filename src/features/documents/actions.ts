@@ -215,6 +215,23 @@ export async function markFollowedUp(id: string): Promise<ActionResult> {
   return { ok: true, message: "Nachgefasst vermerkt. Die Erinnerung ruht jetzt eine Woche." };
 }
 
+/**
+ * Als versendet markieren (Tag als JJJJ-MM-TT) oder die Markierung zurücknehmen (null). Die App verschickt nicht selbst,
+ * deshalb sagt nur dieser Schritt, dass ein festgeschriebenes Dokument beim Kunden ist.
+ */
+export async function setDispatched(id: string, date: string | null): Promise<ActionResult> {
+  const doc = await db.document.findUnique({ where: { id }, select: { finalizedAt: true } });
+  if (!doc) return { ok: false, message: "Dokument nicht gefunden" };
+  if (!doc.finalizedAt) return { ok: false, message: "Entwürfe zuerst festschreiben" };
+  if (date !== null) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !fromDateInput(date)) return { ok: false, message: "Bitte ein Datum wählen" };
+    if (date > todayInput()) return { ok: false, message: "Das Datum liegt in der Zukunft" };
+  }
+  await db.document.update({ where: { id }, data: { dispatchedAt: date === null ? null : date === todayInput() ? new Date() : fromDateInput(date) } });
+  refresh();
+  return { ok: true, message: date === null ? "Markierung zurückgenommen" : "Als versendet markiert" };
+}
+
 /** Kennung für „Positionen ohne Abschnitt“ bei der Auswahl einer Teilrechnung */
 const GENERAL_SECTION = "";
 

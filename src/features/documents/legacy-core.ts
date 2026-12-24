@@ -100,6 +100,7 @@ export async function createLegacyDocument(input: LegacyInput, pdf: Uint8Array):
           legacy: true,
           smallBusiness: small,
           sentAt: fromDateInput(input.issueDate),
+          dispatchedAt: fromDateInput(input.issueDate),
           acceptedAt: closed ? now : null,
           archivedAt: now,
           archivedPdfPath: archived.rel,

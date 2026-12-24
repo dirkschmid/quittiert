@@ -46,10 +46,10 @@ const limitsOf = (m: ReturnType<typeof computeSmallBusinessMonitor>): NonNullabl
 async function quoteFollowUps(now: Date) {
   const open = await db.document.findMany({
     where: { type: "QUOTE", status: "OPEN" },
-    select: { id: true, number: true, buyerName: true, grossTotal: true, status: true, validUntil: true, sentAt: true, issueDate: true, followedUpAt: true },
+    select: { id: true, number: true, buyerName: true, grossTotal: true, status: true, validUntil: true, sentAt: true, dispatchedAt: true, issueDate: true, followedUpAt: true },
   });
   const due = open
-    .map((q) => ({ q, s: followUpState(q, now) }))
+    .map((q) => ({ q, s: followUpState({ ...q, sentAt: q.dispatchedAt ?? q.sentAt }, now) }))
     .filter((x): x is { q: (typeof open)[number]; s: Extract<ReturnType<typeof followUpState>, { due: true }> } => x.s.due)
     // abgelaufen zuerst, dann nach Tagen bis zum Ablauf; „ohne Antwort“ danach
     .sort((a, b) => (a.s.reason === "silent" ? 1 : 0) - (b.s.reason === "silent" ? 1 : 0) || a.s.days - b.s.days);

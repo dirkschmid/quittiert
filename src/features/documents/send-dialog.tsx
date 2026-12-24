@@ -1,16 +1,22 @@
 "use client";
 
-import { useState } from "react";
-import { Check, Copy, FileArchive, FileCode2, FileDown, Mail, TriangleAlert } from "lucide-react";
+import { useState, useTransition } from "react";
+import { Check, Copy, FileArchive, FileCode2, FileDown, Mail, Send, TriangleAlert, Undo2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
+import { todayInput } from "@/lib/dates";
+import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { setDispatched } from "./actions";
 
 /**
  * Versand vorbereiten, wenn Rechnungen von Hand verschickt werden (Proton Mail o. Ä.):
  * 1. Paket mit PDF + XRechnung herunterladen, 2. Betreff und Text kopieren, einfügen, Dateien anhängen.
+ * 3. nach dem Abschicken als versendet markieren.
  * Ist die PDF eine ZUGFeRD-Rechnung, reicht sie allein; die XRechnung kommt nur für Behörden ins Paket.
  */
 export function SendDialog({
@@ -19,6 +25,7 @@ export function SendDialog({
   recipient,
   email,
   xml,
+  dispatchedAt,
   trigger,
 }: {
   documentId: string;
@@ -27,9 +34,21 @@ export function SendDialog({
   email: { subject: string; body: string };
   /** null = Angebot (nur PDF). `zugferd`: PDF enthält die E-Rechnung; `inPackage`: XRechnung liegt im Paket */
   xml: { ready: boolean; errors: number; zugferd?: boolean; inPackage?: boolean } | null;
+  /** als versendet markiert am (ISO), null = noch nicht */
+  dispatchedAt: string | null;
   trigger: React.ReactNode;
 }) {
   const [body, setBody] = useState(email.body);
+  const [open, setOpen] = useState(false);
+  const [date, setDate] = useState(todayInput());
+  const [pending, startTransition] = useTransition();
+  const mark = (value: string | null) =>
+    startTransition(async () => {
+      const res = await setDispatched(documentId, value);
+      if (!res.ok) return void toast.error(res.message);
+      toast.success(res.message);
+      if (value) setOpen(false);
+    });
   const [copied, setCopied] = useState<string | null>(null);
   const withXml = !!xml?.ready && xml.inPackage !== false;
   const files = [`${number}.pdf`, ...(withXml ? [`${number}.xml`] : [])];
@@ -46,12 +65,20 @@ export function SendDialog({
   };
 
   return (
-    <Dialog onOpenChange={(open) => open && setBody(email.body)}>
+    <Dialog
+      open={open}
+      onOpenChange={(o) => {
+        setOpen(o);
+        if (!o) return;
+        setBody(email.body);
+        setDate(todayInput());
+      }}
+    >
       <DialogTrigger asChild>{trigger}</DialogTrigger>
       <DialogContent className="sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>Per E-Mail versenden</DialogTitle>
-          <DialogDescription>Paket herunterladen, Text kopieren, in deine E-Mail einfügen und die Dateien anhängen.</DialogDescription>
+          <DialogDescription>Paket herunterladen, Text kopieren, in deine E-Mail einfügen und die Dateien anhängen. Nach dem Abschicken hier markieren.</DialogDescription>
         </DialogHeader>
 
         <section className="space-y-3">
@@ -102,11 +129,32 @@ export function SendDialog({
           <CopyRow label="Betreff" value={email.subject} copied={copied === "subject"} onCopy={() => copy("subject", "Betreff", email.subject)} />
           {/* Höhe nach dem Fenster statt fester Zeilen: Auf kleinen Bildschirmen scrollt der Text im Feld, Dialog und Knöpfe bleiben sichtbar */}
           <Textarea value={body} onChange={(e) => setBody(e.target.value)} rows={11} className="h-[clamp(7rem,28dvh,16rem)] field-sizing-fixed resize-y overflow-y-auto text-sm leading-relaxed" aria-label="E-Mail-Text" />
-          {/* Bleibt unten sichtbar, wenn der Dialog auf kleinen Bildschirmen scrollt */}
-          <div className="sticky -bottom-4 -mx-4 -mb-4 flex justify-end border-t border-transparent bg-popover px-4 pt-2 pb-4 max-sm:border-border">
-            <Button variant="outline" onClick={() => copy("body", "E-Mail-Text", body)}>
-              {copied === "body" ? <Check /> : <Mail />} E-Mail-Text kopieren
-            </Button>
+          <Button variant="outline" onClick={() => copy("body", "E-Mail-Text", body)}>
+            {copied === "body" ? <Check /> : <Mail />} E-Mail-Text kopieren
+          </Button>
+        </section>
+
+        {/* Bleibt unten sichtbar, wenn der Dialog auf kleinen Bildschirmen scrollt */}
+        <section className="sticky -bottom-4 -mx-4 -mb-4 space-y-2.5 border-t bg-popover px-4 pt-3 pb-4">
+          <Step n={3} title="Abgeschickt?" />
+          <div className="flex flex-wrap items-center gap-2">
+            {dispatchedAt ? (
+              <>
+                <p className="mr-auto flex items-center gap-1.5 text-sm">
+                  <Check className="size-4 text-status-paid" aria-hidden /> Versendet am <span className="num">{formatDate(dispatchedAt)}</span>
+                </p>
+                <Button variant="outline" size="sm" onClick={() => mark(null)} disabled={pending}>
+                  {pending ? <Spinner /> : <Undo2 />} Zurücknehmen
+                </Button>
+              </>
+            ) : (
+              <>
+                <Input type="date" value={date} max={todayInput()} onChange={(e) => setDate(e.target.value)} className="num w-40" aria-label="Versendet am" />
+                <Button variant="outline" className="max-sm:flex-1" onClick={() => mark(date)} disabled={pending}>
+                  {pending ? <Spinner /> : <Send />} Als versendet markieren
+                </Button>
+              </>
+            )}
           </div>
         </section>
       </DialogContent>

@@ -28,9 +28,9 @@ export function statusLabel(status: DocumentStatusKey, kind?: "QUOTE" | "INVOICE
   return kind === "QUOTE" && status === "OPEN" ? "Gesendet" : config[status].label;
 }
 
-/** Status als weiche Pille, immer mit Icon + Text – nie nur über Farbe. Bei Angeboten heißt „Offen“ → „Gesendet“. */
-export function StatusBadge({ status, kind, className }: { status: DocumentStatusKey; kind?: "QUOTE" | "INVOICE" | string; className?: string }) {
-  const sent = kind === "QUOTE" && status === "OPEN";
+/** Status als weiche Pille, immer mit Icon + Text – nie nur über Farbe. Bei Angeboten heißt „Offen“ → „Gesendet“, sobald sie als versendet markiert sind. */
+export function StatusBadge({ status, kind, undispatched, className }: { status: DocumentStatusKey; kind?: "QUOTE" | "INVOICE" | string; undispatched?: boolean; className?: string }) {
+  const sent = kind === "QUOTE" && status === "OPEN" && !undispatched;
   const { label, icon: Icon, className: tone } =
     kind === "CANCELLATION"
       ? { label: "Stornorechnung", icon: Undo2, className: "bg-status-draft-bg text-status-draft" }

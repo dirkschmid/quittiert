@@ -93,7 +93,7 @@ Jeder Bereich wird einmal ganz hinterfragt, am Handy und am großen Bildschirm g
 | Bankabgleich, Regeln, Bankprofile | offen |
 | Abos, Mahnwesen | umgestellt |
 | Übrige Einstellungen (Leistungen, Textbausteine, Kalender, KI, System), Layouts | offen |
-| Ansicht festgeschriebener Rechnungen und Angebote | umgestellt; ob ein Dokument wirklich verschickt wurde, weiß die App noch nicht |
+| Ansicht festgeschriebener Rechnungen und Angebote | umgestellt, mit „Als versendet markieren“ |
 | Einrichtung, Anmeldung, Hilfe | offen |
 
 ## Anleitungen „So geht's“

@@ -25,3 +25,7 @@ export function effectiveStatus(type: DocumentKind | string, status: DocumentSta
 
 export const QUOTE_STATUS_OPTIONS: DocumentStatusValue[] = ["OPEN", "ACCEPTED", "REJECTED"];
 export const INVOICE_STATUS_OPTIONS: DocumentStatusValue[] = ["OPEN", "PARTIALLY_PAID", "PAID", "OVERDUE"];
+
+/** Braucht der Versand noch ein Häkchen? Nur solange das Dokument läuft: Bezahltes, Angenommenes oder Storniertes ist angekommen oder erledigt. */
+export const isUndispatched = (status: string, finalizedAt: Date | null, dispatchedAt: Date | null) =>
+  !!finalizedAt && !dispatchedAt && (status === "OPEN" || status === "PARTIALLY_PAID" || status === "OVERDUE");
