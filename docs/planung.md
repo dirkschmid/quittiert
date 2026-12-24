@@ -95,7 +95,7 @@ Jeder Bereich wird einmal ganz hinterfragt, am Handy und am großen Bildschirm g
 | Regeln, Bankprofile | umgestellt |
 | Abos, Mahnwesen | umgestellt |
 | Übrige Einstellungen (Leistungen, Textbausteine, Kalender, KI, System), Layouts (Übersicht) | umgestellt |
-| Layout-Editor | offen |
+| Layout-Editor | umgestellt |
 | Ansicht festgeschriebener Rechnungen und Angebote | umgestellt, mit „Als versendet markieren“ |
 | Einrichtung, Anmeldung, Hilfe | umgestellt |
 

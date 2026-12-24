@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import Link from "next/link";
 import {
   AlignCenter,
@@ -125,6 +125,7 @@ export function DesignPanel({ config: t, set }: PanelProps) {
         <div className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-4 pt-1">
           <Label className="text-xs text-muted-foreground">Position</Label>
           <ToggleGroup
+            aria-label="Position des Logos"
             type="single"
             variant="outline"
             size="sm"
@@ -419,10 +420,12 @@ function TextBlock({
   placeholder?: string;
   onChange: (v: string | null) => void;
 }) {
+  const id = useId();
   return (
     <div className="space-y-1.5">
-      <Label className="text-xs text-muted-foreground">{label}</Label>
+      <Label htmlFor={id} className="text-xs text-muted-foreground">{label}</Label>
       <Textarea
+        id={id}
         rows={3}
         value={value ?? ""}
         placeholder={placeholder}
@@ -472,6 +475,7 @@ export function TablePanel({ config: t, set }: PanelProps) {
         description="Kompakt bringt mehr Positionen auf eine Seite."
       >
         <ToggleGroup
+          aria-label="Stil der Tabelle"
           type="single"
           variant="outline"
           size="sm"
@@ -534,6 +538,7 @@ export function FooterPanel({
   set,
   company,
 }: PanelProps & { company: CompanySettingsData | null }) {
+  const footerId = useId();
   const editorial = t.layout === "CLASSIC" && t.footerStyle === "EDITORIAL";
   const hints = editorial
     ? EDITORIAL_HINTS
@@ -624,6 +629,7 @@ export function FooterPanel({
             <div className="flex items-center justify-between gap-4">
               <Label className="text-sm font-medium">Anzahl Spalten</Label>
               <ToggleGroup
+                aria-label="Anzahl Spalten"
                 type="single"
                 variant="outline"
                 size="sm"
@@ -696,10 +702,11 @@ export function FooterPanel({
                 )
                 .map((key, i) => (
                   <div key={key} className="space-y-1.5">
-                    <Label className="text-xs text-muted-foreground">
+                    <Label htmlFor={`${footerId}-${key}`} className="text-xs text-muted-foreground">
                       Spalte {i + 1} · {hints[i]}
                     </Label>
                     <Textarea
+                      id={`${footerId}-${key}`}
                       rows={4}
                       value={t[key] ?? ""}
                       onChange={(e) => set(key, e.target.value || null)}
