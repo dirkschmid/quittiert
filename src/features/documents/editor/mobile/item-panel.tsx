@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ArrowDown, ArrowUp, Minus, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel, FieldTitle } from "@/components/ui/field";
@@ -35,7 +35,9 @@ export function ItemPanel({
   smallBusiness,
   reverseCharge,
   zeroRateFields,
+  sections,
   onChange,
+  onSection,
   onMove,
   onRemove,
   onNext,
@@ -49,13 +51,24 @@ export function ItemPanel({
   smallBusiness: boolean;
   reverseCharge: boolean;
   zeroRateFields: React.ReactNode;
+  /** Abschnitte der Rechnung; leer = nicht gegliedert */
+  sections: { value: string; label: string }[];
   onChange: (patch: Partial<DraftItem>) => void;
+  onSection: (section: string) => void;
   onMove: (direction: 1 | -1) => void;
   onRemove: () => void;
   onNext: () => void;
   onDone: () => void;
 }) {
   const [more, setMore] = useState({ description: !!item.description, discount: !!item.discountPercent.trim(), article: !!item.articleNumber.trim(), units: !COMMON_UNITS.includes(item.unitCode as UnitCode) });
+  const [moving, setMoving] = useState(false);
+  const sectionRef = useRef<HTMLDivElement>(null);
+  // Knopf und Auswahl lösen sich ab: Der Fokus geht mit, statt an den Seitenanfang zu springen
+  const showSections = (on: boolean) => {
+    setMoving(on);
+    requestAnimationFrame(() => sectionRef.current?.querySelector<HTMLElement>("[aria-pressed=true], button")?.focus());
+  };
+  const place = sections.find((s) => s.value === item.section)?.label ?? "Ohne Abschnitt";
   // Neue Position: gleich losschreiben. Bei einer vorhandenen bleibt die Tastatur zu, sie verdeckt sonst die Hälfte.
   const [fresh] = useState(() => !item.title.trim());
 
@@ -193,6 +206,28 @@ export function ItemPanel({
         </span>
       </div>
 
+      {sections.length > 0 && (
+        <Field ref={sectionRef}>
+          <FieldTitle>Abschnitt</FieldTitle>
+          {moving ? (
+            <Chips
+              label="Abschnitt"
+              options={[...sections, { value: "", label: "Ohne Abschnitt" }]}
+              value={sections.some((s) => s.value === item.section) ? item.section : ""}
+              onChange={(section) => {
+                onSection(section);
+                showSections(false);
+              }}
+            />
+          ) : (
+            <Button type="button" variant="outline" className="h-auto min-h-12 w-full justify-between gap-3 rounded-lg bg-card py-2 text-left text-base font-normal whitespace-normal" onClick={() => showSections(true)}>
+              <span className="min-w-0">{place}</span>
+              <span className="shrink-0 text-sm text-muted-foreground">Verschieben</span>
+            </Button>
+          )}
+        </Field>
+      )}
+
       <div className="flex flex-wrap gap-2">
         {count > 1 && (
           <>
@@ -204,7 +239,7 @@ export function ItemPanel({
             </Button>
           </>
         )}
-        <Button type="button" variant="ghost" className="h-11 text-destructive" onClick={onRemove}>
+        <Button type="button" variant="outline" className="h-11 bg-card text-destructive" onClick={onRemove}>
           <Trash2 /> Entfernen
         </Button>
       </div>

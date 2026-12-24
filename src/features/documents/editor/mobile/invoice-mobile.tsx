@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Check, CheckCircle2, ListTree, Lock, MoreHorizontal, Plus, Smartphone } from "lucide-react";
+import { ArrowLeft, Check, CheckCircle2, Lock, MoreHorizontal, Plus, Smartphone } from "lucide-react";
 import { toast } from "sonner";
 import { pickerHistory } from "@/components/picker";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
@@ -22,7 +22,7 @@ import { allSections } from "../../structure";
 import type { DocumentDraft, DraftItem } from "../../types";
 import type { CatalogService } from "../catalog-picker";
 import { TotalsCard } from "../totals-card";
-import { isBlankItem, itemSummary, type MobileView, requirementView, withNewItem, withoutBlankItems, withRestoredItem } from "./draft-steps";
+import { isBlankItem, itemSummary, type MobileView, requirementView, withNewItem, withoutBlankItems, withRestoredItem, withSection } from "./draft-steps";
 import { ItemPanel } from "./item-panel";
 import { Chips, Panel, Row, RowGroup } from "./panel";
 
@@ -42,7 +42,7 @@ type Props = {
   defaults: { salutation: string; intro: string; closing: string };
   onSalutation: (v: string) => void;
   /** Bausteine, die beide Ansichten teilen (siehe document-editor.tsx) */
-  slots: Record<"origin" | "menu" | "companyNotice" | "moreFields" | "zeroRateFields" | "conditions" | "outline" | "imports" | "notices" | "eInvoice" | "preview", React.ReactNode>;
+  slots: Record<"origin" | "menu" | "companyNotice" | "moreFields" | "zeroRateFields" | "conditions" | "imports" | "notices" | "eInvoice" | "preview", React.ReactNode>;
   moreSummary: string;
   status: string;
   canSave: boolean;
@@ -70,15 +70,22 @@ export function InvoiceMobile(p: Props) {
 
   const sections = allSections(draft.structure);
   const rows = draft.items.map((item, index) => ({ item, index })).filter(({ item }) => !(draft.items.length === 1 && isBlankItem(item)));
-  const known = new Set(sections.map((s) => s.section.key));
+  const known = new Set(sections.map((x) => x.section.key));
+  const free = rows.filter((r) => !known.has(r.item.section));
+  // Auch leere Abschnitte zeigen: Dort lässt sich direkt eine Position anlegen
   const groups = [
-    ...sections.map(({ section }) => ({ key: section.key, title: `${section.key} ${section.title}`, rows: rows.filter((r) => r.item.section === section.key) })),
-    { key: "", title: sections.length ? "Ohne Abschnitt" : "", rows: rows.filter((r) => !known.has(r.item.section)) },
-  ].filter((g) => g.rows.length > 0);
+    ...sections.map(({ part, section }, i) => ({
+      key: section.key,
+      part: part !== sections[i - 1]?.part ? `${part.key} ${part.title}`.trim() : "",
+      title: `${section.key} ${section.title}`,
+      rows: rows.filter((r) => r.item.section === section.key),
+    })),
+    ...(free.length ? [{ key: "", part: "", title: sections.length ? "Ohne Abschnitt" : "", rows: free }] : []),
+  ];
 
-  const addItem = (after?: string) => {
+  const addItem = (at: { after?: string; section?: string } = {}) => {
     // Beim Weiterblättern leere Zeilen aufräumen, damit keine halbe Position stehen bleibt
-    const next = withNewItem(draft.items, { smallBusiness: p.smallBusiness, reverseCharge: p.reverseCharge, after });
+    const next = withNewItem(draft.items, { smallBusiness: p.smallBusiness, reverseCharge: p.reverseCharge, ...at });
     patch({ items: next.items });
     open({ page: "item", key: next.key });
   };
@@ -146,23 +153,34 @@ export function InvoiceMobile(p: Props) {
         </h2>
         {groups.map((g) => (
           <div key={g.key} className="space-y-1.5">
-            {g.title && <h3 className="px-1 text-sm font-medium text-muted-foreground">{g.title}</h3>}
+            {g.part && <p className="px-1 pt-2 text-base font-medium">{g.part}</p>}
+            {g.title && (
+              <div className="flex items-baseline justify-between gap-3 px-1 text-sm text-muted-foreground">
+                <h3 className="min-w-0 font-medium">{g.title}</h3>
+                {g.rows.length > 1 && <p className="num shrink-0">{formatCurrency(g.rows.reduce((sum, r) => sum + (calc.lines[r.index]?.net ?? 0), 0))}</p>}
+              </div>
+            )}
             <RowGroup>
               {g.rows.map(({ item, index }) => (
                 <Row key={item.key} title={item.title.trim() || "Ohne Bezeichnung"} sub={itemSummary(item, formatCurrency)} amount={formatCurrency(calc.lines[index]?.net ?? 0)} onClick={() => open({ page: "item", key: item.key })} />
               ))}
+              {g.key && (
+                <button
+                  type="button"
+                  onClick={() => addItem({ section: g.key })}
+                  className="flex min-h-12 w-full items-center gap-2 px-4 text-left text-base outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset active:bg-accent"
+                >
+                  <Plus className="size-4" aria-hidden /> Position<span className="sr-only"> in {g.title}</span>
+                </button>
+              )}
             </RowGroup>
           </div>
         ))}
         <Button variant="outline" className="h-12 w-full text-base" onClick={() => addItem()}>
           <Plus /> {sections.length ? "Position ohne Abschnitt" : "Position hinzufügen"}
         </Button>
+        {sections.length > 0 && <p className="px-1 text-sm text-muted-foreground">Teile und Abschnitte änderst du am großen Bildschirm.</p>}
         <div className="flex flex-wrap gap-2 empty:hidden">
-          {sections.length > 0 && (
-            <Button variant="ghost" size="sm" onClick={() => open({ page: "outline" })}>
-              <ListTree /> Abschnitte bearbeiten
-            </Button>
-          )}
           {slots.imports}
         </div>
         {slots.notices}
@@ -212,7 +230,7 @@ export function InvoiceMobile(p: Props) {
   );
 }
 
-type PageProps = Props & { view: MobileView; open: (v: MobileView) => void; close: () => void; patch: (v: Partial<DocumentDraft>) => void; addItem: (after?: string) => void };
+type PageProps = Props & { view: MobileView; open: (v: MobileView) => void; close: () => void; patch: (v: Partial<DocumentDraft>) => void; addItem: (at?: { after?: string; section?: string }) => void };
 
 /** Die geöffnete Seite */
 function Page({ view, open, close, patch, addItem, ...p }: PageProps) {
@@ -257,10 +275,12 @@ function Page({ view, open, close, patch, addItem, ...p }: PageProps) {
           smallBusiness={p.smallBusiness}
           reverseCharge={p.reverseCharge}
           zeroRateFields={slots.zeroRateFields}
+          sections={allSections(draft.structure).map(({ section }) => ({ value: section.key, label: `${section.key} ${section.title}` }))}
           onChange={update}
+          onSection={(section) => p.setDraft((d) => ({ ...d, items: withSection(d.items, item.key, section) }))}
           onMove={move}
           onRemove={remove}
-          onNext={() => addItem(item.key)}
+          onNext={() => addItem({ after: item.key })}
           onDone={close}
         />
       );
@@ -339,13 +359,6 @@ function Page({ view, open, close, patch, addItem, ...p }: PageProps) {
       return (
         <Panel title="Weitere Angaben" description="Sprache, Design, Steuerart und E-Rechnung" footer={done}>
           {slots.moreFields}
-        </Panel>
-      );
-
-    case "outline":
-      return (
-        <Panel title="Abschnitte" description="Teile und Abschnitte wie im Angebot" footer={done}>
-          {slots.outline}
         </Panel>
       );
 

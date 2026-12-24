@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { itemSummary, requirementView, stepQuantity, withNewItem, withoutBlankItems, withRestoredItem } from "../editor/mobile/draft-steps";
+import { itemSummary, requirementView, stepQuantity, withNewItem, withoutBlankItems, withRestoredItem, withSection } from "../editor/mobile/draft-steps";
 import { parseDecimal } from "@/lib/calc";
 import { formatOnBlur } from "../editor/items-table";
 import { newItem } from "../types";
@@ -40,6 +40,19 @@ describe("Handy-Editor: Schritte am Entwurf", () => {
     expect(items[1]).toMatchObject({ section: "A1", unitCode: "HUR", taxRate: "19" });
     expect(withNewItem([a], opts).items[1].unitCode).toBe("C62");
     expect(withNewItem([a], { ...opts, reverseCharge: true }).items[1]).toMatchObject({ taxRate: "0", taxCategory: "AE", section: "" });
+  });
+
+  it("Position direkt in einem Abschnitt, auch in einem leeren", () => {
+    const a = item({ section: "A1", unitCode: "HUR" });
+    expect(withNewItem([a], { ...opts, section: "A1" }).items[1]).toMatchObject({ section: "A1", unitCode: "HUR" });
+    expect(withNewItem([a], { ...opts, section: "A2" }).items[1]).toMatchObject({ section: "A2", unitCode: "C62" });
+  });
+
+  it("Verschieben hängt ans Ende des Abschnitts und lässt Menge und Preis stehen", () => {
+    const [a, b, c] = [item({ section: "A1", quantity: "3" }), item({ section: "A2" }), item({ section: "" })];
+    expect(withSection([a, b, c], a.key, "A2")).toEqual([b, { ...a, section: "A2" }, c]);
+    expect(withSection([a, b, c], a.key, "A3")).toEqual([b, c, { ...a, section: "A3" }]);
+    expect(withSection([a, b, c], a.key, "A1")).toEqual([a, b, c]);
   });
 
   it("leere Zeilen verschwinden, die letzte bleibt", () => {
