@@ -39,7 +39,7 @@ export function SendDialog({
       await navigator.clipboard.writeText(value);
       setCopied(key);
       setTimeout(() => setCopied((c) => (c === key ? null : c)), 2000);
-      toast.success(`${label} kopiert`, { description: "Jetzt in Proton Mail einfügen." });
+      toast.success(`${label} kopiert`, { description: "Jetzt in deine E-Mail einfügen." });
     } catch {
       toast.error("Kopieren nicht möglich", { description: "Bitte den Text markieren und mit ⌘C kopieren." });
     }
@@ -51,7 +51,7 @@ export function SendDialog({
       <DialogContent className="sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>Per E-Mail versenden</DialogTitle>
-          <DialogDescription>Paket herunterladen, Text kopieren, in Proton Mail einfügen und die Dateien anhängen.</DialogDescription>
+          <DialogDescription>Paket herunterladen, Text kopieren, in deine E-Mail einfügen und die Dateien anhängen.</DialogDescription>
         </DialogHeader>
 
         <section className="space-y-3">

@@ -30,6 +30,9 @@ Das Ziel: Buchhaltung, die sich ruhig anfühlt. Wenig auf dem Bildschirm, eine k
 - **Ausgeblendetes wird genannt.** Blendet ein voreingestellter Filter etwas aus (abgeschlossene Projekte), sagt ein Satz unter der Liste, wie viel, mit „Alle anzeigen“.
 - **Geldbeträge sagen, was sie sind.** Netto oder brutto, gestellt oder bezahlt, Wert der Zeiten oder berechnet. Weichen zwei Zahlen zum selben Ding voneinander ab, erklärt ein Satz den Unterschied.
 - **Seitlich scrollende Reihen zeigen es an.** Filter- und Reiterreihen, die auf dem Handy über den Rand laufen, bekommen `useScrollFade`: Der Rand blendet aus, solange dahinter noch etwas liegt.
+- **Eine Handlung, ein Ablauf.** Derselbe Knopf tut überall dasselbe. „Zahlung erfassen“ öffnet in der Liste und in der Rechnung denselben Dialog und bucht nie sofort.
+- **Jede Angabe einmal.** Detailseiten beginnen mit dem, was noch zu tun ist (offener Betrag, Frist). Was im Dokument daneben steht, wiederholt die Spalte nicht.
+- **Aktionen erscheinen nicht erst mit der Maus.** Was nur bei Hover sichtbar ist, gibt es am Handy nicht.
 - **Eine Handlung, ein Name.** Der Knopf in der Liste heißt wie die Handlung auf der Seite dahinter (überfällig → „Zahlungserinnerung“, „1. Mahnung“ wie im Mahnwesen).
 
 ## 2. Komplexität erst zeigen, wenn sie gebraucht wird (Progressive Disclosure)
@@ -114,7 +117,7 @@ Das Ziel: Buchhaltung, die sich ruhig anfühlt. Wenig auf dem Bildschirm, eine k
 ## 7a. Handy
 
 - **Lesbar zuerst:** Kleintext (`text-xs`) ist auf dem Handy 13 px. Keine festen Pixelgrößen unter 12 px für Text in der Oberfläche.
-- **Hauptaktion unten:** Detail- und Editorseiten legen ihre Aktionen auf dem Handy in eine feste Leiste über der Tab-Leiste (`max-md:fixed … bottom-[calc(4.75rem+env(safe-area-inset-bottom))]`), die Hauptaktion breit (`flex-1`), Nebenaktionen als Symbol mit `aria-label`. Die Seite lässt unten Platz (`max-md:pb-16`).
+- **Hauptaktion unten:** Detail- und Editorseiten legen ihre Aktionen auf dem Handy in eine feste Leiste über der Tab-Leiste (`max-md:fixed … bottom-[calc(4.75rem+env(safe-area-inset-bottom))]`), die Hauptaktion breit (`flex-1`), Nebenaktionen mit Symbol und Text, Seltenes im `…`-Menü. Die Seite lässt unten Platz (`max-md:pb-16`).
 - **Felder in Fingergröße:** Eingaben und Auswahlfelder sind mindestens 44 px hoch mit 16 px Schrift. Das regelt `globals.css` für alle Stellen, eigene Höhen (`h-8`, `h-9`) gelten nur ab 768 px.
 - **Symbole behalten ihren Text**, auch wenn es eng wird. Nur Symbol geht bei Eindeutigem (Suche, Schließen, Zurück, Pfeile). Passt „Filter“ oder „Export“ nicht, bekommt die Zeile weniger Inhalt oder eine zweite Zeile.
 - **Halbe Breite nur für Kurzes:** Zwei Karten nebeneinander tragen am Handy Titel, Zahl und einen Satz. Rechenwege und Aufstellungen liegen dahinter.

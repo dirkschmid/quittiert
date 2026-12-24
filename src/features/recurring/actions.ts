@@ -49,6 +49,8 @@ export async function createRecurringFromDraft(draft: DocumentDraft, meta: Recur
   const { issueDate, serviceDateStart, serviceDateEnd, dueDate, validUntil, ...stored } = parsedDraft.data as DocumentDraft;
   // Ein Beleg wird nur einmal weiterberechnet, nicht in jeder Rechnung des Abos
   stored.items = withoutReceipts(stored.items);
+  // Aus einer festgeschriebenen Rechnung kommt deren Nummer als Verwendungszweck mit: Jede Abo-Rechnung nennt ihre eigene
+  if (stored.paymentReference && (await db.document.count({ where: { number: stored.paymentReference } }))) stored.paymentReference = "";
   try {
     const m = parsed.data;
     const created = await db.recurringInvoice.create({

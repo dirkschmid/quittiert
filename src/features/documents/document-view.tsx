@@ -4,7 +4,7 @@ import { CrumbName } from "@/components/layout/crumb-name";
 import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { AlertTriangle, ArrowLeft, ArrowRightLeft, Ban, Banknote, Check, CheckCircle2, ChevronDown, CircleAlert, Clock, FileCode2, FileDown, FilePen, Lock, Mail, MessageSquareReply, MoreHorizontal, Send, ShieldCheck, ThumbsDown, ThumbsUp, TriangleAlert, Undo2, CopyPlus, Replace, Unlink, ArrowRight } from "lucide-react";
+import { BellRing, Repeat, ArrowLeft, ArrowRightLeft, Ban, Banknote, Check, CheckCircle2, ChevronDown, CircleAlert, Clock, FileCode2, FileDown, FilePen, Lock, Mail, MessageSquareReply, MoreHorizontal, Send, ShieldCheck, ThumbsDown, ThumbsUp, TriangleAlert, Undo2, CopyPlus, Replace, Unlink, ArrowRight } from "lucide-react";
 import { toast } from "sonner";
 import {
   AlertDialog,
@@ -20,7 +20,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Spinner } from "@/components/ui/spinner";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Disclosure } from "@/components/disclosure";
 import { StatusBadge } from "@/components/status-badge";
 import { buildRenderModel, servicePeriodLabel } from "@/features/templates/render-model";
@@ -52,6 +51,10 @@ import { PaymentPlanCard } from "./payment-plan-card";
 import { ReplaceDialog } from "./revision-dialog";
 import { ProjectLinkDialog } from "@/features/projects/project-link-dialog";
 import { createQuoteRevision, unlinkQuoteRevision } from "./revision-actions";
+import { describeDue } from "@/components/list/due";
+import { todayInput } from "@/lib/dates";
+import { DUNNING_LEVELS } from "@/lib/dunning";
+import { SaveAsRecurringDialog } from "@/features/recurring/save-as-recurring-dialog";
 import { DunningCard } from "@/features/dunning/dunning-card";
 import { PaymentsCard, RecordPaymentDialog } from "@/features/payments/payments-card";
 
@@ -71,6 +74,12 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
   const [acceptOpen, setAcceptOpen] = useState(false);
   const [replaceOpen, setReplaceOpen] = useState(false);
   const [projectOpen, setProjectOpen] = useState(false);
+  // Aus „Neues Abo“ unter Abos: ?abo=1 öffnet den Dialog, auch wenn die Seite schon einmal offen war
+  const [recurringOpen, setRecurringOpen] = useState(false);
+  const closeRecurring = (open: boolean) => {
+    setRecurringOpen(open);
+    if (!open && searchParams.has("abo")) router.replace(`/rechnungen/${doc.id}`, { scroll: false });
+  };
   const revision = doc.revision;
   const superseded = doc.status === "SUPERSEDED";
   // Entwurf einer neuen Fassung, der noch nicht abgeschlossen ist
@@ -216,24 +225,25 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
       else toast.error(res.message);
     });
 
-  const hasPayments = doc.payments.length > 0;
   const reservePercent = company?.taxReservePercent ?? DEFAULT_RESERVE_PERCENT;
   const reserve = isInvoice ? { percent: reservePercent, ...invoiceReserve(doc.net, doc.gross, doc.paid, reservePercent) } : null;
-  const statusActions: { status: DocumentStatusValue; label: string; icon: React.ElementType; disabled?: boolean }[] = isInvoice
-    ? [
-        { status: "PAID", label: hasPayments ? "Restbetrag als Zahlung erfassen" : "Zahlung über den ganzen Betrag erfassen", icon: CheckCircle2, disabled: doc.open <= 0 },
-        { status: "OPEN", label: "Als offen markieren", icon: Clock, disabled: hasPayments },
-        { status: "OVERDUE", label: "Als überfällig markieren", icon: AlertTriangle, disabled: hasPayments },
-      ]
-    : [
-        { status: "ACCEPTED", label: "Angenommen", icon: ThumbsUp },
-        { status: "REJECTED", label: "Abgelehnt …", icon: ThumbsDown },
-        { status: "OPEN", label: "Gesendet (offen)", icon: Send },
-      ];
+  // Nur Angebote: Der Status einer Rechnung folgt den Zahlungen und dem Fälligkeitsdatum
+  const statusActions: { status: DocumentStatusValue; label: string; icon: React.ElementType }[] = [
+    { status: "ACCEPTED", label: "Angenommen", icon: ThumbsUp },
+    { status: "REJECTED", label: "Abgelehnt …", icon: ThumbsDown },
+    { status: "OPEN", label: "Gesendet (offen)", icon: Send },
+  ];
+  // Von Hand auf überfällig gestellt, obwohl die Frist noch läuft: zurückstellen können
+  const resetOverdue = isInvoice && doc.status === "OVERDUE" && doc.payments.length === 0 && (!d.dueDate || d.dueDate >= todayInput());
+  const due = d.dueDate ? describeDue(d.dueDate) : null;
+  const dueText = !due ? null : doc.open <= 0 ? `Fällig am ${formatDate(d.dueDate)}` : `Fällig am ${formatDate(d.dueDate)}, ${due.days < 0 ? `seit ${-due.days} ${due.days === -1 ? "Tag" : "Tagen"}` : due.days === 0 ? "heute" : `in ${due.days} ${due.days === 1 ? "Tag" : "Tagen"}`}`;
+  const showPayments = isInvoice && (!isCancelled || doc.payments.length > 0);
+  // Abschläge und Schlussrechnungen gehören zu einem Angebot, sie wiederholen sich nicht
+  const canRecur = isInvoice && !isCancelled && !doc.legacy && !doc.installment && !!d.customerId && (company?.usesRecurring !== false || searchParams.has("abo"));
   const followUp = doc.followUp.state;
 
   const timeline = [
-    doc.finalizedAt && { at: doc.finalizedAt, label: invoiceLike ? "Festgeschrieben & versendet" : "Festgeschrieben & gesendet", icon: Lock },
+    doc.finalizedAt && { at: doc.finalizedAt, label: "Festgeschrieben", icon: Lock },
     doc.archive.at && { at: doc.archive.at, label: `Archiviert (${doc.archive.zugferd ? "PDF mit E-Rechnung" : "PDF"}${doc.archive.xmlSha256 ? " + XRechnung" : ""})`, icon: ShieldCheck },
     doc.followUp.at && { at: doc.followUp.at, label: `Nachgefasst${doc.followUp.count > 1 ? ` (${doc.followUp.count}×)` : ""}`, icon: MessageSquareReply },
     doc.acceptedAt && {
@@ -246,7 +256,10 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
       label: `${i === doc.payments.length - 1 && doc.open <= 0 ? "Zahlung (vollständig)" : "Teilzahlung"} ${formatCurrency(p.amount)}`,
       icon: Banknote,
     })),
-  ].filter(Boolean) as { at: string; label: string; icon: React.ElementType }[];
+    ...doc.dunning.map((n) => ({ at: n.createdAt, label: `${DUNNING_LEVELS[n.level].title.split(" –")[0]} erstellt`, icon: BellRing })),
+  ]
+    .filter((x) => !!x)
+    .sort((a, b) => new Date(a.at).getTime() - new Date(b.at).getTime()) as { at: string; label: string; icon: React.ElementType }[];
 
   const base = invoiceLike ? "/rechnungen" : "/angebote";
 
@@ -262,9 +275,9 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
             {/* Handy: Dokumentart klein darüber, die Nummer ganz und gut lesbar */}
             {doc.number && <CrumbName label={doc.number} />}
-            <h1 className="font-heading text-2xl font-medium tracking-[-0.035em] md:truncate">
+            <h1 className="font-heading text-2xl font-medium tracking-[-0.035em]">
               <span className="max-md:block max-md:text-sm max-md:font-medium max-md:tracking-normal max-md:text-muted-foreground">{isCancellation ? "Stornorechnung" : isInvoice ? "Rechnung" : "Angebot"}</span>{" "}
-              <span className="num max-md:break-all">{doc.number}</span>
+              <span className="num max-md:break-all md:inline-block">{doc.number}</span>
             </h1>
             <StatusBadge status={doc.effectiveStatus} kind={doc.type} />
             {/* Teilbezahlt bleibt der Status, überfällig kann sie trotzdem sein: beides zeigen, nicht erst in der Mahnkarte */}
@@ -279,28 +292,27 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
                 von {doc.createdVia} angelegt
               </span>
             )}
-            {invoiceLike && doc.finalizedAt && (
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <span className="inline-flex cursor-default items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs text-muted-foreground" tabIndex={0}>
-                    <Lock className="size-3" /> Festgeschrieben
-                  </span>
-                </TooltipTrigger>
-                <TooltipContent className="max-w-72">
-                  Diese Rechnung ist nach GoBD gesperrt: Nummer, Datum, Empfänger, Positionen und Beträge ändern sich nie mehr. Zahlungen kannst du weiter erfassen, Korrekturen laufen über eine Stornorechnung.
-                </TooltipContent>
-              </Tooltip>
-            )}
           </div>
           <p className="text-sm text-muted-foreground md:truncate">
-            {d.buyer.name} · <span className="num">{formatCurrency(doc.gross)}</span> brutto
+            {d.customerId ? (
+              <Link href={`/kunden/${d.customerId}`} className="font-medium text-foreground underline-offset-2 hover:underline">
+                {d.buyer.name}
+              </Link>
+            ) : (
+              d.buyer.name
+            )}
+            {!showPayments && (
+              <>
+                {" "}· <span className="num">{formatCurrency(doc.gross)}</span> brutto
+              </>
+            )}
           </p>
         </div>
 
         {/* Handy: feste Leiste über der Tab-Leiste, Hauptaktion breit, Nebenaktionen kompakt */}
         <div className="flex items-center gap-2 md:shrink-0 max-md:fixed max-md:inset-x-0 max-md:bottom-[calc(4.75rem+env(safe-area-inset-bottom))] max-md:z-20 max-md:border-t max-md:bg-background/95 max-md:px-3 max-md:py-2 max-md:backdrop-blur max-md:[&>*:not([data-primary])]:shrink-0">
         {/* Aktionen (DESIGN_PRINCIPLES §1/§3): leise Aktionen links, die eine Hauptaktion rechts, Seltenes im Menü */}
-        {!isCancellation && !isCancelled && !superseded && (
+        {!invoiceLike && !superseded && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline" disabled={pending} className="max-md:px-2.5">
@@ -310,12 +322,12 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
             <DropdownMenuContent align="end" className="w-60">
               <DropdownMenuLabel className="text-xs text-muted-foreground">Status ändern</DropdownMenuLabel>
               {statusActions.map((a) => (
-                <DropdownMenuItem key={a.status} onSelect={() => changeStatus(a.status)} disabled={doc.status === a.status || a.disabled}>
+                <DropdownMenuItem key={a.status} onSelect={() => changeStatus(a.status)} disabled={doc.status === a.status}>
                   <a.icon /> {a.label}
                   {doc.status === a.status && <Check className="ml-auto" />}
                 </DropdownMenuItem>
               ))}
-              {!invoiceLike && doc.status === "OPEN" && (
+              {doc.status === "OPEN" && (
                 <>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onSelect={() => setFollowOpen(true)}>
@@ -337,12 +349,6 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
                   )}
                 </>
               )}
-              {isInvoice && (
-                <>
-                  <DropdownMenuSeparator />
-                  <p className="px-2 py-1.5 text-xs text-muted-foreground">Der Status folgt den Zahlungen. Nach dem Fälligkeitsdatum gilt eine offene Rechnung automatisch als überfällig.</p>
-                </>
-              )}
             </DropdownMenuContent>
           </DropdownMenu>
         )}
@@ -354,8 +360,8 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
           email={email}
           xml={invoiceLike ? { ready: !xmlBlocked, errors: report?.errors ?? 0, zugferd: doc.archive.zugferd, inPackage: !doc.archive.zugferd || xrechnungRequired } : null}
           trigger={
-            <Button variant="outline" aria-label="Versenden" className="max-md:px-3">
-              <Mail /> <span className="max-md:sr-only">Versenden</span>
+            <Button variant="outline" className="max-md:px-3">
+              <Mail /> Versenden
             </Button>
           }
         />
@@ -398,7 +404,7 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
         {superseded && revision?.supersededBy && (
           <Button asChild data-primary className="max-md:min-w-0 max-md:flex-1">
             <Link href={`/angebote/${revision.supersededBy.id}`}>
-              <Replace /> Zur neuen Fassung <span className="num">{revision.supersededBy.number}</span>
+              <Replace /> Zur neuen Fassung <span className="num max-md:hidden">{revision.supersededBy.number}</span>
             </Link>
           </Button>
         )}
@@ -410,7 +416,7 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
           (convertedInvoice ? (
             <Button variant="outline" asChild data-primary className="max-md:min-w-0 max-md:flex-1">
               <Link href={`/rechnungen/${convertedInvoice.id}`}>
-                <ArrowRightLeft /> Zur Rechnung <span className="num">{convertedInvoice.number ?? "(Entwurf)"}</span>
+                <ArrowRightLeft /> Zur Rechnung <span className="num max-md:hidden">{convertedInvoice.number ?? "(Entwurf)"}</span>
               </Link>
             </Button>
           ) : (
@@ -422,7 +428,7 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
         {invoiceLike && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" aria-label="Weitere Aktionen">
+              <Button variant="ghost" size="icon" className="max-md:ml-auto" aria-label="Weitere Aktionen" title="Weitere Aktionen">
                 <MoreHorizontal />
               </Button>
             </DropdownMenuTrigger>
@@ -443,7 +449,18 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
                   </a>
                 </DropdownMenuItem>
               )}
-              {xmlBlocked && <p className="px-2 pb-1.5 text-xs text-muted-foreground">Im E-Rechnung-Check rechts steht, was noch fehlt.</p>}
+              {xmlBlocked && <p className="px-2 pb-1.5 text-xs text-muted-foreground">Im E-Rechnung-Check steht, was noch fehlt.</p>}
+              {(canRecur || resetOverdue) && <DropdownMenuSeparator />}
+              {canRecur && (
+                <DropdownMenuItem onSelect={() => setRecurringOpen(true)}>
+                  <Repeat /> Als Abo speichern
+                </DropdownMenuItem>
+              )}
+              {resetOverdue && (
+                <DropdownMenuItem onSelect={() => changeStatus("OPEN")} disabled={pending}>
+                  <Clock /> Als offen markieren
+                </DropdownMenuItem>
+              )}
               {isInvoice && !isCancelled && (
                 <>
                   <DropdownMenuSeparator />
@@ -518,6 +535,8 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {canRecur && (recurringOpen || searchParams.has("abo")) && <SaveAsRecurringDialog open onOpenChange={closeRecurring} draft={d} customerName={d.buyer.name} />}
 
       <ProjectLinkDialog open={projectOpen} onOpenChange={setProjectOpen} documentId={doc.id} isQuote={!invoiceLike} current={doc.project?.id ?? null} projects={doc.customerProjects} />
 
@@ -644,8 +663,37 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
         </div>
       )}
 
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
-        <div className="min-w-0 max-md:hidden">
+      {/* Das Geld zuerst: am großen Bildschirm rechts oben, darunter über dem Dokument statt unter dem ganzen Blatt */}
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_380px] xl:grid-rows-[auto_1fr]">
+        {showPayments && (
+          <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 md:max-xl:grid-cols-[repeat(auto-fit,minmax(18rem,1fr))] xl:col-start-2 xl:row-start-1">
+            <PaymentsCard
+              readOnly={isCancelled}
+              gross={doc.gross}
+              paid={doc.paid}
+              open={doc.open}
+              overpaid={doc.overpaid}
+              overdue={doc.overdue}
+              payments={doc.payments}
+              due={dueText}
+            />
+          {isInvoice && !isCancelled && doc.number && (
+            <DunningCard
+              documentId={doc.id}
+              invoiceNumber={doc.number}
+              invoiceDate={d.issueDate}
+              originalDueDate={d.dueDate || null}
+              gross={doc.gross}
+              paid={doc.paid}
+              overdue={doc.overdue}
+              notices={doc.dunning}
+              settings={{ feeLevel2: company?.dunningFeeLevel2 ?? 5, feeLevel3: company?.dunningFeeLevel3 ?? 5, days: company?.dunningDays ?? 7 }}
+              mail={{ salutation: model.salutation, iban: doc.snapshot.sellerIban ?? company?.iban ?? null, senderName: company?.ownerName || company?.companyName || "", companyName: company?.companyName ?? "", firstPerson: usesFirstPerson(company?.legalForm) }}
+            />
+          )}
+          </div>
+        )}
+        <div className="min-w-0 max-md:hidden xl:col-start-1 xl:row-span-2 xl:row-start-1">
           <div className="mx-auto max-w-[794px]">
             {doc.legacy ? (
               // Altbeleg: das archivierte Original, nicht eine Nachbildung aus den gespeicherten Daten
@@ -656,7 +704,7 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
           </div>
         </div>
 
-        <aside className="space-y-6">
+        <aside className={cn("space-y-6 xl:col-start-2", !showPayments && "xl:row-span-2 xl:row-start-1")}>
           {/* Handy: Das A4-Blatt wäre unlesbar klein; die PDF öffnet groß (vom Homescreen in der Datei-Ansicht) */}
           <Card className="shadow-none md:hidden">
             <CardContent className="flex items-center gap-3">
@@ -672,56 +720,31 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
               </Button>
             </CardContent>
           </Card>
-          {isInvoice && !isCancelled && doc.number && (
-            <DunningCard
-              documentId={doc.id}
-              invoiceNumber={doc.number}
-              invoiceDate={d.issueDate}
-              originalDueDate={d.dueDate || null}
-              gross={doc.gross}
-              paid={doc.paid}
-              overdue={doc.overdue}
-              notices={doc.dunning}
-              settings={{ feeLevel2: company?.dunningFeeLevel2 ?? 5, feeLevel3: company?.dunningFeeLevel3 ?? 5, days: company?.dunningDays ?? 7 }}
-              mail={{ salutation: model.salutation, iban: doc.snapshot.sellerIban ?? company?.iban ?? null, senderName: company?.ownerName || company?.companyName || "", companyName: company?.companyName ?? "", firstPerson: usesFirstPerson(company?.legalForm) }}
-            />
-          )}
-          {isInvoice && (!isCancelled || doc.payments.length > 0) && (
-            <PaymentsCard
-              readOnly={isCancelled}
-              documentId={doc.id}
-              gross={doc.gross}
-              paid={doc.paid}
-              open={doc.open}
-              overpaid={doc.overpaid}
-              overdue={doc.overdue}
-              payments={doc.payments}
-              issueDate={d.issueDate}
-            />
-          )}
           {changeLog.length > 0 && <ChangeLogList entries={changeLog} title={invoiceLike ? "Protokoll der Zahlungen" : "Protokoll"} />}
           <Card className="gap-4 shadow-none">
             <CardHeader>
               <CardTitle>Übersicht</CardTitle>
             </CardHeader>
             <CardContent className="space-y-2.5 text-sm">
-              <Row label="Kunde" value={d.buyer.name} />
-              {d.buyer.customerNumber && <Row label="Kundennr." value={d.buyer.customerNumber} num />}
-              <Row label={isInvoice ? "Rechnungsdatum" : "Datum"} value={formatDate(d.issueDate)} num />
-              {invoiceLike && d.serviceDateStart && <Row label="Leistung" value={servicePeriodLabel(d.serviceDateStart, d.serviceDateEnd)} num />}
-              {isInvoice && !isCancelled && doc.finalizedAt && reserve && reserve.percent > 0 && (
-                <>
-                  <Row label={`Steuer-Rücklage ${reserve.percent.toLocaleString("de-DE")} %`} value={formatCurrency(reserve.total)} num />
-                  {reserve.due < reserve.total && <Row label="davon jetzt fällig" value={formatCurrency(reserve.due)} num />}
-                </>
-              )}
-              {isInvoice && d.dueDate && <Row label="Fällig am" value={formatDate(d.dueDate)} num highlight={doc.effectiveStatus === "OVERDUE"} />}
+              {/* Am großen Bildschirm steht das im Dokument daneben */}
+              <div className="space-y-2.5 md:hidden">
+                {d.buyer.customerNumber && <Row label="Kundennr." value={d.buyer.customerNumber} num />}
+                <Row label={isInvoice ? "Rechnungsdatum" : "Datum"} value={formatDate(d.issueDate)} num />
+                {invoiceLike && d.serviceDateStart && <Row label="Leistung" value={servicePeriodLabel(d.serviceDateStart, d.serviceDateEnd)} num />}
+                {isInvoice && !showPayments && d.dueDate && <Row label="Fällig am" value={formatDate(d.dueDate)} num />}
+              </div>
               {!isInvoice && d.validUntil && <Row label="Gültig bis" value={formatDate(d.validUntil)} num />}
-              <div className="border-t pt-2.5">
+              <div className={cn(!isInvoice && d.validUntil ? "border-t pt-2.5" : "max-md:border-t max-md:pt-2.5")}>
                 <Row label="Netto" value={formatCurrency(model.calc.net)} num />
                 <Row label="USt." value={formatCurrency(model.calc.tax)} num />
                 <Row label="Brutto" value={formatCurrency(model.calc.gross)} num strong />
               </div>
+              {isInvoice && !isCancelled && doc.finalizedAt && reserve && reserve.percent > 0 && (
+                <div className="space-y-2.5 border-t pt-2.5">
+                  <Row label={`Steuer-Rücklage ${reserve.percent.toLocaleString("de-DE")} %`} value={formatCurrency(reserve.total)} num />
+                  {reserve.due < reserve.total && <Row label="davon jetzt fällig" value={formatCurrency(reserve.due)} num />}
+                </div>
+              )}
               {/* Projekt: an festgeschriebenen Angeboten und Rechnungen änderbar, im Entwurf steht es im Editor */}
               {!isCancellation && d.customerId && doc.status !== "DRAFT" && (doc.project || doc.customerProjects.length > 0 || !invoiceLike) && (
                 <div className="flex items-center gap-2 border-t pt-2.5">
@@ -834,8 +857,10 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
                     </li>
                   ))}
                 </ol>
-                <p className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground">
-                  <Lock className="size-3" /> Festgeschrieben. Korrekturen laufen über eine Stornorechnung.
+                <p className="mt-4 border-t pt-3 text-xs text-muted-foreground">
+                  {isInvoice
+                    ? `Nummer, Positionen und Beträge ändern sich nicht mehr.${isCancelled ? "" : " Korrekturen laufen über eine Stornorechnung."}`
+                    : `Nummer, Positionen und Beträge ändern sich nicht mehr.${revision?.replaceable ? " Für Änderungen legst du unter „Status“ eine neue Fassung an." : ""}`}
                 </p>
               </CardContent>
             </Card>
@@ -846,11 +871,11 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
   );
 }
 
-function Row({ label, value, num, strong, highlight }: { label: string; value: string; num?: boolean; strong?: boolean; highlight?: boolean }) {
+function Row({ label, value, num, strong }: { label: string; value: string; num?: boolean; strong?: boolean }) {
   return (
     <div className="flex justify-between gap-3">
       <span className="text-muted-foreground">{label}</span>
-      <span className={`${num ? "num" : ""} ${strong ? "font-semibold" : ""} ${highlight ? "text-status-overdue" : ""} text-right`}>{value}</span>
+      <span className={`${num ? "num" : ""} ${strong ? "font-semibold" : ""} text-right`}>{value}</span>
     </div>
   );
 }

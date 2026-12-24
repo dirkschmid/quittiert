@@ -98,7 +98,7 @@ test("Erste zehn Minuten: Einrichtung bis zur ersten Rechnung", async ({ page })
   await page.getByRole("button", { name: "Festschreiben" }).first().click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Festschreiben", exact: true }).click();
   await expect(page.getByRole("heading", { name: /Rechnung SLB-R-\d{8}-0001/ })).toBeVisible();
-  await expect(page.getByText("450,00 € brutto")).toBeVisible();
+  await expect(page.getByText("Noch offen").locator("..")).toContainText("450,00 €");
   // Ohne Leitweg-ID bleibt der E-Rechnung-Check ruhig: kein roter Hinweis
   await expect(page.getByText(/sonst normale PDF|^\d+ Hinweise?$/).first()).toBeVisible();
   await expect(page.getByText(/Punkte? bis zur E-Rechnung/)).toBeHidden();

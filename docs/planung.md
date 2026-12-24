@@ -91,9 +91,9 @@ Jeder Bereich wird einmal ganz hinterfragt, am Handy und am großen Bildschirm g
 | Fahrten, Anlagen | doppelte Texte entfernt, Abläufe noch nicht hinterfragt |
 | Berichte (Inhalte), Jahresabschluss | offen |
 | Bankabgleich, Regeln, Bankprofile | offen |
-| Abos, Mahnwesen | offen |
+| Abos, Mahnwesen | umgestellt |
 | Übrige Einstellungen (Leistungen, Textbausteine, Kalender, KI, System), Layouts | offen |
-| Ansicht festgeschriebener Rechnungen und Angebote | offen |
+| Ansicht festgeschriebener Rechnungen und Angebote | umgestellt; ob ein Dokument wirklich verschickt wurde, weiß die App noch nicht |
 | Einrichtung, Anmeldung, Hilfe | offen |
 
 ## Anleitungen „So geht's“

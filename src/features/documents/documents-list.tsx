@@ -17,6 +17,7 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/in
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { StatusBadge, statusLabel } from "@/components/status-badge";
 import { describeDue } from "@/components/list/due";
+import { RecordPaymentDialog } from "@/features/payments/payments-card";
 import { RejectDialog } from "./reject-dialog";
 import { AcceptQuoteDialog } from "./quote-options-ui";
 import { ListGroup, type GroupTone } from "@/components/list/list-group";
@@ -272,7 +273,6 @@ function DocumentRow({ row: r, group, kind, base, icon, onRemoved }: { row: Docu
 
 /** Die eine passende Aktion je Zeile: Outline, nie gefüllt (DESIGN_PRINCIPLES §1). */
 function RowAction({ row, group, href }: { row: DocumentListRow; group: GroupId; href: string }) {
-  const [pending, startTransition] = useTransition();
   if (group === "overdue" && row.type === "INVOICE")
     return (
       <Button variant="outline" size="sm" asChild>
@@ -291,22 +291,21 @@ function RowAction({ row, group, href }: { row: DocumentListRow; group: GroupId;
         <Link href={`${href}?nachfassen=1`}>Nachfassen</Link>
       </Button>
     );
+  // Derselbe Dialog wie in der Rechnung: Betrag und Datum stehen drin, gebucht wird erst nach dem Bestätigen
   if (group === "open" && row.type === "INVOICE")
     return (
-      <Button
-        variant="outline"
-        size="sm"
-        disabled={pending}
-        onClick={() =>
-          startTransition(async () => {
-            const res = await setDocumentStatus(row.id, "PAID");
-            if (res.ok) toast.success(res.message);
-            else toast.error(res.message);
-          })
+      <RecordPaymentDialog
+        documentId={row.id}
+        gross={row.gross}
+        paid={row.paid}
+        open={row.open}
+        issueDate={row.issueDate.slice(0, 10)}
+        trigger={
+          <Button variant="outline" size="sm">
+            Zahlung erfassen
+          </Button>
         }
-      >
-        {pending && <Spinner />} Zahlung erfassen
-      </Button>
+      />
     );
   return null;
 }
