@@ -36,8 +36,8 @@ export async function setupSteps(): Promise<SetupStep[]> {
   const templateTouched = templates.some((t) => !!t.logoPath || t.updatedAt.getTime() - t.createdAt.getTime() > 2000);
   return [
     { id: "company", title: "Firmendaten", detail: "Name, Anschrift und Kontakt. Sie stehen auf jeder Rechnung.", href: "/einstellungen", done: !!(c?.companyName && c.street && c.zip && c.city) },
-    { id: "tax", title: "Steuern", detail: "Kleinunternehmer oder Regelbesteuerung, Steuernummer, Finanzamt.", href: "/einstellungen", done: !!(c?.taxNumber || c?.vatId) },
-    { id: "bank", title: "Bankverbindung", detail: "IBAN für Rechnungen, Zahlungsziel und Stundensatz.", href: "/einstellungen", done: !!c?.iban },
+    { id: "tax", title: "Steuernummer", detail: "Steuernummer oder USt-IdNr. und dein Finanzamt.", href: "/einstellungen", done: !!(c?.taxNumber || c?.vatId) },
+    { id: "bank", title: "Bankverbindung", detail: "IBAN, auf die deine Kunden überweisen.", href: "/einstellungen", done: !!c?.iban },
     { id: "template", title: "Layout", detail: "Logo, Farben und Design deiner Rechnungen und Angebote.", href: "/vorlagen", done: templateTouched },
     { id: "backup", title: "Sicherung", detail: "Einmal eine Sicherung herunterladen oder die Sicherung nach Zeitplan einrichten.", href: "/einstellungen/system", done: !!(backup.lastDownloadAt || backup.lastPullAt || backup.lastScheduledAt) },
   ];

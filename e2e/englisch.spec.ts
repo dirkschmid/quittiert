@@ -7,7 +7,7 @@ import { E2E_PASSWORD } from "../playwright.config";
  * tauscht die Position mit.
  */
 async function setEnglish(page: Page, on: boolean) {
-  await page.goto("/einstellungen");
+  await page.goto("/einstellungen/dokumente");
   const sw = page.getByRole("switch", { name: "Dokumente auch auf Englisch" });
   if ((await sw.getAttribute("aria-checked")) !== String(on)) {
     await sw.click();

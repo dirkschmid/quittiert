@@ -33,7 +33,7 @@ describe("Regeln und Entscheidungen", () => {
   });
 
   it("Links zeigen auf bestehende Seiten", () => {
-    const known = new Set([...allNav.map((i) => i.href), "/rechnungen/neu", "/einstellungen/system", "/altbeleg"]);
+    const known = new Set([...allNav.map((i) => i.href), "/rechnungen/neu", "/einstellungen/system", "/einstellungen/steuern", "/einstellungen/dokumente", "/einstellungen/arbeitsweise", "/altbeleg"]);
     for (const d of allDecisions) if (d.where) expect(known.has(d.where.href), `${d.id}: ${d.where.href}`).toBe(true);
   });
 

@@ -150,7 +150,7 @@ export function DunningCard({
               <dd className="amount font-semibold">{formatCurrency(preview.totalDue)}</dd>
             </dl>
             <p className="text-xs text-muted-foreground">
-              Mahngebühren sind nur in Höhe tatsächlicher Kosten durchsetzbar. Höhe und Frist stellst du in den Einstellungen unter „Standards → Mahnwesen“ ein.
+              Mahngebühren sind nur in Höhe tatsächlicher Kosten durchsetzbar. Höhe und Frist stellst du in den Einstellungen unter „Dokumente & Nummern“ ein.
             </p>
             <AlertDialogFooter>
               <AlertDialogCancel>Abbrechen</AlertDialogCancel>

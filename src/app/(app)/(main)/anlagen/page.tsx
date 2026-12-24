@@ -36,7 +36,7 @@ async function Content({ searchParams }: { searchParams: Promise<Search> }) {
 export default function Page({ searchParams }: { searchParams: Promise<Search> }) {
   return (
     <>
-      <PageHeader title="Anlagen" sections={{ label: RECEIPT_SECTIONS_LABEL, items: RECEIPT_SECTIONS }} description="Geräte und Möbel über 800 €, die über ihre Nutzungsdauer abgeschrieben werden (AfA)." />
+      <PageHeader title="Anlagen" sections={{ label: RECEIPT_SECTIONS_LABEL, items: RECEIPT_SECTIONS }} description="Geräte und Möbel über 800 € netto. Ihr Preis zählt nicht auf einmal als Ausgabe, sondern verteilt über die Nutzungsdauer (AfA)." />
       <Reveal fallback={<Skeleton className="h-[360px] w-full rounded-lg" />}>
         <Content searchParams={searchParams} />
       </Reveal>

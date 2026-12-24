@@ -156,7 +156,7 @@ export function AssetsManager({ assets, fromReceipt, startContribution = false, 
           <div className="space-y-1.5">
             <CardTitle>Anlagenverzeichnis</CardTitle>
             <CardDescription>
-              Kaufst du ein Gerät über 800 € netto, zählt der Preis nicht auf einmal als Ausgabe, sondern verteilt über die Nutzungsdauer. Erfasse es am Beleg mit „Als Anlage erfassen“. {smallBusiness ? "Als Kleinunternehmer zählt der Bruttopreis." : "Die Vorsteuer ziehst du trotzdem sofort ab."}
+              Ein gekauftes Gerät erfasst du am Beleg mit „Als Anlage erfassen“. {smallBusiness ? "Als Kleinunternehmer zählt der Bruttopreis." : "Die Vorsteuer ziehst du trotzdem sofort ab."}
             </CardDescription>
           </div>
           <Button variant="outline" onClick={() => setOpen("contribution")}>
@@ -166,7 +166,7 @@ export function AssetsManager({ assets, fromReceipt, startContribution = false, 
         <CardContent>
           {assets.length === 0 ? (
             <p className="rounded-lg border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">
-              Noch keine Anlagen. Sie entstehen aus einem Beleg über 800 € oder aus einem Gerät, das du privat gekauft hast und jetzt beruflich nutzt.
+              Noch keine Anlagen.
               <GuideLink slug="anlagen" className="mt-2 flex justify-center" />
             </p>
           ) : (

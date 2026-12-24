@@ -1,3 +1,6 @@
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { CrumbName } from "./layout/crumb-name";
 import { SectionTabs, type SectionTab } from "./section-tabs";
 
@@ -13,6 +16,7 @@ export function PageHeader({
   actions,
   sections,
   crumb,
+  back,
 }: {
   title: string;
   description?: string;
@@ -20,13 +24,24 @@ export function PageHeader({
   sections?: { label: string; items: SectionTab[] };
   /** Name für die Brotkrumen auf Detailseiten („Nordlicht Medien“ statt „Kunde“); ohne Angabe der Titel */
   crumb?: string;
+  /** Detailseiten: Pfeil zurück zur Liste, wie bei Rechnungen und Belegen („Zurück zu den Kunden“) */
+  back?: { href: string; label: string };
 }) {
   const head = (
     <div className={sections ? "flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between" : "mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"}>
-      <div className="min-w-0">
-        {crumb && <CrumbName label={crumb} />}
-        <h1 className={TITLE}>{title}</h1>
-        {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
+      <div className="flex min-w-0 items-start gap-2">
+        {back && (
+          <Button variant="ghost" size="icon" className="-ml-2 shrink-0 sm:mt-2" asChild>
+            <Link href={back.href} aria-label={back.label}>
+              <ArrowLeft />
+            </Link>
+          </Button>
+        )}
+        <div className="min-w-0">
+          {crumb && <CrumbName label={crumb} />}
+          <h1 className={TITLE}>{title}</h1>
+          {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
+        </div>
       </div>
       {actions && <div className="flex shrink-0 flex-wrap items-center gap-2 action-row action-row-even">{actions}</div>}
     </div>

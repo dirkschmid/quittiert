@@ -73,6 +73,29 @@ Heute hängen Projekte nur an Zeiten: Stundensatz, Budget (Stunden oder Euro) mi
 
 Bis E3 bis E5 erledigt sind, keine neuen Funktionen (Zeitleiste, Abschlagsrechnungen zurückgestellt).
 
+## Bedienung aus einem Guss
+
+Jeder Bereich wird einmal ganz hinterfragt, am Handy und am großen Bildschirm getrennt. Das Vorgehen je Bereich:
+
+1. **Hinterfragen:** Wozu kommt man her, was davon ist selten, was fehlt? Weglassen zählt so viel wie Umbauen.
+2. **Gegenprüfen:** anerkannte UX- und UI-Regeln nachlesen, dann die [`DESIGN_PRINCIPLES.md`](../DESIGN_PRINCIPLES.md). Neue Erkenntnisse kommen dort hinein, damit sie überall gelten.
+3. **Vereinheitlichen:** gemeinsame Bausteine statt Einzellösungen. Findet sich ein Fehler an einem Baustein, wird er am Baustein behoben.
+4. **Ansehen:** 390, 1024 und 1440 px, leere und volle Zustände, dazu die Prüfung der Barrierefreiheit. Zum Schluss mit echten Daten auf einem echten Handy.
+
+| Bereich | Stand |
+|---|---|
+| Gemeinsame Bausteine (Felder, Knöpfe, Dialoge) | umgestellt |
+| Rechnungen und Angebote schreiben | umgestellt, zuschaltbar; wird Standard, wenn es sich mit echten Daten bewährt |
+| Belege, Kunden, Projekte | Fehler behoben und vereinheitlicht, Abläufe noch nicht hinterfragt |
+| Zeiterfassung, Dashboard, Berichte (Kopf und Filter), Einstellungen (Firmendaten) | umgestellt |
+| Fahrten, Anlagen | doppelte Texte entfernt, Abläufe noch nicht hinterfragt |
+| Berichte (Inhalte), Jahresabschluss | offen |
+| Bankabgleich, Regeln, Bankprofile | offen |
+| Abos, Mahnwesen | offen |
+| Übrige Einstellungen (Leistungen, Textbausteine, Kalender, KI, System), Layouts | offen |
+| Ansicht festgeschriebener Rechnungen und Angebote | offen |
+| Einrichtung, Anmeldung, Hilfe | offen |
+
 ## Anleitungen „So geht's“
 
 **Ziel:** Die Vereinfachung (Landkarte) sorgt dafür, dass man sich weniger verirrt; sie erklärt nicht, wie die Teile zusammenhängen. Dafür kurze Anleitungen nach Aufgaben, mit Bildern, die sich selbst erneuern.

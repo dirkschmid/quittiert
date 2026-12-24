@@ -18,6 +18,7 @@ import {
   ReceiptText,
   ShieldCheck,
   TriangleAlert,
+  Download,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -35,6 +36,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { formatCurrency, formatDate } from "@/lib/format";
 import { periodCode } from "@/lib/reports";
 import type { LimitState, ReportEntry, ReportLine, VatReturnLine } from "@/lib/reports";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import { HelpHint } from "@/components/help/help-hint";
 import { ElsterCard } from "./elster-card";
@@ -76,6 +78,37 @@ export function ReportsView({ data, tab, analytics }: { data: ReportsData; tab: 
     startTransition(() => router.push(`${pathname}?${q}`, { scroll: false }));
   };
   const exportHref = (format: "pdf" | "csv") => `/api/berichte/export?${new URLSearchParams({ bericht: tab, jahr: String(year), zeitraum: code, format })}`;
+  const packageHref = `/api/berichte/steuerpaket?${new URLSearchParams({ jahr: String(year), zeitraum: code })}`;
+  const exportMenu = (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="outline" className="h-11 shrink-0 bg-card px-3 sm:hidden">
+          {pending ? <Spinner /> : <Download />} Export
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-64">
+        <DropdownMenuItem asChild>
+          <a href={packageHref}>
+            <FileArchive /> Komplettes Steuer-Paket (.zip)
+          </a>
+        </DropdownMenuItem>
+        {tab !== "auswertungen" && (
+          <>
+            <DropdownMenuItem asChild>
+              <a href={exportHref("pdf")}>
+                <FileDown /> PDF
+              </a>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <a href={exportHref("csv")}>
+                <FileSpreadsheet /> CSV
+              </a>
+            </DropdownMenuItem>
+          </>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
   // Kennziffern bleiben sichtbar (ELSTER), EÜR-Zeilen und Kontonummern stehen nur im Export
   const open = (line: Pick<ReportLine, "key" | "label" | "ref" | "amount" | "entries" | "hint">) =>
     setDrill({ title: plainLabel(line), ref: line.ref?.startsWith("Kz") ? line.ref : undefined, total: line.amount, entries: line.entries, note: line.hint });
@@ -87,16 +120,16 @@ export function ReportsView({ data, tab, analytics }: { data: ReportsData; tab: 
       {/* Zeitraum · Export */}
       {/* Zwei Gruppen, die nur als Ganzes umbrechen: Passt alles in eine Zeile, schiebt die wachsende linke Gruppe die
           Aktionen nach rechts; sonst stehen die Aktionen geschlossen und linksbündig in der nächsten Zeile */}
+      {/* Handy: Auswahl über die volle Breite in zwei Zeilen, die Ausgaben gesammelt unter „Export“ daneben */}
       <div className="flex flex-wrap items-center gap-3">
-        <div className="flex grow flex-wrap items-center gap-3">
-          <PeriodPicker year={year} code={code} years={data.years} onChange={(jahr, zeitraum) => go({ jahr, zeitraum })} />
+        <div className="flex grow flex-wrap items-center gap-3 max-sm:w-full">
+          <PeriodPicker year={year} code={code} years={data.years} onChange={(jahr, zeitraum) => go({ jahr, zeitraum })} phoneAction={exportMenu} />
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 max-sm:hidden">
           {pending && <Spinner className="text-muted-foreground" />}
           <Button variant="outline" size="sm" asChild>
-            <a href={`/api/berichte/steuerpaket?${new URLSearchParams({ jahr: String(year), zeitraum: code })}`} title="Rechnungen, Belege, EÜR und Buchungsjournal des Zeitraums">
-              <FileArchive /> <span className="sm:hidden">Steuer-Paket</span>
-              <span className="hidden sm:inline">Komplettes Steuer-Paket (.zip)</span>
+            <a href={packageHref} title="Rechnungen, Belege, EÜR und Buchungsjournal des Zeitraums">
+              <FileArchive /> Komplettes Steuer-Paket (.zip)
             </a>
           </Button>
           {tab !== "auswertungen" && (
@@ -146,13 +179,13 @@ export function ReportsView({ data, tab, analytics }: { data: ReportsData; tab: 
 
 /* ───────────────────────── Zeitraum ───────────────────────── */
 
-function PeriodPicker({ year, code, years, onChange }: { year: number; code: string; years: number[]; onChange: (year: number, code: string) => void }) {
+function PeriodPicker({ year, code, years, onChange, phoneAction }: { year: number; code: string; years: number[]; onChange: (year: number, code: string) => void; phoneAction?: React.ReactNode }) {
   const kind = code === "J" ? "year" : code.startsWith("Q") ? "quarter" : "month";
   const now = new Date();
   const defaultMonth = `M${String((year === now.getFullYear() ? now.getMonth() : 11) + 1).padStart(2, "0")}`;
   const defaultQuarter = `Q${year === now.getFullYear() ? Math.floor(now.getMonth() / 3) + 1 : 4}`;
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2 max-sm:w-full">
       <ToggleGroup
         type="single"
         variant="outline"
@@ -160,7 +193,7 @@ function PeriodPicker({ year, code, years, onChange }: { year: number; code: str
         value={kind}
         onValueChange={(v) => v && onChange(year, v === "year" ? "J" : v === "quarter" ? defaultQuarter : defaultMonth)}
         aria-label="Zeitraum"
-        className="bg-card"
+        className="bg-card max-sm:w-full max-sm:*:flex-1"
       >
         <ToggleGroupItem value="month" className="px-3">
           Monat
@@ -174,7 +207,7 @@ function PeriodPicker({ year, code, years, onChange }: { year: number; code: str
       </ToggleGroup>
       {kind !== "year" && (
         <Select value={code} onValueChange={(v) => onChange(year, v)}>
-          <SelectTrigger size="sm" className="w-36 bg-card" aria-label={kind === "month" ? "Monat" : "Quartal"}>
+          <SelectTrigger size="sm" className="w-36 bg-card max-sm:w-auto max-sm:min-w-0 max-sm:flex-1" aria-label={kind === "month" ? "Monat" : "Quartal"}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -193,7 +226,7 @@ function PeriodPicker({ year, code, years, onChange }: { year: number; code: str
         </Select>
       )}
       <Select value={String(year)} onValueChange={(v) => onChange(Number(v), code)}>
-        <SelectTrigger size="sm" className="num w-24 bg-card" aria-label="Jahr">
+        <SelectTrigger size="sm" className={cn("num w-24 bg-card", kind === "year" && "max-sm:w-auto max-sm:flex-1")} aria-label="Jahr">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -204,6 +237,7 @@ function PeriodPicker({ year, code, years, onChange }: { year: number; code: str
           ))}
         </SelectContent>
       </Select>
+      {phoneAction}
     </div>
   );
 }
@@ -261,7 +295,7 @@ function SmallBusinessCard({ data, onOpen }: { data: ReportsData; onOpen: (d: Dr
         <CardContent className="space-y-3 text-sm text-muted-foreground">
           {m.priorYear.state === "exceeded" && (
             <p>
-              <span className="font-medium text-foreground">Vorjahresumsatz über 25.000 €:</span> Die Kleinunternehmerregelung gilt {m.year} nicht. Stell in den Einstellungen auf Regelbesteuerung um und sprich mit deiner Steuerberatung.
+              <span className="font-medium text-foreground">Vorjahresumsatz über 25.000 €:</span> Die Kleinunternehmerregelung gilt {m.year} nicht. Stell unter Einstellungen, Steuern auf Regelbesteuerung um und sprich mit deiner Steuerberatung.
             </p>
           )}
           {m.currentYear.state === "exceeded" && (
@@ -356,7 +390,7 @@ function VatReturnCard({ data, onOpen, year, code }: { data: ReportsData; onOpen
           <CardContent className="space-y-2 text-xs text-muted-foreground">
             {isVatPeriod ? (
               <p>
-                Abgabe und Zahlung bis <span className="num font-medium text-foreground">{formatDate(data.vatDue)}</span> ({data.vatDeadlineExtension ? "mit" : "ohne"} Dauerfristverlängerung, änderbar in den Einstellungen).
+                Abgabe und Zahlung bis <span className="num font-medium text-foreground">{formatDate(data.vatDue)}</span> ({data.vatDeadlineExtension ? "mit" : "ohne"} Dauerfristverlängerung, änderbar unter Einstellungen, Steuern).
               </p>
             ) : (
               <p>Dein Voranmeldungszeitraum ist {data.vatPeriod === "MONTHLY" ? "der Monat" : "das Quartal"}. Diese Ansicht fasst einen anderen Zeitraum zusammen, z. B. als Kontrolle für die Jahreserklärung.</p>

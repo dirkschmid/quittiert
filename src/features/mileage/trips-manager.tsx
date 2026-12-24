@@ -11,6 +11,7 @@ import { ListRow } from "@/components/list/list-row";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { cn } from "@/lib/utils";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
@@ -113,17 +114,13 @@ export function TripsManager({ trips }: { trips: TripRow[] }) {
       <Button className="h-11 w-full md:hidden" onClick={() => setEditing({ id: null, data: emptyTrip() })}>
         <Plus /> Fahrt erfassen
       </Button>
-      <div className="flex flex-wrap items-center gap-3">
-        <p className="text-sm text-muted-foreground">
-          {thisYear.length ? (
-            <>
-              {year}: <span className="num">{km(thisYear.reduce((s, t) => s + t.kilometers, 0))}</span> ·{" "}
-              <span className="num">{formatCurrency(thisYear.reduce((s, t) => s + t.totalAmount, 0))}</span>
-            </>
-          ) : (
-            "Betriebliche Fahrten mit deinem privaten Auto, abgerechnet mit der Kilometerpauschale."
-          )}
-        </p>
+      <div className={cn("flex flex-wrap items-center gap-3", !thisYear.length && open.length < 2 && "max-md:hidden")}>
+        {thisYear.length > 0 && (
+          <p className="text-sm text-muted-foreground">
+            {year}: <span className="num">{km(thisYear.reduce((s, t) => s + t.kilometers, 0))}</span> ·{" "}
+            <span className="num">{formatCurrency(thisYear.reduce((s, t) => s + t.totalAmount, 0))}</span>
+          </p>
+        )}
         <div className="ml-auto flex flex-wrap items-center gap-2">
           {open.length > 1 && (
             <Button variant="outline" size="sm" disabled={busy !== null} onClick={() => run("all", createAllMileageReceipts)}>

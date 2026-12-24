@@ -9,6 +9,7 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 - **Angebote in den neuen Ansichten, am Handy und am großen Bildschirm** (zuschaltbar mit „Ausprobieren“, gilt gemeinsam mit der Rechnung): Auch große Angebote lassen sich vollständig schreiben. „In Abschnitte gliedern“ legt Abschnitte und Teile an, jeder Abschnitt ist fest, Richtwert, Option oder laufend und zeigt nur die Felder, die dazu gehören. Mengenspannen haben ein eigenes Feld „bis“. Gültigkeit, Zahlungsplan, „Nicht enthalten“ und Kostenhinweise stehen an ihrer Stelle im Dokument. Unter der Summe steht, was nicht mitzählt: Richtwerte, Optionen und laufende Kosten. Am Handy änderst du Positionen, Texte und Zahlungsplan, Abschnitte legst du am großen Bildschirm an.
 
 **Behoben**
+- **Einstellungen verwerfen:** „Verwerfen“ stellte Schalter und Auswahlen auf den Stand beim Öffnen der Seite zurück, nicht auf den zuletzt gespeicherten, und das nächste Speichern übernahm das. Jetzt gilt immer der gespeicherte Stand.
 - **Gliederung auflösen:** Die Rückfrage sagte, Optionen und laufende Kosten zählten danach zur Summe. Sie bleiben Richtwerte und zählen nicht.
 - **E-Rechnung ansehen auf mittleren Bildschirmen:** Der Reiter für das XML war abgeschnitten.
 - **Umsatzsteuersatz zurückstellen:** Wer eine Position erst auf 0 % mit Befreiungsgrund und dann wieder auf 19 oder 7 % stellte, konnte den Entwurf nicht mehr speichern.
@@ -17,6 +18,11 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 - **Projektseite auf mittleren Bildschirmen:** Zeiten und Angebot stehen untereinander statt gequetscht nebeneinander.
 
 **Verbessert**
+- **Einstellungen aufgeteilt:** Aus der langen Seite „Unternehmen“ sind vier kurze geworden: Unternehmen (alles, was auf der Rechnung steht), Steuern, Dokumente & Nummern und Wie du arbeitest. Wer mit offenen Änderungen den Bereich wechselt, wird vorher gefragt.
+- **Zeiterfassung am Handy:** „Zeit erfassen“ öffnet große Felder und merkt sich Kunde und Projekt für den nächsten Eintrag, solange die Seite offen ist. Deine Einträge beginnen schon auf dem ersten Bildschirm.
+- **Dashboard am Handy:** Die Kennzahlen brauchen weniger Platz, der Handlungsbedarf rückt nach oben. Auf mittleren Bildschirmen stoßen große Beträge nicht mehr an den Rand.
+- **Berichte am Handy:** Zeitraum und Export passen in zwei Zeilen, Steuer-Paket, PDF und CSV liegen unter „Export“.
+- **Kunden und Projekte** haben auf der Detailseite einen Pfeil zurück zur Liste. Fahrten und Anlagen erklären sich nur noch einmal statt doppelt.
 - **Bedienung in allen Bereichen vereinheitlicht:** Eingabefelder und Auswahlen sind am Handy überall groß genug zum Tippen. Aktionen wie „Anpassen“, „DATEV-Export“ oder „Alle anzeigen“ sind als Knöpfe erkennbar, die Auswahl von Kunde, Projekt und Kategorie als Felder. „Anlegen“ steht am Handy auf jeder Liste oben, und Dialoge haben überall denselben Fuß.
 - **Rechnung am Handy sortieren:** „Sortieren“ über den Positionen zeigt große Pfeile, am Rand wandert eine Position in den nächsten Abschnitt. Positionen ohne Abschnitt stehen jetzt wie im PDF vor den Teilen, und Knöpfe wie „+ Beschreibung“ sind als Knöpfe erkennbar.
 - **Gegliederte Rechnung am Handy:** Jeder Abschnitt zeigt seine Summe und einen Knopf für eine neue Position, und auf der Seite einer Position verschiebst du sie in einen anderen Abschnitt. Teile und Abschnitte selbst änderst du am großen Bildschirm, dafür entfällt „Abschnitte bearbeiten“ am Handy.

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { companySettingsSchema } from "../schema";
+import { companySettingsFields } from "../schema";
 
-const field = companySettingsSchema.shape.taxReservePercent;
+const field = companySettingsFields.shape.taxReservePercent;
 
 describe("Einstellung Steuer-Rücklage", () => {
   it("leer oder fehlend ergibt den Standard 35", () => {

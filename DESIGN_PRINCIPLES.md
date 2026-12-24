@@ -43,6 +43,7 @@ Das Ziel: Buchhaltung, die sich ruhig anfühlt. Wenig auf dem Bildschirm, eine k
   - Stundensatz, Uhrzeiten und Leistung bei der Zeiterfassung
 - Ein eingeklappter Bereich zeigt in seiner Kopfzeile, **was drin steht** („Leitweg-ID 1471…-84“, „3 von 15 Punkten offen“). Niemand soll aufklappen müssen, um zu erfahren, ob es etwas zu tun gibt.
 - Enthält ein Bereich einen Fehler, öffnet er sich von selbst.
+- Lange Formulare werden Seiten nach Thema, nicht nach Datenbank. Jede Seite speichert nur ihre Felder, und wer mit offenen Änderungen wechselt, wird gefragt.
 
 ## 3. Aktionen dort, wo die Hand schon ist (Fitts's Law)
 
@@ -115,6 +116,8 @@ Das Ziel: Buchhaltung, die sich ruhig anfühlt. Wenig auf dem Bildschirm, eine k
 - **Lesbar zuerst:** Kleintext (`text-xs`) ist auf dem Handy 13 px. Keine festen Pixelgrößen unter 12 px für Text in der Oberfläche.
 - **Hauptaktion unten:** Detail- und Editorseiten legen ihre Aktionen auf dem Handy in eine feste Leiste über der Tab-Leiste (`max-md:fixed … bottom-[calc(4.75rem+env(safe-area-inset-bottom))]`), die Hauptaktion breit (`flex-1`), Nebenaktionen als Symbol mit `aria-label`. Die Seite lässt unten Platz (`max-md:pb-16`).
 - **Felder in Fingergröße:** Eingaben und Auswahlfelder sind mindestens 44 px hoch mit 16 px Schrift. Das regelt `globals.css` für alle Stellen, eigene Höhen (`h-8`, `h-9`) gelten nur ab 768 px.
+- **Symbole behalten ihren Text**, auch wenn es eng wird. Nur Symbol geht bei Eindeutigem (Suche, Schließen, Zurück, Pfeile). Passt „Filter“ oder „Export“ nicht, bekommt die Zeile weniger Inhalt oder eine zweite Zeile.
+- **Halbe Breite nur für Kurzes:** Zwei Karten nebeneinander tragen am Handy Titel, Zahl und einen Satz. Rechenwege und Aufstellungen liegen dahinter.
 - **Anlegen zuoberst:** Auf Listenseiten steht die Hauptaktion am Handy über Suche und Filtern und nimmt die ganze Breite ein.
 - **Kein A4 in Daumengröße:** Dokumentvorschauen sind auf dem Handy ein Knopf („PDF ansehen“, „Vorschau ansehen“), keine eingebettete Seite.
 - **Nichts Wichtiges abschneiden:** Nummern und Unterzeilen dürfen auf dem Handy umbrechen (`md:truncate` statt `truncate`).

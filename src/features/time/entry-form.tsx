@@ -58,7 +58,7 @@ const NO_SERVICE = "__none__";
 const NO_SECTION = "__none__";
 
 /** Zeit erfassen oder bearbeiten. Dauer akzeptiert „2,5h“, „02:30“, „90m“ – oder Von/Bis. */
-export function EntryForm({ ctx, initial, entryId, onDone, layout = "row" }: { ctx: TrackerContext; initial?: EntryFormValue; entryId?: string; onDone?: () => void; layout?: "row" | "stack" }) {
+export function EntryForm({ ctx, initial, entryId, onDone, onCreated, layout = "row" }: { ctx: TrackerContext; initial?: EntryFormValue; entryId?: string; onDone?: () => void; /** Nach dem Erfassen: Vorgabe für den nächsten Eintrag (Datum, Kunde, Projekt, Leistung bleiben) */ onCreated?: (next: EntryFormValue) => void; layout?: "row" | "stack" }) {
   const [v, setV] = useState<EntryFormValue>(initial ?? emptyEntry());
   const [editingDuration, setEditingDuration] = useState(false);
   const [pending, startTransition] = useTransition();
@@ -122,7 +122,9 @@ export function EntryForm({ ctx, initial, entryId, onDone, layout = "row" }: { c
       toast.success(entryId ? res.message : `${formatDuration(minutes)} h erfasst`);
       if (!entryId) {
         setRateEdited(false);
-        setV((s) => ({ ...emptyEntry(), date: s.date, customerId: s.customerId, projectId: s.projectId, serviceItemId: s.serviceItemId, section: s.section }));
+        const next = { ...emptyEntry(), date: v.date, customerId: v.customerId, projectId: v.projectId, serviceItemId: v.serviceItemId, section: v.section };
+        setV(next);
+        onCreated?.(next);
       }
       onDone?.();
     });
@@ -275,7 +277,7 @@ export function EntryForm({ ctx, initial, entryId, onDone, layout = "row" }: { c
             </Button>
           )}
           <Button type="submit" disabled={pending}>
-            {pending && <Spinner />} Speichern
+            {pending && <Spinner />} {entryId ? "Speichern" : "Zeit erfassen"}
           </Button>
         </div>
       </form>

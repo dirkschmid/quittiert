@@ -72,11 +72,11 @@ test("Komplexes Angebot: Budget, Teilrechnung über zwei Teile, Monat im Tagessa
   // Mit Abschnitt legt das Angebot Satz und Rechnungszeile fest: kein Feld „Leistung“
   await expect(entry.getByRole("combobox", { name: "Leistung" })).toHaveCount(0);
   expect(await entry.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
-  await expect(entry.getByRole("button", { name: "Speichern" })).toBeInViewport({ ratio: 1 });
+  await expect(entry.getByRole("button", { name: "Zeit erfassen" })).toBeInViewport({ ratio: 1 });
   // Auch auf dem Desktop: Projekte aus einem Angebot heißen wie dessen Betreff, oft sehr lang
   await page.setViewportSize({ width: 1440, height: 900 });
   expect(await entry.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
-  await expect(entry.getByRole("button", { name: "Speichern" })).toBeInViewport({ ratio: 1 });
+  await expect(entry.getByRole("button", { name: "Zeit erfassen" })).toBeInViewport({ ratio: 1 });
   await entry.getByLabel("Tätigkeit").fill("Workshop vorbereiten");
   await entry.getByLabel("Dauer").fill("2h");
   // Start, Ende und Dauer hängen zusammen: Start dazu → Ende; Dauer ändern → Ende wandert; Ende ändern → Dauer
@@ -90,7 +90,7 @@ test("Komplexes Angebot: Budget, Teilrechnung über zwei Teile, Monat im Tagessa
   await expect(entry.getByLabel("Bis")).toHaveValue("11:00");
   await entry.getByRole("combobox", { name: "Abschnitt im Angebot" }).click();
   await page.getByRole("option", { name: /A1/ }).click();
-  await entry.getByRole("button", { name: "Speichern" }).click();
+  await entry.getByRole("button", { name: "Zeit erfassen" }).click();
   await expect(page.getByText("2 von 16 h erfasst")).toBeVisible();
   // Nachträglich anders zuordnen: Der Satz folgt dem Abschnitt (A1 100 €/h, B1 Tagessatz 1.000 € ÷ 8), nicht dem gespeicherten
   await page.getByText("Workshop vorbereiten").first().click();
