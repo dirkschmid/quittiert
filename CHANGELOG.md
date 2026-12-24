@@ -4,6 +4,10 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+## 0.108.2 · 24.12.2026 · Nichts geht still verloren
+
+Ungespeicherte Änderungen sind jetzt überall geschützt, und Hinweise in Formularen verschwinden, sobald sie erledigt sind.
+
 **Verbessert**
 - **Nichts geht mehr still verloren:** Wer eine Rechnung, ein Angebot, einen Beleg, ein Layout oder Einstellungen mit ungespeicherten Änderungen verlässt, wird jetzt immer gefragt, auch über Menü, Suche und (je nach Browser) die Zurück-Taste. Speichern geht direkt in der Rückfrage.
 - **Festschreiben:** Fehlt noch etwas, springt die Seite zum ersten offenen Feld, statt erst nachzufragen. Der Knopf im Angebot heißt „Festschreiben“, denn versendet wird danach.
