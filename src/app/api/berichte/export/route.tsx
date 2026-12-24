@@ -26,7 +26,7 @@ export async function GET(req: NextRequest) {
       ? [
           "Zufluss-/Abflussprinzip (§ 11 EStG): Einnahmen nach Zahlungseingang, Ausgaben nach Zahlungsdatum der Belege.",
           data.profile.smallBusiness ? "Kleinunternehmer (§ 19 UStG): Ausgaben brutto, kein Vorsteuerabzug." : "Regelbesteuerung: Ausgaben netto, Vorsteuer als eigene Zeile.",
-          euerNote(data.profile),
+          euerNote(data.profile, Number(data.period.from.slice(0, 4))),
         ]
       : data.profile.smallBusiness
         ? ["Gemessen an den vereinnahmten Entgelten (netto) nach § 19 Abs. 1 UStG in der Fassung ab 2025."]

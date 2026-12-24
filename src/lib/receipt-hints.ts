@@ -31,6 +31,11 @@ export type ReceiptHintInput = {
   /** Der Beleg lautet nicht auf Euro (aus dem erkannten Text) und der eingetragene Bruttobetrag */
   foreign?: { amount: number; currency: string } | null;
   gross?: number;
+  smallBusiness?: boolean;
+  /** Steuersatz ist 0 % (nur dann ist Reverse Charge möglich) */
+  zeroRate?: boolean;
+  /** Gewählter Sitz des Anbieters bei Reverse Charge */
+  reverseCharge?: "" | "EU" | "NON_EU" | "NONE";
   /** Gespeicherter Beleg (für „Als Anlage erfassen“) und ggf. schon angelegte Anlage */
   receiptId?: string;
   asset?: { id: string; name: string } | null;
@@ -38,6 +43,9 @@ export type ReceiptHintInput = {
 
 /** Vermerke für Reverse Charge auf Eingangsrechnungen, deutsch und englisch (z. B. Adobe, Google, Meta aus Irland). */
 export const REVERSE_CHARGE = /reverse[\s-]?charge|steuerschuldnerschaft des leistungsempfängers|§\s*13b\s*ustg|vat (is )?reverse[\s-]?charged|tax to be (paid|accounted for|self-assessed) by the (recipient|customer)|autoliquidation|art\.?\s*196 (der )?(mwstsystrl|richtlinie|directive)/i;
+/** Steht eine USt-IdNr. aus einem anderen EU-Land im Text? (z. B. IE6388047V) */
+export const hasForeignEuVatId = (text: string) =>
+  /\b(ATU\d{8}|(BE|BG|CY|CZ|DK|EE|EL|ES|FI|FR|HR|HU|IE|IT|LT|LU|LV|MT|NL|PL|PT|RO|SE|SI|SK)(?=[A-Z0-9]*\d{5})[A-Z0-9]{8,12})\b/.test(text);
 const FUEL = /tankstelle|aral|shell|esso|total ?energies|\bjet\b|diesel|super e10|benzin|kraftstoff|ladesäule|e-tankstelle/i;
 
 export function receiptHints(input: ReceiptHintInput): ReceiptHint[] {
@@ -56,14 +64,35 @@ export function receiptHints(input: ReceiptHintInput): ReceiptHint[] {
     });
   }
 
-  if (REVERSE_CHARGE.test(all))
+  const reverse = input.reverseCharge ?? "";
+  if (input.smallBusiness) {
+    if (REVERSE_CHARGE.test(all))
+      hints.push({
+        id: "reverse-charge",
+        tone: "warn",
+        title: "Reverse Charge: Steuer fällt bei dir an",
+        text: "Der Anbieter berechnet keine deutsche Umsatzsteuer. Auch als Kleinunternehmer musst du sie anmelden und zahlen. Die App rechnet das nicht, bitte mit deinem Finanzamt oder einer Steuerberatung klären.",
+        help: "reverse-charge-eingang",
+      });
+  } else if (input.zeroRate && (reverse === "EU" || reverse === "NON_EU")) {
+    hints.push({
+      id: "reverse-charge",
+      tone: "info",
+      title: "Kommt in die Voranmeldung",
+      text: "Du meldest 19 % Steuer auf den Betrag an und ziehst sie zugleich als Vorsteuer ab. Unterm Strich zahlst du dafür nichts.",
+      help: "reverse-charge-eingang",
+    });
+  } else if (REVERSE_CHARGE.test(all) && reverse !== "NONE") {
     hints.push({
       id: "reverse-charge",
       tone: "warn",
       title: "Reverse Charge auf dem Beleg",
-      text: "Der Anbieter berechnet keine deutsche Umsatzsteuer, die meldest du selbst beim Finanzamt an. Die Voranmeldung der App rechnet das noch nicht mit: bitte mit deiner Steuerberatung klären.",
+      text: input.zeroRate
+        ? "Wähl oben, wo der Anbieter sitzt. Erst dann steht der Beleg richtig in der Voranmeldung."
+        : "Der Anbieter berechnet keine deutsche Umsatzsteuer. Stell den Steuersatz auf 0 % und wähl dann, wo der Anbieter sitzt.",
       help: "reverse-charge-eingang",
     });
+  }
 
   if (input.asset)
     hints.push({

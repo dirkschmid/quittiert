@@ -246,7 +246,7 @@ function MatchRow({ t, targets, vatPeriods }: { t: BankTransactionRow; targets: 
 
 const DoneBadge = ({ children }: { children: React.ReactNode }) => <span className="rounded-md bg-status-paid-bg px-1.5 py-0.5 text-xs font-medium text-status-paid">{children}</span>;
 
-/** Überweisung ans (oder vom) Finanzamt als Umsatzsteuer-Zahlung bzw. Erstattung buchen (EÜR Zeile 58 bzw. 18). */
+/** Überweisung ans (oder vom) Finanzamt als Umsatzsteuer-Zahlung bzw. Erstattung buchen. */
 function VatBook({ txId, periods, incoming, disabled }: { disabled: boolean; txId: string; periods: ReconciliationData["vatPeriods"]; incoming: boolean }) {
   const [open, setOpen] = useState(false);
   const [pending, start] = useTransition();

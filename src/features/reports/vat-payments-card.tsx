@@ -12,7 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 import { parseDecimal } from "@/lib/calc";
 import { formatCurrency, formatDate } from "@/lib/format";
-import { vatPaymentYear, type ReportVatPayment } from "@/lib/reports";
+import { euerVatRows, vatPaymentYear, type ReportVatPayment } from "@/lib/reports";
 import type { ReportsData } from "./queries";
 import { deleteVatPayment, recordVatPayment } from "./vat-payment-actions";
 import { deleteVatPaymentConfirm, RULE_TEXT, todayIso } from "./vat-payment-section";
@@ -30,7 +30,7 @@ const scopeOf = (v: ReportVatPayment) =>
   v.periodKey ? `Voranmeldung ${v.periodKey}` : v.purpose === "ANNUAL" ? "Jahreserklärung" : v.purpose === "SPECIAL" ? "Sondervorauszahlung" : "ohne Zeitraum";
 
 /**
- * Alle Umsatzsteuer-Zahlungen und Erstattungen, die in der EÜR des Zeitraums zählen (Zeilen 58 und 18), mit Löschen.
+ * Alle Umsatzsteuer-Zahlungen und Erstattungen, die in der EÜR des Zeitraums zählen, mit Löschen.
  * Hier erfasst du auch, was zu keiner Voranmeldung gehört: Nachzahlung oder Erstattung aus der Jahreserklärung und
  * die Sondervorauszahlung bei Dauerfristverlängerung.
  */
@@ -82,6 +82,7 @@ export function VatPaymentsCard({ data }: { data: ReportsData }) {
       } else toast.error(r.message);
     });
 
+  const rows = euerVatRows(Number(data.period.from.slice(0, 4)));
   return (
     <Card className="shadow-none">
       <CardHeader>
@@ -89,7 +90,7 @@ export function VatPaymentsCard({ data }: { data: ReportsData }) {
           Zahlungen ans Finanzamt <HelpHint id="ust-zahlung" />
         </CardTitle>
         <CardDescription>
-          Umsatzsteuer, die in dieser EÜR zählt: gezahlt in Zeile 58, erstattet in Zeile 18. Zahlungen zu einer Voranmeldung erfasst du an der Voranmeldung oder im Bankabgleich, hier alles andere.
+          Umsatzsteuer, die in dieser EÜR zählt: gezahlt in Zeile {rows.paid}, erstattet in Zeile {rows.refunded}. Zahlungen zu einer Voranmeldung erfasst du an der Voranmeldung oder im Bankabgleich, hier alles andere.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3 text-sm">

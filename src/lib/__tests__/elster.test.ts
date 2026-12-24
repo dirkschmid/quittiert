@@ -81,6 +81,12 @@ describe("Datei für den XML-Import in Mein ELSTER", () => {
       { kz: 83, value: "377.45" },
     ]);
     // Erstattung: Kz 83 negativ, auch ohne Umsätze immer vorhanden
+    expect(ustvaFields({ lines: [line("kz46", 100), line("kz47", 19.1), line("kz66", 0), line("kz67", 19.1)], payable: 0 })).toEqual([
+      { kz: 46, value: "100" },
+      { kz: 47, value: "19.10" },
+      { kz: 67, value: "19.10" },
+      { kz: 83, value: "0.00" },
+    ]);
     expect(ustvaFields({ lines: [line("kz81", 0), line("kz66", 40)], payable: -40 })).toEqual([
       { kz: 66, value: "40.00" },
       { kz: 83, value: "-40.00" },

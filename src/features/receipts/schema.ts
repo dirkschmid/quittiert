@@ -16,6 +16,7 @@ export const receiptDraftSchema = z
     taxAmount: amount,
     taxRate: z.enum(["19", "7", "0", "mixed"]),
     taxLines: z.array(z.object({ rate: z.number().int().min(0).max(25), net: amount, tax: amount })).max(5),
+    reverseCharge: z.enum(["", "EU", "NON_EU", "NONE"]).default(""),
     skr03Account: z.string().regex(/^(\d{4})?$/, "Ungültiges Konto"),
     entertainmentOccasion: z.string().trim().max(200).default(""),
     entertainmentGuests: z.string().trim().max(300).default(""),

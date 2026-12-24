@@ -1,4 +1,5 @@
 import "server-only";
+import { REVERSE_CHARGE } from "@/lib/receipt-hints";
 import { db } from "@/lib/db";
 import type { TaxCategory } from "@/lib/calc";
 import { toDateInput } from "@/lib/dates";
@@ -53,7 +54,7 @@ export async function loadDocuments(): Promise<ReportDocument[]> {
 export async function loadReceipts(): Promise<ReportReceipt[]> {
   const rows = await db.receipt.findMany({
     where: { status: "BOOKED" },
-    select: { id: true, supplierName: true, receiptNumber: true, receiptDate: true, paidAt: true, netAmount: true, taxAmount: true, grossAmount: true, skr03Account: true, skr03Label: true, asset: { select: { id: true } } },
+    select: { id: true, supplierName: true, receiptNumber: true, receiptDate: true, paidAt: true, netAmount: true, taxAmount: true, grossAmount: true, skr03Account: true, skr03Label: true, reverseCharge: true, asset: { select: { id: true } } },
   });
   return rows.map((r) => {
     const gross = r.grossAmount?.toNumber() ?? 0;
@@ -70,6 +71,7 @@ export async function loadReceipts(): Promise<ReportReceipt[]> {
       account: r.skr03Account,
       accountLabel: r.skr03Label ?? accountName(r.skr03Account),
       assetId: r.asset?.id ?? null,
+      reverseCharge: r.reverseCharge === "EU" || r.reverseCharge === "NON_EU" ? r.reverseCharge : null,
     };
   });
 }
@@ -90,7 +92,7 @@ export async function loadAssets(): Promise<ReportAsset[]> {
   }));
 }
 
-/** Zahlungen ans Finanzamt und Erstattungen (EÜR Zeile 58 und 18) */
+/** Zahlungen ans Finanzamt und Erstattungen für die EÜR */
 export async function loadVatPayments(): Promise<ReportVatPayment[]> {
   const rows = await db.vatPayment.findMany({ orderBy: { paidAt: "asc" } });
   return rows.map((v) => ({
@@ -132,6 +134,24 @@ export async function loadReports(year: number, periodCode: string | undefined) 
       OR: [{ receiptDate: null }, { receiptDate: { gte: new Date(`${period.from}T00:00:00`), lte: new Date(`${period.to}T23:59:59`) } }],
     },
   });
+  // Verbuchte Belege mit Vermerk „Reverse Charge“, bei denen der Sitz des Anbieters noch fehlt: fehlen in der Voranmeldung
+  const zeroTax = profile.smallBusiness
+    ? []
+    : await db.receipt.findMany({
+        where: {
+          status: "BOOKED",
+          reverseCharge: null,
+          OR: [{ taxAmount: null }, { taxAmount: 0 }],
+          // Fahrten haben einen Eigenbeleg ohne Lieferantenrechnung
+          mileageTrip: null,
+          receiptDate: { gte: new Date(`${period.from}T00:00:00`), lte: new Date(`${period.to}T23:59:59`) },
+        },
+        select: { id: true, supplierName: true, receiptDate: true, ocrText: true, description: true },
+        orderBy: { receiptDate: "asc" },
+      });
+  const undecidedReverseCharge = zeroTax
+    .filter((r) => REVERSE_CHARGE.test(`${r.supplierName ?? ""}\n${r.ocrText ?? ""}\n${r.description ?? ""}`))
+    .map((r) => ({ id: r.id, supplier: r.supplierName ?? "Unbekannter Lieferant", date: iso(r.receiptDate!) }));
   const prevStatement = computeIncomeStatement(docs, receipts, previous, profile, groupOf, assets, vatPayments);
 
   const years = new Set<number>([new Date().getFullYear(), year]);
@@ -155,6 +175,7 @@ export async function loadReports(year: number, periodCode: string | undefined) 
     monitor: computeSmallBusinessMonitor(docs, Number(period.from.slice(0, 4))),
     years: [...years].sort((a, b) => b - a),
     pendingReceipts,
+    undecidedReverseCharge,
     /** Erfasste Zahlungen und Erstattungen zu diesem Voranmeldungszeitraum (für die Karte „Abgegeben“) */
     vatPayments: period.kind !== "year" ? vatPayments.filter((v) => v.periodKey === period.key) : [],
     /** Alle Zahlungen und Erstattungen, die in der EÜR dieses Zeitraums zählen (Liste unter der EÜR, nur Regelbesteuerte) */

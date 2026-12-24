@@ -35,7 +35,7 @@ import { AnalyticsView } from "./analytics-view";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { formatCurrency, formatDate } from "@/lib/format";
-import { periodCode } from "@/lib/reports";
+import { periodCode, VAT_AMOUNT_KEYS } from "@/lib/reports";
 import type { LimitState, ReportEntry, ReportLine, VatReturnLine } from "@/lib/reports";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
@@ -52,6 +52,11 @@ const PLAIN: Record<string, string> = {
   kz81: "Deine Umsätze zu 19\u00a0%",
   kz86: "Deine Umsätze zu 7\u00a0%",
   kz66: "Umsatzsteuer aus deinen Ausgaben (Vorsteuer)",
+  kz46: "Einkäufe mit Reverse Charge, Anbieter in der EU",
+  kz47: "Steuer darauf, die du selbst anmeldest",
+  kz84: "Einkäufe mit Reverse Charge, Anbieter außerhalb der EU",
+  kz85: "Steuer darauf, die du selbst anmeldest",
+  kz67: "Dieselbe Steuer als Vorsteuer zurück",
   kz21: "Leistungen an Firmen im EU-Ausland",
   kz60: "Umsätze, für die dein Kunde die Steuer schuldet",
   kz41: "Lieferungen an Firmen im EU-Ausland",
@@ -376,6 +381,25 @@ function VatReturnCard({ data, onOpen, year, code }: { data: ReportsData; onOpen
   return (
     <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
       <div className="space-y-4">
+        {data.undecidedReverseCharge.length > 0 && (
+          <div className="rounded-lg border border-status-open/30 bg-status-open-bg p-4 text-sm" data-testid="reverse-charge-open">
+            <p className="flex items-center gap-1 font-medium">
+              Reverse Charge: Sitz des Anbieters fehlt <HelpHint id="reverse-charge-eingang" />
+            </p>
+            <p className="text-muted-foreground">Diese Belege fehlen in der Voranmeldung. Öffne sie und wähl unter „Reverse Charge“, wo der Anbieter sitzt.</p>
+            <ul className="mt-2 divide-y divide-status-open/20">
+              {data.undecidedReverseCharge.map((r) => (
+                <li key={r.id}>
+                  <Link href={`/belege/${r.id}`} className="flex min-h-11 items-center gap-2 rounded-md outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring">
+                    <span className="min-w-0 flex-1 truncate font-medium">{r.supplier}</span>
+                    <span className="num text-muted-foreground">{formatDate(r.date)}</span>
+                    <ChevronRight className="size-4 shrink-0" aria-hidden />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         <Card className="gap-0 py-0 shadow-none">
           <CardHeader className="border-b py-6 max-sm:px-4">
             <CardTitle className="flex items-center gap-1">
@@ -410,7 +434,7 @@ function VatReturnCard({ data, onOpen, year, code }: { data: ReportsData; onOpen
           </div>
         </Card>
         <p className="flex items-start gap-1 px-1 text-xs text-muted-foreground">
-          <span>Nicht enthalten: Einkäufe mit Reverse Charge (z. B. Adobe oder Google aus Irland), Barverkäufe ohne Rechnung und nachträgliche Berichtigungen.</span>
+          <span>Einkäufe mit Reverse Charge (z. B. Adobe oder Google aus Irland) zählen mit, sobald am Beleg der Sitz des Anbieters steht. Nicht enthalten: Barverkäufe ohne Rechnung und nachträgliche Berichtigungen.</span>
           <HelpHint id="reverse-charge-eingang" className="-mt-0.5" />
         </p>
       </div>
@@ -476,7 +500,7 @@ function VatRow({ line, onOpen }: { line: VatReturnLine; onOpen: () => void }) {
             {[line.ref, line.tax !== undefined ? `Steuer ${formatCurrency(line.tax)}` : null, line.entries.length ? `${line.entries.length}\u00a0${line.entries.length === 1 ? "Eintrag" : "Einträge"}` : null].filter(Boolean).join(" · ")}
           </span>
         </span>
-        <span className="amount text-sm font-bold">{line.key === "kz66" ? formatCurrency(line.amount) : `${line.amount.toLocaleString("de-DE")} €`}</span>
+        <span className="amount text-sm font-bold">{VAT_AMOUNT_KEYS.has(line.key) ? formatCurrency(line.amount) : `${line.amount.toLocaleString("de-DE")} €`}</span>
         <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
       </button>
       <CopyButton label={line.ref ?? line.label} value={line.copyValue} />
@@ -581,7 +605,7 @@ function IncomeStatementView({ data, onOpen }: { data: ReportsData; onOpen: (l: 
         <Link href="/anlagen" className="underline underline-offset-2 hover:text-foreground">
           Anlagen
         </Link>
-        . {data.profile.smallBusiness ? "" : "Die Umsatzsteuer, die du ans Finanzamt zahlst (Zeile 58) oder zurückbekommst (Zeile 18), erfasst du an der abgegebenen Voranmeldung, im Bankabgleich oder oben unter „Zahlungen ans Finanzamt“. "}Noch vorläufig, weil Privatanteile und Geldeinlagen fehlen. Für die Anlage EÜR ergänzt du sie oder deine Steuerberatung.
+        . {data.profile.smallBusiness ? "" : "Die Umsatzsteuer, die du ans Finanzamt zahlst oder zurückbekommst, erfasst du an der abgegebenen Voranmeldung, im Bankabgleich oder oben unter „Zahlungen ans Finanzamt“. "}Noch vorläufig, weil Privatanteile und Geldeinlagen fehlen. Für die Anlage EÜR ergänzt du sie oder deine Steuerberatung.
       </p>
     </div>
   );

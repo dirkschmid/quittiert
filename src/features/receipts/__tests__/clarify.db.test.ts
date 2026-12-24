@@ -31,7 +31,7 @@ const draft = (patch: Partial<ReceiptDraft> = {}): ReceiptDraft => ({
   taxAmount: "19,00",
   taxRate: "19",
   taxLines: [],
-  skr03Account: "",
+  reverseCharge: "", skr03Account: "",
   entertainmentOccasion: "",
   entertainmentGuests: "",
   paid: true,
@@ -67,6 +67,18 @@ describe("Klärungsbedarf", () => {
     const row = await db.receipt.findUniqueOrThrow({ where: { id } });
     expect(row.status).toBe("BOOKED");
     expect(row.clarifyNote).toBeNull();
+  });
+
+  it("Reverse Charge: Sitz des Anbieters nur bei 0 % speichern, sonst zählte die Steuer doppelt", async () => {
+    const id = await receipt("rc");
+    const zero = { taxRate: "0", grossAmount: "60,00", netAmount: "60,00", taxAmount: "0,00", skr03Account: "4964", reverseCharge: "EU" } as const;
+    expect((await saveReceipt(id, draft(zero), { book: true })).ok).toBe(true);
+    expect((await db.receipt.findUniqueOrThrow({ where: { id } })).reverseCharge).toBe("EU");
+    await saveReceipt(id, draft({ ...zero, netAmount: "50,00", taxAmount: "10,00" }), { book: false });
+    expect((await db.receipt.findUniqueOrThrow({ where: { id } })).reverseCharge).toBeNull();
+    await saveReceipt(id, draft(zero), { book: false });
+    await saveReceipt(id, draft({ ...zero, taxRate: "19", grossAmount: "119,00", netAmount: "100,00", taxAmount: "19,00" }), { book: false });
+    expect((await db.receipt.findUniqueOrThrow({ where: { id } })).reverseCharge).toBeNull();
   });
 
   it("verbuchte Belege lassen sich nicht zurück in die Klärung schieben", async () => {

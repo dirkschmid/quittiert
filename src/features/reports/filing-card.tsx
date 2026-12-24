@@ -12,6 +12,7 @@ import { formatCurrency, formatDate, formatDateTimeShort } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { markVatReturnFiled } from "./actions";
 import { Step } from "./step";
+import { VAT_AMOUNT_KEYS } from "@/lib/reports";
 import type { ReportsData } from "./queries";
 
 const versionName = (v: number) => (v === 1 ? "Erstmeldung" : `Berichtigung ${v - 1}`);
@@ -114,8 +115,8 @@ function DiffSheet({ open, onClose, data }: { open: boolean; onClose: () => void
                 {c.lines.map((l) => (
                   <tr key={l.key} className="border-t">
                     <td className="py-2">{l.ref}</td>
-                    <td className="py-2 text-right">{l.filed.toLocaleString("de-DE", { minimumFractionDigits: l.key === "kz66" ? 2 : 0 })}</td>
-                    <td className="py-2 text-right">{l.now.toLocaleString("de-DE", { minimumFractionDigits: l.key === "kz66" ? 2 : 0 })}</td>
+                    <td className="py-2 text-right">{l.filed.toLocaleString("de-DE", { minimumFractionDigits: VAT_AMOUNT_KEYS.has(l.key) ? 2 : 0 })}</td>
+                    <td className="py-2 text-right">{l.now.toLocaleString("de-DE", { minimumFractionDigits: VAT_AMOUNT_KEYS.has(l.key) ? 2 : 0 })}</td>
                     <td className={cn("py-2 text-right font-medium", l.diff !== 0 && "text-status-overdue")}>{(l.diff > 0 ? "+" : l.diff < 0 ? "−" : "") + Math.abs(l.diff).toLocaleString("de-DE", { minimumFractionDigits: 2 })}</td>
                   </tr>
                 ))}

@@ -7,15 +7,15 @@ const monthKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).pad
 
 /**
  * Verfügbares Netto = EÜR-Überschuss − Steuer-Rücklage − im Überschuss enthaltene Umsatzsteuer.
- * Die enthaltene USt ist vereinnahmte USt (EÜR Zeile 17) minus gezahlte Vorsteuer (Zeile 57), abzüglich dessen, was schon ans
- * Finanzamt gezahlt (Zeile 58) bzw. von dort erstattet (Zeile 18) wurde. Sie folgt dem Zufluss
+ * Die enthaltene USt ist vereinnahmte USt (EÜR Zeile 17) minus gezahlte Vorsteuer, abzüglich dessen, was schon ans
+ * Finanzamt gezahlt bzw. von dort erstattet wurde. Sie folgt dem Zufluss
  * wie die EÜR selbst und passt deshalb bei Ist und Soll und nach einem Wechsel in die Kleinunternehmerregelung.
  */
 export function availableNet(input: { statement: IncomeStatement; reserve: number; reservePercent: number; smallBusiness: boolean; year: number }): DashboardData["available"] {
   const { statement, reserve, reservePercent, smallBusiness, year } = input;
   const vatReceived = statement.income.find((l) => l.key === "vat")?.amount ?? 0;
   const inputTaxPaid = statement.expenses.find((l) => l.key === "vst")?.amount ?? 0;
-  // Schon ans Finanzamt gezahlte USt steckt bereits im geringeren Überschuss (Zeile 58), erstattete im höheren (Zeile 18):
+  // Schon ans Finanzamt gezahlte USt steckt bereits im geringeren Überschuss, erstattete im höheren:
   // Offen ist nur, was noch nicht gezahlt wurde. Sonst zählte eine bezahlte Zahllast doppelt.
   const vatPaid = statement.expenses.find((l) => l.key === "vat-paid")?.amount ?? 0;
   const vatRefunded = statement.income.find((l) => l.key === "vat-refund")?.amount ?? 0;

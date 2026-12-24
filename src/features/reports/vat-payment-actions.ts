@@ -26,7 +26,7 @@ export type VatPaymentInput = z.input<typeof schema>;
 const at = (d: string) => new Date(`${d}T12:00:00`);
 const SMALL = "Als Kleinunternehmer zahlst du keine Umsatzsteuer ans Finanzamt.";
 /**
- * Zahlung ans Finanzamt oder Erstattung festhalten (EÜR Zeile 58 bzw. 18). Nur für Regelbesteuerte:
+ * Zahlung ans Finanzamt oder Erstattung festhalten. Nur für Regelbesteuerte:
  * Kleinunternehmer führen keine Umsatzsteuer ab. Mit Zeitraum gehört sie zu einer Voranmeldung, ohne Zeitraum ist sie
  * eine Nachzahlung oder Erstattung aus der Jahreserklärung oder die Sondervorauszahlung.
  */

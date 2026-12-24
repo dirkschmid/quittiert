@@ -4,7 +4,7 @@ import { bookingMessage, bookingProblems, receiptDraftSchema } from "../schema";
 const draft = (patch: object) =>
   receiptDraftSchema.parse({
     supplierName: "Trattoria Muster", receiptDate: "2026-11-10", receiptNumber: "", description: "", grossAmount: "119,00", netAmount: "100,00", taxAmount: "19,00", taxRate: "19",
-    taxLines: [], skr03Account: "4930", entertainmentOccasion: "", entertainmentGuests: "", paid: false, paidAt: "", ...patch,
+    taxLines: [], reverseCharge: "", skr03Account: "4930", entertainmentOccasion: "", entertainmentGuests: "", paid: false, paidAt: "", ...patch,
   });
 
 describe("Meldung zu fehlenden Angaben", () => {

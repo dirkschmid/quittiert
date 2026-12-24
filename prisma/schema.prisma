@@ -537,6 +537,8 @@ model Receipt {
 
   /// Bei mehreren Steuersätzen auf einem Beleg: JSON [{ rate, net, tax }]
   taxLines String?
+  /// Reverse Charge (§ 13b UStG), nur bei 0 %: "EU" | "NON_EU" (Sitz des Anbieters) | "NONE" (geprüft, trifft nicht zu); null = nicht angegeben
+  reverseCharge String?
 
   // OCR
   ocrText       String?

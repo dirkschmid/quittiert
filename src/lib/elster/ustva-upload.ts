@@ -1,6 +1,6 @@
 import { todayInput } from "@/lib/dates";
 import type { Period } from "@/lib/periods";
-import type { VatReturn } from "@/lib/reports";
+import { VAT_AMOUNT_KEYS, type VatReturn } from "@/lib/reports";
 
 /**
  * Datei für den XML-Import der Umsatzsteuer-Voranmeldung in Mein ELSTER (Formular „Umsatzsteuer-Voranmeldung“ ›
@@ -40,9 +40,6 @@ export function ustvaFileName(p: Period, correction: boolean): string {
   return `UStVA_${code}${correction ? "_Berichtigung" : ""}.xml`;
 }
 
-/** Kennziffern, deren Wert ein Steuerbetrag mit Cent ist; alle anderen sind Bemessungsgrundlagen in vollen Euro. */
-const TAX_FIELDS = new Set(["kz66", "kz83"]);
-
 const cents = (v: number) => (Math.round((v + Number.EPSILON) * 100) / 100).toFixed(2);
 
 /** Kennziffern in aufsteigender Reihenfolge wie im Schema; Bemessungsgrundlagen von 0 Euro entfallen, Kz 83 steht immer da. */
@@ -51,7 +48,7 @@ export function ustvaFields(vat: UstvaUploadInput["vat"]): { kz: number; value: 
   for (const l of vat.lines) {
     const kz = Number(l.key.replace(/^kz/, ""));
     if (!Number.isInteger(kz)) continue;
-    if (TAX_FIELDS.has(l.key)) {
+    if (VAT_AMOUNT_KEYS.has(l.key)) {
       if (l.amount !== 0) fields.push({ kz, value: cents(l.amount) });
     } else {
       const base = Math.trunc(l.amount);
