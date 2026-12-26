@@ -4,6 +4,10 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+## 0.114.0 · 26.12.2026 · Angebote am Handy gliedern
+
+Angebote mit Teilen und Abschnitten baust du jetzt auch am Handy, und die ganze App bedient sich einheitlicher.
+
 **Neu**
 - **Angebote am Handy gliedern:** Teile und Abschnitte, Optionen, Richtwerte und laufende Kosten legst du jetzt auch am Handy an, ordnest sie mit „Sortieren“ und entfernst sie wieder. Der Stift am Abschnitt öffnet alle Angaben. In Rechnungen mit Abschnitten geht das genauso.
 
