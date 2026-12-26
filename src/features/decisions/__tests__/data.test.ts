@@ -46,6 +46,11 @@ describe("Regeln und Entscheidungen", () => {
     }
   });
 
+  it("nichts, was nur Entwicklung oder Betrieb betrifft", () => {
+    for (const s of decisionSections)
+      for (const text of [s.intro, ...s.items.map((d) => `${d.title} ${d.rule} ${d.why}`)]) expect(text).not.toMatch(/\b(Deploy|Migration|Repository|Pull Request|CI|Fly|GitHub|YAML|SHA-256|Trigger|Unit-Test|\w+\.md)\b/);
+  });
+
   it("Regeln stehen nicht mehr im Hauptmenü, sondern unter Hilfe", () => {
     expect(allNav.some((i) => i.href === "/regeln")).toBe(false);
     expect(allNav.some((i) => i.href === "/hilfe")).toBe(true);

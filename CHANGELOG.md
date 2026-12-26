@@ -10,6 +10,7 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 - **Einstellungen:** Jede Seite trägt den Namen ihres Bereichs. Die Texte zu Datensicherung und Bankprofilen kommen ohne Technik aus.
 - **DATEV-Export** erscheint bei Rechnungen und Belegen erst, wenn du unter Einstellungen › Steuern Berater- und Mandantennummer eingetragen hast.
 - **Belege:** Ist alles bezahlt, steht die Liste offen statt zugeklappt. Dasselbe gilt für Rechnungen und Angebote mit nur einer Gruppe.
+- **„Wie die App rechnet“** (Hilfe) erklärt nur noch, was du beim Benutzen wissen willst, in einfacher Sprache. Regeln zu Entwicklung und Betrieb sind raus. Ganz unten steht, was quittiert noch nicht kann und wie du heute damit umgehst.
 - Zurück-Knopf in der Hilfe und beim Hochladen von Belegen. Leere Seiten bei Abos und Bankprofilen führen direkt weiter. Die Suche zeigt am Handy keine Tastenkürzel mehr.
 
 **Behoben**

@@ -86,11 +86,11 @@ function DecisionRow({ d }: { d: Decision }) {
     <li id={d.id} className="scroll-mt-24 space-y-1.5 px-4 py-4 sm:px-6">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <h3 className="text-sm font-medium">{d.title}</h3>
-        {d.status === "offen" && <Badge variant="warning">Offen</Badge>}
+        {d.status === "offen" && <Badge variant="warning">Fehlt noch</Badge>}
       </div>
       <p className="text-sm">{d.rule}</p>
       <p className="text-sm text-muted-foreground">
-        {d.status === "offen" ? "Stand: " : "Warum: "}
+        {d.status === "offen" ? "Heute: " : "Warum: "}
         {d.why}
       </p>
       {d.where && (
