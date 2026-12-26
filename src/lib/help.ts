@@ -153,6 +153,14 @@ export const HELP = {
     law: "§ 9 Abs. 1 Satz 3 Nr. 4a EStG, für Betriebsausgaben entsprechend.",
     link: { label: "Zu den Fahrten", href: "/fahrten" },
   },
+  ausfuellhilfe: {
+    title: "Ausfüllhilfe für die Steuererklärung",
+    short: "Zeigt zu jeder Zahl die Zeile im amtlichen Formular, damit du sie nur noch überträgst.",
+    what: "Mein ELSTER nimmt für die Jahreserklärungen keine Datei an. Deshalb stehen hier deine Zahlen in der Reihenfolge der Formulare. Ein Tipp auf den Betrag kopiert ihn.",
+    when: "Nach dem Jahreswechsel, wenn alle Belege verbucht und die Voranmeldungen abgegeben sind. Ohne Steuerberatung ist die Abgabe bis Ende Juli des Folgejahres fällig.",
+    app: "Jede Zeile lässt sich öffnen und zeigt die Buchungen dahinter. Welche Kategorie in welche Zeile gehört, hat quittiert nach dem amtlichen Vordruck zugeordnet. Im Zweifel frag deine Steuerberatung.",
+    law: "§ 4 Abs. 3 EStG, § 60 Abs. 4 EStDV, § 18 Abs. 3 UStG.",
+  },
   homeoffice: {
     title: "Homeoffice-Tage",
     short: "Für jeden Arbeitstag zu Hause zählen 6 € als Ausgabe, höchstens 1.260 € im Jahr.",

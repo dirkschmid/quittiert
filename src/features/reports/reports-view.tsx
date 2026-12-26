@@ -26,17 +26,17 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Meter } from "@/components/ui/meter";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Spinner } from "@/components/ui/spinner";
 import { SectionTabs } from "@/components/section-tabs";
 import { reportSections } from "./report-sections";
+import { DrillDown, type Drill } from "./drill-down";
 import type { AnalyticsData } from "./analytics";
 import { AnalyticsView } from "./analytics-view";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { periodCode, VAT_AMOUNT_KEYS } from "@/lib/reports";
-import type { LimitState, ReportEntry, ReportLine, VatReturnLine } from "@/lib/reports";
+import type { LimitState, ReportLine, VatReturnLine } from "@/lib/reports";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import { HelpHint } from "@/components/help/help-hint";
@@ -70,8 +70,6 @@ const plainLabel = (l: Pick<ReportLine, "key" | "label">) => PLAIN[l.key] ?? l.l
 export type ReportTab = "ustva" | "euer" | "auswertungen";
 
 const MONTHS = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
-
-type Drill = { title: string; ref?: string; total: number; entries: ReportEntry[]; note?: string };
 
 export function ReportsView({ data, tab, analytics }: { data: ReportsData; tab: ReportTab; analytics?: AnalyticsData | null }) {
   const router = useRouter();
@@ -661,50 +659,5 @@ function LinesCard({ title, description, lines, total, empty, onOpen }: { title:
         <span className="amount pr-7">{formatCurrency(total)}</span>
       </div>
     </Card>
-  );
-}
-
-/* ───────────────────────── Drill-down ───────────────────────── */
-
-function DrillDown({ drill, onClose }: { drill: Drill | null; onClose: () => void }) {
-  return (
-    <Sheet open={!!drill} onOpenChange={(o) => !o && onClose()}>
-      <SheetContent className="w-full gap-0 sm:max-w-lg">
-        {drill && (
-          <>
-            <SheetHeader className="border-b p-6">
-              <SheetTitle>{drill.title}</SheetTitle>
-              <SheetDescription>
-                {drill.ref && <span className="num">{drill.ref} · </span>}
-                <span className="num">{drill.entries.length}</span> {drill.entries.length === 1 ? "Eintrag" : "Einträge"} · <span className="num font-medium text-foreground">{formatCurrency(drill.total)}</span>
-              </SheetDescription>
-              {drill.note && <p className="text-xs text-muted-foreground">{drill.note}</p>}
-            </SheetHeader>
-            <div className="min-h-0 flex-1 overflow-y-auto">
-              {drill.entries.length === 0 ? (
-                <p className="p-6 text-sm text-muted-foreground">Nichts in diesem Zeitraum.</p>
-              ) : (
-                <ul className="divide-y">
-                  {[...drill.entries]
-                    .sort((a, b) => a.date.localeCompare(b.date))
-                    .map((e) => (
-                      <li key={e.id}>
-                        <Link href={e.href} className="flex items-center gap-3 px-6 py-3 text-sm transition-colors hover:bg-muted/40">
-                          <span className="num w-20 shrink-0 text-xs text-muted-foreground">{formatDate(e.date)}</span>
-                          <span className="min-w-0 flex-1">
-                            <span className="num block truncate font-medium">{e.title}</span>
-                            <span className="block truncate text-xs text-muted-foreground">{e.detail}</span>
-                          </span>
-                          <span className={cn("amount", e.amount < 0 && "text-status-overdue")}>{formatCurrency(e.amount)}</span>
-                        </Link>
-                      </li>
-                    ))}
-                </ul>
-              )}
-            </div>
-          </>
-        )}
-      </SheetContent>
-    </Sheet>
   );
 }

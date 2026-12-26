@@ -169,6 +169,18 @@ export function YearCloseView({ data, years }: { data: YearCloseData; years: num
 
           <Card className="shadow-none">
             <CardHeader>
+              <CardTitle>Steuererklärung selbst machen</CardTitle>
+              <CardDescription>Welche Zahl bei ELSTER in welche Zeile gehört, zum Kopieren</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button variant="outline" asChild>
+                <Link href={`/berichte/steuererklaerung?jahr=${y}`}><ArrowRight /> Ausfüllhilfe {y} öffnen</Link>
+              </Button>
+            </CardContent>
+          </Card>
+
+          <Card className="shadow-none">
+            <CardHeader>
               <CardTitle>Für die Steuerberatung</CardTitle>
               <CardDescription>Alles für die Erklärungen {y} an einem Ort</CardDescription>
             </CardHeader>

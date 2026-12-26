@@ -25,6 +25,7 @@ const PAGES = [
   "/bankabgleich",
   "/berichte",
   "/berichte/jahresabschluss",
+  "/berichte/steuererklaerung?jahr=2026",
   "/berichte?bericht=auswertungen&jahr=2026&zeitraum=J",
   "/anlagen",
   "/kunden",
