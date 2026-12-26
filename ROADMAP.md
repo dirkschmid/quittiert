@@ -60,6 +60,7 @@ Wünsche und Fehler gern als [Issue](https://github.com/dirkschmid/quittiert/iss
 
 | Version | Meilenstein |
 |---|---|
+| 0.114 | Teile und Abschnitte am Handy anlegen, Altbelege mit normalen Feldern übernehmen, Hauptaktionen überall am selben Platz, einfachere Hilfe |
 | 0.113 | Abschläge ohne Zahlungsplan mit Stand je Abschlag, korrigierte Rechnungen zählen weiter am Angebot und belegen ihre Zeiten |
 | 0.112 | Ausfüllhilfe für die Steuererklärung: Anlage EÜR und Umsatzsteuererklärung Zeile für Zeile, zum Kopieren in Mein ELSTER |
 | 0.111 | Homeoffice-Tage mit Kalender und Vorschlägen aus der Zeiterfassung, als Tagespauschale in EÜR, Steuer-Paket und Jahresabschluss |
