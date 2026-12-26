@@ -16,7 +16,7 @@ const buttonVariants = cva(
         ghost:
           "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
         destructive:
-          "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive focus-visible:ring-destructive/50 dark:bg-destructive/20 dark:hover:bg-destructive/30",
+          "bg-destructive/10 text-destructive hover:bg-destructive/15 focus-visible:border-destructive focus-visible:ring-destructive/50",
         /** Auswahl mit Suche: sieht aus wie ein Eingabefeld, nicht wie ein Knopf */
         field:
           "field-trigger justify-between rounded-lg border-input bg-transparent font-normal hover:bg-muted/50 aria-expanded:border-ring dark:bg-input/30 dark:hover:bg-input/50",
