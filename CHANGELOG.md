@@ -4,6 +4,10 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+## 0.112.0 · 26.12.2026 · Ausfüllhilfe für die Steuererklärung
+
+Wer die Steuer selbst macht, sieht jetzt Zeile für Zeile, welche Zahl bei ELSTER wohin gehört.
+
 **Neu**
 - **Ausfüllhilfe für die Steuererklärung** (Berichte › Jahresabschluss › „Steuererklärung selbst machen“): Zeigt für die Anlage EÜR (2025 und 2026) und die Umsatzsteuererklärung (2026), welche Zahl bei ELSTER in welche Zeile gehört. Ein Tipp kopiert den Betrag, jede Zeile öffnet die Buchungen dahinter.
 - **Abschlusszahlung oder Erstattung:** quittiert zieht deine abgegebenen Voranmeldungen von der Umsatzsteuer des Jahres ab. Fehlen Voranmeldungen, Zahlungsdaten oder Belege, steht das über den Zahlen.

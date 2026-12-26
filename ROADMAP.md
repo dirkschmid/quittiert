@@ -60,6 +60,7 @@ Wünsche und Fehler gern als [Issue](https://github.com/dirkschmid/quittiert/iss
 
 | Version | Meilenstein |
 |---|---|
+| 0.112 | Ausfüllhilfe für die Steuererklärung: Anlage EÜR und Umsatzsteuererklärung Zeile für Zeile, zum Kopieren in Mein ELSTER |
 | 0.111 | Homeoffice-Tage mit Kalender und Vorschlägen aus der Zeiterfassung, als Tagespauschale in EÜR, Steuer-Paket und Jahresabschluss |
 | 0.110 | Einkäufe mit Reverse Charge in der Umsatzsteuer-Voranmeldung und in der Datei für Mein ELSTER, EÜR-Zeilen nach dem Vordruck 2026 |
 | 0.109 | Rechnungen und Angebote direkt im Dokument schreiben, am Handy Schritt für Schritt: neue Ansicht ist Standard |
