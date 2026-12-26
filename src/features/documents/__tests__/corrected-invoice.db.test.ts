@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { db } from "@/lib/db";
 import { assertTestDatabase } from "@/test/test-db";
-import { convertQuoteToInvoice, createCancellation, createCorrectedInvoice } from "../actions";
+import { convertQuoteToInvoice, createCancellation, createCorrectedInvoice, deleteDraft } from "../actions";
 import { createDownPaymentInvoice } from "../installment-actions";
 import { getDocument, listDocuments } from "../queries";
 import { createLegacyDocument } from "../legacy-core";
@@ -124,5 +124,47 @@ describe("Korrigierte Rechnung nach Storno", () => {
     const { quote, inv } = await billedQuote("e");
     expect((await convertQuoteToInvoice(quote)).ok).toBe(true);
     expect(await createCorrectedInvoice(inv)).toMatchObject({ ok: true, message: expect.stringContaining("schon durch andere Rechnungen") });
+  });
+
+  describe("Zeiten der stornierten Rechnung", () => {
+    async function billedHours(tag: string) {
+      const id = await invoice(tag);
+      const { customerId } = await db.document.findUniqueOrThrow({ where: { id } });
+      const base = { customerId: customerId!, date: new Date(2026, 10, 1, 12), durationMinutes: 60, hourlyRate: 100, invoiced: true, invoiceId: id };
+      const a = await db.timeEntry.create({ data: { ...base, description: "Workshop" } });
+      const b = await db.timeEntry.create({ data: { ...base, description: "Gestaltung" } });
+      return { id, customerId: customerId!, a: a.id, b: b.id };
+    }
+    const holders = async (...ids: string[]) => Promise.all(ids.map(async (id) => { const e = await db.timeEntry.findUniqueOrThrow({ where: { id } }); return e.invoiced ? e.invoiceId : null; }));
+
+    it("die Korrektur belegt sie wieder, Löschen des Entwurfs gibt sie frei, die nächste Korrektur belegt sie erneut", async () => {
+      const { id, a, b } = await billedHours("g");
+      await createCancellation(id);
+      expect(await holders(a, b)).toEqual([null, null]);
+      const r = await createCorrectedInvoice(id);
+      expect(r.message).toContain("gelten wieder als abgerechnet (2 Einträge)");
+      expect(await holders(a, b)).toEqual([idOf(r), idOf(r)]);
+      await deleteDraft(idOf(r));
+      expect(await holders(a, b)).toEqual([null, null]);
+      const again = idOf(await createCorrectedInvoice(id));
+      expect(await holders(a, b)).toEqual([again, again]);
+      // Auch die Korrektur storniert: Die nächste übernimmt sie von ihr
+      await db.document.update({ where: { id: again }, data: { number: `KZ-${RUN}`, finalizedAt: new Date(), status: "OPEN" } });
+      expect((await createCancellation(again)).ok).toBe(true);
+      expect(await holders(a, b)).toEqual([null, null]);
+      const next = idOf(await createCorrectedInvoice(id));
+      expect(await holders(a, b)).toEqual([next, next]);
+    });
+
+    it("lässt Zeiten in einer anderen Rechnung dort und warnt; nicht abrechenbar gestellte bleiben frei", async () => {
+      const { id, customerId, a, b } = await billedHours("h");
+      await createCancellation(id);
+      const other = await db.document.create({ data: { type: "INVOICE", status: "DRAFT", customerId, buyerName: "x", netTotal: 0, taxTotal: 0, grossTotal: 0 } });
+      await db.timeEntry.update({ where: { id: a }, data: { invoiced: true, invoiceId: other.id } });
+      await db.timeEntry.update({ where: { id: b }, data: { billable: false } });
+      const r = await createCorrectedInvoice(id);
+      expect(r).toMatchObject({ ok: true, data: { warn: true }, message: expect.stringContaining("Ein Zeiteintrag daraus steht inzwischen in einer anderen Rechnung") });
+      expect(await holders(a, b)).toEqual([other.id, null]);
+    });
   });
 });

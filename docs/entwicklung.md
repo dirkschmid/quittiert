@@ -157,7 +157,8 @@ Berater- und Mandantennummer sowie Ist-/Soll-Versteuerung werden in den Einstell
 | Katalog | `src/features/services/*` | `/einstellungen/leistungen`, Übernahme per Klick in Angebote & Rechnungen |
 
 **Abrechnungsstatus:** Zeiten werden beim Anlegen bzw. Speichern eines Rechnungsentwurfs mit diesem verknüpft (`invoiced = true`).
-Wird der Entwurf gelöscht, sind die Zeiten automatisch wieder offen. Abgerechnete Zeiten sind gegen Änderungen gesperrt.
+Wird der Entwurf gelöscht, sind die Zeiten automatisch wieder offen. Ein Storno gibt sie frei und merkt sich die Rechnung
+(`cancelledInvoiceId`), die korrigierte Rechnung belegt sie darüber wieder. Abgerechnete Zeiten sind gegen Änderungen gesperrt.
 
 **Nummern:** `[FIRMENKÜRZEL]-R-JJJJMMTT-0001` (Rechnung), `-A-` (Angebot), `-S-` (Stornorechnung), z. B. `ABC-R-20261112-0001`.
 Firmenkürzel (2–3 Großbuchstaben, Vorschlag aus dem Firmennamen) und Vorlagen stehen unter *Einstellungen → Dokumente & Nummern*; Logik in
