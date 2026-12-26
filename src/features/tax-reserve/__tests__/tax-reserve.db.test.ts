@@ -40,7 +40,7 @@ async function invoice(suffix: string, hours: number) {
       paidAt: "",
       subject: "",
       customerId: c.id,
-      itemsText: `Beratung | ${hours} | h | 100`,
+      items: [{ title: "Beratung", description: "", quantity: String(hours), quantityMax: "", unitCode: "HUR", unitPrice: "100", taxRate: "19", estimate: false }],
       bankOnOriginal: true,
     },
     pdf,

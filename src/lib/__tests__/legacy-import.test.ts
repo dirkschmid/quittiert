@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkLegacyPdf, parseLegacyItems, validateLegacy, type LegacyInput } from "../legacy-import";
+import { checkLegacyPdf, type LegacyInput, type LegacyItem, validateLegacy, validateLegacyItems } from "../legacy-import";
 
 const base: LegacyInput = {
   type: "INVOICE",
@@ -11,63 +11,32 @@ const base: LegacyInput = {
   paidAt: "2026-11-10",
   subject: "",
   customerId: "c1",
-  itemsText: "",
+  items: [],
   bankOnOriginal: true,
 };
 const TODAY = "2026-11-15";
 
+const item = (over: Partial<LegacyItem> = {}): LegacyItem => ({ title: "Website", description: "", quantity: "2", quantityMax: "", unitCode: "HUR", unitPrice: "100,00", taxRate: "19", estimate: false, ...over });
+
 describe("Altbeleg: Positionen", () => {
-  it("liest die Rechnung 20260901-2 (2 h × 100 €)", () => {
-    const r = parseLegacyItems("Webentwicklung: Wiederherstellung der Website | 2 | h | 100,00 | Fehleranalyse nach PHP-Umstellung", false);
-    expect(r.errors).toEqual([]);
-    expect(r.items).toHaveLength(1);
-    expect(r.items[0]).toMatchObject({
-      title: "Webentwicklung: Wiederherstellung der Website",
-      quantity: "2",
-      unitCode: "HUR",
-      unitPrice: "100",
-      estimate: false,
-      quantityMax: "",
-    });
-    expect(r.items[0].description).toBe("Fehleranalyse nach PHP-Umstellung");
+  it("nimmt deutsche Zahlen, im Angebot auch Unverbindliches mit Spanne", () => {
+    expect(validateLegacyItems([item(), item({ quantity: "0,5", unitCode: "DAY", unitPrice: "1.800,00", taxRate: "7" })], false)).toEqual({});
+    expect(validateLegacyItems([item({ estimate: true, quantity: "11", quantityMax: "17" })], true)).toEqual({});
   });
 
-  it("Optionen und Richtwerte eines Angebots sind unverbindlich, Spannen erlaubt", () => {
-    const r = parseLegacyItems(
-      "A1 Vorbereitung | 35 | h | 80\n~O1 Mobiltaugliche Darstellung | 6 | h | 100\n~B2 Umsetzung | 11-17 | h | 100",
-      true,
-    );
-    expect(r.errors).toEqual([]);
-    expect(r.items.map((i) => i.estimate)).toEqual([false, true, true]);
-    expect(r.items[2]).toMatchObject({ quantity: "11", quantityMax: "17" });
+  it("nennt Position und Feld", () => {
+    const e = validateLegacyItems([item(), item({ title: " ", quantity: "0", unitPrice: "abc", unitCode: "XX", taxRate: "16" })], false);
+    expect(Object.keys(e).sort()).toEqual(["items.1.quantity", "items.1.taxRate", "items.1.title", "items.1.unitCode", "items.1.unitPrice"]);
   });
 
-  it("Tagessatz, deutsche Zahlen und Leerzeilen", () => {
-    const r = parseLegacyItems("\nEinsatztag | 1 | Tag | 800,00\n\nAnreise | 0,5 | Tag | 800\n", true);
-    expect(r.errors).toEqual([]);
-    expect(r.items.map((i) => [i.quantity, i.unitCode, i.unitPrice])).toEqual([
-      ["1", "DAY", "800"],
-      ["0.5", "DAY", "800"],
-    ]);
+  it("lehnt Spannen ohne „unverbindlich“, verdrehte Spannen und Unverbindliches in Rechnungen ab", () => {
+    expect(validateLegacyItems([item({ quantityMax: "7" })], true)).toHaveProperty(["items.0.quantityMax"]);
+    expect(validateLegacyItems([item({ estimate: true, quantity: "7", quantityMax: "5" })], true)).toHaveProperty(["items.0.quantityMax"]);
+    expect(validateLegacyItems([item({ estimate: true })], false)).toHaveProperty(["items.0.title"]);
   });
 
-  it("meldet Fehler zeilengenau", () => {
-    const r = parseLegacyItems("nur Titel\nX | 0 | h | 10\nY | 1 | km? | 10\nZ | 1 | h | 0\n~W | 1 | h | 5", false);
-    expect(r.errors).toHaveLength(5);
-    expect(r.errors[0]).toContain("Zeile 1");
-    expect(r.errors[1]).toContain("Menge");
-    expect(r.errors[2]).toContain("Einheit");
-    expect(r.errors[3]).toContain("Einzelpreis");
-    expect(r.errors[4]).toContain("nur bei Angeboten");
-  });
-
-  it("Spanne ohne ~ und Spanne mit falscher Reihenfolge werden abgelehnt", () => {
-    expect(parseLegacyItems("X | 5-7 | h | 100", true).errors[0]).toContain("spannen");
-    expect(parseLegacyItems("~X | 7-5 | h | 100", true).errors[0]).toContain("Obergrenze");
-  });
-
-  it("leere Eingabe verlangt eine Position", () => {
-    expect(parseLegacyItems("  \n ", false).errors).toEqual(["Mindestens eine Position angeben"]);
+  it("verlangt mindestens eine Position", () => {
+    expect(validateLegacyItems([], false)).toEqual({ items: "Mindestens eine Position angeben" });
   });
 });
 
