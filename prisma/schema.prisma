@@ -377,6 +377,12 @@ model Document {
   sourceDocument   Document?  @relation("DocumentSource", fields: [sourceDocumentId], references: [id], onDelete: SetNull)
   derivedDocuments Document[] @relation("DocumentSource")
 
+  /// Korrigierte Rechnung nach einem Storno: die stornierte Rechnung, die sie ersetzt. sourceDocumentId zeigt weiter auf
+  /// das Angebot, damit die Korrektur dort als abgerechnet zählt. Ohne Angebot steht auch dort die stornierte Rechnung.
+  correctsId  String?
+  corrects    Document?  @relation("InvoiceCorrection", fields: [correctsId], references: [id], onDelete: SetNull)
+  corrections Document[] @relation("InvoiceCorrection")
+
   /// Projekt, zu dem Angebot oder Rechnung gehören (optional). Bewusst nicht im GoBD-Trigger: die Zuordnung ändert den
   /// Inhalt nicht und darf auch nach dem Festschreiben gesetzt werden.
   projectId String?
@@ -452,6 +458,7 @@ model Document {
   createdAt         DateTime  @default(now())
   updatedAt         DateTime  @updatedAt
 
+  @@index([correctsId])
   @@index([type, status])
   @@index([issueDate])
   @@index([customerId])

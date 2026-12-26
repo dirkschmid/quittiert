@@ -26,6 +26,7 @@ import { finalizeRequirements, requirementsToFieldErrors } from "./requirements"
 import type { DocumentDraft, DocumentStatusValue } from "./types";
 import { storeDocumentDraft } from "./persist";
 import { invoiceHeadFromQuote } from "./from-quote";
+import { latestCorrection } from "./corrections";
 import { downPaymentDeductions } from "./installments";
 import { invoicesForReceipts } from "./receipt-billing";
 
@@ -446,6 +447,19 @@ export async function convertQuoteToInvoice(quoteId: string, sections?: string[]
   return { ok: true, message: `${what} aus Angebot erstellt.${hint}`, data: { id: invoice.id } };
 }
 
+/** Ist das Angebot auch ohne die genannte Rechnung schon ganz abgerechnet, etwa weil es nach dem Storno neu abgerechnet wurde? */
+async function billedElsewhere(quoteId: string, exceptId: string) {
+  const quote = await db.document.findUnique({ where: { id: quoteId }, include: { items: { orderBy: { position: "asc" } } } });
+  if (!quote) return false;
+  const others = await db.document.findMany({
+    where: { sourceDocumentId: quoteId, id: { not: exceptId }, type: "INVOICE", status: { not: "CANCELLED" }, OR: [{ installmentKind: null }, { installmentKind: "FINAL" }] },
+    select: { items: { select: { section: true, quantity: true, unitCode: true, lineNet: true } } },
+  });
+  if (!others.length) return false;
+  const billed = others.map((x) => ({ lines: x.items.map((i) => ({ section: i.section ?? "", quantity: i.quantity.toNumber(), unitCode: i.unitCode, net: i.lineNet.toNumber() })) }));
+  return allBilled(parseStructure(quote.structure), rowToDraft(quote as unknown as DocumentRow).items, billed, parseAcceptedOptions(quote.acceptedOptions));
+}
+
 /**
  * Nach einem Storno: korrigierte Rechnung als neuer Entwurf, mit Kunde, Texten und allen Positionen der stornierten
  * Rechnung. Rechnungsdatum heute, Fälligkeit nach Zahlungsziel; Steuer nach dem heutigen Steuerprofil neu berechnet.
@@ -456,18 +470,21 @@ export async function createCorrectedInvoice(cancelledId: string): Promise<Actio
     where: { id: cancelledId },
     include: {
       items: { orderBy: { position: "asc" } },
-      derivedDocuments: { where: { type: "INVOICE" }, select: { id: true, status: true } },
+      sourceDocument: { select: { type: true } },
       customer: { select: { paymentTermDays: true } },
     },
   });
   if (!original || original.type !== "INVOICE") return { ok: false, message: "Rechnung nicht gefunden" };
   if (original.status !== "CANCELLED") return { ok: false, message: "Eine korrigierte Rechnung gibt es nur für stornierte Rechnungen." };
-  // Abschlags- und Schlussrechnungen hängen am Angebot, auch korrigiert: Nur so zieht die Schlussrechnung den Abschlag ab
+  // Die Korrektur hängt am selben Angebot: Dort zählt sie als abgerechnet, und die Schlussrechnung zieht Abschläge ab
+  const quoteId = original.sourceDocument?.type === "QUOTE" ? original.sourceDocumentId : null;
   const installment = original.installmentKind && original.sourceDocumentId ? { sourceDocumentId: original.sourceDocumentId, installmentKind: original.installmentKind, installmentNo: original.installmentNo } : null;
-  const reissued = installment && (await db.document.findFirst({ where: { ...installment, type: "INVOICE", status: { not: "CANCELLED" } }, select: { id: true, status: true } }));
+  const correction = await latestCorrection(original.id);
+  // Auch die Korrektur ist storniert: Von ihr aus weiter, sonst gäbe es zwei Korrekturen nebeneinander
+  if (correction?.status === "CANCELLED") return createCorrectedInvoice(correction.id);
+  const reissued = correction ?? (installment && (await db.document.findFirst({ where: { ...installment, type: "INVOICE", status: { not: "CANCELLED" } }, select: { id: true, status: true } })));
   if (reissued && reissued.status !== "DRAFT") return { ok: true, message: "Die Rechnung ist schon neu gestellt.", data: { id: reissued.id } };
-  const existing = reissued ?? original.derivedDocuments.find((x) => x.status === "DRAFT");
-  if (existing) return { ok: true, message: "Der korrigierte Entwurf existiert schon.", data: { id: existing.id } };
+  if (reissued) return { ok: true, message: "Der korrigierte Entwurf existiert schon.", data: { id: reissued.id } };
 
   // Mit den Abschlägen von heute: Seit dem Storno kann einer dazugekommen, korrigiert oder storniert sein
   let deductions: Awaited<ReturnType<typeof downPaymentDeductions>> | null = null;
@@ -537,8 +554,9 @@ export async function createCorrectedInvoice(cancelledId: string): Promise<Actio
       netTotal: totals.net,
       taxTotal: totals.tax,
       grossTotal: totals.gross,
-      // Bezug zur stornierten Rechnung (Anzeige „Korrektur zu …“)
-      sourceDocumentId: original.id,
+      // Bezug zur stornierten Rechnung (Anzeige „Korrektur zu …“) und zum Angebot
+      correctsId: original.id,
+      sourceDocumentId: quoteId ?? original.id,
       ...installment,
       items: {
         create: items.map((it, i) => ({
@@ -562,6 +580,9 @@ export async function createCorrectedInvoice(cancelledId: string): Promise<Actio
     },
   });
   refresh();
+  // Einen Abschlag zieht die Schlussrechnung ab (oben geprüft), sie rechnet ihn nicht noch einmal ab
+  if (quoteId && installment?.installmentKind !== "DOWN" && (await billedElsewhere(quoteId, draft.id)))
+    return { ok: true, message: "Korrigierte Rechnung als Entwurf angelegt. Achtung: Das Angebot ist schon durch andere Rechnungen abgerechnet. Prüf, ob du diese noch brauchst.", data: { id: draft.id } };
   return { ok: true, message: "Korrigierte Rechnung als Entwurf angelegt", data: { id: draft.id } };
 }
 

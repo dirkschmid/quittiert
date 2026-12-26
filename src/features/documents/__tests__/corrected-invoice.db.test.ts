@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import { db } from "@/lib/db";
 import { assertTestDatabase } from "@/test/test-db";
-import { createCancellation, createCorrectedInvoice } from "../actions";
+import { convertQuoteToInvoice, createCancellation, createCorrectedInvoice } from "../actions";
+import { createDownPaymentInvoice } from "../installment-actions";
+import { getDocument, listDocuments } from "../queries";
 import { createLegacyDocument } from "../legacy-core";
 
 vi.mock("next/cache", () => ({ refresh: () => {}, revalidatePath: () => {}, revalidateTag: () => {} }));
@@ -61,7 +63,7 @@ describe("Korrigierte Rechnung nach Storno", () => {
       db.document.findUniqueOrThrow({ where: { id }, include: { items: { orderBy: { position: "asc" } } } }),
       db.document.findUniqueOrThrow({ where: { id: idOf(r) }, include: { items: { orderBy: { position: "asc" } } } }),
     ]);
-    expect(draft).toMatchObject({ type: "INVOICE", status: "DRAFT", number: null, finalizedAt: null, customerId: orig.customerId, subject: "Relaunch Website", sourceDocumentId: id });
+    expect(draft).toMatchObject({ type: "INVOICE", status: "DRAFT", number: null, finalizedAt: null, customerId: orig.customerId, subject: "Relaunch Website", sourceDocumentId: id, correctsId: id });
     expect(draft.items.map((i) => [i.title, i.quantity.toNumber(), i.unitPrice.toNumber()])).toEqual(orig.items.map((i) => [i.title, i.quantity.toNumber(), i.unitPrice.toNumber()]));
     expect(draft.grossTotal.toNumber()).toBe(orig.grossTotal.toNumber());
     // Entwurf lässt sich bearbeiten (keine GoBD-Sperre)
@@ -75,5 +77,52 @@ describe("Korrigierte Rechnung nach Storno", () => {
     const second = await createCorrectedInvoice(id);
     expect(idOf(second)).toBe(idOf(first));
     expect(await db.document.count({ where: { sourceDocumentId: id, type: "INVOICE" } })).toBe(1);
+  });
+
+  async function billedQuote(tag: string) {
+    const c = await db.customer.create({ data: { customerNumber: `K-KA-${RUN}-${tag}`, companyName: `Angebotskunde ${tag}` } });
+    const q = await db.document.create({
+      data: { type: "QUOTE", status: "OPEN", customerId: c.id, buyerName: "x", netTotal: 1000, taxTotal: 190, grossTotal: 1190, items: { create: [{ position: 1, title: "Website", quantity: 1, unitCode: "LS", unitPrice: 1000, taxRate: 19, taxCategory: "S", lineNet: 1000 }] } },
+    });
+    await db.document.update({ where: { id: q.id }, data: { number: `KA-${RUN}-${tag}`, finalizedAt: new Date() } });
+    const inv = idOf(await convertQuoteToInvoice(q.id));
+    await db.document.update({ where: { id: inv }, data: { number: `KAR-${RUN}-${tag}`, finalizedAt: new Date(), status: "CANCELLED" } });
+    return { quote: q.id, inv };
+  }
+
+  it("bleibt am Angebot: Dort zählt die Korrektur als abgerechnet, mit Verweis auf die stornierte Rechnung", async () => {
+    const { quote, inv } = await billedQuote("d");
+    const fixed = idOf(await createCorrectedInvoice(inv));
+    const doc = (await getDocument(fixed))!;
+    expect([doc.source?.id, doc.corrects?.id]).toEqual([quote, inv]);
+    expect((await getDocument(inv))!.reissued?.id).toBe(fixed);
+    expect((await listDocuments("QUOTE")).find((x) => x.id === quote)?.convertedTo?.id).toBe(fixed);
+    expect(await createDownPaymentInvoice(quote, null, { label: "", kind: "amount", value: 100 })).toMatchObject({ ok: false });
+    // Auch festgeschrieben gibt es keine zweite Korrektur
+    await db.document.update({ where: { id: fixed }, data: { number: `KAK-${RUN}`, finalizedAt: new Date(), status: "OPEN" } });
+    expect(idOf(await createCorrectedInvoice(inv))).toBe(fixed);
+    // Korrektur der Korrektur hängt weiter am Angebot
+    await db.document.update({ where: { id: fixed }, data: { status: "CANCELLED" } });
+    expect(await db.document.findUniqueOrThrow({ where: { id: idOf(await createCorrectedInvoice(fixed)) } })).toMatchObject({ sourceDocumentId: quote, correctsId: fixed });
+    // Die erste Rechnung kennt die neueste Korrektur und legt keine zweite daneben an
+    const newest = idOf(await createCorrectedInvoice(inv));
+    expect(newest).toBe(idOf(await createCorrectedInvoice(fixed)));
+    expect((await getDocument(inv))!.reissued?.id).toBe(newest);
+  });
+
+  it("korrigierte Korrektur ist storniert: Die nächste setzt an ihr an, die Liste zeigt sie", async () => {
+    const id = await invoice("f");
+    await createCancellation(id);
+    const first = idOf(await createCorrectedInvoice(id));
+    expect((await listDocuments("INVOICE")).find((x) => x.id === id)?.convertedTo?.id).toBe(first);
+    await db.document.update({ where: { id: first }, data: { number: `KF-${RUN}`, finalizedAt: new Date(), status: "CANCELLED" } });
+    const next = idOf(await createCorrectedInvoice(id));
+    expect(await db.document.findUniqueOrThrow({ where: { id: next } })).toMatchObject({ correctsId: first });
+  });
+
+  it("warnt, wenn das Angebot nach dem Storno schon neu abgerechnet wurde", async () => {
+    const { quote, inv } = await billedQuote("e");
+    expect((await convertQuoteToInvoice(quote)).ok).toBe(true);
+    expect(await createCorrectedInvoice(inv)).toMatchObject({ ok: true, message: expect.stringContaining("schon durch andere Rechnungen") });
   });
 });

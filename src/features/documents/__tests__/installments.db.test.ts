@@ -208,6 +208,12 @@ describe("Abschlags- und Schlussrechnungen", () => {
     const final = idOf(await convertQuoteToInvoice(q, undefined, { final: true }));
     expect((await load(final)).netTotal.toNumber()).toBe(1400);
 
+    // Den abgezogenen Abschlag stornieren und korrigieren: Die Schlussrechnung passt weiter dazu, keine Warnung
+    await db.document.update({ where: { id: fixed.id }, data: { status: "CANCELLED" } });
+    const again = await createCorrectedInvoice(fixed.id);
+    expect(again).toMatchObject({ ok: true, message: "Korrigierte Rechnung als Entwurf angelegt" });
+    await finalize(idOf(again));
+
     // Schlussrechnung storniert, danach noch ein Abschlag: Die Korrektur zieht den Stand von heute ab
     await finalize(final);
     await db.document.update({ where: { id: final }, data: { status: "CANCELLED" } });
