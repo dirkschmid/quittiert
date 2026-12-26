@@ -197,7 +197,7 @@ test("Gegliederte Rechnung am Handy", async ({ page }) => {
   await panel.getByRole("button", { name: "Fertig" }).click();
   await look(page, "12-gegliedert");
 
-  // Direkt in einem Abschnitt anlegen, dann in einen anderen verschieben; die Gliederung selbst bleibt dem großen Bildschirm
+  // Direkt in einem Abschnitt anlegen, dann in einen anderen verschieben
   await page.getByRole("button", { name: "Position in A1 Planung" }).click();
   await panel.getByLabel("Bezeichnung").fill("Raumplan");
   await panel.getByLabel(/Einzelpreis/).fill("80");
@@ -207,7 +207,16 @@ test("Gegliederte Rechnung am Handy", async ({ page }) => {
   await expect(panel.getByRole("button", { name: /A2 Einsatz vor Ort/ })).toBeFocused();
   await panel.getByRole("button", { name: "Fertig" }).click();
   await expect(page.getByText("480,00 €", { exact: true })).toBeVisible();
-  await expect(page.getByText("Teile und Abschnitte änderst du am großen Bildschirm.")).toBeVisible();
+
+  // Neuer Abschnitt in der Rechnung: ohne Arten (die gibt es nur im Angebot), leer lässt er sich wieder entfernen
+  await page.getByRole("button", { name: "Abschnitt in Teil A" }).click();
+  await panel.getByLabel("Titel", { exact: true }).fill("Nachbereitung");
+  await expect(panel.getByRole("group", { name: "Art des Abschnitts" })).toHaveCount(0);
+  await panel.getByRole("button", { name: "Fertig" }).click();
+  await expect(page.getByRole("heading", { name: "A3 Nachbereitung" })).toBeVisible();
+  await page.getByRole("button", { name: "Abschnitt A3 bearbeiten" }).click();
+  await panel.getByRole("button", { name: "Abschnitt entfernen" }).click();
+  await expect(page.getByRole("heading", { name: /Nachbereitung/ })).toHaveCount(0);
 
   // Sortieren mit großen Pfeilen, am Rand geht es in den nächsten Abschnitt
   await page.getByRole("button", { name: "Sortieren", exact: true }).click();

@@ -4,6 +4,9 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+**Neu**
+- **Angebote am Handy gliedern:** Teile und Abschnitte, Optionen, Richtwerte und laufende Kosten legst du jetzt auch am Handy an, ordnest sie mit „Sortieren“ und entfernst sie wieder. Der Stift am Abschnitt öffnet alle Angaben. In Rechnungen mit Abschnitten geht das genauso.
+
 **Verbessert**
 - **Hauptaktion immer am selben Platz:** „Kunde anlegen“, „Neues Projekt“, „Fahrt erfassen“ und die Knöpfe im Leistungskatalog und bei den Textbausteinen stehen am großen Bildschirm oben rechts, wie „Rechnung schreiben“. Auf Kunden- und Projektseiten liegen die Hauptaktionen am Handy unten beim Daumen.
 - **Namen werden am Handy nicht mehr abgeschnitten**, sondern brechen um: Kunden, Projekte, Leistungen, Zeiten und Auswertungen.

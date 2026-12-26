@@ -227,3 +227,81 @@ test("Großes Angebot am großen Bildschirm und am Handy", async ({ page }) => {
   await expect(page.getByRole("button", { name: /Nutzertests mit fünf Personen/ })).toContainText("9–12 Std.");
   await expect(page.getByRole("button", { name: /Handbuch/ })).toBeVisible();
 });
+
+test("Angebot am Handy gliedern: Abschnitt, Option, Teil, ordnen, auflösen", async ({ page }) => {
+  const problems: string[] = [];
+  page.on("pageerror", (e) => problems.push(e.message));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await login(page);
+  await page.goto("/angebote/neu");
+  const panel = page.getByRole("dialog");
+  const done = panel.getByRole("button", { name: "Fertig" });
+  const title = panel.getByLabel("Titel", { exact: true });
+  await page.getByRole("button", { name: "Position hinzufügen" }).click();
+  await panel.getByLabel("Bezeichnung").fill("Konzept");
+  await panel.getByLabel(/Einzelpreis/).fill("500");
+  await done.click();
+
+  // Gliedern: Die Position wandert in A1, der Titel ist gleich dran
+  await page.getByRole("button", { name: /In Abschnitte gliedern/ }).click();
+  await expect(title).toBeFocused();
+  await title.fill("Konzeption");
+  await done.click();
+  await expect(page.getByRole("heading", { name: "A1 Konzeption" })).toBeVisible();
+
+  // Option im Monat, die erste Position gleich von dort: zählt nicht zur Summe
+  await page.getByRole("button", { name: "Abschnitt", exact: true }).click();
+  await expect(title).toBeFocused();
+  await title.fill("Betreuung");
+  await panel.getByRole("button", { name: "Option", exact: true }).click();
+  await panel.getByRole("button", { name: "monatlich", exact: true }).first().click();
+  for (const name of ["Option", "monatlich"]) expect((await panel.getByRole("button", { name, exact: true }).first().boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await look(page, "i1-abschnitt", [390]);
+  await panel.getByRole("button", { name: "Position", exact: true }).click();
+  await panel.getByLabel("Bezeichnung").fill("Wartung");
+  await panel.getByLabel(/Einzelpreis/).fill("80");
+  await done.click();
+  await expect(page.getByText("595,00 €").filter({ visible: true }).first()).toBeVisible();
+  await expect(page.getByText("Option: A2 Betreuung").filter({ visible: true })).toBeVisible();
+
+  // Mit Positionen lässt sich ein Abschnitt nicht entfernen
+  await page.getByRole("button", { name: "Abschnitt A2 bearbeiten" }).click();
+  await expect(panel.getByText("Entfernen geht, sobald keine Positionen mehr darin stehen.")).toBeVisible();
+  // Die Zurück-Taste schließt die Seite, der Entwurf bleibt offen
+  await page.goBack();
+  await expect(panel).toHaveCount(0);
+
+  // Zweiter Teil, dazu bekommt der erste seine Kennung
+  await page.getByRole("button", { name: "Teil", exact: true }).click();
+  await title.fill("Betrieb");
+  await done.click();
+  await expect(page.getByText("B Betrieb")).toBeVisible();
+  await page.getByRole("button", { name: "Teil A bearbeiten" }).click();
+  await title.fill("Aufbau");
+  await done.click();
+  await look(page, "i2-gegliedert", [390]);
+
+  // Ordnen: Kennungen folgen der Reihenfolge, der Fokus geht mit
+  await page.getByRole("button", { name: "Sortieren", exact: true }).click();
+  await look(page, "i3-sortieren", [390]);
+  await page.getByRole("button", { name: "Abschnitt A2 nach oben" }).click();
+  await expect(page.getByRole("heading", { name: "A1 Betreuung" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Abschnitt A1 nach unten" })).toBeFocused();
+  await page.getByRole("button", { name: "Teil B nach oben" }).click();
+  await expect(page.getByText("A Betrieb")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "B1 Betreuung" })).toBeVisible();
+  await page.getByRole("button", { name: "Sortieren beenden" }).click();
+
+  await page.getByRole("button", { name: "Speichern", exact: true }).click();
+  await expect(page).toHaveURL(/angebote\/(?!neu)/);
+  await expect(page.getByText("Entwurf, gespeichert").filter({ visible: true })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "B2 Konzeption" })).toBeVisible();
+
+  // Auflösen fragt nach, die Positionen bleiben
+  await page.getByRole("button", { name: "Gliederung auflösen" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Gliederung auflösen" }).click();
+  await expect(page.getByRole("heading", { name: "B2 Konzeption" })).toHaveCount(0);
+  for (const name of [/^Konzept/, /^Wartung/]) await expect(page.getByRole("button", { name }).filter({ visible: true })).toBeVisible();
+  expect(problems).toEqual([]);
+});

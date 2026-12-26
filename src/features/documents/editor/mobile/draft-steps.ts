@@ -4,7 +4,7 @@ import type { Requirement } from "../../requirements";
 import { type DraftItem, newItem } from "../../types";
 
 /** Seite im Handy-Editor. `back`: von dort geöffnet, „Fertig“ führt dorthin zurück */
-export type MobileView = ({ page: "buyer" | "dates" | "text" | "closing" | "plan" | "scope" | "more" | "check" } | { page: "item"; key: string }) & { back?: "check" };
+export type MobileView = ({ page: "buyer" | "dates" | "text" | "closing" | "plan" | "scope" | "more" | "check" } | { page: "item"; key: string } | { page: "part"; part: number } | { page: "section"; part: number; index: number }) & { back?: "check" };
 
 export const isBlankItem = (it: DraftItem) => !it.title.trim() && !it.unitPrice.trim() && !it.description.trim() && !it.receiptId;
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowUp, ArrowUpDown, Check, CheckCircle2, Lock, MoreHorizontal, Plus, Smartphone } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, Check, CheckCircle2, Lock, MoreHorizontal, Pencil, Plus, Smartphone } from "lucide-react";
 import { toast } from "sonner";
 import { pickerHistory } from "@/components/picker";
 import { BackButton } from "@/components/back-button";
@@ -14,9 +14,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { formatCount, formatCurrency, formatDate } from "@/lib/format";
 import type { EditorCustomer } from "../../queries";
 import type { Requirement } from "../../requirements";
-import { allSections, sectionKind } from "../../structure";
+import { allSections, type DocumentStructure, type QuoteSection, sectionKind } from "../../structure";
 import type { DocumentDraft, DraftItem } from "../../types";
 import { type CatalogService, CatalogPicker, fromCatalog } from "../catalog-picker";
+import { movePart, stepSection } from "../desktop/outline-steps";
+import { dissolved, DissolveOutline } from "../dissolve-outline";
+import { type OnOutline, outlineActions } from "../outline-actions";
+import { PartFields, SectionFields } from "../outline-fields";
 import { estimateOptions, itemAmount, quoteExtras, sectionAmount, sectionLabel } from "../quote-steps";
 import { BuyerFields, DateFields, docWords, type DocumentViewProps, TextFields } from "../view-fields";
 import { TotalsCard } from "../totals-card";
@@ -27,6 +31,9 @@ import { Panel, Row, RowGroup } from "./panel";
 type Props = DocumentViewProps & {
   /** Seite offen? Dann bleibt diese Ansicht auch im Querformat stehen */
   onPanel: (open: boolean) => void;
+  onOutline: OnOutline;
+  /** Angebot ohne Gliederung: ersten Abschnitt anlegen, vorhandene Positionen wandern hinein */
+  onSplit: () => void;
 };
 
 /**
@@ -44,28 +51,44 @@ export function DocumentMobile(p: Props) {
   const sections = allSections(draft.structure);
   const rows = draft.items.map((item, index) => ({ item, index })).filter(({ item }) => !(draft.items.length === 1 && isBlankItem(item)));
   const known = new Set(sections.map((x) => x.section.key));
+  const parts = draft.structure?.parts ?? [];
+  const actions = outlineActions(draft.structure, draft.items, p.onOutline);
   const free = rows.filter((r) => !known.has(r.item.section));
+  const freeGroup = { key: "", title: sections.length ? "Ohne Abschnitt" : "", section: undefined, kind: "fest" as const, label: "", amount: formatCurrency(free.reduce((sum, r) => sum + (r.item.estimate ? 0 : (calc.lines[r.index]?.net ?? 0)), 0)), rows: free };
   // Auch leere Abschnitte zeigen: Dort lässt sich direkt eine Position anlegen
-  const groups = [
-    // Wie im PDF: Positionen ohne Abschnitt stehen vor den Teilen
-    ...(free.length ? [{ key: "", part: "", title: sections.length ? "Ohne Abschnitt" : "", section: undefined, kind: "fest" as const, label: "", amount: formatCurrency(free.reduce((sum, r) => sum + (r.item.estimate ? 0 : (calc.lines[r.index]?.net ?? 0)), 0)), rows: free }] : []),
-    ...sections.map(({ part, section }, i) => ({
-      key: section.key,
-      part: part !== sections[i - 1]?.part ? `${part.key} ${part.title}`.trim() : "",
-      title: `${section.key} ${section.title}`,
-      section,
-      kind: sectionKind(section),
-      label: sectionLabel(section, draft.items),
-      amount: sectionAmount(section, draft.items, calc.lines, formatCurrency),
-      rows: rows.filter((r) => r.item.section === section.key),
-    })),
-  ];
-
-  const printed = groups.flatMap((g) => g.rows);
+  const groupOf = (section: QuoteSection) => ({
+    key: section.key,
+    title: `${section.key} ${section.title.trim() || "Ohne Titel"}`,
+    section,
+    kind: sectionKind(section),
+    label: sectionLabel(section, draft.items),
+    amount: sectionAmount(section, draft.items, calc.lines, formatCurrency),
+    rows: rows.filter((r) => r.item.section === section.key),
+  });
+  type Group = ReturnType<typeof groupOf> | typeof freeGroup;
+  // Wie im PDF: Positionen ohne Abschnitt stehen vor den Teilen
+  const printed = [...free, ...sections.flatMap(({ section }) => groupOf(section).rows)];
   /** Abschnitte in Druckreihenfolge, damit eine Position beim Sortieren in den nächsten wandern kann */
   const order = sections.length ? ["", ...sections.map((x) => x.section.key)] : [];
   const [wantsSort, setSorting] = useState(false);
-  const sorting = wantsSort && rows.length > 1;
+  const sortable = rows.length > 1 || sections.length > 1;
+  const sorting = wantsSort && sortable;
+  /** Verschieben und den Fokus mitnehmen: Die Kennungen vergibt der Editor neu, die Stelle steht fest */
+  const reorder = (next: DocumentStructure, focus: string, direction: 1 | -1) => {
+    p.onOutline(next, draft.items);
+    requestAnimationFrame(() => {
+      const row = document.querySelector(`[data-outline="${focus}"]`);
+      (row?.querySelector<HTMLElement>(`[data-step="${direction}"]:not(:disabled)`) ?? row?.querySelector<HTMLElement>("[data-step]:not(:disabled)"))?.focus();
+    });
+  };
+  const moveSection = (key: string, direction: 1 | -1) => {
+    const next = stepSection(draft.structure!, key, direction);
+    reorder(next, `section-${allSections(next).findIndex((x) => x.section.key === key)}`, direction);
+  };
+  const split = () => {
+    p.onSplit();
+    open({ page: "section", part: 0, index: 0 });
+  };
 
   const addItem = (at: { after?: string; section?: string } = {}) => {
     // Beim Weiterblättern leere Zeilen aufräumen, damit keine halbe Position stehen bleibt
@@ -83,6 +106,47 @@ export function DocumentMobile(p: Props) {
   const place = [draft.buyer.street, [draft.buyer.zip, draft.buyer.city].filter(Boolean).join(" ")].filter(Boolean).join(", ");
   const conditions = draft.structure?.conditions.length ?? 0;
   const scope = [...(draft.structure?.notIncluded ?? []), ...(draft.structure?.costNotes ?? [])].filter((x) => x.trim());
+
+  const group = (g: Group, at?: { part: number; index: number }) => {
+    const flat = sections.findIndex((x) => x.section.key === g.key);
+    return (
+      <div key={g.key} className="space-y-1.5">
+        {g.title && (
+          <div data-outline={at && `section-${flat}`} className="flex items-center gap-2 px-1 text-sm text-muted-foreground">
+            <h3 className="min-w-0 flex-1 font-medium break-words">{g.title}</h3>
+            {(g.rows.length > 1 || g.label) && (
+              <p className="shrink-0 text-right">
+                {g.label && <span className="block">{g.label}</span>}
+                {g.rows.length > 0 && <span className="num">{g.amount}</span>}
+              </p>
+            )}
+            {at &&
+              (sorting ? (
+                sections.length > 1 && <Steps name={`Abschnitt ${g.key}`} first={flat === 0 && at.part === 0} last={flat === sections.length - 1 && at.part === parts.length - 1} onMove={(d) => moveSection(g.key, d)} />
+              ) : (
+                <EditButton label={`Abschnitt ${g.key} bearbeiten`} onClick={() => open({ page: "section", ...at })} />
+              ))}
+          </div>
+        )}
+        {g.rows.length > 0 && (
+          <RowGroup>
+            {g.rows.map(({ item, index }) =>
+              sorting ? (
+                <SortRow key={item.key} title={item.title.trim() || "Ohne Bezeichnung"} onMove={(d) => patch({ items: withItemStep(draft.items, item.key, d, order) })} first={index === printed[0]?.index} last={index === printed.at(-1)?.index} />
+              ) : (
+                <Row key={item.key} title={item.title.trim() || "Ohne Bezeichnung"} sub={`${item.estimate && g.kind === "fest" ? "Richtwert · " : ""}${itemSummary(item, formatCurrency)}`} amount={itemAmount(item, calc.lines[index], formatCurrency, g.section, draft.items)} onClick={() => open({ page: "item", key: item.key })} />
+              ),
+            )}
+          </RowGroup>
+        )}
+        {g.key && !sorting && (
+          <Button variant="outline" className="h-11" onClick={() => addItem({ section: g.key })}>
+            <Plus /> Position<span className="sr-only"> in {g.title}</span>
+          </Button>
+        )}
+      </div>
+    );
+  };
 
   return (
     <div className="space-y-5 pb-20">
@@ -132,53 +196,62 @@ export function DocumentMobile(p: Props) {
           <h2 id="m-items" className="text-lg font-medium">
             Positionen
           </h2>
-          {rows.length > 1 && (
+          {sortable && (
             <Button variant="outline" className="h-11" aria-pressed={sorting} onClick={() => setSorting(!sorting)}>
               {sorting ? <Check /> : <ArrowUpDown />} {sorting ? "Sortieren beenden" : "Sortieren"}
             </Button>
           )}
         </div>
-        {groups.map((g) => (
-          <div key={g.key} className="space-y-1.5">
-            {g.part && <p className="px-1 pt-2 text-base font-medium">{g.part}</p>}
-            {g.title && (
-              <div className="flex items-baseline justify-between gap-3 px-1 text-sm text-muted-foreground">
-                <h3 className="min-w-0 font-medium">{g.title}</h3>
-                {(g.rows.length > 1 || g.label) && (
-                  <p className="shrink-0 text-right">
-                    {g.label && <span className="block">{g.label}</span>}
-                    {g.rows.length > 0 && <span className="num">{g.amount}</span>}
-                  </p>
-                )}
+        {free.length > 0 && group(freeGroup)}
+        {parts.map((part, pi) => {
+          const name = `${part.key} ${part.title}`.trim();
+          return (
+            <div key={pi} className="space-y-3">
+              {name && (
+                <div data-outline={`part-${pi}`} className="flex items-center gap-2 px-1 pt-2">
+                  <p className="min-w-0 flex-1 text-base font-medium break-words">{part.title.trim() ? name : `Teil ${part.key}`}</p>
+                  {sorting ? (
+                    parts.length > 1 && <Steps name={`Teil ${part.key}`} first={pi === 0} last={pi === parts.length - 1} onMove={(d) => reorder(movePart(draft.structure!, pi, pi + d), `part-${pi + d}`, d)} />
+                  ) : (
+                    <EditButton label={`Teil ${part.key} bearbeiten`} onClick={() => open({ page: "part", part: pi })} />
+                  )}
+                </div>
+              )}
+              {part.sections.map((section, index) => group(groupOf(section), { part: pi, index }))}
+              {!sorting && (
+                <div className="flex flex-wrap gap-2">
+                  <Button variant="outline" className="h-11" onClick={() => open({ page: "section", part: pi, index: actions.addSection(pi) })}>
+                    <Plus /> Abschnitt{part.key && <span className="sr-only"> in Teil {part.key}</span>}
+                  </Button>
+                  {!name && (
+                    <Button variant="outline" className="h-11" onClick={() => open({ page: "part", part: pi })}>
+                      <Pencil /> Überschrift
+                    </Button>
+                  )}
+                </div>
+              )}
+            </div>
+          );
+        })}
+        {!sorting && (
+          <>
+            {parts.length > 0 && (
+              <div className="flex flex-wrap gap-2 border-t pt-3 [&_button]:h-11 [&_button]:px-4 [&_button]:text-sm">
+                <Button variant="outline" onClick={() => open({ page: "part", part: actions.addPart() })}>
+                  <Plus /> Teil
+                </Button>
+                {!isInvoice && <DissolveOutline hasExtras={sections.some(({ section }) => section.option || section.cycle)} onDissolve={() => p.onOutline(...dissolved(draft.structure!, draft.items))} />}
               </div>
             )}
-            {g.rows.length > 0 && (
-            <RowGroup>
-              {g.rows.map(({ item, index }) =>
-                sorting ? (
-                  <SortRow key={item.key} title={item.title.trim() || "Ohne Bezeichnung"} onMove={(d) => patch({ items: withItemStep(draft.items, item.key, d, order) })} first={index === printed[0]?.index} last={index === printed.at(-1)?.index} />
-                ) : (
-                <Row key={item.key} title={item.title.trim() || "Ohne Bezeichnung"} sub={`${item.estimate && g.kind === "fest" ? "Richtwert · " : ""}${itemSummary(item, formatCurrency)}`} amount={itemAmount(item, calc.lines[index], formatCurrency, g.section, draft.items)} onClick={() => open({ page: "item", key: item.key })} />
-                ),
-              )}
-            </RowGroup>
+            <Button variant="outline" className="h-12 w-full text-base" onClick={() => addItem()}>
+              <Plus /> {sections.length ? "Position ohne Abschnitt" : "Position hinzufügen"}
+            </Button>
+            {!isInvoice && parts.length === 0 && (
+              <RowGroup>
+                <Row empty title="In Abschnitte gliedern" sub="Für Optionen, Richtwerte, laufende Kosten oder mehrere Teile" onClick={split} />
+              </RowGroup>
             )}
-            {g.key && !sorting && (
-              <Button variant="outline" className="h-11" onClick={() => addItem({ section: g.key })}>
-                <Plus /> Position<span className="sr-only"> in {g.title}</span>
-              </Button>
-            )}
-          </div>
-        ))}
-        {!sorting && (
-          <Button variant="outline" className="h-12 w-full text-base" onClick={() => addItem()}>
-            <Plus /> {sections.length ? "Position ohne Abschnitt" : "Position hinzufügen"}
-          </Button>
-        )}
-        {sections.length > 0 ? (
-          <p className="px-1 text-sm text-muted-foreground">Teile und Abschnitte änderst du am großen Bildschirm.</p>
-        ) : (
-          !isInvoice && <p className="px-1 text-sm text-muted-foreground">Abschnitte, Optionen und laufende Kosten legst du am großen Bildschirm an.</p>
+          </>
         )}
         <div className="flex flex-wrap gap-2 empty:hidden">
           {p.catalog.length > 0 && <CatalogPicker services={p.catalog} onPick={addFromCatalog} />}
@@ -213,24 +286,39 @@ export function DocumentMobile(p: Props) {
       </div>
 
       <Dialog open={!!view} onOpenChange={(o) => !o && close()}>
-        {view && <Page key={view.page === "item" ? view.key : view.page} {...p} view={view} open={open} close={close} patch={patch} addItem={addItem} />}
+        {view && <Page key={view.page === "item" ? view.key : JSON.stringify(view)} {...p} view={view} open={open} close={close} patch={patch} addItem={addItem} />}
       </Dialog>
 
     </div>
   );
 }
 
-/** Zeile beim Sortieren: große Pfeile statt Ziehen, das am Handy dem Scrollen in die Quere kommt */
-function SortRow({ title, onMove, first, last }: { title: string; onMove: (direction: 1 | -1) => void; first: boolean; last: boolean }) {
+const EditButton = ({ label, onClick }: { label: string; onClick: () => void }) => (
+  <Button variant="outline" size="icon" className="size-11 shrink-0 text-foreground" aria-label={label} onClick={onClick}>
+    <Pencil />
+  </Button>
+);
+
+/** Große Pfeile statt Ziehen, das am Handy dem Scrollen in die Quere kommt */
+function Steps({ name, onMove, first, last }: { name: string; onMove: (direction: 1 | -1) => void; first: boolean; last: boolean }) {
+  return (
+    <>
+      <Button variant="outline" size="icon" className="size-11 shrink-0 text-foreground" data-step={-1} disabled={first} onClick={() => onMove(-1)} aria-label={`${name} nach oben`}>
+        <ArrowUp />
+      </Button>
+      <Button variant="outline" size="icon" className="size-11 shrink-0 text-foreground" data-step={1} disabled={last} onClick={() => onMove(1)} aria-label={`${name} nach unten`}>
+        <ArrowDown />
+      </Button>
+    </>
+  );
+}
+
+/** Zeile beim Sortieren */
+function SortRow({ title, ...steps }: { title: string; onMove: (direction: 1 | -1) => void; first: boolean; last: boolean }) {
   return (
     <div className="flex min-h-16 items-center gap-2 py-2 pr-3 pl-4">
       <p className="line-clamp-2 min-w-0 flex-1 text-base leading-snug font-medium break-words">{title}</p>
-      <Button variant="outline" size="icon" className="size-11" disabled={first} onClick={() => onMove(-1)} aria-label={`${title} nach oben`}>
-        <ArrowUp />
-      </Button>
-      <Button variant="outline" size="icon" className="size-11" disabled={last} onClick={() => onMove(1)} aria-label={`${title} nach unten`}>
-        <ArrowDown />
-      </Button>
+      <Steps name={title} {...steps} />
     </div>
   );
 }
@@ -291,6 +379,36 @@ function Page({ view, open, close, patch, addItem, ...p }: PageProps) {
           onNext={() => addItem({ after: item.key })}
           onDone={close}
         />
+      );
+    }
+
+    case "part":
+      return (
+        <Panel title={`Teil ${draft.structure?.parts[view.part]?.key ?? ""}`.trim()} description="Überschrift über mehreren Abschnitten" footer={done}>
+          <PartFields draft={draft} actions={outlineActions(draft.structure, draft.items, p.onOutline)} part={view.part} touch onRemoved={close} />
+        </Panel>
+      );
+
+    case "section": {
+      const section = draft.structure?.parts[view.part]?.sections[view.index];
+      return (
+        <Panel
+          title={`Abschnitt ${section?.key ?? ""}`.trim()}
+          description="Titel, Art und Angaben zum Abschnitt"
+          footer={
+            <>
+              {/* Frisch angelegt: Der nächste Schritt ist fast immer die erste Position */}
+              {section && !draft.items.some((it) => it.section === section.key && !isBlankItem(it)) && (
+                <Button variant="outline" className="h-12 text-base" onClick={() => addItem({ section: section.key })}>
+                  <Plus /> Position
+                </Button>
+              )}
+              {done}
+            </>
+          }
+        >
+          <SectionFields draft={draft} actions={outlineActions(draft.structure, draft.items, p.onOutline)} part={view.part} index={view.index} touch onRemoved={close} />
+        </Panel>
       );
     }
 

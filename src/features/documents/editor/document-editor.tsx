@@ -777,7 +777,7 @@ export function DocumentEditor({ id: savedId, initial, context, source, corrects
     return (
       <>
         {showMobile ? (
-          <DocumentMobile {...view} onPanel={setPanelOpen} />
+          <DocumentMobile {...view} onOutline={setOutline} onSplit={() => splitIntoParts("")} onPanel={setPanelOpen} />
         ) : (
           // Der Server kennt die Breite nicht: Am Handy bleibt seine Fassung unsichtbar, bis die richtige da ist. Grenze in
           // Pixeln wie in useIsMobile: `max-md` rechnet in rem und versteckte bei großer Schrift die falsche Ansicht.
