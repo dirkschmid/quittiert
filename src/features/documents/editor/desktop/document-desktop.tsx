@@ -11,11 +11,12 @@ import { Spinner } from "@/components/ui/spinner";
 import { parseConditionLine } from "@/features/conditions/blocks";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { allSections, type DocumentStructure, newPart, newSection, type QuotePart, type QuoteSection, sectionKind, tempKey, withSectionKind } from "../../structure";
+import { allSections, type DocumentStructure, type QuoteSection, sectionKind } from "../../structure";
 import type { DocumentDraft, DraftItem } from "../../types";
 import { CatalogPicker, fromCatalog, type CatalogService } from "../catalog-picker";
 import { docWords, type DocumentViewProps } from "../view-fields";
 import { dissolved } from "../dissolve-outline";
+import { type OnOutline, outlineActions } from "../outline-actions";
 import { estimateOptions, itemAmount, quoteExtras, sectionAmount, sectionLabel } from "../quote-steps";
 import { isBlankItem, itemSummary, type MobileView, requirementView, withItemAt, withItemStep, withNewItem, withoutBlankItems, withoutItem, withRestoredItem, withSection } from "../mobile/draft-steps";
 import { TotalsRows } from "../totals-card";
@@ -26,7 +27,7 @@ import { EditArea, EmptyArea, Grip, PencilMark, SidePanel } from "./parts";
 
 type Props = DocumentViewProps & {
   /** Gliederung und Positionen zusammen ändern; Kennungen vergibt der DocumentEditor */
-  onOutline: (structure: DocumentStructure, items: DraftItem[]) => void;
+  onOutline: OnOutline;
   /** Konditionen mit ausgefüllten Platzhaltern, wie sie im Dokument stehen */
   conditionLines: string[];
   /** Angebot ohne Gliederung: ersten Abschnitt anlegen (Teile erst auf Wunsch), vorhandene Positionen wandern hinein */
@@ -134,6 +135,7 @@ export function DocumentDesktop(p: Props) {
 
   const openView = (view: MobileView) => {
     if (view.page === "item") return openRow(view.key, draft.items.find((it) => it.key === view.key)?.title.trim() ? "quantity" : "title");
+    if (view.page === "part" || view.page === "section") return openSide(view);
     if (view.page !== "check") openSide({ page: view.page });
   };
 
@@ -142,26 +144,13 @@ export function DocumentDesktop(p: Props) {
     setSide((s) => (s?.page === "section" || s?.page === "part" ? null : s));
     p.onOutline(next, draft.items);
   };
-  const setPart = (part: number, v: Partial<QuotePart>) => structure && p.onOutline({ ...structure, parts: parts.map((x, i) => (i === part ? { ...x, ...v } : x)) }, draft.items);
-  const setSection = (part: number, index: number, v: Partial<QuoteSection>) => setPart(part, { sections: parts[part].sections.map((x, i) => (i === index ? { ...x, ...v } : x)) });
-  const setKind = (part: number, index: number, kind: Parameters<typeof withSectionKind>[2]) => {
-    if (!structure) return;
-    const next = withSectionKind(parts[part].sections[index], draft.items, kind);
-    p.onOutline({ ...structure, parts: parts.map((x, i) => (i === part ? { ...x, sections: x.sections.map((s, j) => (j === index ? next.section : s)) } : x)) }, next.items);
-  };
+  const actions = outlineActions(structure, draft.items, p.onOutline);
   const split = () => {
     p.onSplit();
     openSide({ page: "section", part: 0, index: 0 });
   };
-  const addSection = (part: number) => {
-    setPart(part, { sections: [...parts[part].sections, newSection(tempKey())] });
-    openSide({ page: "section", part, index: parts[part].sections.length });
-  };
-  const addPart = () => {
-    if (!structure) return;
-    p.onOutline({ ...structure, parts: [...parts, { ...newPart(tempKey()), sections: [newSection(tempKey())] }] }, draft.items);
-    openSide({ page: "part", part: parts.length });
-  };
+  const addSection = (part: number) => openSide({ page: "section", part, index: actions.addSection(part) });
+  const addPart = () => openSide({ page: "part", part: actions.addPart() });
 
   const service = !draft.serviceDateStart ? "" : draft.serviceDateEnd && draft.serviceDateEnd !== draft.serviceDateStart ? `${formatDate(draft.serviceDateStart)} bis ${formatDate(draft.serviceDateEnd)}` : formatDate(draft.serviceDateStart);
   const points = requirements.map((r) => ({ r, target: requirementView(r, draft.items) }));
@@ -566,7 +555,7 @@ export function DocumentDesktop(p: Props) {
 
         {side && !checking && (
           <SidePanel title={sideTitle(side, parts)} onClose={closeSide}>
-            <SideFields {...p} side={side} patch={patch} setPart={setPart} setSection={setSection} setKind={setKind} onRemoved={closeSide} />
+            <SideFields {...p} side={side} patch={patch} actions={actions} onRemoved={closeSide} />
           </SidePanel>
         )}
         {checking && (
