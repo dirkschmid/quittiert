@@ -4,6 +4,14 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+**Neu**
+- **Ausfüllhilfe für die Steuererklärung** (Berichte › Jahresabschluss › „Steuererklärung selbst machen“): Zeigt für die Anlage EÜR (2025 und 2026) und die Umsatzsteuererklärung (2026), welche Zahl bei ELSTER in welche Zeile gehört. Ein Tipp kopiert den Betrag, jede Zeile öffnet die Buchungen dahinter.
+- **Abschlusszahlung oder Erstattung:** quittiert zieht deine abgegebenen Voranmeldungen von der Umsatzsteuer des Jahres ab. Fehlen Voranmeldungen, Zahlungsdaten oder Belege, steht das über den Zahlen.
+
+**Gut zu wissen**
+- Hast du im Jahr zwischen Kleinunternehmer und Umsatzsteuer gewechselt, warnt die Seite: Für solche Jahre stimmen die Zahlen nicht.
+- Private Nutzung, Verpflegungspauschalen, Entnahmen und Einlagen kennt quittiert nicht. Die Seite nennt die Zeilen, die du selbst ergänzt.
+
 ## 0.111.0 · 24.12.2026 · Homeoffice-Tage
 
 Arbeitstage zu Hause zählen jetzt als Ausgabe in der EÜR, auch wenn du neben einer Anstellung selbständig bist.

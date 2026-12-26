@@ -161,6 +161,7 @@ export const segmentLabels: Record<string, string> = {
   kalender: "Kalender",
   bankprofile: "Bankprofile",
   jahresabschluss: "Jahresabschluss",
+  steuererklaerung: "Steuererklärung",
   "ki-assistenten": "KI-Assistenten",
   system: "Datensicherung & System",
   bankabgleich: "Bankabgleich",
