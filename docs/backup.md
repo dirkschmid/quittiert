@@ -80,12 +80,29 @@ Alte Dateien löscht der Kurzbefehl nicht; die letzten paar reichen. quittiert z
 
 ## Wiederherstellen
 
-1. App stoppen (lokal) oder per `fly ssh console` auf den Server (Fly).
-2. Den Ordner `storage/` umbenennen (nicht löschen), das ZIP im Projektordner entpacken.
-3. App neu starten. Beim Start läuft die Migration mit eigener Sicherung vorab.
+Das geht in der App, auf jedem Server und ohne Zugriff auf dessen Dateien (Docker, Fly.io, Sliplane, NAS):
+
+1. **Einstellungen, Datensicherung & System, Sicherung zurückspielen.** Auf einem neuen Server legst du zuerst ein Passwort fest, dann steht derselbe Knopf auf der Seite „Einrichten“.
+2. Die ZIP-Datei auswählen, so wie sie ist. Verschlüsselte Sicherungen (`.zip.enc`) gehen direkt, quittiert fragt nach dem Passwort der Sicherung. Hat dein Browser das ZIP beim Laden entpackt (Safari), packst du den Ordner wieder ein, auch das erkennt quittiert.
+3. quittiert prüft Datenbank, Belege und Archiv und zeigt Sicherung und jetzigen Stand nebeneinander, auch welche Rechnungen in der Sicherung fehlen. Bis hierher ist nichts geändert.
+4. **Zurückspielen** bestätigen. Sicherungen aus älteren Versionen bringt quittiert dabei auf den aktuellen Stand. Stammt die Sicherung aus einer neueren Version, aktualisierst du zuerst die App.
+
+Der bisherige Stand bleibt auf dem Server (`storage/vorher/`) und steht an derselben Stelle in den Einstellungen. „Zurückholen“ macht das Zurückspielen rückgängig. quittiert löscht aufgehobene Stände nie von selbst, brauchst du einen nicht mehr, entfernst du ihn dort. Geht der Server mitten im Tausch aus, stellt der nächste Start den vorherigen Stand wieder her. Das Zurückspielen steht im Änderungsprotokoll der Datenbank. Passwort und Sicherung nach Zeitplan gehören nicht zur Sicherung und bleiben, wie sie auf dem Server sind.
+
+Auf dem Server braucht es kurz Platz für das Doppelte der Sicherung. Reicht er nicht, sagt quittiert das und ändert nichts.
+
+### Von Hand
+
+Nur nötig, wenn die App selbst nicht mehr startet, und nur mit Zugriff auf die Dateien (eigener Rechner oder Server ohne Docker):
+
+1. App stoppen.
+2. Den Ordner `storage/` umbenennen (nicht löschen), das ZIP im Projektordner entpacken. Nicht über die alten Dateien entpacken: Reste neben der Datenbank (`database.db-journal`) würden die neue beschädigen.
+3. App mit `npm start` starten. Dabei läuft die Migration mit eigener Sicherung vorab.
 4. Prüfen: Einstellungen, System zeigt „Alles bereit“, eine festgeschriebene Rechnung lässt sich als PDF öffnen (die Prüfsumme des Archivs stimmt).
 
-Ein automatischer Test (`src/features/system/__tests__/backup.db.test.ts`) spielt bei jedem Lauf der Tests eine Sicherung in eine leere Umgebung zurück und prüft Datenbank, Dateien und Prüfsummen.
+In Docker und auf Fly.io ist `storage/` ein eingehängter Datenträger und lässt sich nicht umbenennen. Startet die App dort nicht mehr, richte sie neu ein und spiel die Sicherung wie oben in der App zurück.
+
+Ein automatischer Test (`src/features/system/__tests__/backup.db.test.ts`) spielt bei jedem Lauf der Tests eine Sicherung in eine leere Umgebung zurück und prüft Datenbank, Dateien und Prüfsummen. `restore/__tests__/restore.db.test.ts` prüft das Zurückspielen in der App, auch aus einer älteren Version, mit falschem Passwort und mit Abbruch mittendrin.
 
 ## Updates und Migrationen
 

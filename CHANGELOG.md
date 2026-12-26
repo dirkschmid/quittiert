@@ -4,6 +4,13 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+**Neu**
+- **Sicherung zurückspielen** (Einstellungen › Datensicherung & System): Du wählst die ZIP-Datei, quittiert prüft sie und zeigt sie neben deinem jetzigen Stand, auch welche Rechnungen und Belege darin fehlen. Erst nach deiner Bestätigung werden die Daten getauscht. Dein bisheriger Stand bleibt aufgehoben, „Zurückholen“ macht alles rückgängig.
+- Das geht auch mit verschlüsselten Sicherungen, mit Sicherungen aus älteren Versionen und auf einem neuen Server, dort gleich beim Einrichten.
+
+**Behoben**
+- Die Anleitung zum Wiederherstellen verlangte Zugriff auf die Dateien des Servers. In Docker und auf Fly.io ging das so nicht.
+
 ## 0.114.0 · 26.12.2026 · Angebote am Handy gliedern
 
 Angebote mit Teilen und Abschnitten baust du jetzt auch am Handy, und die ganze App bedient sich einheitlicher.

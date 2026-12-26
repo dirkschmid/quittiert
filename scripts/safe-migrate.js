@@ -94,7 +94,47 @@ function hasPending(file) {
   }
 }
 
+/**
+ * Beim Zurückspielen einer Sicherung in der App (src/features/system/restore/restore.ts) ging der Server mitten im
+ * Tausch aus? Dann liegt noch der Merkzettel tausch.json da, und alles kommt an seinen alten Platz. Muss vor der
+ * Migration laufen, sonst entstünde hier eine leere Datenbank. Dieselben Regeln wie `rollBack` dort.
+ */
+function undoInterruptedRestore() {
+  const journalFile = path.join(storage ? path.resolve(storage) : path.resolve(process.cwd(), "storage"), "tausch.json");
+  if (!fs.existsSync(journalFile)) return;
+  let journal;
+  try {
+    journal = JSON.parse(fs.readFileSync(journalFile, "utf8"));
+  } catch {
+    // Halb geschrieben: Der Tausch hatte noch nicht begonnen
+    fs.rmSync(journalFile, { force: true });
+    return;
+  }
+  const move = (from, to) => {
+    fs.mkdirSync(path.dirname(to), { recursive: true });
+    try {
+      fs.renameSync(from, to);
+    } catch (e) {
+      if (e.code !== "EXDEV") throw e;
+      fs.rmSync(`${to}.teil`, { recursive: true, force: true });
+      fs.cpSync(from, `${to}.teil`, { recursive: true, preserveTimestamps: true });
+      fs.renameSync(`${to}.teil`, to);
+      fs.rmSync(from, { recursive: true, force: true });
+    }
+  };
+  for (const [from, to] of [...journal.into].reverse()) if (!fs.existsSync(from) && fs.existsSync(to)) move(to, from);
+  for (const [from, to] of [...journal.away].reverse()) {
+    if (!fs.existsSync(to)) continue;
+    fs.rmSync(from, { recursive: true, force: true });
+    move(to, from);
+  }
+  fs.rmSync(journal.old, { recursive: true, force: true });
+  fs.rmSync(journalFile, { force: true });
+  log("Das Zurückspielen einer Sicherung wurde unterbrochen. Der vorherige Stand ist wieder da.");
+}
+
 async function main() {
+  undoInterruptedRestore();
   const file = dbFile();
   if (process.argv.includes("--only-if-pending") && !hasPending(file)) {
     log("Datenbank ist aktuell, nichts zu tun.");

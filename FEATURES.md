@@ -146,6 +146,7 @@ Was quittiert heute kann, nach Bereichen. Wann etwas dazukam und was dabei zu be
 - **Anmeldung** mit Passwort (Einzelbenutzer), Schutz aller Seiten und Schnittstellen, Abmelden in der Sidebar.
 - **Versionsanzeige** in der Sidebar und unter *Einstellungen → Datensicherung & System* (Version, Build, Erstellungszeit).
 - **Datensicherung** per Klick (Datenbank, Belege, Archiv als ZIP) und Systemzustand unter *Einstellungen → Datensicherung & System*.
+- **Sicherung zurückspielen** in der App, auch verschlüsselt, aus älteren Versionen und auf einem neuen Server: Vergleich mit dem jetzigen Stand vorher, Rückgängig danach.
 - **Automatisierte Tests:** Unit- und Integrationstests (Vitest), End-to-End-Durchläufe (Playwright), darunter „Erste zehn Minuten“ gegen eine frische Installation ohne Passwort und ohne Daten, CI auf GitHub.
 - **Sanfte Bewegung:** Seitenwechsel, Platzhalter zu Inhalt, Dashboard, Kopieren, Tab-Leiste am Handy. Ruhig und kurz (120 bis 300 ms), ohne neue Bibliothek, mit Rücksicht auf „weniger Bewegung“ im Betriebssystem.
 - **Barrierefreiheit:** Jede Hauptseite wird in der CI nach WCAG 2.2 AA geprüft (axe), hell und dunkel, Desktop und Smartphone.

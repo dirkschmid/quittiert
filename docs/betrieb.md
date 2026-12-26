@@ -47,6 +47,7 @@ storage/uploads/receipts/     Original-Belege, JJJJ/MM/<uuid>.<ext>
 storage/uploads/logos/        Logos der Dokumentvorlagen, <sha256>.png|jpg
 storage/archive/              festgeschriebene Rechnungen als PDF/XML (GoBD), JJJJ/<nummer>.<ext>
 storage/cache/                wiederherstellbar, z. B. OCR-Sprachpakete
+storage/vorher/               Stände vor dem Zurückspielen einer Sicherung
 ```
 
 - **Pfade relativ zum Projektordner:** Die Prisma-CLI löst `file:`-URLs hier relativ zu `prisma.config.ts` auf, die App relativ zum Arbeitsverzeichnis. Beides ist der Projektordner, deshalb `./storage/...` und nicht `../storage/...`.

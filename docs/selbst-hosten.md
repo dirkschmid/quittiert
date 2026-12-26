@@ -40,6 +40,7 @@ Alle Daten liegen im Docker-Volume `quittiert-daten`: die Datenbank, deine Beleg
 
 - **Von Hand:** *Einstellungen › Datensicherung & System › Backup herunterladen* erzeugt eine ZIP-Datei mit allem. Lege sie an einem zweiten Ort ab (USB-Stick, anderes Gerät, Cloud-Speicher deiner Wahl).
 - **Automatisch** (für Fortgeschrittene): nächtlicher, verschlüsselter Abruf über GitHub oder auf ein NAS, siehe [`backup.md`](./backup.md).
+- **Zurückspielen:** an derselben Stelle mit **Sicherung zurückspielen**, auf einem neuen Gerät schon auf der Seite „Einrichten“. Mehr dazu in [`backup.md`](./backup.md#wiederherstellen).
 - quittiert erinnert dich im Dashboard, wenn die letzte Sicherung älter als drei Tage ist.
 
 Rechnungen musst du 8 Jahre aufbewahren, Bücher und Jahresabschlüsse 10 Jahre. Eine Sicherung auf demselben Gerät reicht dafür nicht.

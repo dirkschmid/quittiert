@@ -37,6 +37,8 @@ test("Erste zehn Minuten: Einrichtung bis zur ersten Rechnung", async ({ page })
   // ── Einrichtungsassistent (E5): alles führt dorthin, bis Firmendaten da sind ──
   await expect(page).toHaveURL(/\/einrichten$/);
   await expect(page.getByRole("heading", { level: 1, name: "Einrichten" })).toBeVisible();
+  // Umzug auf einen neuen Server: Die Sicherung lässt sich zurückspielen, ohne erst alles auszufüllen
+  await expect(page.getByRole("button", { name: "Sicherung zurückspielen" })).toBeVisible();
   await page.goto("/rechnungen/neu");
   await expect(page).toHaveURL(/\/einrichten$/);
   await shot(page, "einrichten-firma");
