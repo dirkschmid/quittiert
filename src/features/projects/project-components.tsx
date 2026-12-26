@@ -1,5 +1,6 @@
 "use client";
 
+import { HeaderAction } from "@/components/header-action";
 import { useFieldErrors } from "@/hooks/use-field-errors";
 import { Meter, meterText, quotaTone } from "@/components/ui/meter";
 import { GuideLink } from "@/features/guides/guide-link";
@@ -132,7 +133,7 @@ export function BudgetProgress({
           {fmt(used)} von {fmt(budget)}
           {/* Herkunft nennen, sonst wirkt ein Budget ohne Eingabe im Projektdialog rätselhaft */}
           {project.budgetFrom.length > 0 && <> laut Angebot</>}
-          {progress < 1 && <> · noch {fmt(budget - used)}</>}
+          {progress < 1 && <> · <span className="whitespace-nowrap">noch {fmt(budget - used)}</span></>}
         </span>
         <span className={cn("num shrink-0 font-semibold whitespace-nowrap", meterText(tone))}>
           {pct} %
@@ -198,11 +199,11 @@ export function ProjectCard({
           <div className="min-w-0 flex-1">
             <Link
               href={`/projekte/${project.id}`}
-              className="block max-w-full truncate text-left text-sm font-semibold after:absolute after:inset-0 hover:underline"
+              className="block max-w-full md:truncate text-left text-sm font-semibold after:absolute after:inset-0 hover:underline"
             >
               {project.name}
             </Link>
-            <p className="truncate text-xs text-muted-foreground">
+            <p className="text-xs md:truncate text-muted-foreground">
               {project.customerName}
             </p>
           </div>
@@ -632,12 +633,11 @@ export function ProjectsBoard({
             Budget
           </span>
         )}
-        <Button
-          className="ml-auto h-9 px-3.5 max-md:hidden"
-          onClick={() => setDialog(newProjectState(onlyCustomer))}
-        >
-          <Plus /> Neues Projekt
-        </Button>
+        <HeaderAction slot="projekte">
+          <Button onClick={() => setDialog(newProjectState(onlyCustomer))}>
+            <Plus /> Neues Projekt
+          </Button>
+        </HeaderAction>
       </div>
       {visible.length === 0 ? (
         <Card className="py-0 shadow-none">
@@ -659,7 +659,7 @@ export function ProjectsBoard({
             </EmptyHeader>
             <EmptyContent>
               <Button
-                size="sm"
+                variant="outline"
                 onClick={() =>
                   setDialog(newProjectState(onlyCustomer))
                 }

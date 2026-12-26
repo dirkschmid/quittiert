@@ -228,8 +228,8 @@ export function BillTimeDialog({ ctx, initialCustomerId, smallBusiness, onInsert
                     <label className="flex cursor-pointer items-start gap-2.5 px-3 py-2 hover:bg-accent/40">
                       <Checkbox className="mt-0.5" checked={selected.has(e.id)} onCheckedChange={() => toggle(e.id)} />
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm">{e.description}</p>
-                        <p className="num truncate text-xs text-muted-foreground">
+                        <p className="md:truncate text-sm">{e.description}</p>
+                        <p className="num md:truncate text-xs text-muted-foreground">
                           {formatDate(e.date)}
                           {e.serviceTitle && ` · ${e.serviceTitle}`}
                           {e.projectName && ` · ${e.projectName}`}
@@ -252,7 +252,7 @@ export function BillTimeDialog({ ctx, initialCustomerId, smallBusiness, onInsert
                 {lines.map((l, i) => (
                   <li key={i} className="px-3 py-2">
                     <div className="flex justify-between gap-3">
-                      <p className="truncate text-sm font-medium">{l.title}</p>
+                      <p className="md:truncate text-sm font-medium">{l.title}</p>
                       <p className="num shrink-0 text-sm">{formatCurrency(Math.round(l.quantity * l.unitPrice * 100) / 100)}</p>
                     </div>
                     <p className="num text-xs text-muted-foreground">

@@ -1,11 +1,13 @@
 import { Suspense } from "react";
 import { PageHeader } from "@/components/page-header";
-import { SettingsFrame, SettingsNav } from "@/features/settings/settings-nav";
+import { SettingsFrame, SettingsHeader, SettingsNav } from "@/features/settings/settings-nav";
 
 export default function SettingsLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <PageHeader title="Einstellungen" description="Einmal einrichten, dann stimmen alle Dokumente von selbst." />
+      <Suspense fallback={<PageHeader title="Einstellungen" description="Einmal einrichten, dann stimmen alle Dokumente von selbst." />}>
+        <SettingsHeader />
+      </Suspense>
       <SettingsFrame
         nav={
           <Suspense fallback={<div className="mb-6 h-11" />}>

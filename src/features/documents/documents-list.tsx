@@ -190,7 +190,8 @@ export function DocumentsList({ kind, rows, exportSlot }: { kind: DocumentKind; 
                 sum={g.sum !== null ? formatCurrency(g.sum) : undefined}
                 tone={meta.tone}
                 icon={meta.icon}
-                defaultOpen={!meta.collapsed || filter !== "ALL" || !!q}
+                // Steht nur eine Gruppe da, wäre zugeklappt eine leere Seite
+                defaultOpen={!meta.collapsed || groups.length === 1 || filter !== "ALL" || !!q}
               >
                 {g.rows.map((r) => (
                   <DocumentRow key={r.id} row={r} group={g.id} kind={kind} base={base} icon={Icon} onRemoved={(id) => setRemoved((prev) => new Set(prev).add(id))} />
@@ -223,8 +224,8 @@ function DocumentRow({ row: r, group, kind, base, icon, onRemoved }: { row: Docu
   const partial = kind === "INVOICE" && active && r.paid > 0;
 
   const subtitle = (
-    <span className="flex items-center gap-2">
-      <span className="truncate">{r.buyerName}</span>
+    <span className="flex items-center gap-x-2 max-md:flex-wrap">
+      <span className="md:truncate">{r.buyerName}</span>
       {r.eInvoice && <Landmark className="size-3.5 shrink-0" aria-label="E-Rechnung / Leitweg-ID" />}
       {r.cancelledBy && (
         <span className="num inline-flex shrink-0 items-center gap-1 text-xs">

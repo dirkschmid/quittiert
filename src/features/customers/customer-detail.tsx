@@ -41,26 +41,26 @@ export function CustomerDetail({ customer: c, projects, history, showProjects = 
         back={{ href: "/kunden", label: "Zurück zu den Kunden" }}
         description={[c.customerNumber, c.city].filter(Boolean).join(" · ")}
         actions={
-          <>
-            <Button variant="outline" onClick={() => setEditOpen(true)}>
-              <Pencil /> Bearbeiten
-            </Button>
-            {/* Dafür kommt man her: gleich mit diesem Kunden weiterarbeiten */}
-            {!c.archivedAt && (
-              <>
-                <Button variant="outline" asChild>
-                  <Link href={`/angebote/neu?kunde=${c.id}`}>
-                    <Plus /> Angebot erstellen
-                  </Link>
-                </Button>
-                <Button asChild>
-                  <Link href={`/rechnungen/neu?kunde=${c.id}`}>
-                    <Plus /> Rechnung schreiben
-                  </Link>
-                </Button>
-              </>
-            )}
-          </>
+          <Button variant="outline" onClick={() => setEditOpen(true)}>
+            <Pencil /> Bearbeiten
+          </Button>
+        }
+        // Dafür kommt man her: gleich mit diesem Kunden weiterarbeiten
+        bar={
+          !c.archivedAt && (
+            <>
+              <Button variant="outline" asChild>
+                <Link href={`/angebote/neu?kunde=${c.id}`}>
+                  <Plus /> Angebot erstellen
+                </Link>
+              </Button>
+              <Button asChild>
+                <Link href={`/rechnungen/neu?kunde=${c.id}`}>
+                  <Plus /> Rechnung schreiben
+                </Link>
+              </Button>
+            </>
+          )
         }
       />
       {c.archivedAt && (
@@ -134,7 +134,7 @@ export function CustomerDetail({ customer: c, projects, history, showProjects = 
                       <Link href={`/projekte/${p.id}`} className="block space-y-2 px-3 py-2.5 outline-none hover:bg-accent/40 focus-visible:bg-accent/60">
                         <span className="flex items-center gap-2">
                           <span className="size-2.5 shrink-0 rounded-full" style={{ background: p.color }} aria-hidden />
-                          <span className="flex-1 truncate text-sm font-medium">{p.name}</span>
+                          <span className="min-w-0 flex-1 text-sm md:truncate font-medium">{p.name}</span>
                           <ProjectStatusBadge status={p.status} />
                         </span>
                         <BudgetProgress project={p} compact />
@@ -148,6 +148,9 @@ export function CustomerDetail({ customer: c, projects, history, showProjects = 
           )}
         </div>
       </div>
+
+      {/* Platz für die feste Leiste am Handy */}
+      {!c.archivedAt && <div className="h-14 md:hidden" aria-hidden />}
 
       <CustomerDialog open={editOpen} onOpenChange={setEditOpen} customer={c} />
       <ProjectDialog state={projectDialog} customers={[{ id: c.id, name }]} onClose={() => setProjectDialog(null)} />

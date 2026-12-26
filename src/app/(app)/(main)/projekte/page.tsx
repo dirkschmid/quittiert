@@ -18,7 +18,7 @@ async function Content() {
 export default function Page() {
   return (
     <>
-      <PageHeader title="Projekte" description="Stunden, Budget und was ein Projekt wirklich einbringt." />
+      <PageHeader slot="projekte" title="Projekte" description="Stunden, Budget und was ein Projekt wirklich einbringt." />
       <Reveal
         fallback={
           <div className="space-y-4">

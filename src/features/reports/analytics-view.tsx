@@ -135,7 +135,7 @@ function CustomersCard({ data, periodLabel, onOpen }: { data: AnalyticsData; per
                     }
                   >
                     <span className="flex items-baseline justify-between gap-3">
-                      <span className="min-w-0 truncate text-sm font-medium">{r.name}</span>
+                      <span className="min-w-0 md:truncate text-sm font-medium">{r.name}</span>
                       <span className="num shrink-0 text-sm font-semibold">{formatCurrency(r.net)}</span>
                     </span>
                     <Bar value={r.share} />
@@ -206,7 +206,7 @@ function ExpensesCard({ data, periodLabel, onOpen }: { data: AnalyticsData; peri
                     }
                   >
                     <span className="flex items-baseline justify-between gap-3">
-                      <span className="min-w-0 truncate text-sm font-medium">{r.label}</span>
+                      <span className="min-w-0 md:truncate text-sm font-medium">{r.label}</span>
                       <span className="num shrink-0 text-sm font-semibold">{formatCurrency(r.amount)}</span>
                     </span>
                     <Bar value={r.share} className="bg-muted-foreground/50" />
@@ -250,8 +250,8 @@ function ProjectsCard({ data }: { data: AnalyticsData }) {
                 <RowButton href={`/projekte/${r.id}`}>
                 <span className="flex items-baseline justify-between gap-3">
                   <span className="min-w-0">
-                    <span className="block truncate text-sm font-medium">{r.name}</span>
-                    <span className="block truncate text-xs text-muted-foreground">{r.customerName}</span>
+                    <span className="block md:truncate text-sm font-medium">{r.name}</span>
+                    <span className="block md:truncate text-xs text-muted-foreground">{r.customerName}</span>
                   </span>
                   <span className="num shrink-0 text-right">
                     {r.rate != null ? (
@@ -311,8 +311,8 @@ function QuotesCard({ data, onOpen }: { data: AnalyticsData; onOpen: Open }) {
                 >
                   <span className="flex items-baseline justify-between gap-3">
                     <span className="min-w-0">
-                      <span className="num block truncate text-sm font-medium">{q.number}</span>
-                      <span className="block truncate text-xs text-muted-foreground">{[q.subject, q.customerName].filter(Boolean).join(" · ")}</span>
+                      <span className="num block md:truncate text-sm font-medium">{q.number}</span>
+                      <span className="block md:truncate text-xs text-muted-foreground">{[q.subject, q.customerName].filter(Boolean).join(" · ")}</span>
                     </span>
                     <span className="num shrink-0 text-right text-sm">
                       <span className="font-semibold">{formatCurrency(q.invoicedNet)}</span>

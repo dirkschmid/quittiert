@@ -1,4 +1,5 @@
 import { BackButton } from "@/components/back-button";
+import { cn } from "@/lib/utils";
 import { CrumbName } from "./layout/crumb-name";
 import { SectionTabs, type SectionTab } from "./section-tabs";
 
@@ -15,6 +16,8 @@ export function PageHeader({
   sections,
   crumb,
   back,
+  bar,
+  slot,
 }: {
   title: string;
   description?: React.ReactNode;
@@ -24,6 +27,10 @@ export function PageHeader({
   crumb?: string;
   /** Detailseiten: Pfeil zurück zur Liste, wie bei Rechnungen und Belegen („Zurück zu den Kunden“) */
   back?: { href: string; label: string };
+  /** Detailseiten: Hauptaktion und ihre Nachbarn. Am Handy eine feste Leiste über der Tab-Leiste (§7a), sonst neben `actions` */
+  bar?: React.ReactNode;
+  /** Platz für eine Hauptaktion, die erst mit den Daten kommt, siehe `<HeaderAction>` */
+  slot?: string;
 }) {
   const head = (
     <div className={sections ? "flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between" : "mb-8 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between"}>
@@ -37,7 +44,21 @@ export function PageHeader({
           {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
         </div>
       </div>
-      {actions && <div className="flex shrink-0 flex-wrap items-center gap-2 action-row action-row-even">{actions}</div>}
+      {(actions || bar) && (
+        <div className={cn("flex shrink-0 flex-wrap items-center gap-2", !bar && "action-row action-row-even")}>
+          {actions}
+          {bar && (
+            <div className="flex items-center gap-2 max-md:fixed max-md:inset-x-0 max-md:bottom-[calc(4.75rem+env(safe-area-inset-bottom))] max-md:z-20 max-md:border-t max-md:bg-background/95 max-md:px-3 max-md:py-2 max-md:backdrop-blur max-md:*:h-11 max-md:*:flex-1">
+              {bar}
+            </div>
+          )}
+        </div>
+      )}
+      {slot && (
+        <div className="shrink-0 empty:hidden max-md:hidden">
+          <div data-header-slot={slot} className="flex items-center gap-2" />
+        </div>
+      )}
     </div>
   );
   if (!sections) return head;

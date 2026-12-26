@@ -132,7 +132,7 @@ function DiffSheet({ open, onClose, data }: { open: boolean; onClose: () => void
                 {c.entries.map((e, i) => (
                   <li key={`${e.href}-${i}`} className="flex items-center gap-3 px-3 py-2.5">
                     <span className="min-w-0 flex-1">
-                      <Link href={e.href} className="block truncate font-medium underline-offset-2 hover:underline">
+                      <Link href={e.href} className="block md:truncate font-medium underline-offset-2 hover:underline">
                         {e.title}
                       </Link>
                       <span className="text-xs text-muted-foreground">

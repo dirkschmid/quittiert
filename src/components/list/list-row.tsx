@@ -59,11 +59,11 @@ export function ListRow({
             {title}
           </Link>
         ) : (
-          <button type="button" onClick={onOpen} className={cn(stretched, "max-w-full truncate text-left")}>
+          <button type="button" onClick={onOpen} className={cn(stretched, "max-w-full text-left md:truncate")}>
             {title}
           </button>
         )}
-        {subtitle && <div className="mt-0.5 truncate text-sm text-muted-foreground">{subtitle}</div>}
+        {subtitle && <div className="mt-0.5 text-sm md:truncate text-muted-foreground">{subtitle}</div>}
       </div>
       {amount !== undefined && (
         <div className="order-2 ml-auto text-right sm:order-4 sm:ml-0 sm:min-w-24 xl:min-w-28">

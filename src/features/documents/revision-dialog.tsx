@@ -78,7 +78,7 @@ export function ReplaceDialog({
                     <span className="num font-medium">{c.number}</span>
                     <StatusBadge status={c.status as DocumentStatusKey} kind="QUOTE" />
                   </span>
-                  <span className="block truncate text-xs text-muted-foreground">
+                  <span className="block md:truncate text-xs text-muted-foreground">
                     vom <span className="num">{formatDate(c.issueDate)}</span>
                     {c.subject && <> · {c.subject}</>}
                   </span>

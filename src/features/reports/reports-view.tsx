@@ -389,7 +389,7 @@ function VatReturnCard({ data, onOpen, year, code }: { data: ReportsData; onOpen
               {data.undecidedReverseCharge.map((r) => (
                 <li key={r.id}>
                   <Link href={`/belege/${r.id}`} className="flex min-h-11 items-center gap-2 rounded-md outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring">
-                    <span className="min-w-0 flex-1 truncate font-medium">{r.supplier}</span>
+                    <span className="min-w-0 flex-1 md:truncate font-medium">{r.supplier}</span>
                     <span className="num text-muted-foreground">{formatDate(r.date)}</span>
                     <ChevronRight className="size-4 shrink-0" aria-hidden />
                   </Link>

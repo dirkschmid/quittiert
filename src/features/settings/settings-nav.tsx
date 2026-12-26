@@ -1,23 +1,32 @@
 "use client";
 
 import Link from "next/link";
+import { ChevronDown } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
+import { PageHeader } from "@/components/page-header";
 import { leavePage } from "@/components/unsaved-changes";
 import { cn } from "@/lib/utils";
 
 const ITEMS = [
-  { href: "/einstellungen", label: "Unternehmen" },
-  { href: "/einstellungen/steuern", label: "Steuern" },
-  { href: "/einstellungen/dokumente", label: "Dokumente & Nummern" },
-  { href: "/einstellungen/arbeitsweise", label: "Wie du arbeitest" },
-  { href: "/vorlagen", label: "Layouts" },
-  { href: "/einstellungen/leistungen", label: "Leistungskatalog" },
-  { href: "/einstellungen/textbausteine", label: "Textbausteine" },
-  { href: "/einstellungen/kalender", label: "Kalender" },
-  { href: "/einstellungen/bankprofile", label: "Bankprofile" },
-  { href: "/einstellungen/ki-assistenten", label: "KI-Assistenten" },
-  { href: "/einstellungen/system", label: "Datensicherung & System" },
+  { href: "/einstellungen", label: "Unternehmen", description: "Wer du bist und wohin deine Kunden überweisen. Steht so auf jeder Rechnung." },
+  { href: "/einstellungen/steuern", label: "Steuern", description: "Mit oder ohne Umsatzsteuer, und wie viel du für die Steuer zurücklegst." },
+  { href: "/einstellungen/dokumente", label: "Dokumente & Nummern", description: "Womit neue Angebote und Rechnungen starten und wie sie nummeriert sind." },
+  { href: "/einstellungen/arbeitsweise", label: "Wie du arbeitest", description: "Welche Bereiche du brauchst und wie du deine Zeit abrechnest." },
+  { href: "/vorlagen", label: "Layouts", description: "So sehen deine Angebote und Rechnungen aus." },
+  { href: "/einstellungen/leistungen", label: "Leistungskatalog", description: "Was du immer wieder anbietest, mit Preis und Einheit." },
+  { href: "/einstellungen/textbausteine", label: "Textbausteine", description: "Sätze, die du in Angeboten und Rechnungen immer wieder brauchst." },
+  { href: "/einstellungen/kalender", label: "Kalender", description: "Fristen und Fälligkeiten in deinem eigenen Kalender." },
+  { href: "/einstellungen/bankprofile", label: "Bankprofile", description: "Kontoauszüge, deren Spalten du quittiert einmal erklärt hast." },
+  { href: "/einstellungen/ki-assistenten", label: "KI-Assistenten", description: "Angebote und Rechnungen von einem Assistenten vorbereiten lassen." },
+  { href: "/einstellungen/system", label: "Datensicherung & System", description: "Deine Daten sichern und sehen, ob alles läuft." },
 ];
+
+/** Seitenkopf der Einstellungen: heißt wie der gewählte Bereich, damit man auch nach dem Scrollen im Menü weiß, wo man ist. */
+export function SettingsHeader() {
+  const pathname = usePathname();
+  const current = ITEMS.find((i) => i.href === pathname) ?? ITEMS[0];
+  return <PageHeader title={current.label} description={current.description} slot="einstellungen" />;
+}
 
 /**
  * Bereiche der Einstellungen. Desktop: Seitenmenü links (so viele Bereiche passen nicht als Reiter in eine Zeile).
@@ -32,8 +41,9 @@ export function SettingsNav() {
     <>
       <div className="mb-6 grid gap-1.5 lg:hidden">
         <label htmlFor="settings-section" className="text-xs font-medium text-muted-foreground">
-          Bereich
+          Bereich der Einstellungen
         </label>
+        <div className="relative">
         <select
           id="settings-section"
           value={current}
@@ -41,7 +51,7 @@ export function SettingsNav() {
             const href = e.target.value;
             leavePage(() => router.push(href));
           }}
-          className="h-11 w-full rounded-lg border border-input bg-card px-3 text-base font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="h-11 w-full appearance-none rounded-lg border border-input bg-card pr-10 pl-3 text-base font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           {ITEMS.map((i) => (
             <option key={i.href} value={i.href}>
@@ -49,6 +59,8 @@ export function SettingsNav() {
             </option>
           ))}
         </select>
+        <ChevronDown className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+        </div>
       </div>
       <nav aria-label="Bereiche der Einstellungen" className="hidden lg:sticky lg:top-24 lg:block">
         <ul className="space-y-0.5">

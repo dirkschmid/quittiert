@@ -105,7 +105,7 @@ async function ScheduledBackup() {
     <Card className="shadow-none">
       <CardHeader>
         <CardTitle>Sicherung nach Zeitplan</CardTitle>
-        <CardDescription>Datenbank, Belege, Logos und Archiv regelmäßig in einen eigenen Ordner, ohne dass du daran denken musst.</CardDescription>
+        <CardDescription>Sichert alles regelmäßig in einen eigenen Ordner, ohne dass du daran denken musst.</CardDescription>
       </CardHeader>
       <CardContent>
         {isDemo() ? (
@@ -165,8 +165,7 @@ async function ExternalBackup() {
           <dd className="num">{when(status.lastDownloadAt)}</dd>
         </dl>
         <p className="text-xs text-muted-foreground">
-          Die App warnt auf dem Dashboard, wenn die letzte Sicherung älter als {STALE_DAYS} Tage ist. Für die technische Einrichtung und Wiederherstellung:{" "}
-          <code>docs/backup.md</code>.
+          Ist die letzte Sicherung älter als {STALE_DAYS} Tage, warnt dich das Dashboard.
         </p>
       </CardContent>
     </Card>
@@ -184,7 +183,7 @@ export default function Page() {
         <CardHeader>
           <CardTitle>Datensicherung</CardTitle>
           <CardDescription>
-            Datenbank, Belege, Logos und das GoBD-Archiv in einer ZIP-Datei, zum Wiederherstellen gedacht. Zum Aufbewahren und Durchsehen, sortiert nach Einnahmen und Ausgaben:{" "}
+            Alles aus quittiert in einer ZIP-Datei, falls der Server ausfällt oder du umziehst. Zum Nachsehen und Weitergeben gibt es das{" "}
             <Link href="/berichte" className="font-medium text-foreground underline-offset-2 hover:underline">
               Steuer-Paket unter Berichte
             </Link>
@@ -199,7 +198,7 @@ export default function Page() {
           </Button>
           <div className="space-y-1 text-xs text-muted-foreground">
             <p className="font-medium text-foreground">Wiederherstellen</p>
-            <p>Server stoppen, den Ordner <code>storage/</code> umbenennen, das ZIP im Projektordner entpacken und den Server neu starten. Die Anleitung liegt auch als LIESMICH im ZIP.</p>
+            <p>Wie du eine Sicherung zurückspielst, steht Schritt für Schritt in der Datei LIESMICH im ZIP.</p>
             <p>Bewahre Sicherungen an einem zweiten Ort auf. Rechnungen und Belege musst du 8 Jahre aufheben, Bücher und Aufzeichnungen 10 Jahre.</p>
           </div>
         </CardContent>

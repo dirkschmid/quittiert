@@ -15,10 +15,11 @@ export const metadata: Metadata = { title: "Abos" };
 async function Content() {
   await connection();
   const [rows, due] = await Promise.all([listRecurring(), countDueRecurring()]);
+  const create = rows.length === 0 ? <NewRecurringDialog first sources={await listRecurringSources()} /> : undefined;
   return (
     <div className="space-y-6">
       <RecurringDueBanner count={due} showLink={false} />
-      <RecurringView rows={rows} />
+      <RecurringView rows={rows} create={create} />
     </div>
   );
 }

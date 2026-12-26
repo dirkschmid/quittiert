@@ -58,7 +58,8 @@ async function ListContent({ kind }: { kind: DocumentKind }) {
   await connection();
   const [rows, company] = await Promise.all([listDocuments(kind), getCompanySettings()]);
   const exportSlot =
-    kind === "INVOICE" ? <DatevExportDialog art="rechnungen" datevConfigured={!!(company?.datevConsultantNumber && company?.datevClientNumber)} /> : undefined;
+    // Nur wer Daten an eine Kanzlei gibt, braucht das hier (§2)
+    kind === "INVOICE" && company?.datevConsultantNumber && company.datevClientNumber ? <DatevExportDialog art="rechnungen" /> : undefined;
   if (kind === "QUOTE")
     return (
       <>

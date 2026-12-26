@@ -4,6 +4,17 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+**Verbessert**
+- **Hauptaktion immer am selben Platz:** „Kunde anlegen“, „Neues Projekt“, „Fahrt erfassen“ und die Knöpfe im Leistungskatalog und bei den Textbausteinen stehen am großen Bildschirm oben rechts, wie „Rechnung schreiben“. Auf Kunden- und Projektseiten liegen die Hauptaktionen am Handy unten beim Daumen.
+- **Namen werden am Handy nicht mehr abgeschnitten**, sondern brechen um: Kunden, Projekte, Leistungen, Zeiten und Auswertungen.
+- **Einstellungen:** Jede Seite trägt den Namen ihres Bereichs. Die Texte zu Datensicherung und Bankprofilen kommen ohne Technik aus.
+- **DATEV-Export** erscheint bei Rechnungen und Belegen erst, wenn du unter Einstellungen › Steuern Berater- und Mandantennummer eingetragen hast.
+- **Belege:** Ist alles bezahlt, steht die Liste offen statt zugeklappt. Dasselbe gilt für Rechnungen und Angebote mit nur einer Gruppe.
+- Zurück-Knopf in der Hilfe und beim Hochladen von Belegen. Leere Seiten bei Abos und Bankprofilen führen direkt weiter. Die Suche zeigt am Handy keine Tastenkürzel mehr.
+
+**Behoben**
+- Eine Adresse, die es nicht gibt, zeigte eine leere englische Seite. Jetzt steht dort auf Deutsch, was los ist, und ein Knopf führt zum Dashboard.
+
 ## 0.113.0 · 26.12.2026 · Abschläge ohne Zahlungsplan
 
 Abschläge gehen jetzt bei jedem Angebot, und nach Storno und Korrektur stimmt die Abrechnung am Angebot wieder.
