@@ -76,3 +76,25 @@ export function sectionProgress(structure: DocumentStructure, items: DraftItem[]
 /** Ampel für Kontingente: bis 80 % Akzent, ab 80 % Achtung, über 100 % überschritten */
 export type WatchTone = "ok" | "near" | "over";
 export const watchTone = (billed: number, planned: number): WatchTone => (planned <= 0 ? "ok" : billed > planned + 1e-9 ? "over" : billed >= planned * 0.8 ? "near" : "ok");
+
+/**
+ * Sind alle beauftragten einmaligen Leistungen abgerechnet? Pauschalen zu 100 %, Aufwand bis zum Kontingent (bei
+ * Spannen die Obergrenze, mit `lower` die untere Menge), alles andere, sobald es in einer Rechnung steht. Abschläge
+ * gehören nicht in `invoices`. Nicht beauftragte Optionen und laufende Kosten bleiben außen vor.
+ */
+export function allBilled(structure: DocumentStructure | null, items: DraftItem[], invoices: { lines: InvoiceLine[] }[], accepted: Set<string>, opts: { lower?: boolean } = {}): boolean {
+  const progress = structure ? sectionProgress(structure, items, invoices) : new Map<string, SectionProgress>();
+  const sections = new Map(allSections(structure).map(({ section }) => [section.key, section]));
+  const quantity = (it: DraftItem) => Number(it.quantity.replace(/\./g, "").replace(",", ".")) || 0;
+  return items.every((it) => {
+    const section = sections.get(it.section);
+    if (section?.cycle || (section?.option && !accepted.has(section.key))) return true;
+    const p = progress.get(it.section);
+    if (p?.flat && p.flatNet > 0) return p.share >= 100;
+    if (p?.unit) {
+      const target = opts.lower ? r2(items.filter((x) => x.section === it.section && x.unitCode === p.unit).reduce((s, x) => s + quantity(x), 0)) : p.planned;
+      return p.billed > 0 && p.billed >= target;
+    }
+    return invoices.some((x) => x.lines.some((l) => l.section === it.section));
+  });
+}

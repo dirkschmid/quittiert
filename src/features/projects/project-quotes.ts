@@ -40,8 +40,8 @@ export type ProjectQuote = {
   /** Kontingente der Aufwand-Abschnitte (ohne laufende Kosten) mit Abrechnungsstand */
   sections: QuoteSectionState[];
   budget: { type: "HOURS" | "AMOUNT"; value: number } | null;
-  /** Zahlungsplan des Angebots: Stand („2 von 3 Abschlägen gestellt“) und fällige Abschläge; null = ohne Plan */
-  plan: { text: string; due: number; done: boolean } | null;
+  /** Abschläge zum Angebot: Stand („2 von 3 Abschlägen gestellt“) und fällige laut Zahlungsplan; null = ohne Plan und ohne Abschläge */
+  plan: { text: string; due: number; done: boolean; planned: boolean } | null;
   /** Abschnitte, deren Zeit nicht ins Stundenbudget zählt: Tagessätze (wenn das Angebot auch Stunden hat) und Pauschalen */
   outsideBudget: string[];
   /** Pauschal-Abschnitte (ohne Optionen): Zeit darauf ist wählbar, aber immer intern */
@@ -101,7 +101,7 @@ export async function quotesByProject(projectIds: string[]): Promise<Map<string,
     const budget = !binding ? null : hours > 0 ? { type: "HOURS" as const, value: hours } : net > 0 ? { type: "AMOUNT" as const, value: net } : null;
     const list = out.get(q.projectId!) ?? [];
     const paymentPlan = draft.structure?.paymentPlan;
-    const plan = paymentPlan ? planStatus(paymentPlan, q.derivedDocuments.map((d) => ({ installmentKind: d.installmentKind, installmentNo: d.installmentNo, finalized: !!d.finalizedAt })), todayInput()) : null;
+    const plan = paymentPlan || q.derivedDocuments.some((d) => d.installmentKind) ? { ...planStatus(paymentPlan ?? null, q.derivedDocuments.map((d) => ({ installmentKind: d.installmentKind, installmentNo: d.installmentNo, finalized: !!d.finalizedAt })), todayInput()), planned: !!paymentPlan } : null;
     list.push({ id: q.id, number: q.number, title: q.subject || q.number || "Angebot", status: q.status, issueDate: q.issueDate.toISOString().slice(0, 10), binding, sections, budget, outsideBudget, flatSections, plan });
     out.set(q.projectId!, list);
   }

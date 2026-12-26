@@ -4,6 +4,16 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+**Neu**
+- **Abschlag ohne Zahlungsplan:** In jedem festgeschriebenen Angebot steht jetzt die Karte „Abschläge“. „Abschlag stellen“ fragt nach Prozent oder Betrag und Anlass, zeigt, was vom Angebot offen bleibt, und legt den Rechnungsentwurf an.
+- **Weitere Abschläge** neben dem Zahlungsplan, und geplante lassen sich beim Stellen anpassen.
+- **Stand auf einen Blick:** Das Angebot zeigt je Abschlag, ob er offen, überfällig oder bezahlt ist, und die Summen gestellt, bezahlt und offen.
+
+**Behoben**
+- Eine stornierte und korrigierte Abschlagsrechnung verlor die Verbindung zum Angebot, die Schlussrechnung zog sie nicht ab. Jetzt bleibt sie verknüpft. Korrekturen aus früheren Versionen bleiben ohne Verknüpfung, prüf dort die Abzüge in der Schlussrechnung.
+- Gibt es Abschläge, rechnet „Abrechnen“ nicht mehr versehentlich den ganzen Rest ab, ohne sie abzuziehen. quittiert verweist dann auf die Schlussrechnung.
+- Eine korrigierte Rechnung nannte ihre stornierte Vorgängerin „Angebot“ und verlinkte ins Leere.
+
 ## 0.112.0 · 26.12.2026 · Ausfüllhilfe für die Steuererklärung
 
 Wer die Steuer selbst macht, sieht jetzt Zeile für Zeile, welche Zahl bei ELSTER wohin gehört.

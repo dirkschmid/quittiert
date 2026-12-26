@@ -27,7 +27,7 @@ import { draftItemsToCalc } from "./mappers";
 import type { DocumentStructure, QuoteSection } from "./structure";
 import type { DraftItem } from "./types";
 
-type InvoiceRef = { id: string; number: string | null; sections: string[]; lines: InvoiceLine[] };
+type InvoiceRef = { id: string; number: string | null; installmentKind: string | null; sections: string[]; lines: InvoiceLine[] };
 type Row = { key: string; title: string; count: number; net: number; estimates: number; invoicedIn: InvoiceRef[]; option: boolean; cycle: QuoteSection["cycle"] };
 
 const SKIP = "_skip";
@@ -76,7 +76,9 @@ export function ConvertDialog({
   const accepted = new Set(acceptedOptions);
   const router = useRouter();
   // Direktlink aus Dashboard oder Monatsabschluss: ?abrechnen=monat (Vormonat) oder ?abrechnen=2026-10
-  const deepLink = useSearchParams().get("abrechnen");
+  // Der Link meint die laufende Abrechnung: Ohne Zahlungsplan steht dafür „Abrechnen“ neben der Schlussrechnung
+  const link = useSearchParams().get("abrechnen");
+  const deepLink = final && !structure.paymentPlan ? null : link;
   const linkedMonth = presetMonth ?? (deepLink && /^\d{4}-\d{2}$/.test(deepLink) ? deepLink : null);
   const [open, setOpen] = useState(!!deepLink || defaultOpen);
   const [pending, startTransition] = useTransition();
@@ -330,6 +332,9 @@ export function ConvertDialog({
           </DialogDescription>
           <GuideLink slug="angebot-in-teilen-abrechnen" />
         </DialogHeader>
+        {!final && invoices.some((x) => x.installmentKind === "DOWN") && (
+          <p className="rounded-lg border p-3 text-sm">Diese Rechnung zieht deine Abschläge nicht ab. Das macht nur die Schlussrechnung, du findest sie im Angebot unter „{structure.paymentPlan ? "Zahlungsplan" : "Abschläge"}“.</p>
+        )}
 
         {timeSections.length > 0 && (
           <ToggleGroup

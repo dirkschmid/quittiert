@@ -91,9 +91,9 @@ export function ProjectQuotesCard({
               <StatusBadge status={q.status as DocumentStatusValue} kind="QUOTE" />
             </div>
             {q.plan && (
-              <Link href={`/angebote/${q.id}#zahlungsplan`} className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2 text-sm hover:bg-muted/50">
+              <Link href={`/angebote/${q.id}#${q.plan.planned ? "zahlungsplan" : "abschlaege"}`} className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2 text-sm hover:bg-muted/50">
                 <span className="min-w-0">
-                  <span className="font-medium">Zahlungsplan</span> <span className="text-muted-foreground">{q.plan.text}</span>
+                  <span className="font-medium">Abschläge</span> <span className="text-muted-foreground">{q.plan.text}</span>
                 </span>
                 {q.plan.due > 0 && (
                   <span className="shrink-0 text-status-overdue">

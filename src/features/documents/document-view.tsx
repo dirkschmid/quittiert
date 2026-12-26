@@ -47,6 +47,7 @@ import { usesFirstPerson } from "@/features/conditions/blocks";
 import { RejectDialog } from "./reject-dialog";
 import { AcceptQuoteDialog, QuoteOptionsCard } from "./quote-options-ui";
 import { optionSections } from "./accepted-options";
+import { allBilled } from "./billing-progress";
 import { ConvertDialog } from "./convert-dialog";
 import { PaymentPlanCard } from "./payment-plan-card";
 import { ReplaceDialog } from "./revision-dialog";
@@ -109,6 +110,9 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
   // Zahlungsplan: Abschläge und Schlussrechnung statt freiem Abrechnen
   const plan = !invoiceLike && !isCancellation ? (d.structure?.paymentPlan ?? null) : null;
   const installments = partialInvoices.filter((x) => x.installmentKind);
+  const ordinary = partialInvoices.filter((x) => !x.installmentKind);
+  const finalInvoice = installments.find((x) => x.installmentKind === "FINAL");
+  const fullyBilled = !invoiceLike && ordinary.length > 0 && allBilled(d.structure, d.items, ordinary, new Set(doc.acceptedOptions));
   const canIssue = !!doc.finalizedAt && !superseded && doc.status !== "REJECTED";
   const issueFinal = () =>
     startTransition(async () => {
@@ -197,7 +201,7 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
       } else toast.error(res.message);
     });
 
-  const correctedInvoice = doc.derived.find((x) => x.type === "INVOICE");
+  const correctedInvoice = doc.derived.find((x) => x.type === "INVOICE") ?? doc.reissued;
   const correct = () =>
     startTransition(async () => {
       const res = await createCorrectedInvoice(doc.id);
@@ -386,11 +390,17 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
             }
           />
         )}
-        {plan && canIssue && (
+        {(plan || (installments.length > 0 && !sectioned)) && canIssue && (
           <Button asChild data-primary variant={installments.length || doc.undispatched ? "outline" : "default"} className="max-md:min-w-0 max-md:flex-1">
-            <a href="#zahlungsplan">
-              <ArrowRightLeft /> <span className="truncate">Abrechnen</span>
-            </a>
+            {finalInvoice ? (
+              <Link href={`/rechnungen/${finalInvoice.id}`}>
+                <ArrowRightLeft /> <span className="truncate">Zur Schlussrechnung</span>
+              </Link>
+            ) : (
+              <a href={plan ? "#zahlungsplan" : "#abschlaege"}>
+                <ArrowRightLeft /> <span className="truncate">Abrechnen</span>
+              </a>
+            )}
           </Button>
         )}
         {!plan && !isInvoice && !isCancellation && !superseded && sectioned && d.structure && (
@@ -415,6 +425,7 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
           </Button>
         )}
         {!plan &&
+          installments.length === 0 &&
           !isInvoice &&
           !isCancellation &&
           !superseded &&
@@ -783,8 +794,8 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
                 <div className="space-y-1 border-t pt-2.5">
                   {doc.source && (
                     <p className="text-muted-foreground">
-                      {isCancellation ? "Storno zu Rechnung" : "Aus Angebot"}{" "}
-                      <Link className="num font-medium text-foreground hover:underline" href={`${isCancellation ? "/rechnungen" : "/angebote"}/${doc.source.id}`}>
+                      {isCancellation ? "Storno zu Rechnung" : doc.source.type === "QUOTE" ? "Aus Angebot" : "Korrektur zu Rechnung"}{" "}
+                      <Link className="num font-medium text-foreground hover:underline" href={`${doc.source.type === "QUOTE" ? "/angebote" : "/rechnungen"}/${doc.source.id}`}>
                         {doc.source.number}
                       </Link>
                     </p>
@@ -825,13 +836,14 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
             </Disclosure>
           )}
 
-          {plan && (
+          {!invoiceLike && (plan || installments.length > 0 || (canIssue && !fullyBilled)) && (
             <PaymentPlanCard
               quoteId={doc.id}
               plan={plan}
               quoteNet={doc.net}
+              billedNet={partialInvoices.reduce((s, x) => s + (x.installmentKind === "FINAL" ? 0 : x.net), 0)}
               installments={installments}
-              canIssue={canIssue}
+              canIssue={canIssue && !fullyBilled}
               finalAction={
                 sectioned && d.structure ? (
                   <ConvertDialog

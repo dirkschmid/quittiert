@@ -18,6 +18,7 @@ import { archiveDocument } from "./archive";
 import { isRejectionReason, rejectionLabel } from "./follow-up";
 import { REPLACEABLE_STATUSES } from "./revision";
 import { rowToDraft, type DocumentRow } from "./mappers";
+import { allBilled } from "./billing-progress";
 import { allSections, parseStructure, pickSections, serializeStructure } from "./structure";
 import { parseAcceptedOptions } from "./accepted-options";
 import { applyAcceptedOptions } from "./quote-options";
@@ -370,6 +371,22 @@ export async function convertQuoteToInvoice(quoteId: string, sections?: string[]
     if (await db.document.count({ where: { sourceDocumentId: quote.id, type: "INVOICE", installmentKind: "FINAL", status: { not: "CANCELLED" } } }))
       return { ok: false, message: "Zu diesem Angebot gibt es schon eine Schlussrechnung." };
     lines.push(...(await downPaymentDeductions(quote.id)));
+  } else {
+    // Rechnet diese Rechnung den Rest ab, würden vorhandene Abschläge nie abgezogen
+    const others = await db.document.findMany({
+      where: { sourceDocumentId: quote.id, type: "INVOICE", status: { not: "CANCELLED" } },
+      select: { installmentKind: true, items: { select: { section: true, quantity: true, unitCode: true, lineNet: true } } },
+    });
+    if (others.some((x) => x.installmentKind === "DOWN") && !others.some((x) => x.installmentKind === "FINAL")) {
+      const nets = calculate(lines).lines;
+      const billed = [
+        ...others.filter((x) => !x.installmentKind).map((x) => ({ lines: x.items.map((i) => ({ section: i.section ?? "", quantity: i.quantity.toNumber(), unitCode: i.unitCode, net: i.lineNet.toNumber() })) })),
+        { lines: lines.map((l, i) => ({ section: l.section ?? "", quantity: Number(l.quantity), unitCode: l.unitCode, net: nets[i].net })) },
+      ];
+      // Nach Abschnitten gilt bei Spannen die untere Menge als erledigt, bei erfassten Zeiten kann noch etwas kommen
+      if (allBilled(structure, rowToDraft(quote as unknown as DocumentRow).items, billed, parseAcceptedOptions(quote.acceptedOptions), { lower: timeBySection.size === 0 }))
+        return { ok: false, message: "Zu diesem Angebot gibt es Abschläge. Stell für den Rest die Schlussrechnung, nur sie zieht die Abschläge ab." };
+    }
   }
   const totals = calculate(lines, { smallBusiness: company?.isSmallBusiness });
   const partial = (!!chosen && picked.length < quote.items.length) || timeBySection.size > 0 || Object.values(opts.shares ?? {}).some((x) => x < 100);
@@ -445,13 +462,33 @@ export async function createCorrectedInvoice(cancelledId: string): Promise<Actio
   });
   if (!original || original.type !== "INVOICE") return { ok: false, message: "Rechnung nicht gefunden" };
   if (original.status !== "CANCELLED") return { ok: false, message: "Eine korrigierte Rechnung gibt es nur für stornierte Rechnungen." };
-  const existing = original.derivedDocuments.find((x) => x.status === "DRAFT");
+  // Abschlags- und Schlussrechnungen hängen am Angebot, auch korrigiert: Nur so zieht die Schlussrechnung den Abschlag ab
+  const installment = original.installmentKind && original.sourceDocumentId ? { sourceDocumentId: original.sourceDocumentId, installmentKind: original.installmentKind, installmentNo: original.installmentNo } : null;
+  const reissued = installment && (await db.document.findFirst({ where: { ...installment, type: "INVOICE", status: { not: "CANCELLED" } }, select: { id: true, status: true } }));
+  if (reissued && reissued.status !== "DRAFT") return { ok: true, message: "Die Rechnung ist schon neu gestellt.", data: { id: reissued.id } };
+  const existing = reissued ?? original.derivedDocuments.find((x) => x.status === "DRAFT");
   if (existing) return { ok: true, message: "Der korrigierte Entwurf existiert schon.", data: { id: existing.id } };
+
+  // Mit den Abschlägen von heute: Seit dem Storno kann einer dazugekommen, korrigiert oder storniert sein
+  let deductions: Awaited<ReturnType<typeof downPaymentDeductions>> | null = null;
+  if (installment?.installmentKind === "FINAL") {
+    if (await db.document.count({ where: { sourceDocumentId: installment.sourceDocumentId, type: "INVOICE", installmentKind: "DOWN", finalizedAt: null } }))
+      return { ok: false, message: "Es gibt noch einen Entwurf einer Abschlagsrechnung zu diesem Angebot. Schreib ihn erst fest oder lösche ihn." };
+    deductions = await downPaymentDeductions(installment.sourceDocumentId!);
+  }
+  if (installment?.installmentKind === "DOWN") {
+    const final = await db.document.findFirst({ where: { sourceDocumentId: installment.sourceDocumentId, type: "INVOICE", installmentKind: "FINAL", status: { not: "CANCELLED" } }, select: { items: { select: { title: true } } } });
+    if (final && !final.items.some((it) => original.number && it.title.includes(original.number)))
+      return { ok: false, message: "Die Schlussrechnung berechnet schon alles ohne diesen Abschlag. Eine korrigierte Abschlagsrechnung würde ihn doppelt berechnen." };
+  }
+  const items = deductions
+    ? [...original.items.filter((it) => it.section || it.quantity.toNumber() >= 0), ...deductions.map((x) => ({ ...x, estimate: false, quantityMax: null, receiptId: null }))]
+    : original.items;
 
   const company = await getCompanySettings();
   const today = todayInput();
   const termDays = original.customer?.paymentTermDays ?? company?.paymentTermDays ?? 14;
-  const lines = original.items.map((it) => ({
+  const lines = items.map((it) => ({
     quantity: it.quantity.toString(),
     unitPrice: it.unitPrice.toString(),
     discountPercent: it.discountPercent.toString(),
@@ -502,8 +539,9 @@ export async function createCorrectedInvoice(cancelledId: string): Promise<Actio
       grossTotal: totals.gross,
       // Bezug zur stornierten Rechnung (Anzeige „Korrektur zu …“)
       sourceDocumentId: original.id,
+      ...installment,
       items: {
-        create: original.items.map((it, i) => ({
+        create: items.map((it, i) => ({
           position: i + 1,
           articleNumber: it.articleNumber,
           title: it.title,
