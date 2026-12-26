@@ -206,7 +206,9 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
     startTransition(async () => {
       const res = await createCorrectedInvoice(doc.id);
       if (res.ok && res.data) {
-        toast.success(res.message, { description: "Ändere, was falsch war, und schreib sie dann neu fest." });
+        // Droht eine doppelte Abrechnung, bleibt der Hinweis über den Seitenwechsel hinweg länger stehen
+        if (res.data.warn) toast.warning(res.message, { duration: 20_000 });
+        else toast.success(res.message, { description: "Ändere, was falsch war, und schreib sie dann neu fest." });
         router.push(`/rechnungen/${res.data.id}`);
       } else toast.error(res.message);
     });
@@ -533,7 +535,7 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
                     Stornobetrag <span className="num font-medium text-foreground">{formatCurrency(-doc.gross)}</span>, zusammen ergibt das 0,00 €
                   </li>
                   <li>Diese Rechnung wird als „Storniert“ markiert</li>
-                  <li>Abgerechnete Zeiten sind danach wieder frei zum Abrechnen</li>
+                  <li>Abgerechnete Zeiten sind danach wieder frei. Eine korrigierte Rechnung übernimmt sie wieder</li>
                 </ul>
                 {doc.paid > 0 && (
                   <p className="rounded-lg bg-status-open-bg px-3 py-2 text-status-open">

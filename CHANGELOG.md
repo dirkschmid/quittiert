@@ -12,6 +12,7 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 **Behoben**
 - Eine stornierte und korrigierte Abschlagsrechnung verlor die Verbindung zum Angebot, die Schlussrechnung zog sie nicht ab. Jetzt bleibt sie verknüpft. Frühere Korrekturen verknüpft das Update nachträglich. Hast du schon eine Schlussrechnung dazu gestellt, prüf dort die Abzüge.
 - **Korrigierte Rechnungen zählen am Angebot:** Nach Storno und Korrektur sah das Angebot aus, als wäre nichts abgerechnet. Jetzt gilt die korrigierte Rechnung, auch für frühere Korrekturen. Wurde das Angebot inzwischen neu abgerechnet, warnt quittiert beim Anlegen der Korrektur. Liegt bei dir noch ein alter Korrekturentwurf, den du nicht mehr brauchst, lösche ihn: Er zählt jetzt am Angebot mit.
+- **Stunden nicht mehr doppelt abrechenbar:** Nach einem Storno waren die Zeiten der Rechnung wieder frei und blieben es auch, wenn du sie mit der korrigierten Rechnung neu gestellt hast. Jetzt belegt die Korrektur sie wieder. Stehen sie inzwischen in einer anderen Rechnung, warnt quittiert. Bei Rechnungen, die du vor diesem Update storniert hast, prüf deine offenen Zeiten selbst.
 - Gibt es Abschläge, rechnet „Abrechnen“ nicht mehr versehentlich den ganzen Rest ab, ohne sie abzuziehen. quittiert verweist dann auf die Schlussrechnung.
 - Eine korrigierte Rechnung nannte ihre stornierte Vorgängerin „Angebot“ und verlinkte ins Leere.
 

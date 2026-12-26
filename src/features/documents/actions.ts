@@ -465,7 +465,7 @@ async function billedElsewhere(quoteId: string, exceptId: string) {
  * Rechnung. Rechnungsdatum heute, Fälligkeit nach Zahlungsziel; Steuer nach dem heutigen Steuerprofil neu berechnet.
  * Gibt es schon einen offenen korrigierten Entwurf, öffnet die App den statt eines zweiten.
  */
-export async function createCorrectedInvoice(cancelledId: string): Promise<ActionResult<{ id: string }>> {
+export async function createCorrectedInvoice(cancelledId: string): Promise<ActionResult<{ id: string; warn?: boolean }>> {
   const original = await db.document.findUnique({
     where: { id: cancelledId },
     include: {
@@ -517,73 +517,85 @@ export async function createCorrectedInvoice(cancelledId: string): Promise<Actio
   // Weiterberechnete Belege bleiben verknüpft, außer sie stehen seit dem Storno schon in einer anderen Rechnung
   const taken = new Set((await invoicesForReceipts(original.items.flatMap((it) => it.receiptId ?? []))).map((x) => x.receiptId));
 
-  const draft = await db.document.create({
-    data: {
-      type: "INVOICE",
-      status: "DRAFT",
-      customerId: original.customerId,
-      projectId: original.projectId,
-      templateId: original.templateId,
-      issueDate: fromDateInput(today)!,
-      dueDate: fromDateInput(addDays(today, termDays)),
-      serviceDateStart: original.serviceDateStart,
-      serviceDateEnd: original.serviceDateEnd,
-      currency: original.currency,
-      subject: original.subject,
-      introText: original.introText,
-      closingText: original.closingText,
-      buyerName: original.buyerName,
-      buyerContact: original.buyerContact,
-      buyerStreet: original.buyerStreet,
-      buyerZip: original.buyerZip,
-      buyerCity: original.buyerCity,
-      buyerCountryCode: original.buyerCountryCode,
-      buyerVatId: original.buyerVatId,
-      buyerEmail: original.buyerEmail,
-      buyerCustomerNumber: original.buyerCustomerNumber,
-      leitwegId: original.leitwegId,
-      buyerReference: original.buyerReference,
-      purchaseOrderReference: original.purchaseOrderReference,
-      salesOrderReference: original.salesOrderReference,
-      contractReference: original.contractReference,
-      paymentTermsText: original.paymentTermsText,
-      paymentMeansCode: original.paymentMeansCode,
-      taxExemptionReason: original.taxExemptionReason,
-      structure: original.structure,
-      language: original.language,
-      netTotal: totals.net,
-      taxTotal: totals.tax,
-      grossTotal: totals.gross,
-      // Bezug zur stornierten Rechnung (Anzeige „Korrektur zu …“) und zum Angebot
-      correctsId: original.id,
-      sourceDocumentId: quoteId ?? original.id,
-      ...installment,
-      items: {
-        create: items.map((it, i) => ({
-          position: i + 1,
-          articleNumber: it.articleNumber,
-          title: it.title,
-          description: it.description,
-          quantity: it.quantity,
-          unitCode: it.unitCode,
-          unitPrice: it.unitPrice,
-          discountPercent: it.discountPercent,
-          taxRate: totals.lines[i].taxRate,
-          taxCategory: totals.lines[i].taxCategory,
-          lineNet: totals.lines[i].net,
-          section: it.section,
-          estimate: it.estimate,
-          quantityMax: it.quantityMax,
-          receiptId: it.receiptId && !taken.has(it.receiptId) ? it.receiptId : null,
-        })),
+  const { draft, retaken, elsewhere } = await db.$transaction(async (tx) => {
+    const draft = await tx.document.create({
+      data: {
+        type: "INVOICE",
+        status: "DRAFT",
+        customerId: original.customerId,
+        projectId: original.projectId,
+        templateId: original.templateId,
+        issueDate: fromDateInput(today)!,
+        dueDate: fromDateInput(addDays(today, termDays)),
+        serviceDateStart: original.serviceDateStart,
+        serviceDateEnd: original.serviceDateEnd,
+        currency: original.currency,
+        subject: original.subject,
+        introText: original.introText,
+        closingText: original.closingText,
+        buyerName: original.buyerName,
+        buyerContact: original.buyerContact,
+        buyerStreet: original.buyerStreet,
+        buyerZip: original.buyerZip,
+        buyerCity: original.buyerCity,
+        buyerCountryCode: original.buyerCountryCode,
+        buyerVatId: original.buyerVatId,
+        buyerEmail: original.buyerEmail,
+        buyerCustomerNumber: original.buyerCustomerNumber,
+        leitwegId: original.leitwegId,
+        buyerReference: original.buyerReference,
+        purchaseOrderReference: original.purchaseOrderReference,
+        salesOrderReference: original.salesOrderReference,
+        contractReference: original.contractReference,
+        paymentTermsText: original.paymentTermsText,
+        paymentMeansCode: original.paymentMeansCode,
+        taxExemptionReason: original.taxExemptionReason,
+        structure: original.structure,
+        language: original.language,
+        netTotal: totals.net,
+        taxTotal: totals.tax,
+        grossTotal: totals.gross,
+        // Bezug zur stornierten Rechnung (Anzeige „Korrektur zu …“) und zum Angebot
+        correctsId: original.id,
+        sourceDocumentId: quoteId ?? original.id,
+        ...installment,
+        items: {
+          create: items.map((it, i) => ({
+            position: i + 1,
+            articleNumber: it.articleNumber,
+            title: it.title,
+            description: it.description,
+            quantity: it.quantity,
+            unitCode: it.unitCode,
+            unitPrice: it.unitPrice,
+            discountPercent: it.discountPercent,
+            taxRate: totals.lines[i].taxRate,
+            taxCategory: totals.lines[i].taxCategory,
+            lineNet: totals.lines[i].net,
+            section: it.section,
+            estimate: it.estimate,
+            quantityMax: it.quantityMax,
+            receiptId: it.receiptId && !taken.has(it.receiptId) ? it.receiptId : null,
+          })),
+        },
       },
-    },
+    });
+    // Die Stunden stehen wieder in einer Rechnung: Freie belegen, sonst ließen sie sich ein zweites Mal abrechnen
+    const entries = { cancelledInvoiceId: original.id, customerId: original.customerId ?? "" };
+    const elsewhere = await tx.timeEntry.count({ where: { ...entries, invoiced: true } });
+    const { count: retaken } = await tx.timeEntry.updateMany({ where: { ...entries, invoiced: false, billable: true }, data: { invoiced: true, invoiceId: draft.id } });
+    return { draft, retaken, elsewhere };
   });
   refresh();
+  const notes: string[] = [];
+  if (retaken) notes.push(`Die Zeiten der stornierten Rechnung gelten wieder als abgerechnet (${retaken === 1 ? "1 Eintrag" : `${retaken} Einträge`}).`);
+  if (elsewhere)
+    notes.push(`Achtung: ${elsewhere === 1 ? "Ein Zeiteintrag daraus steht" : `${elsewhere} Zeiteinträge daraus stehen`} inzwischen in einer anderen Rechnung. Nimm diese Stunden hier heraus, sonst berechnest du sie doppelt.`);
   // Einen Abschlag zieht die Schlussrechnung ab (oben geprüft), sie rechnet ihn nicht noch einmal ab
-  if (quoteId && installment?.installmentKind !== "DOWN" && (await billedElsewhere(quoteId, draft.id)))
-    return { ok: true, message: "Korrigierte Rechnung als Entwurf angelegt. Achtung: Das Angebot ist schon durch andere Rechnungen abgerechnet. Prüf, ob du diese noch brauchst.", data: { id: draft.id } };
-  return { ok: true, message: "Korrigierte Rechnung als Entwurf angelegt", data: { id: draft.id } };
+  const billedAgain = !!quoteId && installment?.installmentKind !== "DOWN" && (await billedElsewhere(quoteId, draft.id));
+  if (billedAgain)
+    notes.push("Achtung: Das Angebot ist schon durch andere Rechnungen abgerechnet. Prüf, ob du diese noch brauchst.");
+  return { ok: true, message: notes.length ? `Korrigierte Rechnung als Entwurf angelegt. ${notes.join(" ")}` : "Korrigierte Rechnung als Entwurf angelegt", data: { id: draft.id, warn: billedAgain || elsewhere > 0 } };
 }
 
 /** Nur Entwürfe dürfen gelöscht werden – sie haben noch keine Nummer, es entsteht keine Lücke. */
@@ -699,9 +711,9 @@ export async function createCancellation(invoiceId: string): Promise<ActionResul
       const now = new Date();
       await tx.document.update({ where: { id: doc.id }, data: { number, paymentReference: number, finalizedAt: now, sentAt: now } });
 
-      // 3. Original stornieren, Zeiten wieder zur Abrechnung freigeben
+      // 3. Original stornieren, Zeiten wieder zur Abrechnung freigeben (und merken, woher sie kamen)
       await tx.document.update({ where: { id: original.id }, data: { status: "CANCELLED" } });
-      await tx.timeEntry.updateMany({ where: { invoiceId: original.id }, data: { invoiced: false, invoiceId: null } });
+      await tx.timeEntry.updateMany({ where: { invoiceId: original.id }, data: { invoiced: false, invoiceId: null, cancelledInvoiceId: original.id } });
       return { id: doc.id, number };
     });
 

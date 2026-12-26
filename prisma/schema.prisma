@@ -397,6 +397,8 @@ model Document {
   items            DocumentItem[]
   /// Über „Offene Zeiten abrechnen“ übernommene Zeiteinträge
   timeEntries      TimeEntry[] @relation("TimeEntryInvoice")
+  /// Stornierte Rechnung: Zeiten, die sie enthielt (siehe TimeEntry.cancelledInvoiceId)
+  cancelledEntries TimeEntry[] @relation("TimeEntryCancelledInvoice")
   /// Angebote: Zeiten, die auf einen Abschnitt dieses Angebots erfasst sind
   sectionEntries   TimeEntry[] @relation("TimeEntryQuote")
   /// Zahlungseingänge (Voll- und Teilzahlungen). paidAmount/paidAt sind daraus abgeleitet.
@@ -642,6 +644,9 @@ model TimeEntry {
   serviceItem   ServiceItem? @relation(fields: [serviceItemId], references: [id], onDelete: SetNull)
   invoiceId     String?
   invoice       Document?    @relation("TimeEntryInvoice", fields: [invoiceId], references: [id], onDelete: SetNull)
+  /// Zuletzt stornierte Rechnung mit dieser Zeit: Die korrigierte Rechnung belegt sie darüber wieder
+  cancelledInvoiceId String?
+  cancelledInvoice   Document? @relation("TimeEntryCancelledInvoice", fields: [cancelledInvoiceId], references: [id], onDelete: SetNull)
   /// Abschnitt eines Angebots, auf den die Zeit läuft (optional): Angebot und Kennung, etwa „A1“. Zeigt „12 von 16 h
   /// erfasst“ und belegt die Monatsabrechnung vor.
   quoteId       String?
@@ -661,6 +666,7 @@ model TimeEntry {
   updatedAt DateTime @updatedAt
 
   @@index([customerId, invoiced])
+  @@index([cancelledInvoiceId])
   @@index([quoteId])
   @@index([projectId])
   @@index([date])
