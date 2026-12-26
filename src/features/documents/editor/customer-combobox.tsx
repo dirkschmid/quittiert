@@ -8,23 +8,28 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { cn } from "@/lib/utils";
 import type { EditorCustomer } from "../queries";
 
-export function CustomerCombobox({
+/** Was die Auswahl zeigt; der Editor gibt den ganzen Kunden hinein und bekommt ihn zurück */
+type Option = Pick<EditorCustomer, "id" | "type" | "companyName" | "contactName" | "customerNumber" | "city" | "leitwegId">;
+
+export function CustomerCombobox<C extends Option>({
   customers,
   value,
   onSelect,
+  invalid,
 }: {
-  customers: EditorCustomer[];
+  customers: C[];
   value: string | null;
-  onSelect: (c: EditorCustomer) => void;
+  onSelect: (c: C) => void;
+  invalid?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const selected = customers.find((c) => c.id === value);
-  const name = (c: EditorCustomer) => c.companyName ?? c.contactName ?? c.customerNumber;
+  const name = (c: Option) => c.companyName ?? c.contactName ?? c.customerNumber;
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button variant="field" role="combobox" aria-expanded={open} aria-label={`Kunde: ${selected ? name(selected) : "noch keiner gewählt"}`} className="h-9 w-full">
+        <Button variant="field" role="combobox" aria-invalid={invalid || undefined} aria-expanded={open} aria-label={`Kunde: ${selected ? name(selected) : "noch keiner gewählt"}`} className="h-9 w-full">
           {selected ? (
             <span className="flex min-w-0 items-center gap-2">
               <span className="truncate">{name(selected)}</span>

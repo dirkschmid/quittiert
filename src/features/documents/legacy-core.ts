@@ -1,8 +1,9 @@
 import "server-only";
 import { db } from "@/lib/db";
 import type { ActionResult } from "@/lib/action-result";
+import { parseDecimal } from "@/lib/calc";
 import { fromDateInput, todayInput } from "@/lib/dates";
-import { checkLegacyPdf, parseLegacyItems, validateLegacy, type LegacyInput } from "@/lib/legacy-import";
+import { checkLegacyPdf, validateLegacy, validateLegacyItems, type LegacyInput } from "@/lib/legacy-import";
 import { writeArchiveFile } from "@/lib/server/document-archive";
 import { syncPaymentStatus } from "@/features/payments/sync";
 import { getCompanySettings } from "@/features/settings/queries";
@@ -22,10 +23,8 @@ export async function createLegacyDocument(input: LegacyInput, pdf: Uint8Array):
   const errors = validateLegacy(input, today);
   const pdfError = checkLegacyPdf(pdf);
   if (pdfError) errors.pdf = pdfError;
-  const parsed = parseLegacyItems(input.itemsText, input.type === "QUOTE");
   const fieldErrors: Record<string, string[]> = {};
-  for (const [k, v] of Object.entries(errors)) if (v) fieldErrors[k] = [v];
-  if (parsed.errors.length) fieldErrors.itemsText = parsed.errors;
+  for (const [k, v] of Object.entries({ ...errors, ...validateLegacyItems(input.items, input.type === "QUOTE") })) if (v) fieldErrors[k] = [v];
   if (Object.keys(fieldErrors).length)
     return { ok: false, message: "Da fehlt noch etwas. Schau dir die markierten Felder an.", fieldErrors };
 
@@ -63,7 +62,15 @@ export async function createLegacyDocument(input: LegacyInput, pdf: Uint8Array):
     subject: input.subject.trim(),
     introText: "",
     closingText: "",
-    items: parsed.items.map((it) => ({ ...newItem(small ? "0" : "19"), ...it })),
+    items: input.items.map(({ taxRate, ...it }) => ({
+      ...newItem(small ? "0" : taxRate),
+      ...it,
+      title: it.title.trim(),
+      description: it.description.trim(),
+      quantity: String(parseDecimal(it.quantity)),
+      quantityMax: it.quantityMax.trim() ? String(parseDecimal(it.quantityMax)) : "",
+      unitPrice: String(parseDecimal(it.unitPrice)),
+    })),
     leitwegId: "",
     buyerReference: "",
     purchaseOrderReference: "",
@@ -135,7 +142,7 @@ export async function createLegacyDocument(input: LegacyInput, pdf: Uint8Array):
     });
   } catch (e) {
     await db.document.deleteMany({ where: { id, finalizedAt: null } }); // Entwurf nicht als Waise liegen lassen
-    return { ok: false, message: e instanceof Error ? e.message : "Import fehlgeschlagen" };
+    return { ok: false, message: e instanceof Error ? e.message : "Übernehmen fehlgeschlagen" };
   }
-  return { ok: true, message: `${number} importiert`, data: { id, number } };
+  return { ok: true, message: `${number} übernommen`, data: { id, number } };
 }

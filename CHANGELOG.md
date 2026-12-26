@@ -8,6 +8,7 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 - **Angebote am Handy gliedern:** Teile und Abschnitte, Optionen, Richtwerte und laufende Kosten legst du jetzt auch am Handy an, ordnest sie mit „Sortieren“ und entfernst sie wieder. Der Stift am Abschnitt öffnet alle Angaben. In Rechnungen mit Abschnitten geht das genauso.
 
 **Verbessert**
+- **Alte Rechnungen und Angebote übernehmen** (Altbeleg): Positionen haben jetzt normale Felder statt einer Textzeile mit Trennstrichen, die Summe rechnet mit. Den Kunden legst du direkt dort an, das PDF ziehst du hinein, und fehlt etwas, steht der Hinweis am Feld. Die Umsatzsteuer wählst du je Position, bisher galten immer 19 %.
 - **Hauptaktion immer am selben Platz:** „Kunde anlegen“, „Neues Projekt“, „Fahrt erfassen“ und die Knöpfe im Leistungskatalog und bei den Textbausteinen stehen am großen Bildschirm oben rechts, wie „Rechnung schreiben“. Auf Kunden- und Projektseiten liegen die Hauptaktionen am Handy unten beim Daumen.
 - **Namen werden am Handy nicht mehr abgeschnitten**, sondern brechen um: Kunden, Projekte, Leistungen, Zeiten und Auswertungen.
 - **Einstellungen:** Jede Seite trägt den Namen ihres Bereichs. Die Texte zu Datensicherung und Bankprofilen kommen ohne Technik aus.

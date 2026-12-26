@@ -43,7 +43,7 @@ const input = (over: Partial<LegacyInput> = {}): LegacyInput => ({
   paidAt: "",
   subject: "",
   customerId,
-  itemsText: "Webentwicklung: Wiederherstellung | 2 | h | 100,00 | Fehleranalyse",
+  items: [{ title: "Webentwicklung: Wiederherstellung", description: "Fehleranalyse", quantity: "2", quantityMax: "", unitCode: "HUR", unitPrice: "100,00", taxRate: "19", estimate: false }],
   bankOnOriginal: true,
   ...over,
 });
@@ -99,8 +99,8 @@ describe("Altbeleg-Import", () => {
   it("prüft Eingaben: kein PDF, kaputte Positionen, Zahldatum", async () => {
     const a = await createLegacyDocument(input({ number: `T${RUN}-x` }), new TextEncoder().encode("kein pdf"));
     expect(a.ok ? "" : a.fieldErrors?.pdf?.[0]).toContain("keine PDF");
-    const b = await createLegacyDocument(input({ number: `T${RUN}-y`, itemsText: "nur Titel" }), pdf);
-    expect(b.ok ? "" : b.fieldErrors?.itemsText?.[0]).toContain("Zeile 1");
+    const b = await createLegacyDocument(input({ number: `T${RUN}-y`, items: [{ title: "Nur Titel", description: "", quantity: "1", quantityMax: "", unitCode: "HUR", unitPrice: "", taxRate: "19", estimate: false }] }), pdf);
+    expect(b.ok ? "" : b.fieldErrors?.["items.0.unitPrice"]?.[0]).toContain("Einzelpreis");
     const c = await createLegacyDocument(input({ number: `T${RUN}-z`, status: "PAID", paidAt: "" }), pdf);
     expect(c.ok ? "" : c.fieldErrors?.paidAt?.[0]).toContain("Zahldatum");
     expect(await db.document.count({ where: { number: { in: [`T${RUN}-x`, `T${RUN}-y`, `T${RUN}-z`] } } })).toBe(0);
@@ -115,7 +115,11 @@ describe("Altbeleg-Import", () => {
         serviceDate: "",
         dueDate: "2026-11-30",
         status: "OPEN",
-        itemsText: "Grundpaket | 28,5 | h | 100\n~O1 Mobiltaugliche Darstellung | 6 | h | 100\n~O2 Weiterleitungen | 2,5 | h | 100",
+        items: [
+          { title: "Grundpaket", description: "", quantity: "28,5", quantityMax: "", unitCode: "HUR", unitPrice: "100", taxRate: "19", estimate: false },
+          { title: "O1 Mobiltaugliche Darstellung", description: "", quantity: "6", quantityMax: "8", unitCode: "HUR", unitPrice: "100", taxRate: "19", estimate: true },
+          { title: "O2 Weiterleitungen", description: "", quantity: "2,5", quantityMax: "", unitCode: "HUR", unitPrice: "100", taxRate: "19", estimate: true },
+        ],
       }),
       pdf,
     );
@@ -125,6 +129,7 @@ describe("Altbeleg-Import", () => {
     expect(q).toMatchObject({ type: "QUOTE", status: "OPEN", legacy: true });
     expect(q.grossTotal.toNumber()).toBe(2850);
     expect(q.items.map((i) => i.estimate)).toEqual([false, true, true]);
+    expect(q.items[1].quantityMax?.toNumber()).toBe(8);
     expect(q.validUntil?.toISOString().slice(0, 10)).toBe("2026-11-30");
   });
 

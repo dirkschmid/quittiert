@@ -1,4 +1,5 @@
 import { parseDecimal } from "@/lib/calc";
+import { UNIT_CODES } from "@/lib/units";
 import type { DraftItem } from "@/features/documents/types";
 
 /**
@@ -9,76 +10,29 @@ import type { DraftItem } from "@/features/documents/types";
 
 export const MAX_LEGACY_PDF_BYTES = 1_500_000;
 
-export const LEGACY_UNITS: Record<string, string> = {
-  h: "HUR",
-  std: "HUR",
-  "std.": "HUR",
-  stunde: "HUR",
-  stunden: "HUR",
-  tag: "DAY",
-  tage: "DAY",
-  tagessatz: "DAY",
-  stk: "C62",
-  "stk.": "C62",
-  stück: "C62",
-  stueck: "C62",
-  pauschal: "C62",
-  pauschale: "C62",
-};
+/** Position aus dem Formular, Zahlen als Text wie im Editor */
+export type LegacyItem = Pick<DraftItem, "title" | "description" | "quantity" | "quantityMax" | "unitCode" | "unitPrice" | "estimate" | "taxRate">;
 
-export type LegacyItem = Omit<DraftItem, "key" | "taxRate" | "taxCategory">;
+export const LEGACY_TAX_RATES = ["19", "7"];
 
-export type LegacyItemsResult = { items: LegacyItem[]; errors: string[] };
-
-/**
- * Positionen aus Textzeilen: `Titel | Menge | Einheit | Einzelpreis | Beschreibung (optional)`.
- * Ein `~` vor dem Titel macht die Position bei Angeboten unverbindlich (Optionen, Richtwerte: zählt nicht zur Summe).
- * Mengenspannen wie „5-7“ sind erlaubt (nur mit `~`). Leere Zeilen werden übersprungen.
- */
-export function parseLegacyItems(text: string, isQuote: boolean): LegacyItemsResult {
-  const items: LegacyItem[] = [];
-  const errors: string[] = [];
-  text.split(/\r?\n/).forEach((raw, i) => {
-    const line = raw.trim();
-    if (!line) return;
-    const n = i + 1;
-    const parts = line.split("|").map((p) => p.trim());
-    if (parts.length < 4) return void errors.push(`Zeile ${n}: Format ist Titel | Menge | Einheit | Einzelpreis`);
-    let title = parts[0];
-    const estimate = title.startsWith("~");
-    if (estimate) title = title.slice(1).trim();
-    if (estimate && !isQuote) return void errors.push(`Zeile ${n}: Unverbindliche Positionen (~) gibt es nur bei Angeboten`);
-    if (!title) return void errors.push(`Zeile ${n}: Titel fehlt`);
-
-    const range = /^(\d+(?:[.,]\d+)?)\s*(?:-|–|bis)\s*(\d+(?:[.,]\d+)?)$/.exec(parts[1]);
-    const qty = range ? parseDecimal(range[1]) : parseDecimal(parts[1]);
-    const qtyMax = range ? parseDecimal(range[2]) : 0;
-    if (!(qty > 0)) return void errors.push(`Zeile ${n}: Menge muss größer als 0 sein`);
-    if (range && !estimate) return void errors.push(`Zeile ${n}: Mengenspannen nur bei unverbindlichen Positionen (~)`);
-    if (range && !(qtyMax > qty)) return void errors.push(`Zeile ${n}: Obergrenze der Spanne muss größer sein`);
-
-    const unitKey = parts[2].toLowerCase();
-    const unitCode = LEGACY_UNITS[unitKey] ?? (/^[A-Z0-9]{2,3}$/.test(parts[2]) ? parts[2] : null);
-    if (!unitCode) return void errors.push(`Zeile ${n}: Einheit „${parts[2]}“ unbekannt (h, Tag, Stk, pauschal)`);
-
-    const price = parseDecimal(parts[3]);
-    if (!(price > 0)) return void errors.push(`Zeile ${n}: Einzelpreis muss größer als 0 sein`);
-
-    items.push({
-      articleNumber: "",
-      title,
-      description: parts.slice(4).join(" | ").trim(),
-      quantity: String(qty),
-      unitCode,
-      unitPrice: String(price),
-      discountPercent: "",
-      section: "",
-      estimate,
-      quantityMax: range ? String(qtyMax) : "",
-    });
+/** Fehler je Feld, Schlüssel wie „items.0.title“ (leer = gültig). Unverbindliche Positionen und Spannen gibt es nur bei Angeboten. */
+export function validateLegacyItems(items: LegacyItem[], isQuote: boolean): Record<string, string> {
+  const e: Record<string, string> = {};
+  if (!items.length) e.items = "Mindestens eine Position angeben";
+  items.forEach((it, i) => {
+    const set = (field: keyof LegacyItem, message: string) => (e[`items.${i}.${field}`] = message);
+    if (!it.title.trim()) set("title", "Bezeichnung fehlt");
+    if (!(parseDecimal(it.quantity) > 0)) set("quantity", "Menge muss größer als 0 sein");
+    if (!(it.unitCode in UNIT_CODES)) set("unitCode", "Einheit wählen");
+    if (!(parseDecimal(it.unitPrice) > 0)) set("unitPrice", "Einzelpreis muss größer als 0 sein");
+    if (!LEGACY_TAX_RATES.includes(it.taxRate)) set("taxRate", "Umsatzsteuer wählen");
+    if (it.estimate && !isQuote) set("title", "Unverbindliche Positionen gibt es nur bei Angeboten");
+    if (it.quantityMax.trim()) {
+      if (!it.estimate) set("quantityMax", "Spannen gibt es nur bei unverbindlichen Positionen");
+      else if (!(parseDecimal(it.quantityMax) > parseDecimal(it.quantity))) set("quantityMax", "Muss größer als die Menge sein");
+    }
   });
-  if (!items.length && !errors.length) errors.push("Mindestens eine Position angeben");
-  return { items, errors };
+  return e;
 }
 
 export type LegacyKind = "INVOICE" | "QUOTE";
@@ -95,7 +49,7 @@ export type LegacyInput = {
   paidAt: string;
   subject: string;
   customerId: string;
-  itemsText: string;
+  items: LegacyItem[];
   bankOnOriginal: boolean;
 };
 
@@ -108,9 +62,9 @@ export const NUMBER_PATTERN = /^[\p{L}\p{N}][\p{L}\p{N} ._\-/]{0,58}[\p{L}\p{N}]
 export function validateLegacy(i: LegacyInput, today: string): Partial<Record<keyof LegacyInput | "pdf", string>> {
   const e: Partial<Record<keyof LegacyInput | "pdf", string>> = {};
   const isInvoice = i.type === "INVOICE";
-  if (!NUMBER_PATTERN.test(i.number.trim()))
-    e.number = "Nummer fehlt oder enthält ungültige Zeichen (Buchstaben, Ziffern, Leerzeichen und . _ - / erlaubt)";
-  if (!validDate(i.issueDate)) e.issueDate = "Datum ungültig";
+  if (!i.number.trim()) e.number = "Nummer fehlt";
+  else if (!NUMBER_PATTERN.test(i.number.trim())) e.number = "Erlaubt sind 2 bis 60 Zeichen: Buchstaben, Ziffern, Leerzeichen und . _ - /";
+  if (!validDate(i.issueDate)) e.issueDate = i.issueDate ? "Datum ungültig" : "Datum fehlt";
   else if (i.issueDate > today) e.issueDate = "Ein Altbeleg kann nicht in der Zukunft liegen";
   if (i.serviceDate && !validDate(i.serviceDate)) e.serviceDate = "Datum ungültig";
   if (!validDate(i.dueDate)) e.dueDate = isInvoice ? "Fälligkeit fehlt" : "Gültig-bis-Datum fehlt";

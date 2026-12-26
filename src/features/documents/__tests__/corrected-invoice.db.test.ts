@@ -38,7 +38,10 @@ async function invoice(tag: string) {
       paidAt: "",
       subject: "Relaunch Website",
       customerId: c.id,
-      itemsText: "Konzeption | 2 | h | 100,00 | Workshop\nGestaltung | 3 | h | 90,00",
+      items: [
+        { title: "Konzeption", description: "Workshop", quantity: "2", quantityMax: "", unitCode: "HUR", unitPrice: "100,00", taxRate: "19", estimate: false },
+        { title: "Gestaltung", description: "", quantity: "3", quantityMax: "", unitCode: "HUR", unitPrice: "90,00", taxRate: "19", estimate: false },
+      ],
       bankOnOriginal: true,
     },
     pdf,

@@ -27,7 +27,7 @@ describe("XRechnung ohne Leitweg-ID", () => {
       data: { customerNumber: `K-BR-${RUN}`, type: "COMPANY", companyName: "Muster GmbH", street: "Hafenstraße 8", zip: "20457", city: "Hamburg", email: "rechnung@muster.de" },
     });
     const r = await createLegacyDocument(
-      { type: "INVOICE", number: `BR${RUN}`, issueDate: "2026-11-02", serviceDate: "2026-11-01", dueDate: "2099-12-31", status: "OPEN", paidAt: "", subject: "", customerId: c.id, itemsText: "Gestaltung | 2 | h | 90,00", bankOnOriginal: true },
+      { type: "INVOICE", number: `BR${RUN}`, issueDate: "2026-11-02", serviceDate: "2026-11-01", dueDate: "2099-12-31", status: "OPEN", paidAt: "", subject: "", customerId: c.id, items: [{ title: "Gestaltung", description: "", quantity: "2", quantityMax: "", unitCode: "HUR", unitPrice: "90,00", taxRate: "19", estimate: false }], bankOnOriginal: true },
       new TextEncoder().encode(`%PDF-1.4 BT10 ${RUN}`),
     );
     expect(r.ok, r.message).toBe(true);

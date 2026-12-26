@@ -27,6 +27,8 @@ type Props = {
   onOpenChange: (open: boolean) => void;
   /** null = neuer Kunde */
   customer: CustomerRow | null;
+  /** Nach dem Speichern, etwa um einen neuen Kunden gleich auszuwählen */
+  onSaved?: (id: string) => void;
 };
 
 function LeitwegStatus({ value }: { value: string }) {
@@ -54,12 +56,12 @@ function LeitwegStatus({ value }: { value: string }) {
  * Kunde anlegen oder bearbeiten. Wie alle Formulare für Einträge ein Dialog in der Mitte (DESIGN_PRINCIPLES §1a);
  * Kopf und Fuß bleiben stehen, nur der Inhalt scrollt.
  */
-export function CustomerDialog({ open, onOpenChange, customer }: Props) {
+export function CustomerDialog({ open, onOpenChange, customer, onSaved }: Props) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="flex flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl">
         {/* key erzwingt frische Formularwerte beim Wechsel des Kunden */}
-        <CustomerForm key={customer?.id ?? "new"} customer={customer} onDone={() => onOpenChange(false)} />
+        <CustomerForm key={customer?.id ?? "new"} customer={customer} onSaved={onSaved} onDone={() => onOpenChange(false)} />
       </DialogContent>
     </Dialog>
   );
@@ -68,7 +70,7 @@ export function CustomerDialog({ open, onOpenChange, customer }: Props) {
 /** Felder, die der Server zusammen prüft (schema.ts): PLZ, USt-IdNr. und Leitweg-ID je nach Land */
 const LINKED = { countryCode: ["zip", "vatId", "reverseCharge", "leitwegId"], reverseCharge: ["vatId"] };
 
-function CustomerForm({ customer, onDone }: { customer: CustomerRow | null; onDone: () => void }) {
+function CustomerForm({ customer, onSaved, onDone }: { customer: CustomerRow | null; onSaved?: Props["onSaved"]; onDone: () => void }) {
   const c = customer;
   const [type, setType] = useState<"COMPANY" | "PERSON">(c?.type ?? "COMPANY");
   const [leitweg, setLeitweg] = useState(c?.leitwegId ?? "");
@@ -84,6 +86,7 @@ function CustomerForm({ customer, onDone }: { customer: CustomerRow | null; onDo
       const res = await saveCustomer(c?.id ?? null, fd);
       if (res.ok) {
         toast.success(res.message);
+        if (res.data) onSaved?.(res.data.id);
         onDone();
       } else {
         setErrors(res.fieldErrors ?? {});
