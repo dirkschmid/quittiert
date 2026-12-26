@@ -4,6 +4,10 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+## 0.113.0 · 26.12.2026 · Abschläge ohne Zahlungsplan
+
+Abschläge gehen jetzt bei jedem Angebot, und nach Storno und Korrektur stimmt die Abrechnung am Angebot wieder.
+
 **Neu**
 - **Abschlag ohne Zahlungsplan:** In jedem festgeschriebenen Angebot steht jetzt die Karte „Abschläge“. „Abschlag stellen“ fragt nach Prozent oder Betrag und Anlass, zeigt, was vom Angebot offen bleibt, und legt den Rechnungsentwurf an.
 - **Weitere Abschläge** neben dem Zahlungsplan, und geplante lassen sich beim Stellen anpassen.
