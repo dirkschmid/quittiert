@@ -1,8 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
-import { Download, FileSpreadsheet, Info } from "lucide-react";
+import { Download, FileSpreadsheet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Field, FieldLabel } from "@/components/ui/field";
@@ -14,8 +13,9 @@ import { recentPeriods, type PeriodKind } from "@/lib/periods";
 /**
  * „CSV-Export (DATEV-Format)“: Buchungsstapel eines Monats, Quartals oder Jahres herunterladen, auf Wunsch als ZIP
  * mit den Rechnungen bzw. Belegen im Aufbau der Ablage (Dateiname mit derselben Nummer wie im Belegfeld).
+ * Listen zeigen den Knopf erst, wenn Berater- und Mandantennummer eingetragen sind (Einstellungen › Steuern).
  */
-export function DatevExportDialog({ art, datevConfigured, defaultKind = "month" }: { art: "rechnungen" | "belege"; datevConfigured: boolean; defaultKind?: PeriodKind }) {
+export function DatevExportDialog({ art, defaultKind = "month" }: { art: "rechnungen" | "belege"; defaultKind?: PeriodKind }) {
   const [kind, setKind] = useState<PeriodKind>(defaultKind);
   const periods = useMemo(() => recentPeriods(kind, kind === "month" ? 13 : kind === "quarter" ? 8 : 3), [kind]);
   const [key, setKey] = useState(periods[0].key);
@@ -88,17 +88,6 @@ export function DatevExportDialog({ art, datevConfigured, defaultKind = "month" 
             )}
             <li>• Kodierung Windows-1252, Trennzeichen Semikolon</li>
           </ul>
-          {!datevConfigured && (
-            <p className="flex gap-2 rounded-lg bg-status-open-bg p-3 text-xs text-status-open">
-              <Info className="mt-px size-3.5 shrink-0" />
-              <span>
-                Berater- und Mandantennummer fehlen – es werden Platzhalter (1001 / 1) verwendet.{" "}
-                <Link href="/einstellungen/steuern" className="font-medium underline-offset-2 hover:underline">
-                  In den Einstellungen ergänzen
-                </Link>
-              </span>
-            </p>
-          )}
         </div>
         <DialogFooter>
           <Button asChild>

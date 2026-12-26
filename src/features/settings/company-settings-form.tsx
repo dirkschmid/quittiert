@@ -185,7 +185,7 @@ function SectionForm({ settings, section, onDiscard }: { settings: CompanySettin
             }} />
           </FormSection>
 
-          <FormSection title="Für die Steuerkanzlei" description="Brauchst du erst, wenn du Daten an DATEV übergibst.">
+          <FormSection title="Für die Steuerkanzlei" description="Brauchst du erst, wenn du Daten an DATEV übergibst. Mit beiden Nummern erscheint „DATEV-Export“ bei Rechnungen und Belegen.">
             <Disclosure
               variant="plain"
               title="DATEV"

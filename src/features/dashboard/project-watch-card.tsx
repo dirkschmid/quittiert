@@ -29,10 +29,10 @@ export function ProjectWatchCard({ projects }: { projects: ProjectWatch[] }) {
           <div key={p.quoteId} className="min-w-0 space-y-3">
             <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
               <div className="min-w-0">
-                <Link href={p.project ? `/projekte/${p.project.id}` : `/angebote/${p.quoteId}`} className="block truncate text-sm font-medium hover:underline">
+                <Link href={p.project ? `/projekte/${p.project.id}` : `/angebote/${p.quoteId}`} className="block md:truncate text-sm font-medium hover:underline">
                   {p.project?.name ?? p.title}
                 </Link>
-                <p className="truncate text-xs text-muted-foreground">
+                <p className="md:truncate text-xs text-muted-foreground">
                   {p.customer}
                   {p.number && <span className="num"> · {p.number}</span>}
                 </p>

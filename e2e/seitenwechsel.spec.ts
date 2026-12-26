@@ -36,7 +36,7 @@ test("Seitenwechsel beginnt oben, Zurück behält die Position", async ({ page }
   // Einstellungen: Der Titel steht im gemeinsamen Rahmen, gewechselt wird nur der Bereich darunter
   await page.goto("/einstellungen");
   for (const [area, distance] of [["Steuern", 50], ["Textbausteine", 120]] as const) {
-    const select = page.getByLabel("Bereich", { exact: true });
+    const select = page.getByLabel("Bereich der Einstellungen", { exact: true });
     await expect(select).toBeVisible();
     await scrollTo(page, distance);
     await select.selectOption({ label: area });

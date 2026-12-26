@@ -23,7 +23,7 @@ export default async function Page({ params }: Props) {
   if (!guide) notFound();
   return (
     <>
-      <PageHeader title={guide.title} description={guide.summary} crumb={guide.title} />
+      <PageHeader back={{ href: "/hilfe/so-gehts", label: "Zurück zu den Anleitungen" }} title={guide.title} description={guide.summary} crumb={guide.title} />
       <div className="max-w-3xl space-y-10">
         <ol className="space-y-10">
           {guide.steps.map((step, i) => (

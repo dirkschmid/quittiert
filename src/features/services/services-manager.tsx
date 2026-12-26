@@ -1,5 +1,6 @@
 "use client";
 
+import { HeaderAction } from "@/components/header-action";
 import { useFieldErrors } from "@/hooks/use-field-errors";
 import { useState, useTransition } from "react";
 import {
@@ -139,7 +140,7 @@ export function ServicesManager({ services, english = false }: { services: Servi
         <span className="flex items-center gap-2">
           {s.archived && <Badge variant="outline">Archiviert</Badge>}
           {english && !s.titleEn && <span className="shrink-0 text-xs text-status-open">EN fehlt</span>}
-          {s.description && <span className="truncate">{s.description}</span>}
+          {s.description && <span className="min-w-0 max-md:line-clamp-2 md:truncate">{s.description}</span>}
         </span>
       }
       meta={
@@ -208,12 +209,11 @@ export function ServicesManager({ services, english = false }: { services: Servi
               </Label>
             </div>
           )}
-          <Button
-            className="max-md:hidden"
-            onClick={() => setEditing({ id: null, data: EMPTY })}
-          >
-            <Plus /> Leistung anlegen
-          </Button>
+          <HeaderAction slot="einstellungen">
+            <Button onClick={() => setEditing({ id: null, data: EMPTY })}>
+              <Plus /> Leistung anlegen
+            </Button>
+          </HeaderAction>
         </div>
       </div>
 

@@ -19,7 +19,7 @@ test("Beleg mit Datei am Handy: zurück, Original, Änderungen", async ({ page }
   await expect(page).toHaveURL(/\/belege\/[a-z0-9]{20,}/, { timeout: 60_000 });
   const url = page.url();
 
-  const back = page.getByLabel("Zurück zu den Belegen");
+  const back = page.getByLabel("Zurück zu den Belegen").filter({ visible: true });
   const view = page.getByRole("button", { name: "Original ansehen" });
   await expect(back).toBeVisible();
   const box = (await back.boundingBox())!;

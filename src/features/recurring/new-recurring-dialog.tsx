@@ -13,7 +13,7 @@ import type { RecurringSource } from "./queries";
  * „Neues Abo“: Ein Abo entsteht aus einer Rechnung. Entweder aus einer vorhandenen (öffnet dort „Als Abo speichern“)
  * oder aus einer neuen, wenn es noch keine passende gibt.
  */
-export function NewRecurringDialog({ sources }: { sources: RecurringSource[] }) {
+export function NewRecurringDialog({ sources, first }: { sources: RecurringSource[]; /** Im leeren Zustand: leiser Knopf, die Hauptaktion steht oben */ first?: boolean }) {
   // Beim Wechsel zur Rechnung schließen: Die verlassene Seite behält sonst den offenen Dialog
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -28,8 +28,8 @@ export function NewRecurringDialog({ sources }: { sources: RecurringSource[] }) 
       }}
     >
       <DialogTrigger asChild>
-        <Button>
-          <Plus /> Neues Abo
+        <Button variant={first ? "outline" : "default"}>
+          <Plus /> {first ? "Erstes Abo anlegen" : "Neues Abo"}
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-lg">
@@ -50,8 +50,8 @@ export function NewRecurringDialog({ sources }: { sources: RecurringSource[] }) 
                   <li key={s.id}>
                     <Link href={`/rechnungen/${s.id}?abo=1`} onClick={() => setOpen(false)} className="flex min-h-11 items-center gap-3 px-3 py-2.5 text-sm outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset">
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate font-medium">{s.customer}</span>
-                        <span className="num block truncate text-muted-foreground">{[s.number, s.subject].filter(Boolean).join(" · ")}</span>
+                        <span className="block md:truncate font-medium">{s.customer}</span>
+                        <span className="num block md:truncate text-muted-foreground">{[s.number, s.subject].filter(Boolean).join(" · ")}</span>
                       </span>
                       <span className="amount shrink-0">{formatCurrency(s.net)}</span>
                       <ArrowRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />

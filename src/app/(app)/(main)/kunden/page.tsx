@@ -19,6 +19,7 @@ export default function Page() {
     <>
       <PageHeader
         title="Kunden"
+        slot="kunden"
         description="Für wen du arbeitest. Ein Klick zeigt Umsatz, offene Rechnungen und Projekte."
       />
       <Reveal

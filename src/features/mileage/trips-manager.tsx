@@ -1,5 +1,6 @@
 "use client";
 
+import { HeaderAction } from "@/components/header-action";
 import { useFieldErrors } from "@/hooks/use-field-errors";
 import { useEffect, useState, useTransition } from "react";
 import { GuideLink } from "@/features/guides/guide-link";
@@ -78,7 +79,7 @@ export function TripsManager({ trips }: { trips: TripRow[] }) {
       onOpen={t.receipt ? undefined : () => edit(t)}
       href={t.receipt ? `/belege/${t.receipt.id}` : undefined}
       title={`${t.startLocation} → ${t.endLocation}`}
-      subtitle={<span className="truncate">{t.purpose}</span>}
+      subtitle={<span className="md:truncate">{t.purpose}</span>}
       meta={
         <>
           {formatDate(t.date)} · <span className="num">{km(t.kilometers)}</span>
@@ -127,22 +128,24 @@ export function TripsManager({ trips }: { trips: TripRow[] }) {
       <Button className="h-11 w-full md:hidden" onClick={() => setEditing({ id: null, data: emptyTrip() })}>
         <Plus /> Fahrt erfassen
       </Button>
-      <div className={cn("flex flex-wrap items-center gap-3", !thisYear.length && open.length < 2 && "max-md:hidden")}>
+      <div className={cn("flex flex-wrap items-center gap-3", !thisYear.length && open.length < 2 && "hidden")}>
         {thisYear.length > 0 && (
           <p className="text-sm text-muted-foreground">
             {year}: <span className="num">{km(thisYear.reduce((s, t) => s + t.kilometers, 0))}</span> ·{" "}
             <span className="num">{formatCurrency(thisYear.reduce((s, t) => s + t.totalAmount, 0))}</span>
           </p>
         )}
+        <HeaderAction slot="fahrten">
+          <Button onClick={() => setEditing({ id: null, data: emptyTrip() })}>
+            <Plus /> Fahrt erfassen
+          </Button>
+        </HeaderAction>
         <div className="ml-auto flex flex-wrap items-center gap-2">
           {open.length > 1 && (
             <Button variant="outline" size="sm" disabled={busy !== null} onClick={() => setConfirm({ title: `${open.length} Eigenbelege erstellen?`, text: `Alle offenen Fahrten, zusammen ${formatCurrency(openSum)}. ${LOCKED}`, action: "Eigenbelege erstellen", run: () => run("all", createAllMileageReceipts) })}>
               {busy === "all" ? <Spinner /> : <FileCheck2 />} Alle {open.length} als Eigenbeleg
             </Button>
           )}
-          <Button className="max-md:hidden" onClick={() => setEditing({ id: null, data: emptyTrip() })}>
-            <Plus /> Fahrt erfassen
-          </Button>
         </div>
       </div>
 

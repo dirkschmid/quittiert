@@ -420,7 +420,7 @@ export function ConvertDialog({
                         {g.entries.map((e) => (
                           <li key={e.id} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
                             <span className="num w-20 shrink-0 text-muted-foreground">{formatDate(e.date)}</span>
-                            <span className="min-w-0 flex-1 truncate">{e.description}</span>
+                            <span className="min-w-0 flex-1 md:truncate">{e.description}</span>
                             <span className="num shrink-0">{hours(e.minutes)} h</span>
                             <Select value={assign[e.id] ?? SKIP} onValueChange={(v) => setAssign((a) => ({ ...a, [e.id]: v }))}>
                               <SelectTrigger className="h-7 w-40 text-xs" aria-label={`Abschnitt für ${e.description}`}>

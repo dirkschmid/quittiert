@@ -351,17 +351,17 @@ export function TimeTrackingView({ entries, ctx, smallBusiness, projects = [] }:
                     <div className="min-w-0">
                       {/* Die ganze Zeile ist klickbar (wie überall): offene Einträge bearbeiten, abgerechnete führen zur Rechnung */}
                       {e.invoiced && e.invoice ? (
-                        <Link href={`/rechnungen/${e.invoice.id}`} className="block truncate text-sm font-medium outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset">
+                        <Link href={`/rechnungen/${e.invoice.id}`} className="block md:truncate text-sm font-medium outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset">
                           {e.description}
                         </Link>
                       ) : (
-                        <button type="button" onClick={() => setEditing(e)} className="block w-full truncate text-left text-sm font-medium outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset">
+                        <button type="button" onClick={() => setEditing(e)} className="block w-full md:truncate text-left text-sm font-medium outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset">
                           {e.description}
                         </button>
                       )}
-                      <p className="flex min-w-0 items-center gap-1.5 truncate text-xs text-muted-foreground">
+                      <p className="flex min-w-0 items-center gap-1.5 text-xs md:truncate text-muted-foreground">
                         {e.projectColor && <span className="size-2 shrink-0 rounded-full" style={{ background: e.projectColor }} />}
-                        <span className="truncate">
+                        <span className="min-w-0 md:truncate">
                           {e.projectName ? `${e.projectName} · ` : ""}
                           {e.customerName}
                           {e.quoteSection ? ` · ${e.quoteSection}` : ""}

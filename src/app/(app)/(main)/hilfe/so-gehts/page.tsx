@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "So geht’s" };
 export default function Page() {
   return (
     <>
-      <PageHeader title="So geht’s" description="Kurze Anleitungen nach Aufgaben, jeder Schritt mit einem Bild aus der App." crumb="So geht’s" />
+      <PageHeader back={{ href: "/hilfe", label: "Zurück zur Hilfe" }} title="So geht’s" description="Kurze Anleitungen nach Aufgaben, jeder Schritt mit einem Bild aus der App." crumb="So geht’s" />
       <div className="max-w-3xl">
         <GuideList />
       </div>

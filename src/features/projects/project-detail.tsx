@@ -103,10 +103,12 @@ export function ProjectDetailView({
           </Link>
         }
         actions={
+          <Button variant="outline" onClick={() => setDialog(projectToState(p))}>
+            <Pencil /> Bearbeiten
+          </Button>
+        }
+        bar={
           <>
-            <Button variant="outline" onClick={() => setDialog(projectToState(p))}>
-              <Pencil /> Bearbeiten
-            </Button>
             <Button variant="outline" onClick={() => setAdding(true)}>
               <Timer /> Zeit erfassen
             </Button>
@@ -331,6 +333,9 @@ export function ProjectDetailView({
           {adding && <EntryForm ctx={editCtx} initial={{ ...emptyEntry(), customerId: p.customerId, projectId: p.id, section: ctx.projects.find((x) => x.id === p.id)?.lastSection ?? "" }} onDone={() => setAdding(false)} layout="stack" />}
         </DialogContent>
       </Dialog>
+
+      {/* Platz für die feste Leiste am Handy */}
+      <div className="h-14 md:hidden" aria-hidden />
 
       <ProjectDialog state={dialog} customers={[{ id: p.customerId, name: p.customerName }]} onClose={() => setDialog(null)} />
     </>

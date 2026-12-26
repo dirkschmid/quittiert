@@ -127,8 +127,8 @@ export function CommandSearch() {
           }
         : {
             id: "timer",
-            title: "Timer starten",
-            hint: "Stoppuhr in der Kopfzeile",
+            title: "Stoppuhr starten",
+            hint: "läuft in der Kopfzeile",
             keywords: "timer stoppuhr zeit starten zeiterfassung tracking",
             icon: Play,
             run: () => {
@@ -216,7 +216,7 @@ export function CommandSearch() {
                 {hits > 0 && <CommandSeparator className="my-1" />}
                 <CommandGroup heading={q ? "Aktionen" : "Schnellaktionen"}>
                   {matchedActions.map((a) => (
-                    <CommandItem key={a.id} value={`action-${a.id}`} onSelect={a.run} className="gap-3 py-2">
+                    <CommandItem key={a.id} value={`action-${a.id}`} onSelect={a.run} className={cn("gap-3 py-2", a.id === "shortcuts" && "max-md:hidden")}>
                       <IconTile icon={a.icon} accent />
                       <span className="flex-1 truncate">{a.title}</span>
                       {a.hint && <CommandShortcut className="tracking-normal">{a.hint}</CommandShortcut>}
@@ -258,7 +258,8 @@ export function CommandSearch() {
               </>
             )}
           </CommandList>
-          <div className="flex items-center gap-4 border-t px-3 py-2 text-xs text-muted-foreground">
+          {/* Tastenkürzel nur, wo es eine Tastatur gibt */}
+          <div className="flex items-center gap-4 border-t px-3 max-md:hidden py-2 text-xs text-muted-foreground">
             <span className="flex items-center gap-1.5">
               <KbdGroup>
                 <Kbd>↑</Kbd>

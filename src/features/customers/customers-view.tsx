@@ -1,5 +1,6 @@
 "use client";
 
+import { HeaderAction } from "@/components/header-action";
 import { useScrollFade } from "@/hooks/use-scroll-fade";
 import { useDeferredValue, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { Archive, ArchiveRestore, Building2, Landmark, MoreHorizontal, Pencil, Plus, Search, User, Users } from "lucide-react";
@@ -169,20 +170,20 @@ export function CustomersView({ customers, focusCustomerId = null }: { customers
           ))}
         </ToggleGroup>
 
-        <div className="flex items-center gap-2 xl:ml-auto">
-          {/* Der Schalter lohnt erst, wenn es Archivierte gibt */}
-          {(showArchived || customers.some((c) => c.archivedAt)) && (
-            <>
+        <HeaderAction slot="kunden">
+          <Button onClick={openNew}>
+            <Plus /> Kunde anlegen
+          </Button>
+        </HeaderAction>
+        {/* Der Schalter lohnt erst, wenn es Archivierte gibt */}
+        {(showArchived || customers.some((c) => c.archivedAt)) && (
+          <div className="flex items-center gap-2 xl:ml-auto">
               <Switch id="show-archived" checked={showArchived} onCheckedChange={setShowArchived} />
               <Label htmlFor="show-archived" className="text-sm font-normal text-muted-foreground">
                 Archivierte <span className="num">({counts.archived})</span>
               </Label>
-            </>
-          )}
-          <Button onClick={openNew} className="ml-auto h-9 px-3.5 max-md:hidden xl:ml-3">
-            <Plus /> Kunde anlegen
-          </Button>
-        </div>
+          </div>
+        )}
       </div>
 
       <Card className="py-0 shadow-none">
@@ -222,8 +223,10 @@ export function CustomersView({ customers, focusCustomerId = null }: { customers
                 title={displayName(c)}
                 subtitle={
                   <span className="flex items-center gap-2">
-                    <span className="num shrink-0">{c.customerNumber}</span>
-                    {c.type === "COMPANY" && c.contactName && <span className="truncate">· {c.contactName}</span>}
+                    <span className="min-w-0 md:truncate">
+                      <span className="num">{c.customerNumber}</span>
+                      {c.type === "COMPANY" && c.contactName && ` · ${c.contactName}`}
+                    </span>
                     {c.archivedAt && <Badge variant="outline">Archiviert</Badge>}
                   </span>
                 }

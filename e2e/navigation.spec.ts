@@ -71,11 +71,11 @@ test("Einstellungen auf dem Handy: Auswahl „Bereich“ wechselt die Seite", as
   const page = await context.newPage();
   await login(page);
   await page.goto("/einstellungen");
-  const select = page.getByLabel("Bereich", { exact: true });
+  const select = page.getByLabel("Bereich der Einstellungen", { exact: true });
   await expect(select).toHaveValue("/einstellungen");
   await select.selectOption("/einstellungen/system");
   await expect(page).toHaveURL(/\/einstellungen\/system$/);
-  await expect(page.getByLabel("Bereich", { exact: true })).toHaveValue("/einstellungen/system");
+  await expect(page.getByLabel("Bereich der Einstellungen", { exact: true })).toHaveValue("/einstellungen/system");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await context.close();
 });

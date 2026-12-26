@@ -35,8 +35,8 @@ export function DrillDown({ drill, onClose }: { drill: Drill | null; onClose: ()
                         <Link href={e.href} className="flex items-center gap-3 px-6 py-3 text-sm transition-colors hover:bg-muted/40">
                           <span className="num w-20 shrink-0 text-xs text-muted-foreground">{formatDate(e.date)}</span>
                           <span className="min-w-0 flex-1">
-                            <span className="num block truncate font-medium">{e.title}</span>
-                            <span className="block truncate text-xs text-muted-foreground">{e.detail}</span>
+                            <span className="num block md:truncate font-medium">{e.title}</span>
+                            <span className="block md:truncate text-xs text-muted-foreground">{e.detail}</span>
                           </span>
                           <span className={cn("amount", e.amount < 0 && "text-status-overdue")}>{formatCurrency(e.amount)}</span>
                         </Link>

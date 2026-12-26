@@ -1,5 +1,6 @@
 "use client";
 
+import { HeaderAction } from "@/components/header-action";
 import { useFieldErrors } from "@/hooks/use-field-errors";
 import { useState, useTransition } from "react";
 import { ArrowDown, ArrowUp, MoreHorizontal, Pencil, Plus, ScrollText, Trash2 } from "lucide-react";
@@ -79,9 +80,11 @@ export function ConditionBlocksManager({ blocks, english = false }: { blocks: Co
           </p>
           <p>Angaben in geschweiften Klammern, z. B. {"{zahlungsziel}"}, füllt das Dokument selbst aus.</p>
         </div>
-        <Button className="max-md:hidden" onClick={() => open(null)}>
-          <Plus /> Baustein anlegen
-        </Button>
+        <HeaderAction slot="einstellungen">
+          <Button onClick={() => open(null)}>
+            <Plus /> Baustein anlegen
+          </Button>
+        </HeaderAction>
       </div>
 
       {blocks.length === 0 ? (

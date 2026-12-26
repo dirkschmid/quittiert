@@ -25,7 +25,7 @@ import { deleteRecurring, runDueRecurring, setRecurringActive, updateRecurring, 
 import type { RecurringRow } from "./queries";
 import { RecurringMetaFields } from "./recurring-meta-fields";
 
-export function RecurringView({ rows }: { rows: RecurringRow[] }) {
+export function RecurringView({ rows, create }: { rows: RecurringRow[]; /** Knopf für den leeren Zustand */ create?: React.ReactNode }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [editing, setEditing] = useState<RecurringRow | null>(null);
@@ -56,6 +56,7 @@ export function RecurringView({ rows }: { rows: RecurringRow[] }) {
             <EmptyDescription>Wähle eine Rechnung, die sich wiederholt, und leg fest, wie oft. Zum Stichtag liegt die nächste bereit.</EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
+            {create}
             <GuideLink slug="abo-anlegen" />
           </EmptyContent>
         </Empty>
@@ -75,7 +76,7 @@ export function RecurringView({ rows }: { rows: RecurringRow[] }) {
                 title={r.name}
                 subtitle={
                   <span className="flex items-center gap-1.5">
-                    <span className="truncate">{r.customer.name}</span>
+                    <span className="md:truncate">{r.customer.name}</span>
                     <span className="hidden shrink-0 sm:inline">
                       · {r.autoFinalize ? "festschreiben" : "als Entwurf"} · {r.items.length} {r.items.length === 1 ? "Position" : "Positionen"}
                       {r.runCount > 0 && ` · ${r.runCount}× erstellt`}

@@ -17,6 +17,8 @@ import { useCrumbName } from "./crumb-name";
 /** Seiten ohne eigenen Menüpunkt hängen unter ihrem Menüpunkt (wie die Markierung in der Seitenleiste) */
 const PARENTS: Record<string, { href: string; label: string }> = {
   fahrten: { href: "/belege", label: "Belege" },
+  homeoffice: { href: "/belege", label: "Belege" },
+  anlagen: { href: "/belege", label: "Belege" },
   vorlagen: { href: "/einstellungen", label: "Einstellungen" },
 };
 

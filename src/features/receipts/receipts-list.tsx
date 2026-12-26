@@ -139,9 +139,12 @@ export function ReceiptsList({ rows, datevConfigured, smallBusiness }: { rows: R
             </SelectGroup>
           </SelectContent>
         </Select>
-        <div className="sm:ml-auto">
-          <DatevExportDialog art="belege" datevConfigured={datevConfigured} defaultKind={period?.kind ?? "month"} />
-        </div>
+        {/* Nur wer Daten an eine Kanzlei gibt, braucht das hier: erscheint mit den DATEV-Nummern (§2) */}
+        {datevConfigured && (
+          <div className="sm:ml-auto">
+            <DatevExportDialog art="belege" defaultKind={period?.kind ?? "month"} />
+          </div>
+        )}
       </div>
 
       <Card className="gap-0 py-0 shadow-none">
@@ -173,7 +176,8 @@ export function ReceiptsList({ rows, datevConfigured, smallBusiness }: { rows: R
               sum={formatCurrency(sum((r) => r.gross, g.rows))}
               tone={g.tone}
               icon={g.icon}
-              defaultOpen={!g.collapsed || status !== "ALL" || !!q}
+              // Ist alles bezahlt, wäre zugeklappt eine leere Seite
+              defaultOpen={!g.collapsed || groups.length === 1 || status !== "ALL" || !!q}
             >
               {g.rows.map((r) => (
                 <ListRow
@@ -194,9 +198,9 @@ export function ReceiptsList({ rows, datevConfigured, smallBusiness }: { rows: R
                       )}
                       {r.receiptNumber && <span className="num shrink-0">{r.receiptNumber}</span>}
                       {r.status === "CLARIFY" && r.clarifyNote ? (
-                        <span className="truncate text-status-open">{r.clarifyNote}</span>
+                        <span className="md:truncate text-status-open">{r.clarifyNote}</span>
                       ) : (
-                        r.account && <span className="truncate">{r.receiptNumber || r.einvoice ? "· " : ""}{accountLabel(r.account)}</span>
+                        r.account && <span className="md:truncate">{r.receiptNumber || r.einvoice ? "· " : ""}{accountLabel(r.account)}</span>
                       )}
                     </span>
                   }

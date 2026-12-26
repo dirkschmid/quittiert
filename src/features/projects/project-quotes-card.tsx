@@ -65,7 +65,7 @@ export function ProjectQuotesCard({
               <DropdownMenuContent align="start">
                 {linkable.map((q) => (
                   <DropdownMenuItem key={q.id} onSelect={() => link(q.id)}>
-                    <span className="num">{q.number}</span> {q.title !== q.number && <span className="truncate text-muted-foreground">{q.title}</span>}
+                    <span className="num">{q.number}</span> {q.title !== q.number && <span className="md:truncate text-muted-foreground">{q.title}</span>}
                   </DropdownMenuItem>
                 ))}
               </DropdownMenuContent>

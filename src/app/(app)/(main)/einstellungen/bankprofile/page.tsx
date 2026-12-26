@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ArrowLeftRight } from "lucide-react";
 import { connection } from "next/server";
 import { Reveal } from "@/components/reveal";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { BankProfileList } from "@/features/bank/bank-profile-list";
@@ -26,16 +28,21 @@ async function Content() {
   return (
     <Card className="shadow-none">
       <CardHeader>
-        <CardTitle>Bankprofile</CardTitle>
+        <CardTitle>Gemerkte Kontoauszüge</CardTitle>
         <CardDescription>
-          Gemerkte Spaltenzuordnungen für CSV-Formate, die quittiert nicht von selbst kennt. Beim Import erkennt quittiert das Format an der Kopfzeile wieder.
+          Die meisten Banken erkennt quittiert von selbst. Hier stehen nur Dateien, bei denen du die Spalten zugeordnet hast; beim nächsten Mal passiert das automatisch.
         </CardDescription>
       </CardHeader>
       <CardContent>
         {rows.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            Noch keine. Ordnest du im <Link href="/bankabgleich" className="font-medium text-foreground underline-offset-2 hover:underline">Bankabgleich</Link> die Spalten einer Datei zu, kannst du die Zuordnung hier als Profil merken.
-          </p>
+          <div className="flex flex-col items-start gap-3">
+            <p className="text-sm text-muted-foreground">Noch keine. Kennt quittiert deinen Kontoauszug nicht, ordnest du die Spalten einmal zu und merkst sie dir als Profil.</p>
+            <Button variant="outline" asChild>
+              <Link href="/bankabgleich">
+                <ArrowLeftRight /> Kontoauszug hochladen
+              </Link>
+            </Button>
+          </div>
         ) : (
           <BankProfileList profiles={rows} />
         )}
