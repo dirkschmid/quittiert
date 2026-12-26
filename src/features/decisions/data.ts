@@ -1,6 +1,7 @@
 /**
- * Regeln und Entscheidungen, die für quittiert festgelegt wurden.
- * Die Seite /regeln rendert diese Liste. Neue Entscheidung = neuer Eintrag hier,
+ * Regeln, nach denen quittiert rechnet, für die Hilfe-Seite „Wie die App rechnet“. Hier steht nur, was jemand beim
+ * Benutzen der App wissen will. Gestaltung, Betrieb und Zusammenarbeit gehören in DESIGN_PRINCIPLES.md, docs/ und
+ * CONTRIBUTING.md. Neue Regel = neuer Eintrag hier,
  * `since` verweist auf die Version im CHANGELOG.md (ein Test prüft das).
  */
 
@@ -10,9 +11,9 @@ export type Decision = {
   id: string;
   /** Kurzer Titel der Regel */
   title: string;
-  /** Was gilt (bei offenen Punkten: die Frage) */
+  /** Was gilt (bei offenen Punkten: was fehlt) */
   rule: string;
-  /** Warum so entschieden wurde (bei offenen Punkten: der Stand) */
+  /** Warum so entschieden wurde (bei offenen Punkten: was du heute tun kannst) */
   why: string;
   /** Version aus dem CHANGELOG, in der die Regel eingeführt wurde */
   since?: string;
@@ -41,7 +42,7 @@ export const decisionSections: DecisionSection[] = [
         id: "festschreiben",
         title: "Festschreiben sperrt das Dokument",
         rule: "Nach dem Festschreiben lässt sich eine Rechnung nicht mehr ändern. Korrigiert wird nur mit einer Stornorechnung.",
-        why: "Die GoBD verlangen unveränderbare Belege. PDF und XRechnung werden mit SHA-256 archiviert, Datenbank-Trigger sperren das Dokument.",
+        why: "Das Finanzamt verlangt Belege, die sich nachträglich nicht ändern lassen (GoBD). PDF und E-Rechnung werden so archiviert, wie dein Kunde sie bekommen hat.",
         since: "0.5.0",
         where: { label: "Rechnungen", href: "/rechnungen" },
       }),
@@ -49,7 +50,7 @@ export const decisionSections: DecisionSection[] = [
         id: "nummer-beim-festschreiben",
         title: "Die Nummer kommt erst beim Festschreiben",
         rule: "Entwürfe haben keine Nummer. Sie wird beim Festschreiben vergeben und danach nie mehr geändert.",
-        why: "So entstehen keine Lücken im Nummernkreis, wenn ein Entwurf verworfen wird.",
+        why: "So entstehen keine Lücken in deinen Rechnungsnummern, wenn du einen Entwurf verwirfst.",
         where: { label: "Rechnungen", href: "/rechnungen" },
       }),
       gilt({
@@ -63,18 +64,18 @@ export const decisionSections: DecisionSection[] = [
       gilt({
         id: "altbelege",
         title: "Von Hand erstellte Belege behalten ihre Nummer",
-        rule: "Rechnungen und Angebote aus der Zeit vor der App werden als „Altbeleg“ importiert: mit Originalnummer, Original-PDF (unverändert archiviert, SHA-256) und festgeschrieben. Der App-Zähler bleibt unberührt, neue Belege folgen dem Nummernformat. Eine verschickte, ersetzte Rechnung wird nicht gelöscht, sondern importiert und per Stornorechnung storniert.",
+        rule: "Rechnungen und Angebote aus der Zeit vor der App werden als „Altbeleg“ importiert: mit Originalnummer, dem unveränderten Original-PDF und gleich festgeschrieben. Deine laufenden Nummern bleiben davon unberührt. Eine verschickte, ersetzte Rechnung wird nicht gelöscht, sondern importiert und per Stornorechnung storniert.",
         why: "Eine Rechnungsnummer muss eindeutig sein, ein bestimmtes Format schreibt § 14 UStG nicht vor. Umnummerieren würde Belege ändern, die der Kunde schon hat (GoBD).",
         since: "0.41.0",
         where: { label: "Altbeleg importieren", href: "/altbeleg" },
       }),
       gilt({
         id: "angebotsformat",
-        title: "Angebote folgen einem festen Format",
-        rule: "Jeder Abschnitt trägt genau einen Preis mit drei Angaben: preis (aufwand, pauschale), verbindlichkeit (fest, richtwert, option) und takt (einmalig, monatlich, jährlich). Die Angebotssumme enthält nur feste, einmalige Beträge. Richtwerte, Optionen und laufende Kosten stehen getrennt.",
-        why: "Angebote entstehen mit KI aus YAML. Ein festes Raster vermeidet Sonderlösungen pro Angebot und falsche Summen. Leistungen ohne Preis gibt es nicht, sie gehören in den Abschnitt, der den Preis trägt.",
+        title: "In der Angebotssumme steht nur, was fest ist",
+        rule: "Jeder Abschnitt hat genau einen Preis: nach Aufwand oder pauschal, fest, als Richtwert oder als Option, einmalig oder laufend. Die Angebotssumme enthält nur feste, einmalige Beträge. Richtwerte, Optionen und laufende Kosten stehen getrennt.",
+        why: "So sieht dein Kunde auf einen Blick, womit er sicher rechnen muss und was dazukommen kann.",
         since: "0.43.0",
-        where: { label: "Format", href: "/angebote" },
+        where: { label: "Angebote", href: "/angebote" },
       }),
       gilt({
         id: "steuer-ruecklage",
@@ -103,7 +104,7 @@ export const decisionSections: DecisionSection[] = [
       gilt({
         id: "storno",
         title: "Storno mit eigener Rechnung",
-        rule: "Eine Stornorechnung (XRechnung Typ 384) bezieht sich auf das Original und behält dessen Sprache. Rückerstattungen werden nicht gebucht.",
+        rule: "Eine Stornorechnung bezieht sich auf das Original und behält dessen Sprache. Rückerstattungen werden nicht gebucht.",
         why: "Festgeschriebene Rechnungen bleiben unverändert, der Storno macht die Korrektur nachvollziehbar.",
         since: "0.5.0",
       }),
@@ -141,8 +142,8 @@ export const decisionSections: DecisionSection[] = [
       }),
       gilt({
         id: "reverse-charge",
-        title: "EU Reverse Charge",
-        rule: "Alle Positionen bekommen 0 % und die Kategorie AE, der Pflichthinweis steht in der Dokumentsprache. Beide USt-IdNrn. sind Pflicht, auch für Kleinunternehmer.",
+        title: "Rechnungen an Firmen im EU-Ausland (Reverse Charge)",
+        rule: "Alle Positionen bekommen 0 %, der Pflichthinweis steht in der Dokumentsprache. Beide USt-IdNrn. sind Pflicht, auch für Kleinunternehmer.",
         why: "Ohne beide Nummern ist die Rechnung bei grenzüberschreitenden Leistungen nicht gültig (§ 14a UStG).",
         since: "0.29.0",
       }),
@@ -200,19 +201,12 @@ export const decisionSections: DecisionSection[] = [
         why: "Storno und neue Rechnung ist der vorgesehene Weg (GoBD). Ohne Kopie müsste man alles neu tippen und hätte Angst vor dem Storno.",
         since: "0.46.0",
       }),
-      gilt({
-        id: "dokumentsprache",
-        title: "Dokumentsprache Deutsch oder Englisch",
-        rule: "Die Sprache gilt je Dokument, der Kunde liefert den Standard, auch bei Rechnungen aus der Zeiterfassung. Umwandlung und Storno behalten die Sprache des Ausgangsdokuments. Mahnungen bleiben deutsch. Textbausteine, Leistungen und Vorlagen-Texte haben eine englische Fassung; fehlt sie, gilt die deutsche (bei Einleitung und Schlusstext ein eingebauter englischer Text, passend zur Rechtsform). Beim Sprachwechsel tauschen unveränderte Bausteine und Katalog-Positionen mit. Die englischen Felder erscheinen erst mit „Dokumente auch auf Englisch“, das sich bei Nutzung selbst einschaltet.",
-        why: "Die Sprache gehört zum festgeschriebenen Inhalt und ist deshalb gesperrt.",
-        since: "0.29.0",
-      }),
     ],
   },
   {
     id: "wochenlimit",
     title: "Wochenlimit für abgerechnete Stunden",
-    intro: "Du machst das nebenberuflich neben einem 40-Stunden-Job und darfst höchstens 8 Stunden pro Woche abrechnen.",
+    intro: "Für alle, die nur eine bestimmte Zahl Stunden pro Woche abrechnen dürfen, etwa neben einem Hauptjob. Gilt nur, wenn du ein Limit einträgst.",
     items: [
       gilt({
         id: "limit-warnung",
@@ -239,7 +233,7 @@ export const decisionSections: DecisionSection[] = [
       gilt({
         id: "limit-entwuerfe",
         title: "Entwürfe zählen mit",
-        rule: "Auch ungeschriebene Rechnungsentwürfe laufen in die Wochensumme ein.",
+        rule: "Auch Rechnungsentwürfe zählen in die Wochensumme.",
         why: "Die Warnung soll schon beim Schreiben greifen, nicht erst nach dem Festschreiben.",
         since: "0.38.0",
         where: { label: "Rechnungen", href: "/rechnungen" },
@@ -263,63 +257,37 @@ export const decisionSections: DecisionSection[] = [
     ],
   },
   {
-    id: "menue",
-    title: "Menü und Handy",
-    intro: "Wie die Navigation aufgebaut ist und was die Zähler bedeuten.",
+    id: "texte",
+    title: "Sprache und Anrede",
+    intro: "Wie deine Angebote, Rechnungen und E-Mails klingen.",
     items: [
       gilt({
-        id: "menue-gruppen",
-        title: "Menü nach Arbeitsablauf",
-        rule: "Tagesgeschäft, Geld, Stammdaten, Konfiguration. Neue Seiten kommen in die Konfiguration der Navigation, nicht in die Sidebar-Komponente.",
-        why: "Das Menü folgt dem Weg einer Rechnung statt der Technik dahinter.",
-        since: "0.36.0",
+        id: "ton-kunden",
+        title: "Kundentexte per Sie, in der Ich- oder Wir-Form",
+        rule: "Vorlagen, Konditionen, E-Mail-Texte, Mahnungen, Nachfass-Text und Storno schreiben „anbei sende ich Ihnen meine Rechnung“, solange du allein arbeitest (Einzelunternehmen, Freiberufler, e. K. oder keine Rechtsform). Mit einer Rechtsform wie GmbH, UG oder GbR heißt es „anbei senden wir Ihnen unsere Rechnung“. Unveränderte Standardtexte wechseln mit, wenn du die Rechtsform änderst; eigene Texte bleiben.",
+        why: "Wer allein arbeitet, schreibt als eine Person. Eine Firma spricht als mehrere.",
+        since: "0.28.0",
+        where: { label: "Layouts", href: "/vorlagen" },
       }),
       gilt({
-        id: "menue-zaehler",
-        title: "Zähler nur für Aufgaben",
-        rule: "Ein Zähler steht nur, wenn etwas zu tun ist, und nie für Gesamtmengen. Überfällig ist rot, zu prüfen gelb, offene Umsätze grau. Ab 100 steht „99+“.",
-        why: "Eine Zahl, die immer da ist, wird überlesen.",
-        since: "0.36.0",
-      }),
-      gilt({
-        id: "menue-eingeklappt",
-        title: "Eingeklappt nur die dringenden Zähler",
-        rule: "Die eingeklappte Sidebar zeigt nur rote und gelbe Zähler als kleine Zahl am Icon. Der Tooltip nennt immer den Klartext.",
-        why: "Mehr Zähler machen die schmale Leiste unruhig.",
-        since: "0.36.0",
-      }),
-      gilt({
-        id: "handy-tabs",
-        title: "Handy: untere Tab-Leiste",
-        rule: "Heute, Rechnungen, „+“, Belege und Mehr. Alles andere liegt unter „Mehr“. Es gibt keinen Hamburger und keinen Drawer.",
-        why: "Die wichtigsten Wege sind mit dem Daumen erreichbar.",
-        since: "0.36.0",
-      }),
-      gilt({
-        id: "pwa",
-        title: "Als App installierbar, ohne Offline-Modus",
-        rule: "Auf dem iPhone über Teilen und „Zum Home-Bildschirm“. Die App lädt ihre Daten vom Server, Updates kommen mit jedem Deploy.",
-        why: "Buchhaltungsdaten sollen nie veraltet auf dem Gerät liegen. Das Icon mit den Initialen „EM“ ist ein Platzhalter bis zum Logo.",
-        since: "0.37.0",
+        id: "dokumentsprache",
+        title: "Dokumentsprache Deutsch oder Englisch",
+        rule: "Die Sprache gilt je Dokument, der Kunde liefert den Standard, auch bei Rechnungen aus der Zeiterfassung. Umwandlung und Storno behalten die Sprache des Ausgangsdokuments. Mahnungen bleiben deutsch. Textbausteine, Leistungen und Vorlagen-Texte haben eine englische Fassung; fehlt sie, gilt die deutsche (bei Einleitung und Schlusstext ein eingebauter englischer Text, passend zur Rechtsform). Beim Sprachwechsel tauschen unveränderte Bausteine und Katalog-Positionen mit. Die englischen Felder erscheinen erst mit „Dokumente auch auf Englisch“, das sich bei Nutzung selbst einschaltet.",
+        why: "Die Sprache gehört zum festgeschriebenen Inhalt und ist deshalb gesperrt.",
+        since: "0.29.0",
       }),
     ],
   },
   {
-    id: "design",
-    title: "Design",
-    intro: "Die Prinzipien stehen ausführlich in DESIGN_PRINCIPLES.md. Hier die Kurzfassung.",
+    id: "anzeige",
+    title: "Farben, Zähler und Handy",
+    intro: "Was die Farben und Zahlen in der App bedeuten.",
     items: [
       gilt({
-        id: "design-hauptaktion",
-        title: "Eine Hauptaktion pro Ansicht",
-        rule: "Höchstens ein gefüllter Primär-Button. Alles andere ist Outline oder Ghost, Seltenes und Folgenreiches liegt im „…“-Menü. Löschen und Stornieren sind nie Primär.",
-        why: "Wer nur eine Wahl hat, entscheidet schneller.",
-      }),
-      gilt({
-        id: "design-disclosure",
-        title: "Seltenes bleibt eingeklappt",
-        rule: "Felder, die selten gebraucht werden, liegen hinter einem Aufklapper. Dessen Kopfzeile verrät, was drin steht. Bei einem Fehler öffnet er sich selbst.",
-        why: "Sichtbar ist, was in 80 % der Fälle reicht.",
+        id: "design-farben",
+        title: "Farbe trägt Bedeutung",
+        rule: "Grün heißt Geld eingegangen oder erledigt, Gelb offen, Rot überfällig oder Fehler, Grau Entwurf. Ein Status steht nie nur als Farbe, immer mit Icon und Text.",
+        why: "Farbe allein ist für manche Menschen nicht lesbar.",
       }),
       gilt({
         id: "design-listen",
@@ -329,198 +297,73 @@ export const decisionSections: DecisionSection[] = [
         since: "0.33.0",
       }),
       gilt({
-        id: "design-feedback",
-        title: "Skeleton statt Spinner, Toast nach jeder Aktion",
-        rule: "Beim Laden stehen Platzhalter in der Form des Inhalts. Aktionen antworten in unter 400 ms sichtbar, Spinner gibt es nur im auslösenden Button.",
-        why: "Die App fühlt sich so schnell an, wie sie ist.",
+        id: "menue-zaehler",
+        title: "Zähler nur für Aufgaben",
+        rule: "Ein Zähler steht nur, wenn etwas zu tun ist, und nie für Gesamtmengen. Überfällig ist rot, zu prüfen gelb, offene Umsätze grau. Ab 100 steht „99+“.",
+        why: "Eine Zahl, die immer da ist, wird überlesen.",
+        since: "0.36.0",
       }),
       gilt({
-        id: "design-farben",
-        title: "Farbe trägt Bedeutung",
-        rule: "Grün heißt Geld eingegangen oder erledigt, Gelb offen, Rot überfällig oder Fehler, Grau Entwurf. Ein Status steht nie nur als Farbe, immer mit Icon und Text.",
-        why: "Farbe allein ist für manche Menschen nicht lesbar.",
-      }),
-      gilt({
-        id: "design-schrift",
-        title: "Space Grotesk für Titel und Zahlen, Inter für den Rest",
-        rule: "Seitentitel und große Zahlen in Space Grotesk, Fließtext, Tabellen und Beträge in Listen in Inter. Beträge immer mit zwei Nachkommastellen und „€“. Die Schrift wird mit der App ausgeliefert.",
-        why: "Titel bekommen Haltung, kleine Ziffern bleiben ruhig, und es gibt keine Anfrage an Google.",
-        since: "0.32.0",
-      }),
-      gilt({
-        id: "design-geraete",
-        title: "Hell und Dunkel gleichwertig, ab 390 px",
-        rule: "Beide Modi sind gleich gepflegt, jede Seite funktioniert ab 390 px ohne horizontales Scrollen. Text erreicht mindestens 4,5 : 1 Kontrast, jedes Element hat einen sichtbaren Fokus.",
-        why: "Die App ist auch ein Handy-Werkzeug und soll per Tastatur bedienbar sein.",
+        id: "pwa",
+        title: "Als App installierbar, ohne Offline-Modus",
+        rule: "Auf dem iPhone über Teilen und „Zum Home-Bildschirm“. Die App lädt ihre Daten vom Server, Updates kommen von selbst.",
+        why: "Buchhaltungsdaten sollen nie veraltet auf dem Gerät liegen.",
+        since: "0.37.0",
       }),
     ],
   },
   {
-    id: "ton",
-    title: "Texte und Ton",
-    intro: "Wie die App spricht und wie deine Schreiben an Kundinnen und Kunden klingen.",
+    id: "daten",
+    title: "Deine Daten",
+    intro: "Wie deine Buchhaltung geschützt und gesichert ist.",
     items: [
       gilt({
-        id: "ton-app",
-        title: "Die App spricht per Du, kurz und konkret",
-        rule: "Nie „wir“. Entweder aktiv an dich („Du bekommst Vorschläge …“) oder neutral („Die Kundennummer wird automatisch vergeben.“). Fehlermeldungen sagen, was zu tun ist.",
-        why: "Die App ist ein Werkzeug von einer Person für eine Person.",
-        since: "0.28.0",
-      }),
-      gilt({
-        id: "ton-kunden",
-        title: "Kundentexte per Sie, in der Ich- oder Wir-Form",
-        rule: "Vorlagen, Konditionen, E-Mail-Texte, Mahnungen, Nachfass-Text und Storno schreiben „anbei sende ich Ihnen meine Rechnung“, solange du allein arbeitest (Einzelunternehmen, Freiberufler, e. K. oder keine Rechtsform). Mit einer Rechtsform wie GmbH, UG oder GbR heißt es „anbei senden wir Ihnen unsere Rechnung“. Unveränderte Standardtexte wechseln mit, wenn du die Rechtsform änderst; eigene Texte bleiben. Ein Test prüft beide Formen.",
-        why: "Wer allein arbeitet, schreibt als eine Person. Eine Firma spricht als mehrere.",
-        since: "0.28.0",
-        where: { label: "Layouts", href: "/vorlagen" },
-      }),
-      gilt({
-        id: "ton-leer",
-        title: "Leere Zustände: ein Satz, eine Aktion",
-        rule: "Statt „Keine Datensätze vorhanden“ steht ein freundlicher Satz mit genau einer Aktion, zum Beispiel „Keine offenen Rechnungen. Zeit für eine Pause.“",
-        why: "Ein leerer Bildschirm soll nie wie ein Fehler wirken.",
-      }),
-      gilt({
-        id: "ton-fachbegriffe",
-        title: "Gesetzliche Fachbegriffe bleiben",
-        rule: "Festschreiben, Stornorechnung und Leitweg-ID behalten ihren Namen und bekommen beim ersten Auftreten einen erklärenden Halbsatz.",
-        why: "Wer googelt, soll den Begriff wiederfinden.",
-      }),
-    ],
-  },
-  {
-    id: "betrieb",
-    title: "Betrieb und Zusammenarbeit",
-    intro: "Wie Änderungen ins Live-System kommen und wie deine Daten geschützt sind.",
-    items: [
-      gilt({
-        id: "betrieb-merge",
-        title: "Gemergt wird nur nach deinem ausdrücklichen „Ja merge“",
-        rule: "Änderungen laufen über einen Pull Request. Ein Merge nach main löst den Deploy aus und wird erst nach deiner Freigabe gemacht.",
-        why: "Jeder Merge verändert das Live-System und manchmal die Datenbank. Die Entscheidung bleibt bei dir.",
-      }),
-      gilt({
-        id: "betrieb-ci",
-        title: "Ohne grüne CI kein Merge",
-        rule: "Build und Tests laufen bei jedem Pull Request. Der Deploy läuft nur nach einem Push auf main.",
-        why: "Ein roter Build gelangt so nie ins Live-System.",
+        id: "betrieb-login",
+        title: "Ein Benutzer, alles hinter dem Login",
+        rule: "Alles in der App liegt hinter deinem Passwort. Es gibt ein Konto, keine Rollen und keine Freigaben.",
+        why: "Es geht um deine Finanzen, und die App ist oft über das Internet erreichbar.",
         since: "0.17.0",
       }),
       gilt({
         id: "betrieb-backup",
-        title: "Vor jeder Migration wird die Datenbank gesichert",
-        rule: "Beim Start im Live-Betrieb entsteht ein geprüftes Backup (die letzten 10 bleiben), erst danach laufen die Migrationen. Neue Spalten werden nur hinzugefügt, bestehende Daten bleiben unberührt.",
-        why: "Schlägt eine Migration fehl, gibt es immer einen Stand, auf den du zurückgehen kannst.",
+        title: "Vor jedem Update wird gesichert",
+        rule: "Ändert ein Update die Datenbank, legt die App vorher eine geprüfte Kopie an. Die letzten 10 bleiben auf dem Server.",
+        why: "Geht dabei etwas schief, gibt es immer einen Stand, auf den du zurückgehen kannst.",
         since: "0.18.0",
         where: { label: "Datensicherung", href: "/einstellungen/system" },
       }),
       gilt({
-        id: "betrieb-github-backup",
-        title: "Nächtliche, verschlüsselte Kopie über GitHub",
-        rule: "Jede Nacht holt ein GitHub-Job die komplette Sicherung ab, prüft sie, verschlüsselt sie mit deinem Passwort und legt sie 30 Tage als Artefakt ab. Fehlt ein Secret oder schlägt der Abruf fehl, wird der Job rot.",
-        why: "Ohne Kopie außerhalb von Fly gehen Datenbank und Auto-Backups gemeinsam verloren, wenn das Volume ausfällt. Ein NAS ist keine Voraussetzung mehr.",
-        since: "0.40.0",
-        where: { label: "Datensicherung", href: "/einstellungen/system" },
-      }),
-      gilt({
-        id: "betrieb-backup-streaming",
-        title: "Sicherung wird gestreamt, nicht im Speicher gebaut",
-        rule: "Die Sicherung wird Datei für Datei gelesen und sofort ausgeliefert. Im Arbeitsspeicher liegt immer nur ein kleiner Block, egal wie groß Belege und Archiv werden. Ab 4 GiB bricht sie mit Fehler ab, statt ein kaputtes ZIP zu liefern.",
-        why: "Der Fly-Rechner hat 512 MB RAM. Eine Sicherung, die komplett im Speicher entsteht, würde mit wachsendem Archiv irgendwann den Server abstürzen lassen.",
-        since: "0.41.0",
-        where: { label: "Datensicherung", href: "/einstellungen/system" },
-      }),
-      gilt({
         id: "betrieb-backup-alarm",
-        title: "Alarm nach 3 Tagen ohne externe Sicherung",
-        rule: "Als externe Sicherung zählt der nächtliche Abruf oder ein Download von Hand. Ist die letzte länger als 3 Tage her oder gab es noch nie eine, steht auf dem Dashboard ein roter Hinweis.",
-        why: "Ein Backup, das still ausfällt, merkt man erst im Ernstfall.",
+        title: "Warnung nach 3 Tagen ohne Sicherung außerhalb des Servers",
+        rule: "Es zählt jede Sicherung, die nach Zeitplan abgelegt, von außen abgeholt oder von Hand heruntergeladen wurde. Ist die letzte länger als 3 Tage her oder gab es noch nie eine, steht auf dem Dashboard ein roter Hinweis.",
+        why: "Fällt der Server aus, hilft nur eine Kopie an einem anderen Ort. Dass sie fehlt, merkt man sonst erst im Ernstfall.",
         since: "0.40.0",
         where: { label: "Datensicherung", href: "/einstellungen/system" },
-      }),
-      gilt({
-        id: "betrieb-nas",
-        title: "NAS als optionale zweite Kopie",
-        rule: "Das Skript scripts/nas-backup-pull.sh holt die Sicherung auf ein NAS und behält 30 Stände. Es ist vorbereitet, aber nicht eingerichtet und nicht nötig.",
-        why: "Die Kopie über GitHub deckt den Ausfall des Servers ab. Ein NAS wäre eine zusätzliche, unbegrenzt aufbewahrte Ablage.",
-        since: "0.20.0",
-      }),
-      gilt({
-        id: "betrieb-daten",
-        title: "Daten bleiben außerhalb von Git",
-        rule: "Datenbank, Uploads und Archiv liegen in storage/ und landen nie im Repository, auch nicht im Deploy-Paket.",
-        why: "Buchhaltungsdaten gehören nicht in ein Code-Repository.",
-        since: "0.10.0",
-      }),
-      gilt({
-        id: "betrieb-tests",
-        title: "Tests laufen auf eigener Datenbank",
-        rule: "Unit-Tests und End-to-End-Tests nutzen eigene Testdatenbanken. Die echte Datenbank wird nie berührt, dafür gibt es eine Sperre im Code. Ein Restore-Test spielt bei jedem Lauf eine Sicherung zurück und prüft Datenbank, Dateien und Prüfsummen.",
-        why: "Ein Test darf nie deine Buchhaltung verändern.",
-        since: "0.19.0",
-      }),
-      gilt({
-        id: "betrieb-login",
-        title: "Ein Benutzer, alles hinter dem Login",
-        rule: "Alle Seiten und Schnittstellen sind passwortgeschützt. Öffentlich sind nur Login und statische Dateien wie Manifest und Icons, die Installation als App braucht sie.",
-        why: "Die App enthält Finanzdaten und ist öffentlich im Netz erreichbar.",
-        since: "0.17.0",
-      }),
-      gilt({
-        id: "betrieb-changelog",
-        title: "Jede Änderung bekommt Version und Changelog-Eintrag",
-        rule: "Der Eintrag nennt, was neu ist, was sich geändert hat, was behoben wurde und was du wissen solltest. FEATURES.md wird mitgepflegt.",
-        why: "So lässt sich später nachvollziehen, wann etwas und warum sich geändert hat.",
       }),
     ],
   },
   {
     id: "offen",
-    title: "Noch offen",
-    intro: "Fragen, die noch nicht entschieden sind, und bekannte Lücken.",
+    title: "Was quittiert noch nicht kann",
+    intro: "Bekannte Lücken und wie du heute damit umgehst.",
     items: [
       offen({
-        id: "offen-primaerfarbe",
-        title: "Primärfarbe der App",
-        rule: "Welche Farbe soll die App tragen?",
-        why: "Bisher gilt das neutrale Dunkelblau. Die Entscheidung hängt am Logo.",
-      }),
-      offen({
-        id: "offen-logo",
-        title: "Logo statt „EM“-Icon",
-        rule: "Sobald es ein Logo gibt, ersetzt es die Initialen.",
-        why: "Dafür genügen vier Dateien in public/ (apple-touch-icon, icon-192, icon-512, icon-maskable-512).",
-      }),
-      offen({
-        id: "offen-sonnenuntergang",
-        title: "Hell und Dunkel nach Sonnenuntergang",
-        rule: "Soll die App abends automatisch auf Dunkel wechseln?",
-        why: "Heute startet sie hell, du schaltest von Hand um.",
-      }),
-      offen({
-        id: "offen-karten",
-        title: "Eine Karte oder je Gruppe eine Karte",
-        rule: "Sollen die Gruppen einer Liste in einer gemeinsamen Karte stehen oder jede in einer eigenen?",
-        why: "Heute hat jede Gruppe ihren Kopf, die Karte ist gemeinsam.",
-      }),
-      offen({
-        id: "offen-mahnen",
-        title: "Sammelaktion Mahnen",
-        rule: "Mehrere überfällige Rechnungen auf einmal mahnen.",
-        why: "„Mahnen“ öffnet heute die einzelne Rechnung.",
-      }),
-      offen({
         id: "offen-eur",
-        title: "EÜR ist vorläufig",
-        rule: "Privatanteile und Geldeinlagen fehlen noch.",
-        why: "Bitte die Zahlen vor der Abgabe mit der Steuerberatung gegenprüfen.",
+        title: "Privatanteile und Geldeinlagen in der EÜR",
+        rule: "Nutzt du etwas auch privat oder legst eigenes Geld ein, rechnet die EÜR das nicht heraus.",
+        why: "Berücksichtige das von Hand, bevor du die EÜR abgibst, oder frag eine Steuerberatung.",
       }),
       offen({
         id: "offen-erstattung",
         title: "Rückerstattung nach Storno",
-        rule: "Eine Rückerstattung nach einem Storno wird nicht gebucht.",
-        why: "Sie muss bisher manuell berücksichtigt werden.",
+        rule: "Zahlst du nach einem Storno Geld zurück, bucht die App das nicht.",
+        why: "Denk bei der EÜR selbst daran.",
+      }),
+      offen({
+        id: "offen-mahnen",
+        title: "Mehrere Rechnungen auf einmal mahnen",
+        rule: "Zahlungserinnerungen und Mahnungen entstehen einzeln je Rechnung.",
+        why: "In der Liste steht der nächste Schritt direkt an jeder überfälligen Rechnung.",
       }),
       offen({
         id: "offen-versand",

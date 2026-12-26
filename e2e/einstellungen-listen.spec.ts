@@ -64,8 +64,8 @@ test("Leistungen, Textbausteine und Hilfe", async ({ page }) => {
 
   // Ein Lesezeichen auf einen Abschnitt klappt ihn auf
   await page.goto("/hilfe");
-  await page.goto("/hilfe/wie-die-app-rechnet#design");
-  await expect(main.locator("#design button")).toHaveAttribute("aria-expanded", "true");
+  await page.goto("/hilfe/wie-die-app-rechnet#anzeige");
+  await expect(main.locator("#anzeige button")).toHaveAttribute("aria-expanded", "true");
 
   await page.goto("/hilfe");
   await main.getByLabel("Begriffe durchsuchen").fill("kleinunternehmer");
