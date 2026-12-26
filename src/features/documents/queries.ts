@@ -12,6 +12,7 @@ import { DEFAULT_NUMBER_TEMPLATES, suggestCompanyCode } from "@/lib/number-forma
 import { getCompanySettings } from "@/features/settings/queries";
 import { listTemplates } from "@/features/templates/queries";
 import { listConditionBlocks } from "@/features/conditions/queries";
+import { latestCorrection } from "./corrections";
 import { rowToDraft, type DocumentRow } from "./mappers";
 import { paymentMethodLabel } from "@/lib/payments";
 import { effectiveStatus, isOverdue, isUndispatched } from "./status";
@@ -29,7 +30,8 @@ export async function listDocuments(kind: DocumentKind) {
       sourceDocument: { select: { number: true } },
       buyerName: true, grossTotal: true, netTotal: true, paidAmount: true, leitwegId: true, createdAt: true, legacy: true, finalizedAt: true,
       sentAt: true, dispatchedAt: true, followedUpAt: true, rejectionReason: true, structure: true, acceptedOptions: true,
-      derivedDocuments: { select: { id: true, number: true, type: true } },
+      derivedDocuments: { select: { id: true, number: true, type: true, status: true } },
+      corrections: { select: { id: true, number: true, status: true } },
       supersededBy: { select: { id: true, number: true, status: true } },
       dunningNotices: { select: { level: true } },
     },
@@ -56,7 +58,8 @@ export async function listDocuments(kind: DocumentKind) {
     open: billable ? Math.max(0, Math.round((r.grossTotal.toNumber() - r.paidAmount.toNumber()) * 100) / 100) : 0,
     overdue: billable && isOverdue(kind, r.status as DocumentStatusValue, r.dueDate, now),
     eInvoice: !!r.leitwegId,
-    convertedTo: r.derivedDocuments.find((d) => d.type === "INVOICE") ?? null,
+    // Nach einem Storno zählt die korrigierte Rechnung, nicht die stornierte
+    convertedTo: r.derivedDocuments.find((d) => d.type === "INVOICE" && d.status !== "CANCELLED") ?? r.derivedDocuments.find((d) => d.type === "INVOICE") ?? r.corrections.find((d) => d.status !== "CANCELLED") ?? r.corrections[0] ?? null,
     cancelledBy: r.derivedDocuments.find((d) => d.type === "CANCELLATION") ?? null,
     cancels: type === "CANCELLATION" ? (r.sourceDocument?.number ?? null) : null,
     /** Angebote: braucht es eine Erinnerung? (gleiche Regel wie im Dashboard) */
@@ -82,6 +85,7 @@ export async function getDocument(id: string) {
     include: {
       items: { orderBy: { position: "asc" } },
       sourceDocument: { select: { id: true, number: true, type: true, issueDate: true, structure: true } },
+      corrects: { select: { id: true, number: true } },
       derivedDocuments: {
         select: { id: true, number: true, type: true, status: true, installmentKind: true, installmentNo: true, finalizedAt: true, issueDate: true, dueDate: true, netTotal: true, grossTotal: true, payments: { select: { amount: true } }, items: { select: { section: true, quantity: true, unitCode: true, lineNet: true } } },
       },
@@ -96,11 +100,12 @@ export async function getDocument(id: string) {
     ? await db.project.findMany({ where: { customerId: d.customerId, OR: [{ status: { not: "COMPLETED" } }, { id: d.projectId ?? "" }] }, select: { id: true, name: true }, orderBy: { name: "asc" } })
     : [];
   const revision = d.type === "QUOTE" ? await quoteRevisionInfo(d) : null;
-  // Stornierte Abschlags- oder Schlussrechnung: Ihre Korrektur hängt am Angebot, nicht an ihr
+  // Stornierte Rechnung: ihre Korrektur; ein neu gestellter Abschlag derselben Nummer zählt auch
   const reissued =
-    d.installmentKind && d.sourceDocumentId && d.status === "CANCELLED"
+    (d.status === "CANCELLED" && d.type === "INVOICE" ? await latestCorrection(d.id) : null) ??
+    (d.installmentKind && d.sourceDocumentId && d.status === "CANCELLED"
       ? await db.document.findFirst({ where: { sourceDocumentId: d.sourceDocumentId, type: "INVOICE", installmentKind: d.installmentKind, installmentNo: d.installmentNo, status: { not: "CANCELLED" } }, select: { id: true, number: true } })
-      : null;
+      : null);
   const gross = d.grossTotal.toNumber();
   const paid = d.payments.reduce((s, p) => s + p.amount.toNumber(), 0);
   return {
@@ -112,6 +117,8 @@ export async function getDocument(id: string) {
     /** Abschlags- oder Schlussrechnung aus einem Zahlungsplan */
     installment: !!d.installmentKind,
     reissued,
+    /** Stornierte Rechnung, die diese Rechnung ersetzt */
+    corrects: d.corrects,
     finalizedAt: d.finalizedAt?.toISOString() ?? null,
     smallBusiness: d.smallBusiness,
     paidAt: d.paidAt?.toISOString() ?? null,

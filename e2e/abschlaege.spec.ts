@@ -81,6 +81,23 @@ test("Abschlag ohne Zahlungsplan bis zur Schlussrechnung", async ({ page }) => {
   await expect(card.getByText(/Noch\s1\.190,00\s€\sbrutto offen/)).toBeVisible();
   await look(page, "abschlag-3-stand");
 
+  // Zweiten Abschlag stornieren und korrigieren: Die Korrektur bleibt am Angebot und nennt die stornierte Rechnung
+  await card.getByRole("link", { name: /-R-/ }).last().click();
+  await page.getByRole("button", { name: "Weitere Aktionen" }).click();
+  await page.getByRole("menuitem", { name: /Stornorechnung erstellen/ }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: /Stornorechnung erstellen|Stornieren/ }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: /Korrigierte Rechnung/ }).click();
+  await expect(page.getByText(/Korrektur zu/).filter({ visible: true }).first()).toBeVisible();
+  await look(page, "korrektur-1-entwurf");
+  await finalize(page);
+  await expect(page.getByRole("heading", { name: /^Rechnung / })).toBeVisible();
+  await expect(page.getByText("Korrektur zu Rechnung").filter({ visible: true })).toBeVisible();
+  await expect(page.getByText("Aus Angebot").filter({ visible: true })).toBeVisible();
+  await look(page, "korrektur-2-fertig");
+  await page.goto(quoteUrl);
+  await expect(card.getByText("2 Abschläge gestellt")).toBeVisible();
+  await expect(page.getByText("(storniert)").filter({ visible: true })).toBeVisible();
+
   await card.getByRole("button", { name: "Schlussrechnung stellen" }).click();
   await expect(page).toHaveURL(/\/rechnungen\/[a-z0-9]+$/);
   await expect(page.locator("[data-item]:visible")).toHaveCount(3);

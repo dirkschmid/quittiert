@@ -91,13 +91,15 @@ type Props = {
   context: EditorContext;
   /** Herkunft: Angebot (Rechnung aus Angebot) oder stornierte Rechnung (korrigierte Rechnung) */
   source?: { id: string; number: string | null; type?: string; sectionKeys?: string[] } | null;
+  /** Rechnungen: stornierte Rechnung, die dieser Entwurf ersetzt */
+  corrects?: { id: string; number: string | null } | null;
   /** Name des KI-Zugangs, der den Entwurf angelegt hat (MCP) */
   createdVia?: string | null;
   /** Angebote: Dieser Entwurf ist eine neue Fassung des genannten Angebots */
   revisionOf?: { id: string; number: string | null } | null;
 };
 
-export function DocumentEditor({ id: savedId, initial, context, source, createdVia, revisionOf }: Props) {
+export function DocumentEditor({ id: savedId, initial, context, source, corrects, createdVia, revisionOf }: Props) {
   const router = useRouter();
   // Beim Verlassen von „Neu“ gespeichert: Über Zurück kommt dieselbe Seite wieder und darf keinen zweiten Entwurf anlegen
   const [createdId, setCreatedId] = useState<string | null>(null);
@@ -396,12 +398,21 @@ export function DocumentEditor({ id: savedId, initial, context, source, createdV
     .join(" · ");
   const title = isInvoice ? (id ? "Rechnungsentwurf" : "Neue Rechnung") : id ? "Angebotsentwurf" : "Neues Angebot";
 
-  const originLine = (source || revisionOf) && (
+  const originLine = (source || corrects || revisionOf) && (
     <>
-      {source && (
+      {corrects && (
         <>
-          {source.type === "INVOICE" ? "Korrektur zu " : "aus "}
-          <Link href={source.type === "INVOICE" ? `/rechnungen/${source.id}` : `/angebote/${source.id}`} className="num underline-offset-2 hover:underline">
+          {"Korrektur zu "}
+          <Link href={`/rechnungen/${corrects.id}`} className="num underline-offset-2 hover:underline">
+            {corrects.number ?? "Rechnung"}
+          </Link>
+          {(source?.type === "QUOTE" || revisionOf) && " · "}
+        </>
+      )}
+      {source?.type === "QUOTE" && (
+        <>
+          {"aus "}
+          <Link href={`/angebote/${source.id}`} className="num underline-offset-2 hover:underline">
             {source.number ?? "Angebotsentwurf"}
           </Link>
         </>

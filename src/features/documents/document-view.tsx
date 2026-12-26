@@ -103,7 +103,7 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
   const checkOpen = checks.filter((c) => !c.ok).length;
   // XRechnung ist nur mit Leitweg-ID Pflicht (Behörden); sonst bleibt der Check ruhig und zu
   const xrechnungRequired = !!doc.draft.leitwegId.trim();
-  const convertedInvoice = doc.derived.find((x) => x.type === "INVOICE");
+  const convertedInvoice = doc.derived.find((x) => x.type === "INVOICE" && x.status !== "CANCELLED") ?? doc.derived.find((x) => x.type === "INVOICE");
   // Mehrteilige Angebote: Teilrechnungen je Abschnitt; stornierte Rechnungen zählen nicht als abgerechnet
   const partialInvoices = doc.derived.filter((x) => x.type === "INVOICE" && x.status !== "CANCELLED");
   const sectioned = !!d.structure?.parts.some((p) => p.sections.length > 0);
@@ -201,7 +201,7 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
       } else toast.error(res.message);
     });
 
-  const correctedInvoice = doc.derived.find((x) => x.type === "INVOICE") ?? doc.reissued;
+  const correctedInvoice = doc.reissued;
   const correct = () =>
     startTransition(async () => {
       const res = await createCorrectedInvoice(doc.id);
@@ -790,13 +790,21 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
                   </Button>
                 </div>
               )}
-              {(doc.source || doc.derived.length > 0) && (
+              {(doc.source || doc.corrects || doc.derived.length > 0) && (
                 <div className="space-y-1 border-t pt-2.5">
-                  {doc.source && (
+                  {doc.source && doc.source.id !== doc.corrects?.id && (
                     <p className="text-muted-foreground">
-                      {isCancellation ? "Storno zu Rechnung" : doc.source.type === "QUOTE" ? "Aus Angebot" : "Korrektur zu Rechnung"}{" "}
+                      {isCancellation ? "Storno zu Rechnung" : "Aus Angebot"}{" "}
                       <Link className="num font-medium text-foreground hover:underline" href={`${doc.source.type === "QUOTE" ? "/angebote" : "/rechnungen"}/${doc.source.id}`}>
                         {doc.source.number}
+                      </Link>
+                    </p>
+                  )}
+                  {doc.corrects && (
+                    <p className="text-muted-foreground">
+                      Korrektur zu Rechnung{" "}
+                      <Link className="num font-medium text-foreground hover:underline" href={`/rechnungen/${doc.corrects.id}`}>
+                        {doc.corrects.number}
                       </Link>
                     </p>
                   )}
@@ -806,6 +814,7 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
                       <Link className="num font-medium text-foreground hover:underline" href={`/rechnungen/${x.id}`}>
                         {x.number ?? "Entwurf"}
                       </Link>
+                      {x.type === "INVOICE" && x.status === "CANCELLED" && " (storniert)"}
                     </p>
                   ))}
                 </div>
