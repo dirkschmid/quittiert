@@ -25,6 +25,10 @@ export const paymentPlanSchema = z.object({
   finalLabel: z.string().trim().max(120).default(""),
 });
 
+/** Eingabe beim Stellen eines Abschlags: frei gewählt oder aus dem Zahlungsplan vorbelegt */
+export const downPaymentSchema = planRateSchema.omit({ due: true }).refine((r) => r.kind !== "percent" || r.value <= 100);
+export type DownPaymentInput = z.infer<typeof downPaymentSchema>;
+
 export type PlanRate = z.infer<typeof planRateSchema>;
 export type PaymentPlan = z.infer<typeof paymentPlanSchema>;
 
@@ -70,15 +74,22 @@ export function planLines(plan: PaymentPlan, quoteNet: number, money: (n: number
 }
 
 /**
- * Stand des Plans: „2 von 3 Abschlägen gestellt“ (festgeschriebene Abschlagsrechnungen) oder „Schlussrechnung
- * gestellt“. Gleich im Angebot und auf der Projektseite. `due`: Abschläge, deren Datum erreicht ist und zu denen es
+ * Stand der Abschläge: „2 von 3 Abschlägen gestellt“ (festgeschriebene Abschlagsrechnungen), dazu weitere außerhalb
+ * des Plans („, 1 weiterer“); ohne Zahlungsplan „2 Abschläge gestellt“, am Ende „Schlussrechnung gestellt“. Gleich im Angebot und auf der Projektseite. `due`: Abschläge, deren Datum erreicht ist und zu denen es
  * noch keine Rechnung gibt (auch keinen Entwurf).
  */
-export function planStatus(plan: PaymentPlan, invoices: { installmentKind: string | null; installmentNo: number | null; finalized: boolean }[], today: string) {
-  const issued = invoices.filter((x) => x.installmentKind === "DOWN" && x.finalized).length;
+export function planStatus(plan: PaymentPlan | null, invoices: { installmentKind: string | null; installmentNo: number | null; finalized: boolean }[], today: string) {
+  const planned = plan?.rates.length ?? 0;
+  const issued = invoices.filter((x) => x.installmentKind === "DOWN" && x.finalized);
+  const inPlan = issued.filter((x) => x.installmentNo && x.installmentNo <= planned).length;
+  const extra = issued.length - inPlan;
   const final = invoices.some((x) => x.installmentKind === "FINAL" && x.finalized);
   const exists = new Set(invoices.filter((x) => x.installmentKind === "DOWN").map((x) => x.installmentNo));
-  const due = final ? 0 : plan.rates.filter((r, i) => r.due && r.due <= today && !exists.has(i + 1)).length;
-  const text = final ? "Schlussrechnung gestellt" : `${issued} von ${plan.rates.length} ${plan.rates.length === 1 ? "Abschlag" : "Abschlägen"} gestellt`;
+  const due = final || !plan ? 0 : plan.rates.filter((r, i) => r.due && r.due <= today && !exists.has(i + 1)).length;
+  const text = final
+    ? "Schlussrechnung gestellt"
+    : plan
+      ? `${inPlan} von ${planned} ${planned === 1 ? "Abschlag" : "Abschlägen"} gestellt${extra ? `, ${extra} ${extra === 1 ? "weiterer" : "weitere"}` : ""}`
+      : `${extra} ${extra === 1 ? "Abschlag" : "Abschläge"} gestellt`;
   return { text, due, done: final };
 }

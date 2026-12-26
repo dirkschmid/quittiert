@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseQuoteYaml, type ParseOptions } from "@/lib/quote-yaml";
-import { planLines, planProblem, planStatus, planTotals, rateNet, type PaymentPlan } from "../payment-plan";
+import { planLines, planProblem, planStatus, planTotals, newPlanRate, rateNet, type PaymentPlan } from "../payment-plan";
 
 const money = (n: number) => `${n.toLocaleString("de-DE", { minimumFractionDigits: 2 })} €`;
 const plan: PaymentPlan = {
@@ -54,5 +54,13 @@ zahlungsplan:
     expect(planStatus(plan, [down(1, true)], "2027-02-01")).toEqual({ text: "1 von 2 Abschlägen gestellt", due: 1, done: false });
     expect(planStatus(plan, [down(1, true), down(2, false)], "2027-02-01")).toEqual({ text: "1 von 2 Abschlägen gestellt", due: 0, done: false });
     expect(planStatus(plan, [down(1, true), down(2, true), { installmentKind: "FINAL", installmentNo: null, finalized: true }], "2027-03-01")).toEqual({ text: "Schlussrechnung gestellt", due: 0, done: true });
+  });
+
+  it("Stand: weitere Abschläge zählen extra, ohne Plan zählt jeder", () => {
+    const down = (installmentNo: number) => ({ installmentKind: "DOWN", installmentNo, finalized: true });
+    const two = { rates: [newPlanRate("a"), newPlanRate("b")], finalLabel: "" };
+    expect(planStatus(two, [down(1), down(3)], "2026-12-26").text).toBe("1 von 2 Abschlägen gestellt, 1 weiterer");
+    expect(planStatus(null, [down(1)], "2026-12-26")).toEqual({ text: "1 Abschlag gestellt", due: 0, done: false });
+    expect(planStatus(null, [down(1), down(2)], "2026-12-26").text).toBe("2 Abschläge gestellt");
   });
 });

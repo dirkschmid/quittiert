@@ -1,111 +1,183 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useTransition } from "react";
-import { FilePlus2 } from "lucide-react";
-import { toast } from "sonner";
+import { useState } from "react";
+import { FilePlus2, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Spinner } from "@/components/ui/spinner";
+import { StatusBadge } from "@/components/status-badge";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { todayInput } from "@/lib/dates";
-import { createDownPaymentInvoice } from "./installment-actions";
-import { planStatus, planTotals, type PaymentPlan } from "./payment-plan";
+import { DownPaymentDialog, type DownPaymentTarget } from "./down-payment-dialog";
+import { planStatus, rateNet, type PaymentPlan } from "./payment-plan";
+import type { DocumentStatusValue } from "./types";
 
-export type InstallmentRef = { id: string; number: string | null; installmentKind: string | null; installmentNo: number | null; finalized: boolean; issueDate: string; net: number };
+export type InstallmentRef = {
+  id: string;
+  number: string | null;
+  installmentKind: string | null;
+  installmentNo: number | null;
+  finalized: boolean;
+  issueDate: string;
+  dueDate: string | null;
+  net: number;
+  gross: number;
+  paid: number;
+  effectiveStatus: DocumentStatusValue;
+};
 
+const r2 = (n: number) => Math.round(n * 100) / 100;
 
 /**
- * Zahlungsplan im festgeschriebenen Angebot: je Abschlag der Stand (offen, Entwurf, gestellt) und der Knopf zum
- * Stellen, darunter die Schlussrechnung. `finalAction` ist der Knopf für die Schlussrechnung (gegliederte Angebote
- * öffnen den Abrechnen-Dialog, einfache erstellen sie direkt).
+ * Abschläge im festgeschriebenen Angebot, mit oder ohne Zahlungsplan: je Abschlag der Stand (geplant, Entwurf, offen,
+ * bezahlt), weitere Abschläge frei dazu, darunter die Schlussrechnung. `finalAction` ist der Knopf für die
+ * Schlussrechnung (gegliederte Angebote öffnen den Abrechnen-Dialog, einfache erstellen sie direkt).
  */
 export function PaymentPlanCard({
   quoteId,
   plan,
   quoteNet,
+  billedNet,
   installments,
   canIssue,
   finalAction,
 }: {
   quoteId: string;
-  plan: PaymentPlan;
+  plan: PaymentPlan | null;
   quoteNet: number;
+  /** Schon berechnet ohne die Schlussrechnung, netto: Abschläge und Teilrechnungen samt Entwürfen */
+  billedNet: number;
   /** Abschlags- und Schlussrechnungen aus diesem Angebot, ohne stornierte */
   installments: InstallmentRef[];
   canIssue: boolean;
   /** Knopf für die Schlussrechnung */
   finalAction: React.ReactNode;
 }) {
-  const router = useRouter();
-  const [pending, start] = useTransition();
-  const { rates, rest } = planTotals(plan, quoteNet);
+  const [target, setTarget] = useState<DownPaymentTarget | null>(null);
   const today = todayInput();
   const finalInvoice = installments.find((x) => x.installmentKind === "FINAL");
-  const downOf = (no: number) => installments.find((x) => x.installmentKind === "DOWN" && x.installmentNo === no);
+  const downs = installments.filter((x) => x.installmentKind === "DOWN").sort((a, b) => (a.installmentNo ?? 0) - (b.installmentNo ?? 0));
+  const planned = plan?.rates ?? [];
+  const rows = [
+    ...planned.map((rate, i) => ({ no: i + 1, rate, inv: downs.find((x) => x.installmentNo === i + 1) })),
+    ...downs.filter((x) => !x.installmentNo || x.installmentNo > planned.length).map((inv) => ({ no: inv.installmentNo, rate: null, inv })),
+  ];
   const drafts = installments.some((x) => !x.finalized);
-
-  const issue = (i: number) =>
-    start(async () => {
-      const res = await createDownPaymentInvoice(quoteId, i);
-      if (res.ok && res.data) {
-        toast.success(res.message);
-        router.push(`/rechnungen/${res.data.id}`);
-      } else toast.error(res.message);
-    });
+  const issued = installments.filter((x) => x.finalized);
+  const issuedGross = r2(issued.reduce((s, x) => s + x.gross, 0));
+  const paidGross = r2(issued.reduce((s, x) => s + Math.min(x.paid, x.gross), 0));
+  // Was die Schlussrechnung laut Angebot übrig lässt: nach dem, was schon berechnet ist und noch im Plan steht
+  const rest = r2(quoteNet - billedNet - rows.reduce((s, x) => s + (x.rate && !x.inv ? rateNet(x.rate, quoteNet) : 0), 0));
+  const open = canIssue && !finalInvoice;
 
   const invoiceLink = (x: InstallmentRef) => (
     <Button variant="outline" size="sm" asChild>
       <Link href={`/rechnungen/${x.id}`}>{x.finalized ? <span className="num">{x.number}</span> : "Entwurf öffnen"}</Link>
     </Button>
   );
+  /** Stand einer Rechnung unter ihrem Betrag; offen steht brutto da, so wie es auf dem Konto ankommt */
+  const invoiceState = (x: InstallmentRef) =>
+    x.finalized ? (
+      <>
+        , gestellt am {formatDate(x.issueDate)}
+        {x.gross - x.paid > 0.004 && (
+          <span className="block">
+            Noch <span className="num">{formatCurrency(r2(x.gross - x.paid))}</span> brutto offen{x.dueDate && <>, fällig am {formatDate(x.dueDate)}</>}
+          </span>
+        )}
+      </>
+    ) : null;
 
   return (
-    <Card id="zahlungsplan" className="scroll-mt-20 gap-4 shadow-none" data-section="payment-plan">
+    <Card id={plan ? "zahlungsplan" : "abschlaege"} className="scroll-mt-20 gap-4 shadow-none" data-section="payment-plan">
       <CardHeader>
-        <CardTitle>Zahlungsplan</CardTitle>
-        <CardDescription>{planStatus(plan, installments, today).text}. Die Schlussrechnung enthält alle Leistungen und zieht die gestellten Abschläge ab.</CardDescription>
+        <CardTitle>{plan ? "Zahlungsplan" : "Abschläge"}</CardTitle>
+        <CardDescription>
+          {rows.length || finalInvoice
+            ? `${planStatus(plan, installments, today).text}. Die Schlussrechnung enthält alle Leistungen und zieht die gestellten Abschläge ab.`
+            : "Berechne vorab einen Teil, etwa bei Auftrag oder nach einem Zwischenstand. Die Schlussrechnung zieht ihn später ab."}
+        </CardDescription>
       </CardHeader>
-      <CardContent>
-        <ol className="divide-y rounded-lg border">
-          {plan.rates.map((r, i) => {
-            const inv = downOf(i + 1);
-            const due = !inv && r.due && r.due <= today;
-            return (
-              <li key={i} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-3">
-                <div className="min-w-0 text-sm">
-                  <span className="font-medium">{i + 1}. Abschlag</span> {r.label}
-                  <span className="block text-xs text-muted-foreground">
-                    <span className="num">{formatCurrency(rates[i])}</span> netto
-                    {inv?.finalized && <>, gestellt am {formatDate(inv.issueDate)}</>}
-                    {inv && !inv.finalized && <>, Entwurf</>}
-                    {!inv && r.due && <span className={due ? "text-status-overdue" : undefined}>, {due ? "fällig seit" : "Erinnerung ab"} {formatDate(r.due)}</span>}
+      <CardContent className="space-y-4">
+        {issued.length > 0 && (
+          <dl className="grid grid-cols-3 gap-2 text-sm">
+            {[
+              ["Gestellt", issuedGross],
+              ["Bezahlt", paidGross],
+              ["Offen", r2(issuedGross - paidGross)],
+            ].map(([name, amount]) => (
+              <div key={name} className="min-w-0">
+                <dt className="text-xs text-muted-foreground">{name} brutto</dt>
+                <dd className="num font-medium">{formatCurrency(amount as number)}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+        {(rows.length > 0 || finalInvoice) && (
+          <ol className="divide-y rounded-lg border">
+            {rows.map(({ no, rate, inv }, i) => {
+              const due = !inv && !finalInvoice && rate?.due && rate.due <= today;
+              return (
+                <li key={inv?.id ?? `plan-${i}`} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-3">
+                  <div className="min-w-0 text-sm">
+                    <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <span>
+                        <span className="font-medium">{no ? `${no}. Abschlag` : "Abschlag"}</span> {rate?.label}
+                      </span>
+                      {inv && <StatusBadge status={inv.effectiveStatus} kind="INVOICE" />}
+                    </span>
+                    <span className="block text-xs text-muted-foreground">
+                      <span className="num">{formatCurrency(inv ? inv.net : rate ? rateNet(rate, quoteNet) : 0)}</span> netto
+                      {inv && invoiceState(inv)}
+                      {!inv && rate?.due && <span className={due ? "text-status-overdue" : undefined}>, {due ? "fällig seit" : "Erinnerung ab"} {formatDate(rate.due)}</span>}
+                    </span>
+                  </div>
+                  {inv
+                    ? invoiceLink(inv)
+                    : open && (
+                        <Button size="sm" variant="outline" onClick={() => setTarget({ rateIndex: i, rate })}>
+                          <FilePlus2 /> Abschlag stellen
+                        </Button>
+                      )}
+                </li>
+              );
+            })}
+            <li className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-3">
+              <div className="min-w-0 text-sm">
+                <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <span>
+                    <span className="font-medium">Schlussrechnung</span> {plan?.finalLabel}
                   </span>
-                </div>
-                {inv ? (
-                  invoiceLink(inv)
-                ) : (
-                  <Button size="sm" variant="outline" disabled={!canIssue || pending || !!finalInvoice} onClick={() => issue(i)}>
-                    {pending ? <Spinner /> : <FilePlus2 />} Abschlag stellen
-                  </Button>
-                )}
-              </li>
-            );
-          })}
-          <li className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-3">
-            <div className="min-w-0 text-sm">
-              <span className="font-medium">Schlussrechnung</span> {plan.finalLabel}
-              <span className="block text-xs text-muted-foreground">
-                laut Angebot Rest <span className="num">{formatCurrency(rest)}</span> netto
-                {finalInvoice && (finalInvoice.finalized ? <>, gestellt am {formatDate(finalInvoice.issueDate)}</> : <>, Entwurf</>)}
-              </span>
-            </div>
-            {finalInvoice ? invoiceLink(finalInvoice) : canIssue && !drafts ? finalAction : null}
-          </li>
-        </ol>
-        {!finalInvoice && drafts && <p className="mt-2 text-xs text-muted-foreground">Die Schlussrechnung ist möglich, sobald kein Entwurf mehr offen ist.</p>}
+                  {finalInvoice && <StatusBadge status={finalInvoice.effectiveStatus} kind="INVOICE" />}
+                </span>
+                <span className="block text-xs text-muted-foreground">
+                  {finalInvoice ? (
+                    <>
+                      <span className="num">{formatCurrency(finalInvoice.net)}</span> netto{invoiceState(finalInvoice)}
+                    </>
+                  ) : quoteNet <= 0 ? (
+                    "nach tatsächlichem Aufwand"
+                  ) : rest > 0 ? (
+                    <>
+                      laut Angebot Rest <span className="num">{formatCurrency(rest)}</span> netto
+                    </>
+                  ) : (
+                    "Laut Angebot bleibt kein Rest"
+                  )}
+                </span>
+              </div>
+              {finalInvoice ? invoiceLink(finalInvoice) : open && !drafts ? finalAction : null}
+            </li>
+          </ol>
+        )}
+        {!finalInvoice && drafts && <p className="text-xs text-muted-foreground">Die Schlussrechnung ist möglich, sobald kein Entwurf mehr offen ist.</p>}
+        {open && (
+          <Button size="sm" variant="outline" className="max-md:h-11" onClick={() => setTarget({ rateIndex: null, rate: null })}>
+            <Plus /> {rows.length ? "Weiterer Abschlag" : "Abschlag stellen"}
+          </Button>
+        )}
       </CardContent>
+      {target && <DownPaymentDialog quoteId={quoteId} quoteNet={quoteNet} billedNet={billedNet} target={target} onClose={() => setTarget(null)} />}
     </Card>
   );
 }

@@ -83,7 +83,7 @@ export async function getDocument(id: string) {
       items: { orderBy: { position: "asc" } },
       sourceDocument: { select: { id: true, number: true, type: true, issueDate: true, structure: true } },
       derivedDocuments: {
-        select: { id: true, number: true, type: true, status: true, installmentKind: true, installmentNo: true, finalizedAt: true, issueDate: true, netTotal: true, items: { select: { section: true, quantity: true, unitCode: true, lineNet: true } } },
+        select: { id: true, number: true, type: true, status: true, installmentKind: true, installmentNo: true, finalizedAt: true, issueDate: true, dueDate: true, netTotal: true, grossTotal: true, payments: { select: { amount: true } }, items: { select: { section: true, quantity: true, unitCode: true, lineNet: true } } },
       },
       payments: { orderBy: { paymentDate: "asc" } },
       dunningNotices: { orderBy: { issuedAt: "asc" } },
@@ -96,6 +96,11 @@ export async function getDocument(id: string) {
     ? await db.project.findMany({ where: { customerId: d.customerId, OR: [{ status: { not: "COMPLETED" } }, { id: d.projectId ?? "" }] }, select: { id: true, name: true }, orderBy: { name: "asc" } })
     : [];
   const revision = d.type === "QUOTE" ? await quoteRevisionInfo(d) : null;
+  // Stornierte Abschlags- oder Schlussrechnung: Ihre Korrektur hängt am Angebot, nicht an ihr
+  const reissued =
+    d.installmentKind && d.sourceDocumentId && d.status === "CANCELLED"
+      ? await db.document.findFirst({ where: { sourceDocumentId: d.sourceDocumentId, type: "INVOICE", installmentKind: d.installmentKind, installmentNo: d.installmentNo, status: { not: "CANCELLED" } }, select: { id: true, number: true } })
+      : null;
   const gross = d.grossTotal.toNumber();
   const paid = d.payments.reduce((s, p) => s + p.amount.toNumber(), 0);
   return {
@@ -106,6 +111,7 @@ export async function getDocument(id: string) {
     number: d.number,
     /** Abschlags- oder Schlussrechnung aus einem Zahlungsplan */
     installment: !!d.installmentKind,
+    reissued,
     finalizedAt: d.finalizedAt?.toISOString() ?? null,
     smallBusiness: d.smallBusiness,
     paidAt: d.paidAt?.toISOString() ?? null,
@@ -175,7 +181,7 @@ export async function getDocument(id: string) {
       /** Archivierte PDF ist eine ZUGFeRD-Rechnung (E-Rechnung eingebettet) */
       zugferd: d.archivedPdfZugferd,
     },
-    derived: d.derivedDocuments.map(({ items: all, finalizedAt, issueDate, netTotal, ...x }) => {
+    derived: d.derivedDocuments.map(({ items: all, finalizedAt, issueDate, dueDate, netTotal, grossTotal, payments, ...x }) => {
       // Abschläge rechnen keine Abschnitte ab, die Abzugszeilen der Schlussrechnung auch nicht
       const items = x.installmentKind === "DOWN" ? [] : all.filter((i) => !(x.installmentKind === "FINAL" && !i.section && i.quantity.toNumber() < 0));
       return {
@@ -183,7 +189,11 @@ export async function getDocument(id: string) {
         finalized: !!finalizedAt,
         issueDate: toDateInput(issueDate),
         net: netTotal.toNumber(),
+        gross: grossTotal.toNumber(),
+        paid: Math.round(payments.reduce((s, p) => s + p.amount.toNumber(), 0) * 100) / 100,
+        dueDate: dueDate ? toDateInput(dueDate) : null,
         status: x.status as DocumentStatusValue,
+        effectiveStatus: effectiveStatus(x.type, x.status as DocumentStatusValue, dueDate),
         /** abgerechnete Abschnitte ("" = Positionen ohne Abschnitt) – für Teilrechnungen aus Angeboten */
         sections: [...new Set(items.map((i) => i.section ?? ""))],
         /** Positionen je Abschnitt: Abrechnungsstand (Stunden, Anteil der Pauschale) */
