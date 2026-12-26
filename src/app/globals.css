@@ -100,7 +100,7 @@
   --muted-foreground: #5c5d57; /* 4,5:1 auch auf dem getönten Grund (WCAG AA) */
   --accent: #eef4d6; /* Hover und Auswahl in Listen und Menüs: ein Hauch Limette */
   --accent-foreground: #2f3a0b;
-  --destructive: #e11d48; /* Rose-600 */
+  --destructive: #b01037; /* 4,5:1 auch auf der eigenen Tönung der roten Knöpfe, mit und ohne Maus darüber (contrast.test.ts) */
 
   --border: #e2e3de;
   --input: #d6d7d1;

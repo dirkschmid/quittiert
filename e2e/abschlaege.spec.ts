@@ -71,8 +71,11 @@ test("Abschlag ohne Zahlungsplan bis zur Schlussrechnung", async ({ page }) => {
   await card.getByRole("button", { name: "Weiterer Abschlag" }).click();
   await dialog.getByLabel("Art").click();
   await page.getByRole("option", { name: "Betrag" }).click();
+  // Erst wenn die Liste zu ist und ihr Feld den Fokus zurückhat, sonst öffnet die Eingabetaste sie wieder
+  await expect(page.getByRole("listbox")).toBeHidden();
+  await expect(dialog.getByLabel("Art")).toBeFocused();
   await dialog.getByLabel("Betrag netto").fill("1000");
-  await page.keyboard.press("Enter");
+  await dialog.getByLabel("Betrag netto").press("Enter");
   await expect(page).toHaveURL(/\/rechnungen\/[a-z0-9]+$/);
   await finalize(page);
   await expect(page.getByRole("heading", { name: /^Rechnung / })).toBeVisible();
@@ -85,6 +88,8 @@ test("Abschlag ohne Zahlungsplan bis zur Schlussrechnung", async ({ page }) => {
   await card.getByRole("link", { name: /-R-/ }).last().click();
   await page.getByRole("button", { name: "Weitere Aktionen" }).click();
   await page.getByRole("menuitem", { name: /Stornorechnung erstellen/ }).click();
+  await expect(page.getByRole("alertdialog")).toBeVisible();
+  await look(page, "storno-dialog");
   await page.getByRole("alertdialog").getByRole("button", { name: /Stornorechnung erstellen|Stornieren/ }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: /Korrigierte Rechnung/ }).click();
   await expect(page.getByText(/Korrektur zu/).filter({ visible: true }).first()).toBeVisible();

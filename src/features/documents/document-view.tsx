@@ -523,12 +523,12 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
 
       <AlertDialog open={stornoOpen} onOpenChange={setStornoOpen}>
         <AlertDialogContent>
-          <AlertDialogHeader>
+          <AlertDialogHeader className="place-items-start text-left">
             <AlertDialogTitle className="flex items-center gap-1">
               Rechnung {doc.number} stornieren? <HelpHint id="storno" />
             </AlertDialogTitle>
             <AlertDialogDescription asChild>
-              <div className="space-y-3 text-sm">
+              <div className="space-y-3 text-sm text-pretty">
                 <p>Eine festgeschriebene Rechnung lässt sich nicht ändern oder löschen. Stattdessen entsteht eine Stornorechnung, die sie vollständig ausgleicht:</p>
                 <ul className="list-disc space-y-1 pl-5">
                   <li>
