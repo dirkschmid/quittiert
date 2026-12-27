@@ -185,16 +185,14 @@ export function PdfDocument({ template: t, model: m, title, pdfa }: { template: 
           <PdfProposal m={m} t={t} />
         ) : (
           <>
-            {m.layout === "CLASSIC" ? (
-              <View style={{ flexDirection: "row", alignItems: "flex-end", marginBottom: "5mm" }}>
-                <Text style={{ fontSize: 15, fontWeight: 700, color: t.primaryColor, marginRight: "3mm" }}>{m.title}</Text>
-                <Text style={{ fontSize: 10, color: MUTED, marginBottom: 1.5 }}>{m.number}</Text>
-              </View>
-            ) : m.layout === "HORIZON" ? (
-              <View style={{ flexDirection: "row", alignItems: "flex-end", marginBottom: "5mm" }}>
-                <Text style={{ fontSize: 15, fontWeight: 700, color: t.primaryColor, marginRight: "3mm" }}>{m.title}</Text>
-                <Text style={{ fontSize: 10, color: MUTED, marginBottom: 1.5 }}>{m.number}</Text>
-              </View>
+            {m.layout === "CLASSIC" || m.layout === "HORIZON" ? (
+              // Eine Textzeile statt zweier Kästen: Nur so stehen Titel und Nummer in jeder Schrift auf derselben Grundlinie
+              <Text style={{ fontSize: 15, marginBottom: "5mm" }}>
+                <Text style={{ fontWeight: 700, color: t.primaryColor }}>{m.title}</Text>
+                {/* Zwei feste Leerzeichen als Abstand, in Schriften mit gleich breiten Zeichen reicht eins */}
+                <Text style={{ fontSize: 15 }}>{/Mono/.test(t.fontFamily) ? "\u00A0" : "\u00A0\u00A0"}</Text>
+                <Text style={{ fontSize: 10, color: MUTED }}>{m.number}</Text>
+              </Text>
             ) : m.layout === "COLOR_HEADER" ? (
               <Text style={{ fontSize: 12, fontWeight: 700, color: t.primaryColor, marginBottom: "4mm" }}>{m.titleLine}</Text>
             ) : (
