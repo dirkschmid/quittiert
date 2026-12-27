@@ -2,13 +2,17 @@ import { connection, type NextRequest } from "next/server";
 import { db } from "@/lib/db";
 import { MAX_RECEIPT_BYTES, sha256, sniffMime, storeReceiptFile } from "@/lib/server/receipt-storage";
 
+const tooLarge = () => Response.json({ error: "Datei ist größer als 15 MB" }, { status: 413 });
+
 /** Upload eines Belegs (multipart/form-data: file, thumbnail?). Erkennt Duplikate per SHA-256. */
 export async function POST(req: NextRequest) {
   await connection();
+  // Vor dem Lesen: Sehr große Anfragen kommen abgeschnitten an (proxyClientMaxBodySize), die Datei wäre nicht mehr erkennbar
+  if (Number(req.headers.get("content-length")) > MAX_RECEIPT_BYTES + 1024 * 1024) return tooLarge();
   const form = await req.formData().catch(() => null);
   const file = form?.get("file");
   if (!(file instanceof File)) return Response.json({ error: "Keine Datei übermittelt" }, { status: 400 });
-  if (file.size > MAX_RECEIPT_BYTES) return Response.json({ error: "Datei ist größer als 15 MB" }, { status: 413 });
+  if (file.size > MAX_RECEIPT_BYTES) return tooLarge();
 
   const buf = new Uint8Array(await file.arrayBuffer());
   const mime = sniffMime(buf);
