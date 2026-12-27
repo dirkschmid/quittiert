@@ -295,11 +295,12 @@ export const GUIDES: Guide[] = [
     area: "Einrichten und Sichern",
     title: "Sicherung einrichten",
     summary: "Deine Daten regelmäßig an einem zweiten Ort.",
-    keywords: ["Sicherung", "Backup", "Datensicherung", "WebDAV", "iCloud", "Dropbox", "Wiederherstellen"],
+    keywords: ["Sicherung", "Backup", "Datensicherung", "WebDAV", "iCloud", "Dropbox", "Wiederherstellen", "Zurückspielen"],
     steps: [
       { title: "Backup herunterladen", text: "Unter Einstellungen, Datensicherung & System lädt „Backup herunterladen“ alles als ZIP: Datenbank, Belege und Archiv." },
       { title: "Sicherung nach Zeitplan", text: "Besser automatisch: Einschalten und ein Ziel wählen, einen Ordner, SFTP, WebDAV oder S3-Speicher. Für iCloud gibt es eine Anleitung mit Kurzbefehl im Handbuch." },
       { title: "Kopie außerhalb des Servers", text: "Hier siehst du, wann zuletzt gesichert wurde. Bleibt es aus, warnt das Dashboard nach drei Tagen." },
+      { title: "Sicherung zurückspielen", text: "Brauchst du eine Sicherung, klickst du an derselben Stelle auf „Sicherung zurückspielen“ und wählst die Datei. quittiert zeigt dir vorher, was sich ändert, und hebt deinen bisherigen Stand auf." },
     ],
   },
   {
