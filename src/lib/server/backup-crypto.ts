@@ -1,5 +1,8 @@
 import "server-only";
 import { createCipheriv, createDecipheriv, pbkdf2, randomBytes } from "node:crypto";
+import { createReadStream, createWriteStream } from "node:fs";
+import { open } from "node:fs/promises";
+import { pipeline } from "node:stream/promises";
 import { promisify } from "node:util";
 
 /**
@@ -27,6 +30,26 @@ export async function* encryptChunks(source: AsyncIterable<Uint8Array>, passphra
     if (out.length) yield out;
   }
   yield cipher.final();
+}
+
+/** Entschlüsselt eine Datei Block für Block nach `target`; wirft bei falschem Passwort */
+export async function decryptFile(source: string, target: string, passphrase: string): Promise<void> {
+  const wrong = () => new Error("Das Passwort passt nicht zu dieser Sicherung.");
+  const h = await open(source, "r");
+  const head = Buffer.alloc(16);
+  try {
+    await h.read(head, 0, 16, 0);
+  } finally {
+    await h.close();
+  }
+  if (!head.subarray(0, 8).equals(MAGIC)) throw new Error("Keine verschlüsselte Sicherung");
+  const { key, iv } = await keyAndIv(passphrase, head.subarray(8, 16));
+  try {
+    await pipeline(createReadStream(/* turbopackIgnore: true */ source, { start: 16 }), createDecipheriv("aes-256-cbc", key, iv), createWriteStream(/* turbopackIgnore: true */ target));
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code?.startsWith("ERR_OSSL")) throw wrong();
+    throw e;
+  }
 }
 
 /** Gegenstück, für Tests und die Prüfung „Wiederherstellen“; wirft bei falschem Passwort */

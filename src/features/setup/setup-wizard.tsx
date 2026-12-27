@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { TaxProfileField } from "@/features/settings/tax-profile-field";
 import type { CompanySettingsData } from "@/features/settings/queries";
 import { SampleDataOffer } from "@/features/sample-data/sample-data-button";
+import { RestoreBackup } from "@/features/system/restore/restore-dialog";
 import { saveSetupBank, saveSetupCompany, saveSetupTax, saveWorkProfile } from "./wizard-actions";
 import { WorkProfileFields, type WorkProfile } from "./work-profile-fields";
 
@@ -138,7 +139,14 @@ export function SetupWizard({ settings, initialStep, sampleOffer }: { settings: 
 
       {/* Wer erst schauen will, soll nicht zuerst Formulare füllen */}
       {step === 0 && sampleOffer && (
-        <div className="rounded-xl border bg-card p-6">
+        <div className="space-y-4 rounded-xl border bg-card p-6">
+          {/* Umzug oder Neuanfang nach einem Ausfall: ohne diesen Weg müsste man erst alles ausfüllen */}
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-muted-foreground">
+              <span className="font-medium text-foreground">Schon eine Sicherung?</span> Spiel sie zurück, und du machst dort weiter, wo du aufgehört hast.
+            </p>
+            <RestoreBackup />
+          </div>
           <SampleDataOffer />
         </div>
       )}

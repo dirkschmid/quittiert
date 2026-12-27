@@ -10,6 +10,10 @@ export async function register() {
     await startDemo();
     return;
   }
+  // Zurückspielen unterbrochen? Erst den vorherigen Stand herstellen, dann hochgeladene und entpackte Reste wegräumen
+  const { discardRestore, recoverInterruptedRestore } = await import("@/features/system/restore/restore");
+  recoverInterruptedRestore();
+  await discardRestore().catch((e) => console.error("Zurückspielen: Reste nicht weggeräumt", e));
   // Sicherung nach Zeitplan (Einstellungen › System): schaut regelmäßig, ob eine fällig ist, und holt Verpasstes nach
   const { startBackupScheduler } = await import("@/features/system/scheduled-backup/scheduler");
   startBackupScheduler();

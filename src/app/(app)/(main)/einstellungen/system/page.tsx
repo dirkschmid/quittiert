@@ -13,6 +13,8 @@ import { isDemo } from "@/lib/demo";
 import { BackupScheduleForm } from "@/features/system/scheduled-backup/backup-schedule-form";
 import { readBackupSchedule, scheduleView } from "@/features/system/scheduled-backup/config";
 import { nextSlot } from "@/features/system/scheduled-backup/schedule";
+import { PreviousStateRow, RestoreBackup } from "@/features/system/restore/restore-dialog";
+import { previousStates } from "@/features/system/restore/restore";
 import { runHealthChecks } from "@/features/system/health";
 import { APP_BUILT_AT, APP_COMMIT, APP_VERSION } from "@/lib/version";
 import { LICENSE_NAME, SOURCE_URL } from "@/lib/brand";
@@ -172,6 +174,24 @@ async function ExternalBackup() {
   );
 }
 
+async function PreviousStates() {
+  await connection();
+  const states = isDemo() ? [] : previousStates();
+  if (!states.length) return null;
+  return (
+    <section aria-labelledby="aufgehoben" className="space-y-2">
+      <h3 id="aufgehoben" className="text-sm font-medium">
+        Vor dem Zurückspielen aufgehoben
+      </h3>
+      <ul className="space-y-2">
+        {states.map((s) => (
+          <PreviousStateRow key={s.id} state={s} savedLabel={when(s.savedAt)} />
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export default function Page() {
   return (
     <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
@@ -191,14 +211,18 @@ export default function Page() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <Button asChild>
-            <a href="/api/system/backup">
-              <DatabaseBackup /> Backup herunterladen
-            </a>
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button asChild>
+              <a href="/api/system/backup">
+                <DatabaseBackup /> Backup herunterladen
+              </a>
+            </Button>
+            {!isDemo() && <RestoreBackup />}
+          </div>
+          <Reveal fallback={null}>
+            <PreviousStates />
+          </Reveal>
           <div className="space-y-1 text-xs text-muted-foreground">
-            <p className="font-medium text-foreground">Wiederherstellen</p>
-            <p>Wie du eine Sicherung zurückspielst, steht Schritt für Schritt in der Datei LIESMICH im ZIP.</p>
             <p>Bewahre Sicherungen an einem zweiten Ort auf. Rechnungen und Belege musst du 8 Jahre aufheben, Bücher und Aufzeichnungen 10 Jahre.</p>
           </div>
         </CardContent>
