@@ -4,6 +4,9 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+**Behoben**
+- Im PDF stand die Nummer neben „Rechnung“, „Angebot“ und „Stornorechnung“ etwas höher als der Titel. Jetzt stehen beide auf einer Linie, wie in der Vorschau. Bereits festgeschriebene Dokumente bleiben unverändert.
+
 ## 0.116.0 · 27.12.2026 · Per Sie oder per Du
 
 Dokumente und E-Mails sprechen deine Kunden so an, wie du es tust.
