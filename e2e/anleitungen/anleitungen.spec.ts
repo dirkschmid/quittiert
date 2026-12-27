@@ -485,7 +485,7 @@ test("Kunden anlegen", async ({ page }) => {
   await shot(page, s, [add]);
   await add.click();
   const dialog = page.getByRole("dialog");
-  await shot(page, s, [dialog.getByRole("radio", { name: "Firma" }), dialog.locator('input[name="countryCode"]')]);
+  await shot(page, s, [dialog.getByRole("radio", { name: "Firma" }), dialog.locator('input[name="salutation"]')]);
   await shot(page, s, [dialog.getByRole("button", { name: /^Steuer & E-Rechnung/ })]);
   done(s);
 });
