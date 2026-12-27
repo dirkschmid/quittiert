@@ -10,6 +10,7 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 **Behoben**
 - Die Anleitung zum Wiederherstellen verlangte Zugriff auf die Dateien des Servers. In Docker und auf Fly.io ging das so nicht.
+- Belege zwischen 10 und 15 MB ließen sich nicht hochladen, es erschien nur „Keine Datei übermittelt“.
 
 ## 0.114.0 · 26.12.2026 · Angebote am Handy gliedern
 

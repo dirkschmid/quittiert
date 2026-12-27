@@ -51,6 +51,8 @@ const nextConfig: NextConfig = {
   experimental: {
     // Vorlagen enthalten Logos als Data-URL (max. 500 KB → ~700 KB Base64)
     serverActions: { bodySizeLimit: "2mb" },
+    // Belege dürfen 15 MB groß sein (MAX_RECEIPT_BYTES). Next.js schneidet Anfragen sonst ohne Fehler bei 10 MB ab
+    proxyClientMaxBodySize: "16mb",
   },
   turbopack: {
     root: import.meta.dirname,
