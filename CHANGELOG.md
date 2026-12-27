@@ -4,6 +4,9 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+**Verbessert**
+- Fremdpakete aktualisiert, für die Sicherheitslücken gemeldet waren. Sie betrafen Werkzeuge für Bau, Tests und Datenbank-Updates, nicht die laufende App.
+
 ## 0.115.0 · 27.12.2026 · Sicherung zurückspielen
 
 Eine Sicherung holst du jetzt direkt in der App zurück, auch auf einem neuen Server.
