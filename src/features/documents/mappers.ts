@@ -4,6 +4,7 @@ import { parseDecimal, type TaxCategory } from "@/lib/calc";
 import { toDateInput } from "@/lib/dates";
 import type { XRechnungInput } from "@/lib/xrechnung";
 import { parseStructure } from "./structure";
+import { asAddressForm } from "@/lib/address-form";
 import { asLang } from "@/lib/doc-i18n";
 import type { DocumentDraft, DocumentKind, DocumentStatusValue, DocumentType, DraftItem } from "./types";
 
@@ -47,6 +48,7 @@ export type DocumentRow = {
   sellerAccountName: string | null;
   structure?: string | null;
   language?: string | null;
+  addressForm?: string | null;
   items: {
     articleNumber: string | null;
     title: string;
@@ -123,6 +125,7 @@ export function rowToDraft(d: DocumentRow): DocumentDraft {
     taxExemptionReason: d.taxExemptionReason ?? "",
     structure: parseStructure(d.structure),
     language: asLang(d.language),
+    addressForm: asAddressForm(d.addressForm),
   };
 }
 
@@ -186,6 +189,7 @@ export function draftToRenderInput(d: DocumentDraft, number: string | null, extr
     structure: d.structure,
     subject: d.subject,
     language: d.language,
+    addressForm: d.addressForm,
   };
 }
 

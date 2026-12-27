@@ -4,7 +4,12 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+**Neu**
+- **Per Sie oder per Du:** Beim Kunden stellst du die Ansprache einmal ein, auf Wunsch mit eigener Anrede wie „Liebe Anna,“. Danach richten sich neue Angebote, Rechnungen, E-Mail-Texte und Zahlungserinnerungen. Im einzelnen Dokument kannst du sie neben der Anrede ändern. Texte, die du selbst geschrieben hast, bleiben, wie sie sind.
+
 **Verbessert**
+- Steht beim Ansprechpartner nur ein Name ohne „Herr“ oder „Frau“, heißt es jetzt „Guten Tag Erika Muster,“ statt „Sehr geehrte Damen und Herren,“. Bereits festgeschriebene Dokumente ändern sich nicht.
+- Abschlags- und Schlussrechnungen übernehmen die Anrede aus dem Angebot, ebenso Abos aus einem Angebot.
 - Fremdpakete aktualisiert, für die Sicherheitslücken gemeldet waren. Sie betrafen Werkzeuge für Bau, Tests und Datenbank-Updates, nicht die laufende App.
 
 ## 0.115.0 · 27.12.2026 · Sicherung zurückspielen

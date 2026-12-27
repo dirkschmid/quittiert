@@ -23,7 +23,7 @@ const receipt = (tag: string, status: "BOOKED" | "INBOX" = "BOOKED") =>
 const draft = (receiptId?: string): DocumentDraft => ({
   type: "INVOICE", customerId: null, buyer: { ...EMPTY_BUYER, name: "Kunde Weiter" }, templateId: null, issueDate: "2020-02-01", serviceDateStart: "2020-01-12", serviceDateEnd: "", dueDate: "2099-12-31", validUntil: "",
   subject: "", introText: "", closingText: "", items: [{ ...newItem("19"), title: "Fahrtkosten", unitPrice: "100,00", receiptId }], leitwegId: "", buyerReference: "", purchaseOrderReference: "", salesOrderReference: "", contractReference: "",
-  paymentTermsText: "", paymentMeansCode: "58", paymentReference: "", taxExemptionReason: "", structure: null, language: "DE",
+  paymentTermsText: "", paymentMeansCode: "58", paymentReference: "", taxExemptionReason: "", structure: null, language: "DE", addressForm: "SIE",
 });
 const save = async (id: string | null, d: DocumentDraft) => {
   const r = await saveDocument(id, d);

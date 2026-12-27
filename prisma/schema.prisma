@@ -224,6 +224,10 @@ model Customer {
   notes           String?
   /// Standardsprache für Angebote und Rechnungen: DE oder EN
   language        String  @default("DE")
+  /// Ansprache in Dokumenten und E-Mails: SIE oder DU
+  addressForm    String  @default("SIE")
+  /// Eigene Anrede, z. B. „Liebe Anna,“; leer = aus dem Namen
+  salutation     String?
   /// EU-Kunde mit USt-IdNr.: Rechnungen standardmäßig mit Reverse Charge (Steuerkategorie AE, 0 %)
   reverseCharge   Boolean @default(false)
 
@@ -425,6 +429,9 @@ model Document {
 
   /// Dokumentsprache: DE oder EN (feste Beschriftungen, Standardtexte, E-Mail-Text)
   language String @default("DE")
+
+  /// Ansprache: SIE oder DU, beim Anlegen vom Kunden. ALT = vor Einführung der Ansprache festgeschrieben, Anrede nach der früheren Regel
+  addressForm String @default("SIE")
 
   /// Altbeleg: vor der App von Hand erstellt und importiert. Nummer frei vergeben, Original-PDF archiviert.
   legacy Boolean @default(false)

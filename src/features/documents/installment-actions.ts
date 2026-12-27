@@ -12,7 +12,7 @@ import { parseAcceptedOptions } from "./accepted-options";
 import { allBilled } from "./billing-progress";
 import { rowToDraft, type DocumentRow } from "./mappers";
 import { downPaymentSchema, rateNet, type DownPaymentInput } from "./payment-plan";
-import { allSections, parseStructure } from "./structure";
+import { allSections, EMPTY_STRUCTURE, parseStructure, serializeStructure } from "./structure";
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
@@ -106,6 +106,8 @@ export async function createDownPaymentInvoice(quoteId: string, rateIndex: numbe
         ...invoiceHeadFromQuote(quote),
         installmentKind: "DOWN",
         installmentNo: no,
+        // Anrede wie im Angebot; Gliederung und Konditionen bleiben dort
+        structure: structure?.salutation.trim() ? serializeStructure({ ...EMPTY_STRUCTURE, salutation: structure.salutation }) : null,
         issueDate: fromDateInput(today)!,
         dueDate: fromDateInput(addDays(today, termDays)),
         // Abschlag vor der Leistung: Leistungsdatum aus dem Angebot, sonst heute (im Editor änderbar)

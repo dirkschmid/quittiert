@@ -11,7 +11,9 @@ import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { salutationFor } from "@/lib/address-form";
 import { DOC_LANGUAGES } from "@/lib/doc-i18n";
+import { AddressFormField } from "@/features/documents/editor/address-form-field";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
@@ -72,6 +74,9 @@ const LINKED = { countryCode: ["zip", "vatId", "reverseCharge", "leitwegId"], re
 
 function CustomerForm({ customer, onSaved, onDone }: { customer: CustomerRow | null; onSaved?: Props["onSaved"]; onDone: () => void }) {
   const c = customer;
+  const [form, setForm] = useState<"SIE" | "DU">(c?.addressForm === "DU" ? "DU" : "SIE");
+  const [contact, setContact] = useState(c?.contactName ?? "");
+  const [lang, setLang] = useState<"DE" | "EN">(c?.language === "EN" ? "EN" : "DE");
   const [type, setType] = useState<"COMPANY" | "PERSON">(c?.type ?? "COMPANY");
   const [leitweg, setLeitweg] = useState(c?.leitwegId ?? "");
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -82,6 +87,7 @@ function CustomerForm({ customer, onSaved, onDone }: { customer: CustomerRow | n
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
     fd.set("type", type);
+    fd.set("addressForm", form);
     startTransition(async () => {
       const res = await saveCustomer(c?.id ?? null, fd);
       if (res.ok) {
@@ -133,7 +139,8 @@ function CustomerForm({ customer, onSaved, onDone }: { customer: CustomerRow | n
             name="contactName"
             label={type === "COMPANY" ? "Ansprechpartner" : "Vor- und Nachname"}
             required={type === "PERSON"}
-            defaultValue={c?.contactName ?? ""}
+            value={contact}
+            onChange={(e) => setContact(e.target.value)}
             errors={err("contactName")}
             fieldClassName="sm:col-span-4"
           />
@@ -150,6 +157,20 @@ function CustomerForm({ customer, onSaved, onDone }: { customer: CustomerRow | n
           />
           <TextField name="email" type="email" label="E-Mail" defaultValue={c?.email ?? ""} errors={err("email")} fieldClassName="sm:col-span-3" />
           <TextField name="phone" type="tel" label="Telefon" numeric defaultValue={c?.phone ?? ""} errors={err("phone")} fieldClassName="sm:col-span-3" />
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-6">
+          <AddressFormField id="f" value={form} onChange={setForm} className="sm:col-span-3" />
+          <TextField
+            name="salutation"
+            label="Eigene Anrede (optional)"
+            maxLength={200}
+            placeholder={salutationFor(contact, lang, form)}
+            defaultValue={c?.salutation ?? ""}
+            errors={err("salutation")}
+            fieldClassName="sm:col-span-3"
+          />
+          <p className="text-sm text-muted-foreground sm:col-span-6">Gilt für neue Angebote, Rechnungen, E-Mails und Zahlungserinnerungen. Ohne eigene Anrede steht dort der graue Text.</p>
         </div>
 
         <Separator />
@@ -183,7 +204,7 @@ function CustomerForm({ customer, onSaved, onDone }: { customer: CustomerRow | n
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-6">
             <Field className="sm:col-span-3">
               <FieldLabel htmlFor="f-language">Dokumentsprache</FieldLabel>
-              <Select name="language" defaultValue={c?.language ?? "DE"}>
+              <Select name="language" value={lang} onValueChange={(v) => setLang(v as "DE" | "EN")}>
                 <SelectTrigger id="f-language" className="w-full">
                   <SelectValue />
                 </SelectTrigger>

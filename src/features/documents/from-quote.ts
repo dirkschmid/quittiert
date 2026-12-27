@@ -1,3 +1,4 @@
+import { newAddressForm } from "@/lib/address-form";
 import type { Document } from "@/generated/prisma/client";
 
 /**
@@ -28,6 +29,7 @@ export function invoiceHeadFromQuote(quote: Document) {
     contractReference: quote.contractReference,
     taxExemptionReason: quote.taxExemptionReason,
     language: quote.language,
+    addressForm: newAddressForm(quote.addressForm),
     sourceDocumentId: quote.id,
   };
 }

@@ -1,3 +1,4 @@
+import { newAddressForm } from "@/lib/address-form";
 import { db } from "@/lib/db";
 import { type ActionResult, validationFailed } from "@/lib/action-result";
 import { calculate } from "@/lib/calc";
@@ -54,6 +55,7 @@ async function toPersistence(d: DocumentDraft) {
       taxExemptionReason: nn(d.taxExemptionReason),
       structure: serializeStructure(d.structure),
       language: d.language,
+      addressForm: newAddressForm(d.addressForm),
       netTotal: totals.net,
       taxTotal: totals.tax,
       grossTotal: totals.gross,

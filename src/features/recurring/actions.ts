@@ -11,7 +11,10 @@ import { dbFailure } from "@/lib/server/db-errors";
 import { finalizeDocument, saveDocument } from "@/features/documents/actions";
 import { draftItemsToCalc } from "@/features/documents/mappers";
 import { documentDraftSchema } from "@/features/documents/schema";
+import { applyAddressForm } from "@/features/documents/draft-customer";
+import { EMPTY_STRUCTURE } from "@/features/documents/structure";
 import type { DocumentDraft } from "@/features/documents/types";
+import { customerSalutation, newAddressForm } from "@/lib/address-form";
 import { getCompanySettings } from "@/features/settings/queries";
 
 /** Was am Abo gespeichert wird: der Rechnungsinhalt ohne Datumsfelder. */
@@ -49,6 +52,9 @@ export async function createRecurringFromDraft(draft: DocumentDraft, meta: Recur
   const { issueDate, serviceDateStart, serviceDateEnd, dueDate, validUntil, ...stored } = parsedDraft.data as DocumentDraft;
   // Ein Beleg wird nur einmal weiterberechnet, nicht in jeder Rechnung des Abos
   stored.items = withoutReceipts(stored.items);
+  // Die Anrede des Kunden kommt bei jedem Lauf frisch von ihm (Name, Ansprache oder Sprache können sich ändern)
+  const customer = await db.customer.findUnique({ where: { id: draft.customerId } });
+  if (customer && stored.structure?.salutation === customerSalutation({ ...customer, addressForm: stored.addressForm }, stored.language)) stored.structure = { ...stored.structure, salutation: "" };
   // Aus einer festgeschriebenen Rechnung kommt deren Nummer als Verwendungszweck mit: Jede Abo-Rechnung nennt ihre eigene
   if (stored.paymentReference && (await db.document.count({ where: { number: stored.paymentReference } }))) stored.paymentReference = "";
   try {
@@ -134,14 +140,19 @@ async function runOnce(id: string): Promise<RunOutcome | null> {
   const terms = c.paymentTermDays ?? company?.paymentTermDays ?? 14;
   const fill = (t: string) => fillPlaceholders(t, period, interval);
   const { start, end } = servicePeriod(period, interval);
+  const lang = c.language === "EN" ? "EN" : "DE";
+  const adapted = applyAddressForm(stored as DocumentDraft, newAddressForm(c.addressForm));
 
   const draft: DocumentDraft = {
     ...stored,
     type: "INVOICE",
     customerId: c.id,
     templateId: row.templateId ?? stored.templateId,
+    // Eine nur für dieses Abo geschriebene Anrede bleibt, sonst gilt die aktuelle des Kunden
+    structure: { ...(adapted.structure ?? EMPTY_STRUCTURE), salutation: adapted.structure?.salutation || customerSalutation(c, lang) },
+    addressForm: adapted.addressForm,
     // Sprache vom Kunden (Abo-Vorlagen von vor der Sprachwahl haben keine)
-    language: c.language === "EN" ? "EN" : "DE",
+    language: lang,
     buyer: {
       name: c.companyName ?? c.contactName ?? "",
       contact: c.companyName ? (c.contactName ?? "") : "",

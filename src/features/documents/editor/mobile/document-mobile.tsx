@@ -425,7 +425,7 @@ function Page({ view, open, close, patch, addItem, ...p }: PageProps) {
     case "text":
       return (
         <Panel title="Betreff und Einleitung" description={`Steht ${words.inside} über den Positionen`} footer={done}>
-          <TextFields draft={draft} patch={patch} defaults={p.defaults} onSalutation={p.onSalutation} id="m" touch />
+          <TextFields draft={draft} patch={patch} defaults={p.defaults} onSalutation={p.onSalutation} onAddressForm={p.onAddressForm} id="m" touch />
         </Panel>
       );
 

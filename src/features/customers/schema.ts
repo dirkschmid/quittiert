@@ -31,6 +31,10 @@ export const customerSchema = z
     notes: optionalText(2000),
     /** Standardsprache für Angebote und Rechnungen */
     language: z.enum(["DE", "EN"]).default("DE"),
+    /** Ansprache in Dokumenten und E-Mails */
+    addressForm: z.enum(["SIE", "DU"]).default("SIE"),
+    /** Eigene Anrede, z. B. „Liebe Anna,“; leer = aus dem Namen */
+    salutation: optionalText(200),
     /** EU-Geschäftskunde: Rechnungen mit Reverse Charge (0 %, Steuerschuldnerschaft des Leistungsempfängers) */
     reverseCharge: formBoolean,
   })

@@ -25,6 +25,7 @@ export function CustomerDetail({ customer: c, projects, history, showProjects = 
   const address = [c.street, [c.zip, c.city].filter(Boolean).join(" "), c.countryCode !== "DE" ? c.countryCode : null].filter(Boolean);
   const facts: [string, React.ReactNode][] = [
     ...(c.companyName && c.contactName ? ([["Ansprechpartner", c.contactName]] as [string, React.ReactNode][]) : []),
+    ...(c.addressForm === "DU" || c.salutation ? ([["Ansprache", [c.addressForm === "DU" ? "Per Du" : "Per Sie", c.salutation && `„${c.salutation}“`].filter(Boolean).join(" · ")]] as [string, React.ReactNode][]) : []),
     ...(address.length ? ([["Anschrift", address.map((l) => <span key={l} className="block">{l}</span>)]] as [string, React.ReactNode][]) : []),
     ...(c.email ? ([["E-Mail", <a key="m" href={`mailto:${c.email}`} className="underline-offset-4 hover:underline">{c.email}</a>]] as [string, React.ReactNode][]) : []),
     ...(c.phone ? ([["Telefon", <a key="t" href={`tel:${c.phone.replace(/\s/g, "")}`} className="num underline-offset-4 hover:underline">{c.phone}</a>]] as [string, React.ReactNode][]) : []),

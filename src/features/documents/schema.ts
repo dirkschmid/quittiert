@@ -77,6 +77,7 @@ export const documentDraftSchema = z
   taxExemptionReason: str(300),
   structure: structureSchema.nullable().default(null),
   language: z.enum(["DE", "EN"]).default("DE"),
+  addressForm: z.enum(["SIE", "DU", "ALT"]).default("SIE"),
   })
   .superRefine((d, ctx) => {
     const issue = (path: (string | number)[], message: string) => ctx.addIssue({ code: "custom", path, message });

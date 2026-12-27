@@ -47,7 +47,7 @@ export function SideFields({
     case "dates":
       return <DateFields draft={draft} patch={patch} errors={p.errors} id="d" />;
     case "text":
-      return <TextFields draft={draft} patch={patch} defaults={p.defaults} onSalutation={p.onSalutation} id="d" />;
+      return <TextFields draft={draft} patch={patch} defaults={p.defaults} onSalutation={p.onSalutation} onAddressForm={p.onAddressForm} id="d" />;
     case "closing":
       return (
         <>

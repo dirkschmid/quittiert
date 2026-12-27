@@ -34,6 +34,7 @@ const toDraft = (q: YamlQuote): DocumentDraft => ({
   taxExemptionReason: "",
   structure: q.structure,
   language: "DE",
+  addressForm: "SIE",
 });
 const shape = (q: YamlQuote) => ({
   items: q.items.map((it) => [it.section, it.title, it.quantity, it.quantityMax, it.unitCode, it.unitPrice.replace(/,00$/, ""), it.estimate, it.description]),

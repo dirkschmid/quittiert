@@ -33,7 +33,7 @@ const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: 
 export const SERVER_INSTRUCTIONS = `${APP_NAME} ist eine Buchhaltung für Selbstständige in Deutschland (Angebote, Rechnungen, Belege, Umsatzsteuer).
 So legst du ein Angebot oder eine Rechnung an:
 1. format_beschreibung lesen (YAML Format 3).
-2. kunden, leistungen und textbausteine abfragen und vorhandene Kürzel verwenden statt etwas zu erfinden. Für eine Rechnung zu einem Angebot: angebote mit der Nummer abfragen (Abschnitte A1, B2 …). Hat der Kunde sprache EN, schreib Positionen auf Englisch und nimm titel_en und beschreibung_en der Leistungen, wo vorhanden.
+2. kunden, leistungen und textbausteine abfragen und vorhandene Kürzel verwenden statt etwas zu erfinden. Für eine Rechnung zu einem Angebot: angebote mit der Nummer abfragen (Abschnitte A1, B2 …). Hat der Kunde sprache EN, schreib Positionen auf Englisch und nimm titel_en und beschreibung_en der Leistungen, wo vorhanden. Schreib Einleitung, Schluss und eigene Texte so, wie es ansprache beim Kunden sagt (SIE oder DU). Ohne anrede im YAML nimmt die App die des Kunden.
 3. entwurf_pruefen mit dem YAML aufrufen und Fehler selbst korrigieren, bis es passt. Hinweise (warnings) dem Nutzer nennen.
 4. entwurf_anlegen aufrufen und dem Nutzer den Link zum Entwurf geben.
 Festschreiben und Versenden macht der Nutzer selbst in der App. Beträge sind in Euro, netto, wenn nicht anders angegeben.`;
@@ -78,6 +78,9 @@ export function buildMcpServer({ accessName, baseUrl }: ToolContext) {
           kundennummer: c.customerNumber,
           ort: [c.zip, c.city].filter(Boolean).join(" ") || null,
           sprache: c.language,
+          // SIE oder DU: so sprechen Einleitung, Schluss und eigene Texte den Kunden an
+          ansprache: c.addressForm,
+          anrede: c.salutation,
           zahlungsziel_tage: c.paymentTermDays,
           dokumente: c.documentCount,
         }));

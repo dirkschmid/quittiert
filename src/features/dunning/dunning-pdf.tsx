@@ -112,7 +112,7 @@ export function DunningPdf({
           </Text>
         )}
         <View wrap={false}>
-          <Text style={{ marginTop: "3mm" }}>Mit freundlichen Grüßen</Text>
+          <Text style={{ marginTop: "3mm" }}>{text.informal ? "Viele Grüße" : "Mit freundlichen Grüßen"}</Text>
           <Text style={{ marginTop: "1mm", fontWeight: 500 }}>{m.signature}</Text>
         </View>
 

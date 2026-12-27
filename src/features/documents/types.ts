@@ -1,5 +1,6 @@
 import type { TaxCategory } from "@/lib/calc";
 import type { DocumentStructure } from "./structure";
+import type { AddressForm } from "@/lib/address-form";
 import type { DocLang } from "@/lib/doc-i18n";
 
 /** Art der Seite/des Editors */
@@ -83,6 +84,8 @@ export type DocumentDraft = {
   structure: DocumentStructure | null;
   /** Dokumentsprache: feste Beschriftungen, Standardtexte, E-Mail-Text */
   language: DocLang;
+  /** Per Sie oder Du: Anrede, Standardtexte, E-Mail-Text */
+  addressForm: AddressForm;
 };
 
 export const EMPTY_BUYER: BuyerSnapshot = {

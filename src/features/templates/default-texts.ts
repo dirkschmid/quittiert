@@ -8,9 +8,12 @@ type Texts = Pick<TemplateConfig, "quoteIntroText" | "quoteClosingText" | "invoi
  * Einleitung bzw. Schlusstext der Vorlage in der Sprache des Dokuments. Englisch: eigene Fassung der Vorlage, sonst
  * der eingebaute Text in der Ich- oder Wir-Form passend zur Rechtsform. Gilt, solange im Dokument kein eigener Text steht.
  */
-export function templateText(t: Partial<Texts>, part: "intro" | "closing", isInvoice: boolean, lang: DocLang, legalForm?: string | null): string {
+export function templateText(t: Partial<Texts>, part: "intro" | "closing", isInvoice: boolean, lang: DocLang, legalForm?: string | null, informal = false): string {
   const key = `${isInvoice ? "invoice" : "quote"}${part === "intro" ? "Intro" : "Closing"}Text` as "quoteIntroText";
-  if (lang !== "EN") return voiceText(t[key] ?? "", usesFirstPerson(legalForm));
+  if (lang !== "EN") {
+    const text = voiceText(t[key] ?? "", usesFirstPerson(legalForm));
+    return informal ? informalText(key as GermanKey, text) : text;
+  }
   const own = t[`${key}En` as keyof Texts];
   if (own?.trim()) return own;
   const en = enDefaultTexts(usesFirstPerson(legalForm));
@@ -28,6 +31,21 @@ export const DE_DEFAULT_TEXTS_WE: Record<GermanKey, string> = {
 };
 
 const KEYS: GermanKey[] = ["quoteIntroText", "quoteClosingText", "invoiceIntroText", "invoiceClosingText"];
+
+/** Deutsche Standardtexte per Du: Ich-Form, Wir-Form */
+const DE_DEFAULT_TEXTS_DU: Record<GermanKey, [me: string, we: string]> = {
+  quoteIntroText: ["gerne mache ich dir folgendes Angebot:", "gerne machen wir dir folgendes Angebot:"],
+  quoteClosingText: ["Ich freue mich auf deine Rückmeldung und die Zusammenarbeit.", "Wir freuen uns auf deine Rückmeldung und die Zusammenarbeit."],
+  invoiceIntroText: ["vielen Dank für deinen Auftrag. Hiermit berechne ich dir folgende Leistungen:", "vielen Dank für deinen Auftrag. Hiermit berechnen wir dir folgende Leistungen:"],
+  invoiceClosingText: Array(2).fill("Bitte überweise den Rechnungsbetrag unter Angabe der Rechnungsnummer bis zum Fälligkeitsdatum auf das unten genannte Konto.") as [string, string],
+};
+
+/** Standardtext per Du. Eigene Texte im Layout bleiben, wie sie sind: Die App schreibt nichts um, was du formuliert hast. */
+function informalText(key: GermanKey, text: string): string {
+  if (text.trim() === TEMPLATE_DEFAULTS[key]) return DE_DEFAULT_TEXTS_DU[key][0];
+  if (text.trim() === DE_DEFAULT_TEXTS_WE[key]) return DE_DEFAULT_TEXTS_DU[key][1];
+  return text;
+}
 
 /**
  * Standardtext in die passende Form bringen: Steht genau der eingebaute Text der anderen Form da, kommt der dieser

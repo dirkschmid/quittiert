@@ -134,10 +134,34 @@ export const hasBlock = (lines: string[], b: Pick<ConditionBlockData, "title"> &
  */
 export function swapBlockLanguage(lines: string[], blocks: Bilingual[], lang: Lang): string[] {
   return lines.map((line) => {
-    const t = line.trim();
-    const b = blocks.find((x) => hasEnglish(x) && (blockLine(x) === t || blockLine({ title: x.titleEn!, text: x.textEn! }) === t));
+    const t = addressLine(line, false).trim();
+    const b = blocks.find((x) => hasEnglish(x) && (addressLine(blockLine(x), false) === t || blockLine({ title: x.titleEn!, text: x.textEn! }) === t));
     return b ? blockLineFor(b, lang) : line;
   });
+}
+
+/** Wo der Grundbestand den Kunden anspricht: per Sie, per Du */
+const FORMS: [sie: string, du: string][] = [
+  ["stellen Sie rechtzeitig bereit", "stellst du rechtzeitig bereit"],
+  ["auf Ihrer Seite", "auf deiner Seite"],
+  ["prüfen Sie die Leistung", "prüfst du die Leistung"],
+  ["Melden Sie in dieser Zeit", "Meldest du in dieser Zeit"],
+  ["erhalten Sie die einfachen", "erhältst du die einfachen"],
+];
+const SIE_DU: [sie: string, du: string][] = [...DEFAULT_CONDITION_BLOCKS.map((b) => b.text), ...Object.values(WE_FORM).map((b) => b.text)]
+  .map((t): [string, string] => [t, FORMS.reduce((x, [sie, du]) => x.replace(sie, du), t)])
+  .filter(([sie, du]) => sie !== du);
+
+/** Text eines unveränderten Bausteins per Sie oder Du; alles andere bleibt, wie es ist */
+export function addressText(text: string, informal: boolean): string {
+  const pair = SIE_DU.find((p) => p.includes(text.trim()));
+  return pair ? pair[informal ? 1 : 0] : text;
+}
+/** Dasselbe für eine Zeile „**Titel:** Text“ */
+export function addressLine(line: string, informal: boolean): string {
+  const { title, text } = parseConditionLine(line);
+  const next = addressText(text, informal);
+  return next === text ? line : conditionLine({ title, text: next });
 }
 
 /** Kürzel aus dem Titel: klein, ohne Umlaute und Sonderzeichen („Änderungen“ → „aenderungen“) */

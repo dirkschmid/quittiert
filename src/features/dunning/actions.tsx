@@ -20,7 +20,7 @@ import { DunningPdf } from "./dunning-pdf";
 export async function createDunningNotice(documentId: string): Promise<ActionResult<{ id: string; level: number }>> {
   const doc = await db.document.findUnique({
     where: { id: documentId },
-    select: { id: true, type: true, status: true, number: true, finalizedAt: true, issueDate: true, dueDate: true, grossTotal: true, buyerCustomerNumber: true, sellerIban: true, payments: { select: { amount: true } }, dunningNotices: { select: { level: true, fee: true } } },
+    select: { id: true, type: true, status: true, number: true, finalizedAt: true, issueDate: true, dueDate: true, grossTotal: true, buyerCustomerNumber: true, addressForm: true, sellerIban: true, payments: { select: { amount: true } }, dunningNotices: { select: { level: true, fee: true } } },
   });
   if (!doc || doc.type !== "INVOICE" || !doc.finalizedAt || !doc.number) return { ok: false, message: "Nur festgeschriebene Rechnungen lassen sich anmahnen" };
   if (doc.status === "CANCELLED") return { ok: false, message: "Die Rechnung ist storniert" };
@@ -49,6 +49,7 @@ export async function createDunningNotice(documentId: string): Promise<ActionRes
     dueDate,
     issuedAt: today,
     firstPerson: usesFirstPerson(r.company?.legalForm),
+    informal: doc.addressForm === "DU",
   };
 
   try {
