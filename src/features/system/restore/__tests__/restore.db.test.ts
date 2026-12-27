@@ -9,8 +9,9 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 // Eigene Datenbank und eigener Speicherordner: Der Tausch ersetzt beides und darf die gemeinsame Testdatenbank nicht anfassen
 const T = vi.hoisted(() => {
   const previous = { dir: process.env.STORAGE_DIR, url: process.env.DATABASE_URL };
-  const url = "file:./storage/db/test-zurueckspielen.db";
   const dir = "./storage/test-zurueckspielen";
+  // Im eigenen Ordner: safe-migrate.js legt Kopien neben die Datenbank und löscht dort alte, in storage/db/backups wären es echte
+  const url = `file:${dir}/db/test.db`;
   process.env.STORAGE_DIR = dir;
   process.env.DATABASE_URL = url;
   // db.ts merkt sich die Verbindung außerhalb des Produktivbetriebs am Prozess, den sich alle Datenbanktests teilen
@@ -155,6 +156,8 @@ describe("Sicherung zurückspielen", () => {
     ["ohne safe-migrate, durch die App selbst", 2, "app"],
   ])("nimmt einen Absturz mitten im Tausch beim nächsten Start zurück: %s", async (_label, inserted, by) => {
     const before = await numbers();
+    const realCopies = () => (existsSync("storage/db/backups") ? readdirSync("storage/db/backups") : []);
+    const copiesBefore = realCopies();
     const file = sqliteFilePath()!;
     const root = path.resolve(T.dir);
     const old = path.join(root, "vorher", "absturz");
@@ -172,6 +175,7 @@ describe("Sicherung zurückspielen", () => {
     expect(readFileSync(path.join(STORAGE_PATHS.archive, "2031/R-1.pdf")).equals(Buffer.from(pdf))).toBe(true);
     expect(existsSync(path.join(root, "tausch.json"))).toBe(false);
     expect(existsSync(old)).toBe(false);
+    expect(realCopies()).toEqual(copiesBefore);
   });
 
   it("fragt bei verschlüsselten Sicherungen nach dem Passwort und lässt es noch einmal versuchen", async () => {

@@ -518,6 +518,7 @@ test("Sicherung einrichten", async ({ page }) => {
   await shot(page, s, [main(page).getByRole("link", { name: "Backup herunterladen" })]);
   await shot(page, s, [main(page).getByText("Automatisch sichern", { exact: true }), main(page).getByRole("switch").first()]);
   await shot(page, s, [main(page).getByText("Nach Zeitplan", { exact: true }), main(page).getByText("Download von Hand", { exact: true })]);
+  await shot(page, s, [main(page).getByRole("button", { name: "Sicherung zurückspielen" })]);
   done(s);
 });
 

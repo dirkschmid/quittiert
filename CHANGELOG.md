@@ -4,6 +4,10 @@ Alle Änderungen an quittiert, neueste zuerst. Jede Version listet, was neu ist,
 
 ## Unveröffentlicht
 
+## 0.115.0 · 27.12.2026 · Sicherung zurückspielen
+
+Eine Sicherung holst du jetzt direkt in der App zurück, auch auf einem neuen Server.
+
 **Neu**
 - **Sicherung zurückspielen** (Einstellungen › Datensicherung & System): Du wählst die ZIP-Datei, quittiert prüft sie und zeigt sie neben deinem jetzigen Stand, auch welche Rechnungen und Belege darin fehlen. Erst nach deiner Bestätigung werden die Daten getauscht. Dein bisheriger Stand bleibt aufgehoben, „Zurückholen“ macht alles rückgängig.
 - Das geht auch mit verschlüsselten Sicherungen, mit Sicherungen aus älteren Versionen und auf einem neuen Server, dort gleich beim Einrichten.
