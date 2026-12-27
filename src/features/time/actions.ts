@@ -1,5 +1,7 @@
 "use server";
 
+import { customerSalutation, newAddressForm } from "@/lib/address-form";
+import { EMPTY_STRUCTURE, serializeStructure } from "@/features/documents/structure";
 import { refresh } from "next/cache";
 import { asRounding, roundMinutes } from "@/lib/time-rounding";
 import { z } from "zod";
@@ -205,6 +207,9 @@ export async function createInvoiceFromTime(entryIds: string[], grouping: Groupi
         buyerReference: c.leitwegId ? null : c.buyerReference,
         // Sprache vom Kunden, wie im Editor
         language: lang,
+        // Ansprache und eigene Anrede ebenso
+        addressForm: newAddressForm(c.addressForm),
+        structure: serializeStructure({ ...EMPTY_STRUCTURE, salutation: customerSalutation(c, lang) }),
         netTotal: totals.net,
         taxTotal: totals.tax,
         grossTotal: totals.gross,

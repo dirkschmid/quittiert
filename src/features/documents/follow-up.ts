@@ -92,9 +92,11 @@ export type FollowUpEmailInput = {
   now?: Date;
   /** Ich-Form (Standard) oder Wir-Form, siehe usesFirstPerson */
   firstPerson?: boolean;
+  /** Per Du statt per Sie (Ansprache des Dokuments) */
+  informal?: boolean;
 };
 
-/** Freundliche Nachfrage per Sie, Ich- oder Wir-Form. Abgelaufene Angebote bekommen das Angebot zur Verlängerung. */
+/** Freundliche Nachfrage per Sie oder Du, Ich- oder Wir-Form. Abgelaufene Angebote bekommen das Angebot zur Verlängerung. */
 export function buildFollowUpEmail(i: FollowUpEmailInput): { subject: string; body: string } {
   const now = i.now ?? new Date();
   const me = i.firstPerson !== false;
@@ -113,20 +115,22 @@ export function buildFollowUpEmail(i: FollowUpEmailInput): { subject: string; bo
     if (i.companyName && i.companyName !== i.senderName) lines.push(i.companyName);
     return { subject: `Follow-up: Quote ${i.number}${i.subject.trim() ? ` – ${i.subject.trim()}` : ""}`, body: lines.join("\n") };
   }
+  const du = !!i.informal;
+  const you = du ? "dir" : "Ihnen";
   const what = i.subject.trim() ? ` für „${i.subject.trim()}“` : "";
   const lines = [i.salutation.trim() || "Guten Tag,", ""];
   lines.push(
     me
-      ? `am ${formatDate(i.issueDate)} habe ich Ihnen mein Angebot ${i.number}${what} über ${formatCurrency(i.gross)} geschickt. Ich wollte kurz nachfragen, wie es bei Ihnen aussieht.`
-      : `am ${formatDate(i.issueDate)} haben wir Ihnen unser Angebot ${i.number}${what} über ${formatCurrency(i.gross)} geschickt. Wir wollten kurz nachfragen, wie es bei Ihnen aussieht.`,
+      ? `am ${formatDate(i.issueDate)} habe ich ${you} mein Angebot ${i.number}${what} über ${formatCurrency(i.gross)} geschickt. Ich wollte kurz nachfragen, wie es bei ${you} aussieht.`
+      : `am ${formatDate(i.issueDate)} haben wir ${you} unser Angebot ${i.number}${what} über ${formatCurrency(i.gross)} geschickt. Wir wollten kurz nachfragen, wie es bei ${you} aussieht.`,
   );
   if (i.validUntil)
     lines.push(
       expired
-        ? `Das Angebot galt bis zum ${formatDate(i.validUntil)}. Wenn Sie weiterhin Interesse haben, ${me ? "verlängere ich es gerne oder passe" : "verlängern wir es gerne oder passen"} es an Ihren aktuellen Bedarf an.`
+        ? `Das Angebot galt bis zum ${formatDate(i.validUntil)}. Wenn ${du ? "du weiterhin Interesse hast" : "Sie weiterhin Interesse haben"}, ${me ? "verlängere ich es gerne oder passe" : "verlängern wir es gerne oder passen"} es an ${du ? "deinen" : "Ihren"} aktuellen Bedarf an.`
         : `Das Angebot gilt noch bis zum ${formatDate(i.validUntil)}.`,
     );
-  lines.push("", me ? "Haben Sie Fragen dazu, oder soll ich etwas anpassen? Gerne bespreche ich das auch kurz telefonisch." : "Haben Sie Fragen dazu, oder sollen wir etwas anpassen? Gerne besprechen wir das auch kurz telefonisch.", "", "Mit freundlichen Grüßen", i.senderName);
+  lines.push("", `${du ? "Hast du" : "Haben Sie"} Fragen dazu, oder ${me ? "soll ich etwas anpassen? Gerne bespreche ich das" : "sollen wir etwas anpassen? Gerne besprechen wir das"} auch kurz telefonisch.`, "", du ? "Viele Grüße" : "Mit freundlichen Grüßen", i.senderName);
   if (i.companyName && i.companyName !== i.senderName) lines.push(i.companyName);
   return { subject: `Nachfrage zu ${me ? "meinem" : "unserem"} Angebot ${i.number}${i.subject.trim() ? ` – ${i.subject.trim()}` : ""}`, body: lines.join("\n") };
 }

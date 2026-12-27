@@ -145,6 +145,7 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
         senderName: company?.ownerName || company?.companyName || "",
         companyName: company?.companyName ?? "",
         language: d.language,
+        informal: d.addressForm === "DU",
         firstPerson: usesFirstPerson(company?.legalForm),
       }),
     [doc, d, model.salutation, company, invoiceLike, xmlBlocked, xrechnungRequired],
@@ -162,9 +163,10 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
         senderName: company?.ownerName || company?.companyName || "",
         companyName: company?.companyName ?? "",
         language: d.language,
+        informal: d.addressForm === "DU",
         firstPerson: usesFirstPerson(company?.legalForm),
       }),
-    [doc.number, doc.gross, d.subject, d.issueDate, d.validUntil, d.language, model.salutation, company],
+    [doc.number, doc.gross, d.subject, d.issueDate, d.validUntil, d.language, d.addressForm, model.salutation, company],
   );
   const closeFollowUp = (open: boolean) => {
     setFollowOpen(open);
@@ -717,7 +719,7 @@ export function DocumentView({ doc, context, xmlReport = null, changeLog = [] }:
               overdue={doc.overdue}
               notices={doc.dunning}
               settings={{ feeLevel2: company?.dunningFeeLevel2 ?? 5, feeLevel3: company?.dunningFeeLevel3 ?? 5, days: company?.dunningDays ?? 7 }}
-              mail={{ salutation: model.salutation, iban: doc.snapshot.sellerIban ?? company?.iban ?? null, senderName: company?.ownerName || company?.companyName || "", companyName: company?.companyName ?? "", firstPerson: usesFirstPerson(company?.legalForm) }}
+              mail={{ salutation: model.salutation, iban: doc.snapshot.sellerIban ?? company?.iban ?? null, senderName: company?.ownerName || company?.companyName || "", companyName: company?.companyName ?? "", firstPerson: usesFirstPerson(company?.legalForm), informal: d.addressForm === "DU" }}
             />
           )}
           </div>

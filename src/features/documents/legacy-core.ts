@@ -1,4 +1,5 @@
 import "server-only";
+import { newAddressForm } from "@/lib/address-form";
 import { db } from "@/lib/db";
 import type { ActionResult } from "@/lib/action-result";
 import { parseDecimal } from "@/lib/calc";
@@ -82,6 +83,7 @@ export async function createLegacyDocument(input: LegacyInput, pdf: Uint8Array):
     taxExemptionReason: "",
     structure: null,
     language: customer.language === "EN" ? "EN" : "DE",
+    addressForm: newAddressForm(customer.addressForm),
   };
 
   const saved = await saveDocument(null, draft);

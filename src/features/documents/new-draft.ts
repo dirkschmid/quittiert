@@ -39,5 +39,6 @@ export function newDraft(kind: DocumentKind, ctx: EditorContext): DocumentDraft 
         ? { ...EMPTY_STRUCTURE, conditions: defaults, parts: structured ? [{ ...newPart("A"), sections: [newSection("A1")] }] : [] }
         : null,
     language: "DE",
+    addressForm: "SIE",
   };
 }

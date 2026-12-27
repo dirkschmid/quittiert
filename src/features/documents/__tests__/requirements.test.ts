@@ -31,6 +31,7 @@ const invoice = (p: Partial<DocumentDraft> = {}): DocumentDraft => ({
   taxExemptionReason: "",
   structure: null,
   language: "DE",
+  addressForm: "SIE",
   ...p,
 });
 const fields = (d: DocumentDraft, s: SellerFacts = seller) => finalizeRequirements(d, s).map((r) => r.field);

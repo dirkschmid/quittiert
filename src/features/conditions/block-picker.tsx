@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { catalogMatch } from "@/features/services/categories";
 import { cn } from "@/lib/utils";
-import { blockLineFor, hasBlock, hasEnglish, type ConditionBlockData } from "./blocks";
+import { addressLine, addressText, blockLineFor, hasBlock, hasEnglish, type ConditionBlockData } from "./blocks";
 
 /**
  * Textbausteine an- und abhaken: Ein Haken fügt „**Titel:** Text“ an die Konditionen an, ein zweiter Klick nimmt die
@@ -18,19 +18,22 @@ export function ConditionBlockPicker({
   lines,
   onChange,
   lang = "DE",
+  informal = false,
 }: {
   blocks: (ConditionBlockData & { id: string })[];
   lines: string[];
   onChange: (lines: string[]) => void;
   /** Sprache des Dokuments: eingefügt wird die passende Fassung */
   lang?: "DE" | "EN";
+  /** Per Du statt per Sie */
+  informal?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const active = blocks.filter((b) => hasBlock(lines, b)).length;
 
   const toggle = (b: ConditionBlockData) => {
     const clean = lines.map((l) => l.trim()).filter(Boolean);
-    onChange(hasBlock(clean, b) ? clean.filter((l) => !hasBlock([l], b)) : [...clean, blockLineFor(b, lang)]);
+    onChange(hasBlock(clean, b) ? clean.filter((l) => !hasBlock([l], b)) : [...clean, addressLine(blockLineFor(b, lang), informal)]);
   };
 
   return (
@@ -64,7 +67,7 @@ export function ConditionBlockPicker({
                       {en ? b.titleEn : b.title}
                       {lang === "EN" && !en && <span className="ml-1.5 text-xs text-muted-foreground">nur deutsch</span>}
                     </p>
-                    <p className="line-clamp-2 text-xs text-muted-foreground">{en ? b.textEn : b.text}</p>
+                    <p className="line-clamp-2 text-xs text-muted-foreground">{en ? b.textEn : addressText(b.text, informal)}</p>
                   </div>
                 </CommandItem>
               );

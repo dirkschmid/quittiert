@@ -7,7 +7,8 @@ import { deriveShortCode, SHORT_CODE_PATTERN } from "@/lib/short-code";
 import { dbFailure } from "@/lib/server/db-errors";
 import { getCompanySettings, type CompanySettingsData } from "@/features/settings/queries";
 import { listConditionBlocks, type ConditionBlockRow } from "@/features/conditions/queries";
-import { swapBlockLanguage, usesFirstPerson } from "@/features/conditions/blocks";
+import { addressLine, swapBlockLanguage, usesFirstPerson } from "@/features/conditions/blocks";
+import { customerSalutation, newAddressForm } from "@/lib/address-form";
 import { storeDocumentDraft } from "./persist";
 import { tooLongMessage } from "./limits";
 import { draftItemsToCalc } from "./mappers";
@@ -273,8 +274,14 @@ export async function createYamlDraft(source: string, opts: { createdVia?: strin
       paymentReference: "",
       taxExemptionReason: "",
       // Englischer Kunde: Bausteine (im YAML per Kürzel, deutsch eingesetzt) in der englischen Fassung
-      structure: customer.language === "EN" ? { ...q.structure, conditions: swapBlockLanguage(q.structure.conditions, blocks, "EN") } : q.structure,
+      // Ohne Anrede im YAML die des Kunden; Bausteine per Sie oder Du wie bei ihm eingestellt
+      structure: {
+        ...q.structure,
+        salutation: q.structure.salutation || customerSalutation(customer, customer.language === "EN" ? "EN" : "DE"),
+        conditions: customer.language === "EN" ? swapBlockLanguage(q.structure.conditions, blocks, "EN") : q.structure.conditions.map((l) => addressLine(l, customer.addressForm === "DU")),
+      },
       language: customer.language === "EN" ? "EN" : "DE",
+      addressForm: newAddressForm(customer.addressForm),
     };
     const saved = await storeDocumentDraft(null, draft, { createdVia: opts.createdVia });
     if (!saved.ok) {

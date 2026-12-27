@@ -30,7 +30,8 @@ import { Kbd } from "@/components/ui/kbd";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
-import { buildRenderModel, salutationFor } from "@/features/templates/render-model";
+import { buildRenderModel } from "@/features/templates/render-model";
+import { salutationFor } from "@/lib/address-form";
 import { presetOf, TEMPLATE_DEFAULTS, TEMPLATE_PRESETS } from "@/features/templates/types";
 import { TemplateThumb } from "@/features/templates/template-thumb";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -49,7 +50,8 @@ import { FieldLabelWithHelp } from "@/components/help/field-label-with-help";
 import { convertQuoteToInvoice, deleteDraft, finalizeDocument, saveDocument } from "../actions";
 import { draftItemsToCalc, draftToRenderInput, draftToXRechnungInput } from "../mappers";
 import type { EditorContext, EditorCustomer } from "../queries";
-import { applyCustomer, applyLanguage, applyTaxMode, customerNotes } from "../draft-customer";
+import { applyAddressForm, applyCustomer, applyLanguage, applyTaxMode, customerNotes } from "../draft-customer";
+import { AddressFormField } from "./address-form-field";
 import { type DocumentDraft, newItem, ZERO_RATE_CATEGORIES } from "../types";
 import { finalizeRequirements, type Requirement, requirementsToFieldErrors } from "../requirements";
 import { useUnsavedChanges } from "@/components/unsaved-changes";
@@ -578,7 +580,7 @@ export function DocumentEditor({ id: savedId, initial, context, source, corrects
     </div>
   );
   const conditionsList = (
-    <ConditionsList id="doc-conditions" lines={structure.conditions} onChange={(v) => setStructure({ conditions: v })} blocks={context.conditionBlocks} lang={draft.language} placeholders={placeholders} />
+    <ConditionsList id="doc-conditions" lines={structure.conditions} onChange={(v) => setStructure({ conditions: v })} blocks={context.conditionBlocks} lang={draft.language} informal={draft.addressForm === "DU"} placeholders={placeholders} />
   );
   const planField = <PaymentPlanField plan={structure.paymentPlan} quoteNet={calc.net} onChange={(paymentPlan) => setStructure({ paymentPlan })} />;
   const notIncludedField = <LinesField id="doc-not-included" label="Nicht enthalten" value={structure.notIncluded} onChange={(v) => setStructure({ notIncluded: v })} placeholder="z. B. Lizenzkosten für Tools" />;
@@ -736,11 +738,12 @@ export function DocumentEditor({ id: savedId, initial, context, source, corrects
       projects: customerProjects,
       catalog,
       defaults: {
-        salutation: salutationFor(draft.buyer.contact, draft.language),
-        intro: templateText(template, "intro", isInvoice, draft.language, company?.legalForm),
-        closing: templateText(template, "closing", isInvoice, draft.language, company?.legalForm),
+        salutation: salutationFor(draft.buyer.contact, draft.language, draft.addressForm),
+        intro: templateText(template, "intro", isInvoice, draft.language, company?.legalForm, draft.addressForm === "DU"),
+        closing: templateText(template, "closing", isInvoice, draft.language, company?.legalForm, draft.addressForm === "DU"),
       },
       onSalutation: (salutation) => setStructure({ salutation }),
+      onAddressForm: (form) => setDraft((d) => applyAddressForm(d, form)),
       slots: {
         origin: (originLine || createdVia) && (
           <>
@@ -976,13 +979,14 @@ export function DocumentEditor({ id: savedId, initial, context, source, corrects
                 <FieldLabel htmlFor="doc-subject">Betreff</FieldLabel>
                 <Input id="doc-subject" value={draft.subject} maxLength={200} onChange={(e) => set("subject", e.target.value)} placeholder={isInvoice ? "z. B. Betreuung der Website, November 2026" : "z. B. Relaunch der Vereinswebsite"} />
               </Field>
+              {draft.language === "DE" && <AddressFormField id="doc" value={draft.addressForm} onChange={(form) => setDraft((d) => applyAddressForm(d, form))} className="lg:col-start-1" />}
               <Field data-field="salutation">
                 <FieldLabel htmlFor="doc-salutation">Anrede</FieldLabel>
-                <Input id="doc-salutation" value={draft.structure?.salutation ?? ""} maxLength={200} onChange={(e) => setStructure({ salutation: e.target.value })} placeholder={salutationFor(draft.buyer.contact, draft.language)} />
+                <Input id="doc-salutation" value={draft.structure?.salutation ?? ""} maxLength={200} onChange={(e) => setStructure({ salutation: e.target.value })} placeholder={salutationFor(draft.buyer.contact, draft.language, draft.addressForm)} />
               </Field>
               <Field className="lg:col-span-2" data-field="intro">
                 <FieldLabel htmlFor="doc-intro">Einleitung</FieldLabel>
-                <Textarea id="doc-intro" rows={3} value={draft.introText} onChange={(e) => set("introText", e.target.value)} placeholder={templateText(template, "intro", isInvoice, draft.language, company?.legalForm)} />
+                <Textarea id="doc-intro" rows={3} value={draft.introText} onChange={(e) => set("introText", e.target.value)} placeholder={templateText(template, "intro", isInvoice, draft.language, company?.legalForm, draft.addressForm === "DU")} />
               </Field>
             </CardContent>
           </Card>
@@ -1049,7 +1053,7 @@ export function DocumentEditor({ id: savedId, initial, context, source, corrects
               {!isInvoice && (
                 <>
                   <div className="lg:col-span-2" data-field="extra-conditions">
-                    <ConditionsList id="doc-conditions" lines={structure.conditions} onChange={(v) => setStructure({ conditions: v })} blocks={context.conditionBlocks} lang={draft.language} placeholders={placeholders} />
+                    <ConditionsList id="doc-conditions" lines={structure.conditions} onChange={(v) => setStructure({ conditions: v })} blocks={context.conditionBlocks} lang={draft.language} informal={draft.addressForm === "DU"} placeholders={placeholders} />
                   </div>
                   {/* Projektangebote brauchen „Nicht enthalten“ und Kostenhinweise, ein einfaches Angebot meist nicht:
                       eingeklappt, außer das Angebot ist gegliedert oder die Listen sind schon gefüllt */}
@@ -1096,7 +1100,7 @@ export function DocumentEditor({ id: savedId, initial, context, source, corrects
               )}
               <Field className="lg:col-span-2" data-field="closing">
                 <FieldLabel htmlFor="doc-closing">Schlusstext</FieldLabel>
-                <Textarea id="doc-closing" rows={3} value={draft.closingText} onChange={(e) => set("closingText", e.target.value)} placeholder={templateText(template, "closing", isInvoice, draft.language, company?.legalForm)} />
+                <Textarea id="doc-closing" rows={3} value={draft.closingText} onChange={(e) => set("closingText", e.target.value)} placeholder={templateText(template, "closing", isInvoice, draft.language, company?.legalForm, draft.addressForm === "DU")} />
               </Field>
             </CardContent>
           </Card>

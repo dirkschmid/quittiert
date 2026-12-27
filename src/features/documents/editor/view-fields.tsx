@@ -1,5 +1,6 @@
 "use client";
 
+import { AddressFormField } from "./address-form-field";
 import { Field, FieldError, FieldLabel, FieldTitle } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -34,6 +35,7 @@ export type DocumentViewProps = {
   /** Vorgabetexte aus dem Layout, solange die Felder leer sind */
   defaults: { salutation: string; intro: string; closing: string };
   onSalutation: (v: string) => void;
+  onAddressForm: (v: "SIE" | "DU") => void;
   /** Bausteine, die beide Ansichten teilen (siehe document-editor.tsx) */
   slots: Record<"origin" | "menu" | "companyNotice" | "moreFields" | "zeroRateFields" | "conditions" | "imports" | "notices" | "eInvoice" | "preview" | "plan" | "scope", React.ReactNode>;
   /** Zeilen des Zahlungsplans, wie sie im Angebot stehen; leer = ohne */
@@ -165,13 +167,15 @@ function InvoiceDates({ draft, patch, id, touch, errors }: DateProps) {
 }
 
 /** Betreff, Anrede und Einleitung über den Positionen */
-export function TextFields({ draft, patch, id, touch, defaults, onSalutation }: FieldsProps & Pick<DocumentViewProps, "defaults" | "onSalutation">) {
+export function TextFields({ draft, patch, id, touch, defaults, onSalutation, onAddressForm }: FieldsProps & Pick<DocumentViewProps, "defaults" | "onSalutation" | "onAddressForm">) {
   return (
     <>
       <Field>
         <FieldLabel htmlFor={`${id}-subject`}>Betreff</FieldLabel>
         <Textarea id={`${id}-subject`} rows={1} maxLength={200} value={draft.subject} onChange={(e) => patch({ subject: e.target.value.replace(/\n/g, " ") })} placeholder={draft.type === "INVOICE" ? "z. B. Betreuung der Website, November 2026" : "z. B. Relaunch der Vereinswebsite"} className={cn("min-h-10", touch && "min-h-12 py-3 text-base")} />
       </Field>
+      {/* Englisch kennt den Unterschied nicht */}
+      {draft.language === "DE" && <AddressFormField id={id} value={draft.addressForm} onChange={onAddressForm} />}
       <Field>
         <FieldLabel htmlFor={`${id}-salutation`}>Anrede</FieldLabel>
         <Input id={`${id}-salutation`} maxLength={200} value={draft.structure?.salutation ?? ""} onChange={(e) => onSalutation(e.target.value)} placeholder={defaults.salutation} className={cn(touch && "h-12 text-base")} />

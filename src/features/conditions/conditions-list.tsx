@@ -21,6 +21,7 @@ export function ConditionsList({
   onChange,
   blocks,
   lang,
+  informal = false,
   placeholders,
 }: {
   id: string;
@@ -28,6 +29,8 @@ export function ConditionsList({
   onChange: (lines: string[]) => void;
   blocks: (ConditionBlockData & { id: string })[];
   lang: "DE" | "EN";
+  /** Dokument per Du: Bausteine kommen in dieser Fassung */
+  informal?: boolean;
   placeholders: PlaceholderValues;
 }) {
   // Ein leerer Punkt bleibt nur stehen, solange er bearbeitet wird (neuer eigener Punkt); Indizes folgen `lines`
@@ -66,7 +69,7 @@ export function ConditionsList({
     <div className="space-y-2" id={id}>
       <div className="flex items-center justify-between gap-2">
         <p className="text-sm font-medium max-md:text-base">Konditionen</p>
-        <ConditionBlockPicker blocks={blocks} lines={lines} onChange={onChange} lang={lang} />
+        <ConditionBlockPicker blocks={blocks} lines={lines} onChange={onChange} lang={lang} informal={informal} />
       </div>
 
       {visible.length === 0 ? (

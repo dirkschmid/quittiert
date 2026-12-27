@@ -1,5 +1,5 @@
 import { dump } from "js-yaml";
-import { blockLine, blockLineFor, hasEnglish, type ConditionBlockData } from "@/features/conditions/blocks";
+import { addressLine, blockLine, blockLineFor, hasEnglish, type ConditionBlockData } from "@/features/conditions/blocks";
 import { sectionKind, type QuoteSection } from "@/features/documents/structure";
 import type { DocumentDraft, DraftItem } from "@/features/documents/types";
 import { parseDecimal } from "@/lib/calc";
@@ -114,8 +114,8 @@ export function draftToYaml(
   const bausteine: string[] = [];
   const individuell: string[] = [];
   for (const line of conditions) {
-    // Unverändert in einer der beiden Sprachen: als Kürzel (der Import setzt die Sprache des Kunden ein)
-    const block = opts.blocks?.find((x) => blockLine(x) === line.trim() || (hasEnglish(x) && blockLineFor(x, "EN") === line.trim()));
+    // Unverändert, in einer der beiden Sprachen, per Sie oder Du: als Kürzel (der Import setzt Sprache und Ansprache des Kunden ein)
+    const block = opts.blocks?.find((x) => addressLine(blockLine(x), false) === addressLine(line.trim(), false) || (hasEnglish(x) && blockLineFor(x, "EN") === line.trim()));
     if (block) bausteine.push(block.key);
     else if (UST_LINES.includes(line.trim())) bausteine.push("ust");
     else individuell.push(line);

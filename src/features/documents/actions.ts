@@ -1,5 +1,6 @@
 "use server";
 
+import { newAddressForm } from "@/lib/address-form";
 import { usesFirstPerson } from "@/features/conditions/blocks";
 import { refresh } from "next/cache";
 import { db } from "@/lib/db";
@@ -552,6 +553,7 @@ export async function createCorrectedInvoice(cancelledId: string): Promise<Actio
         taxExemptionReason: original.taxExemptionReason,
         structure: original.structure,
         language: original.language,
+        addressForm: newAddressForm(original.addressForm),
         netTotal: totals.net,
         taxTotal: totals.tax,
         grossTotal: totals.gross,
@@ -672,7 +674,7 @@ export async function createCancellation(invoiceId: string): Promise<ActionResul
           introText: usesFirstPerson(company?.legalForm) ? `hiermit storniere ich meine Rechnung ${ref} in voller Höhe.` : `hiermit stornieren wir unsere Rechnung ${ref} in voller Höhe.`,
           closingText:
             paid > 0
-              ? `Der bereits gezahlte Betrag von ${formatCurrency(paid)} wird Ihnen erstattet bzw. verrechnet.`
+              ? `Der bereits gezahlte Betrag von ${formatCurrency(paid)} wird ${original.addressForm === "DU" ? "dir" : "Ihnen"} erstattet bzw. verrechnet.`
               : "Die Rechnung ist damit gegenstandslos; eine Zahlung ist nicht mehr erforderlich.",
           customerId: original.customerId,
           templateId: original.templateId,
@@ -702,6 +704,7 @@ export async function createCancellation(invoiceId: string): Promise<ActionResul
           smallBusiness: original.smallBusiness,
           structure: original.structure,
           language: original.language,
+          addressForm: newAddressForm(original.addressForm),
           items: { create: items },
         },
       });

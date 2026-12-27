@@ -58,28 +58,33 @@ export type DunningTextInput = {
   dueDate: string;
   /** Ich-Form (Standard) oder Wir-Form, siehe usesFirstPerson */
   firstPerson?: boolean;
+  /** Per Du statt per Sie (Ansprache des Dokuments) */
+  informal?: boolean;
 };
 
-/** Brieftext unter dem Titel (für PDF und E-Mail). Kundentexte per Sie, Ich- oder Wir-Form je nach Rechtsform. */
+/** Brieftext unter dem Titel (für PDF und E-Mail). Kundentexte per Sie oder Du, Ich- oder Wir-Form je nach Rechtsform. */
 export function dunningLetter(i: DunningTextInput): { intro: string; closing: string } {
   const me = i.firstPerson !== false;
+  const du = !!i.informal;
+  const pay = du ? "überweise" : "überweisen Sie";
+  const crossed = `Sollte sich ${du ? "deine" : "Ihre"} Zahlung mit diesem Schreiben überschnitten haben, ${du ? "betrachte" : "betrachten Sie"} es bitte als gegenstandslos.`;
   const ref = `${me ? "meine" : "unsere"} Rechnung ${i.invoiceNumber} vom ${formatDate(i.invoiceDate)}`;
   const was = i.originalDueDate ? ` war am ${formatDate(i.originalDueDate)} fällig` : " ist fällig";
-  const partial = i.paid > 0 ? ` Vielen Dank für Ihre Teilzahlung über ${formatCurrency(i.paid)}; offen ist noch ${formatCurrency(i.open)}.` : "";
+  const partial = i.paid > 0 ? ` Vielen Dank für ${du ? "deine" : "Ihre"} Teilzahlung über ${formatCurrency(i.paid)}; offen ist noch ${formatCurrency(i.open)}.` : "";
   const until = formatDate(i.dueDate);
   if (i.level === 1)
     return {
-      intro: `sicher ist es Ihrer Aufmerksamkeit entgangen: ${capitalize(ref)}${was}, und ${me ? "ich konnte" : "wir konnten"} bisher keinen vollständigen Zahlungseingang feststellen.${partial}`,
-      closing: `Bitte überweisen Sie den offenen Betrag bis zum ${until}. Sollte sich Ihre Zahlung mit diesem Schreiben überschnitten haben, betrachten Sie es bitte als gegenstandslos.`,
+      intro: `sicher ist es ${du ? "deiner" : "Ihrer"} Aufmerksamkeit entgangen: ${capitalize(ref)}${was}, und ${me ? "ich konnte" : "wir konnten"} bisher keinen vollständigen Zahlungseingang feststellen.${partial}`,
+      closing: `Bitte ${pay} den offenen Betrag bis zum ${until}. ${crossed}`,
     };
   if (i.level === 2)
     return {
       intro: `leider ${me ? "habe ich trotz meiner" : "haben wir trotz unserer"} Zahlungserinnerung noch keinen vollständigen Zahlungseingang für ${ref} erhalten.${partial}`,
-      closing: `Bitte überweisen Sie den Gesamtbetrag einschließlich Mahngebühr bis zum ${until}. Sollte sich Ihre Zahlung mit diesem Schreiben überschnitten haben, betrachten Sie es bitte als gegenstandslos.`,
+      closing: `Bitte ${pay} den Gesamtbetrag einschließlich Mahngebühr bis zum ${until}. ${crossed}`,
     };
   return {
     intro: `trotz Zahlungserinnerung und Mahnung ist ${ref} bis heute nicht vollständig beglichen.${partial}`,
-    closing: `${me ? "Ich fordere" : "Wir fordern"} Sie hiermit letztmalig auf, den Gesamtbetrag bis zum ${until} zu überweisen. Nach Ablauf dieser Frist ${me ? "werde ich" : "werden wir"} die Forderung ohne weitere Ankündigung an ein Inkassounternehmen bzw. zur gerichtlichen Durchsetzung abgeben; die dadurch entstehenden Kosten gehen zu Ihren Lasten.`,
+    closing: `${me ? "Ich fordere" : "Wir fordern"} ${du ? "dich" : "Sie"} hiermit letztmalig auf, den Gesamtbetrag bis zum ${until} zu überweisen. Nach Ablauf dieser Frist ${me ? "werde ich" : "werden wir"} die Forderung ohne weitere Ankündigung an ein Inkassounternehmen bzw. zur gerichtlichen Durchsetzung abgeben; die dadurch entstehenden Kosten gehen zu ${du ? "deinen" : "Ihren"} Lasten.`,
   };
 }
 
@@ -98,8 +103,8 @@ export function dunningEmail(i: DunningTextInput & { salutation: string; iban: s
   if (i.iban) lines.push("", `IBAN: ${formatIban(i.iban)}`, `Verwendungszweck: ${i.invoiceNumber}`);
   lines.push("", `Die ${title.split(" –")[0]} liegt als PDF bei.`);
   // Bis zur 1. Mahnung freundlich gesprächsbereit; die letzte Zahlungsaufforderung bleibt bewusst knapp
-  if (i.level < 3) lines.push(i.firstPerson !== false ? "Bei Fragen stehe ich Ihnen gerne zur Verfügung." : "Bei Fragen stehen wir Ihnen gerne zur Verfügung.");
-  lines.push("", "Mit freundlichen Grüßen", i.senderName);
+  if (i.level < 3) lines.push(`Bei Fragen ${i.firstPerson !== false ? "stehe ich" : "stehen wir"} ${i.informal ? "dir" : "Ihnen"} gerne zur Verfügung.`);
+  lines.push("", i.informal ? "Viele Grüße" : "Mit freundlichen Grüßen", i.senderName);
   if (i.companyName && i.companyName !== i.senderName) lines.push(i.companyName);
   return { subject: `${title.split(" –")[0]} zu Rechnung ${i.invoiceNumber}`, body: lines.join("\n") };
 }

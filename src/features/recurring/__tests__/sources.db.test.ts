@@ -14,7 +14,7 @@ const RUN = Date.now();
 const draftFor = (customerId: string, paymentReference: string): DocumentDraft => ({
   type: "INVOICE", customerId, buyer: { ...EMPTY_BUYER, name: "Abo Zweck GmbH" }, templateId: null, issueDate: "2026-12-01", serviceDateStart: "2026-12-01", serviceDateEnd: "", dueDate: "2026-12-15", validUntil: "",
   subject: "", introText: "", closingText: "", items: [{ ...newItem("19"), title: "Wartung", unitPrice: "100,00" }], leitwegId: "", buyerReference: "", purchaseOrderReference: "", salesOrderReference: "", contractReference: "",
-  paymentTermsText: "", paymentMeansCode: "58", paymentReference, taxExemptionReason: "", structure: null, language: "DE",
+  paymentTermsText: "", paymentMeansCode: "58", paymentReference, taxExemptionReason: "", structure: null, language: "DE", addressForm: "SIE",
 });
 
 describe("Vorlagen für ein neues Abo", { retry: 2 }, () => {

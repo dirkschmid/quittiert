@@ -5,7 +5,7 @@ import type { ActionResult } from "@/lib/action-result";
 import type { RecurringInterval } from "@/lib/recurring";
 import { createRecurringFromDraft, type RecurringMeta } from "@/features/recurring/actions";
 import { rowToDraft } from "./mappers";
-import { allSections, parseStructure } from "./structure";
+import { EMPTY_STRUCTURE, allSections, parseStructure } from "./structure";
 
 const MONTHS: Record<RecurringInterval, number> = { MONTHLY: 1, QUARTERLY: 3, YEARLY: 12 };
 const PLACEHOLDER: Record<RecurringInterval, string> = { MONTHLY: "{monat}", QUARTERLY: "{quartal}", YEARLY: "{jahr}" };
@@ -36,7 +36,8 @@ export async function createRecurringFromQuote(
   const draft = rowToDraft({ ...quote, items });
   draft.type = "INVOICE";
   draft.validUntil = "";
-  draft.structure = null;
+  // Von der Gliederung bleibt nur die Anrede
+  draft.structure = draft.structure?.salutation.trim() ? { ...EMPTY_STRUCTURE, salutation: draft.structure.salutation } : null;
   draft.salesOrderReference = quote.number ?? "";
   draft.subject = [quote.subject, sec.title].filter(Boolean).join(": ");
   draft.items = draft.items.map((it) => ({

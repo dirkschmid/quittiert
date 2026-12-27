@@ -1,4 +1,5 @@
 import "server-only";
+import { newAddressForm } from "@/lib/address-form";
 import { listBillableReceipts } from "./receipt-billing";
 import { followUpState, rejectionLabel } from "./follow-up";
 import { optionSections, parseAcceptedOptions } from "./accepted-options";
@@ -257,6 +258,8 @@ export async function getEditorContext(kind: DocumentKind, excludeId?: string) {
       paymentTermDays: c.paymentTermDays,
       shortCode: c.shortCode,
       language: c.language === "EN" ? ("EN" as const) : ("DE" as const),
+      addressForm: newAddressForm(c.addressForm),
+      salutation: c.salutation,
       reverseCharge: c.reverseCharge,
       openMinutes: openMinutes.get(c.id) ?? 0,
     })),

@@ -100,7 +100,7 @@ describe("EU Reverse Charge", () => {
     const draft: DocumentDraft = {
       type: "INVOICE", customerId: null, buyer: { ...buyer, vatId: "" }, templateId: null, issueDate: "2026-11-13", serviceDateStart: "2026-11-02", serviceDateEnd: "",
       dueDate: "2026-11-27", validUntil: "", subject: "", introText: "", closingText: "", items: [item], leitwegId: "", buyerReference: "", purchaseOrderReference: "",
-      salesOrderReference: "", contractReference: "", paymentTermsText: "", paymentMeansCode: "58", paymentReference: "", taxExemptionReason: "", structure: null, language: "EN",
+      salesOrderReference: "", contractReference: "", paymentTermsText: "", paymentMeansCode: "58", paymentReference: "", taxExemptionReason: "", structure: null, language: "EN", addressForm: "SIE",
     };
     const seller = { companyName: "Erika Muster", street: "Weg 1", zip: "12345", city: "Berlin", vatId: null, taxNumber: "30/123/45678", isSmallBusiness: true };
     const msgs = finalizeRequirements(draft, seller).map((r) => r.message).join(" ");

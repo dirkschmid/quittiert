@@ -1,3 +1,4 @@
+import { salutationFor, type AddressForm } from "@/lib/address-form";
 import { fillPlaceholders, type PlaceholderValues } from "@/features/conditions/blocks";
 import type { BuyerSnapshot, DocumentType } from "@/features/documents/types";
 import { planLines } from "@/features/documents/payment-plan";
@@ -65,6 +66,8 @@ export type RenderInput = {
   subject?: string;
   /** Dokumentsprache, Standard Deutsch */
   language?: DocLang;
+  /** Per Sie oder Du, Standard Sie */
+  addressForm?: AddressForm;
 };
 
 /**
@@ -140,7 +143,7 @@ export type RenderModel = {
   editorialFooter: EditorialFooter | null;
   footerReserveMm: number;
   signature: string;
-  /** „Viele Grüße“ bei Du-Anrede („Lieber …“, „Hallo …“), sonst „Mit freundlichen Grüßen“ */
+  /** „Viele Grüße“ per Du und bei persönlicher Anrede („Lieber …“, „Hallo …“), sonst „Mit freundlichen Grüßen“ */
   signoff: string;
   /** Mehrteiliges Angebot: eigenes Layout (Übersicht, Teile, Kostenübersicht, Anmerkungen) statt Positionstabelle */
   proposal: ProposalModel | null;
@@ -166,25 +169,15 @@ export function servicePeriodLabel(start: string, end: string, lang: DocLang = "
   return s.slice(-4) === e.slice(-4) ? `${s.slice(0, lang === "EN" ? 5 : 6)} – ${e}` : `${s} – ${e}`;
 }
 
-export function salutationFor(contact: string, lang: DocLang): string {
-  const T = docTexts(lang);
-  const m = contact.match(/(Frau|Herr|Ms\.?|Mrs\.?|Mr\.?)\s+(?:Dr\.\s+)?(.+)$/);
-  if (m) {
-    const parts = m[2].trim().split(/\s+/);
-    const last = parts[parts.length - 1];
-    const title = /Dr\./.test(contact) ? "Dr. " : "";
-    return T.dear(/^(Frau|Ms|Mrs)/.test(m[1]) ? "f" : "m", title, last);
-  }
-  return T.salutation;
-}
-
 export function buildRenderModel(t: TemplateConfig, c: CompanySettingsData | null, doc: RenderInput): RenderModel {
   const isCancellation = doc.kind === "CANCELLATION";
   const isInvoice = doc.kind !== "QUOTE";
   const smallBusiness = doc.smallBusiness ?? !!c?.isSmallBusiness;
   const calc = calculate(doc.items, { smallBusiness });
   const lang: DocLang = doc.language ?? "DE";
-  const T = docTexts(lang);
+  const form = doc.addressForm ?? "SIE";
+  const du = form === "DU";
+  const T = docTexts(lang, du);
   const formatCurrency = (v: number) => docMoney(lang, v);
   const formatDate = (iso: string) => docDate(lang, iso);
   const pct = (v: number) => docPercent(lang, v);
@@ -366,8 +359,8 @@ export function buildRenderModel(t: TemplateConfig, c: CompanySettingsData | nul
   const editorial = t.layout === "CLASSIC" && t.footerStyle === "EDITORIAL" ? editorialFooter(t, c, lang) : null;
   // Englische Dokumente: englische Fassung der Vorlage, sonst der eingebaute Text (Ich- oder Wir-Form nach Rechtsform),
   // solange im Dokument kein eigener Text steht
-  const defaultIntro = templateText(t, "intro", isInvoice, lang, c?.legalForm);
-  const defaultClosing = templateText(t, "closing", isInvoice, lang, c?.legalForm);
+  const defaultIntro = templateText(t, "intro", isInvoice, lang, c?.legalForm, du);
+  const defaultClosing = templateText(t, "closing", isInvoice, lang, c?.legalForm, du);
   const closingText = doc.closingText ?? defaultClosing;
   // Platz für die Fußzeile: Spalten aus den Firmeneinstellungen (Leiste mit getönter Fläche, etwas mehr Rand)
   const footerReserveMm = editorial
@@ -383,7 +376,7 @@ export function buildRenderModel(t: TemplateConfig, c: CompanySettingsData | nul
       : null;
 
   const b = doc.buyer;
-  const salutation = structure?.salutation.trim() || salutationFor(b.contact, lang);
+  const salutation = structure?.salutation.trim() || salutationFor(b.contact, lang, form);
   const country = (code: string) => COUNTRY_NAMES[lang][code] ?? code;
   const buyerLines = [
     b.name || T.recipient,
@@ -436,7 +429,7 @@ export function buildRenderModel(t: TemplateConfig, c: CompanySettingsData | nul
     // Abstand unten (10 mm) + Fußzeile + Luft zum Inhalt
     footerReserveMm,
     signature: c?.ownerName ?? c?.companyName ?? "",
-    signoff: /^(lieb|hallo|hi\b|hello|moin|servus|guten tag)/i.test(salutation) ? T.regardsInformal : T.regards,
+    signoff: du || /^(lieb|hallo|hi\b|hello|moin|servus|guten tag)/i.test(salutation) ? T.regardsInformal : T.regards,
     proposal:
       doc.kind === "QUOTE" && structured && structure
         ? buildProposal({ number, issueDate: doc.issueDate, validUntil: doc.validUntil, subject: doc.subject ?? "", smallBusiness, items: doc.items, calc, structure, lang })

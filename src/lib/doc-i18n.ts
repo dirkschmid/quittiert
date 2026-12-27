@@ -210,7 +210,9 @@ const en: DocTexts = {
   days: (n: number) => (n === 1 ? "day" : "days"),
 };
 
-export const docTexts = (lang: DocLang): DocTexts => (lang === "EN" ? en : de);
+const deInformal: DocTexts = { ...de, yourCustomerNo: "Deine Kundennummer", yourOrder: "Deine Bestellung", yourContact: "Dein Ansprechpartner" };
+/** Feste Beschriftungen; `informal` = per Du (nur Deutsch kennt den Unterschied) */
+export const docTexts = (lang: DocLang, informal = false): DocTexts => (lang === "EN" ? en : informal ? deInformal : de);
 
 const locale = (lang: DocLang) => (lang === "EN" ? "en-GB" : "de-DE");
 
