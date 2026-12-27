@@ -29,9 +29,9 @@ export default defineConfig({
       // Reine Logik: parallel
       { resolve, test: { ...common, name: "unit", include: ["src/**/*.test.ts"], exclude: ["src/**/*.db.test.ts"] } },
       // Tests gegen die gemeinsame SQLite-Testdatenbank (*.db.test.ts) nacheinander: SQLite kennt nur einen Schreiber,
-      // parallele Transaktionen aus mehreren Prozessen brechen sonst gelegentlich ab. Ein Prozess für alle
-      // Datenbank-Dateien (singleFork) heißt: eine nach der anderen.
-      { resolve, test: { ...common, name: "db", include: ["src/**/*.db.test.ts"], poolOptions: { forks: { singleFork: true } } } },
+      // parallele Transaktionen aus mehreren Prozessen brechen sonst gelegentlich ab. Nur ein
+      // Arbeiter (maxWorkers) heißt: eine Datei nach der anderen. Eigene Gruppe, weil je Gruppe eine Zahl von Arbeitern gilt.
+      { resolve, test: { ...common, name: "db", include: ["src/**/*.db.test.ts"], maxWorkers: 1, sequence: { groupOrder: 1 } } },
     ],
   },
 });

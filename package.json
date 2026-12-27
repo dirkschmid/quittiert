@@ -81,6 +81,12 @@
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.15",
     "typescript": "^5",
-    "vitest": "^3.2.7"
+    "vitest": "^4.1.12"
+  },
+  "overrides": {
+    "prisma": {
+      "effect": "^3.22.6",
+      "mysql2": "^3.27.0"
+    }
   }
 }
